@@ -34,6 +34,7 @@ PROFILE_TAGS = {
     "holocaust": [("holocaust", set())], "communist-era": [("communist-era", set())], "space": [("space", set())],
     "big-questions": [(t, set()) for t in ("memoir", "biography", "popular-science", "essays", "faith-nonfiction")],
     "true-story": [(t, set(), 2) for t in ("memoir", "biography", "history-nonfiction")] + [("true-story", set())],
+    "inner-life": [("inner-life", set())],
 }
 GENRE_TAGS = {"ideas": "big-questions"}
 VERDICTS = {"earns", "clear", "costs", "fires", "unknown"}
