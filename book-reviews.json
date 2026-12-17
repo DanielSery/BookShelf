@@ -934,6 +934,61 @@
    "helped": [],
    "hurt": [],
    "added": {}
+  },
+  "c:mame-na-vybranou": {
+   "title": "Máme na vybranou",
+   "author": "Edith Eger",
+   "score": "endorse",
+   "notes": "One of the best books. It shows the life of a girl: her thinking and her world. Inspiring, and based on a true story.",
+   "at": "2026-12-17",
+   "helped": [
+    "interesting-lead",
+    "motives-on-page",
+    "nameable-idea"
+   ],
+   "hurt": [],
+   "removed": [
+    "bleakness",
+    "low-drive"
+   ],
+   "added": {
+    "motives-on-page": 2
+   }
+  },
+  "c:kdo-odejde-uz-se-nevraci": {
+   "title": "Kdo odejde, už se nevrací",
+   "author": "Shulem Deen",
+   "score": "neutral",
+   "notes": "Mid. It felt quite repetitive, the book did not have a conclusion, and the main character did not grow much.",
+   "at": "2026-12-17",
+   "helped": [],
+   "hurt": [
+    "padding"
+   ],
+   "removed": [],
+   "added": {
+    "padding": 2
+   }
+  },
+  "c:nezlomny": {
+   "title": "Nezlomný",
+   "author": "Laura Hillenbrand",
+   "score": "recommend",
+   "notes": "I liked the ideas and the story, but it was too descriptive and did not show the main character's thinking and feelings.",
+   "at": "2026-12-17",
+   "helped": [
+    "nameable-idea"
+   ],
+   "hurt": [
+    "action-over-motives"
+   ],
+   "removed": [
+    "interesting-lead"
+   ],
+   "added": {
+    "action-over-motives": 2,
+    "nameable-idea": 2
+   }
   }
  }
 }
