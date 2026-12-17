@@ -47,7 +47,8 @@ the output path you are given, same ids as the input. Nothing else, anywhere.
   things this shelf is often searched by — apply them carefully, neither generously nor
   stingily.
 - `true-story` is for fiction, and for a true account none of `memoir`, `biography` or
-  `history-nonfiction` fits (collected testimony): those three already say a book is real.
+  `history-nonfiction` fits at weight 2 or more (collected testimony, a survival story): those
+  three say a book is real only at 2 or 3.
   Tag it when the plot itself happened — its lead and main events are
   real (names may be changed), or the author lived it and tells it as a novel. Invented
   leads in a real era or a real war are `historical-novel` or `war-novel`, not `true-story`,
