@@ -46,6 +46,13 @@ the output path you are given, same ids as the input. Nothing else, anywhere.
   is for uncovering a buried past or lost memories. A book can carry all three. They are
   things this shelf is often searched by — apply them carefully, neither generously nor
   stingily.
+- `true-story` is for fiction, and for a true account none of `memoir`, `biography` or
+  `history-nonfiction` fits (collected testimony): those three already say a book is real.
+  Tag it when the plot itself happened — its lead and main events are
+  real (names may be changed), or the author lived it and tells it as a novel. Invented
+  leads in a real era or a real war are `historical-novel` or `war-novel`, not `true-story`,
+  however carefully researched. Weight 3 when the true story is what the book is known for,
+  else 2; never 1. Only from knowledge you are sure of, never from the blurb's wording.
 
 ## Vocabulary
 
@@ -124,6 +131,7 @@ when it applies.
 | dark-supernatural | dark supernatural | temné nadpřirozeno | ghosts, demons, curses, horror elements |
 | historical-novel | historical novel | historický román | fiction whose point is a real past era |
 | war-novel | war novel | válečný román | fiction centred on fighting or living through a war |
+| true-story | based on a true story | podle skutečných událostí | fiction whose own story happened: real people and events, or the author's own life told as a novel |
 | adventure | adventure | dobrodružství | journey, danger and action for its own sake |
 | survival | survival | boj o přežití | staying alive against nature or circumstance is the plot |
 | exploration | exploration | objevování | discovering an unknown place, world or phenomenon is the engine |
