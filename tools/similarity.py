@@ -366,13 +366,15 @@ def build(a):
         "schema": 1,
         "vd": vd,
         "_v": "Sparse unit vector [[feature, value], ...]: tags weighted by rarity and group, plus genre, "
-              "form and audience. Author and series are deliberately absent - they shape the layout, "
+              "form and audience. A tag feature carries its profile weight (1-3) third, for the page's "
+              "category rules. Author and series are deliberately absent - they shape the layout, "
               "not the page's similarity lists. Cosine similarity is the plain dot product.",
         "_tags": "[id, English label, Czech label, group]; feature i < len(tags) is tag i.",
         "tags": [[t, *tags[t]] for t in tag_ids],
         "facets": facet_names,
         "books": [{"id": b["id"], "x": round(float(by[r, 0]), 1), "y": round(float(by[r, 1]), 1),
-                   "v": [[int(i), round(float(content[r, i]), 3)] for i in np.nonzero(content[r])[0]]}
+                   "v": [[int(i), round(float(content[r, i]), 3), *([int(raw[r, i])] if i < len(tag_ids) else [])]
+                         for i in np.nonzero(content[r])[0]]}
                   for r, b in enumerate(books)],
         "authors": [{"name": books[rows[0]]["author"], "x": round(float(ay[j, 0]), 1),
                      "y": round(float(ay[j, 1]), 1), "books": rows}

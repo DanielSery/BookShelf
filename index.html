@@ -705,7 +705,7 @@ const TAGS = {
 };
 // Lifted into `tags` from the similarity profiles rather than authored in book-cache.json,
 // so a book without a profile never carries them. A book gets the tag when one of the
-// [profile tag, tags it must not have] pairs matches, or its genre is in GENRE_TAGS.
+// [profile tag, tags it must not have, least weight] rules matches, or its genre is in GENRE_TAGS.
 // Must match PROFILE_TAGS and GENRE_TAGS in tools/deep.py.
 const NOT_MODERN = ['ancient', 'medieval', 'pseudo-medieval', 'early-modern', 'nineteenth-century',
                     'secondary-world', 'space', 'alien-world', 'far-future'];
@@ -714,7 +714,7 @@ const PROFILE_TAGS = {
   'modern-war': [['ww1'], ['ww2'], ['war-novel', NOT_MODERN]], ww2: [['ww2']], holocaust: [['holocaust']],
   'communist-era': [['communist-era']], space: [['space']],
   'big-questions': [['memoir'], ['biography'], ['popular-science'], ['essays'], ['faith-nonfiction']],
-  'true-story': [['memoir'], ['biography'], ['history-nonfiction'], ['true-story']],
+  'true-story': [['memoir', [], 2], ['biography', [], 2], ['history-nonfiction', [], 2], ['true-story']],
 };
 const GENRE_TAGS = { ideas: 'big-questions' };
 const allTags = (own, profiled, genre) => [...new Set([...(own || []), ...(profiled || []), GENRE_TAGS[genre]].filter(Boolean))];
@@ -723,8 +723,9 @@ const profileTags = sim => {
   if (!sim) return out;
   const at = new Map(sim.tags.map((x, i) => [x[0], i]));
   sim.books.forEach(p => {
-    const has = new Set(p.v.map(([i]) => i)), on = t => has.has(at.get(t));
-    const got = Object.keys(PROFILE_TAGS).filter(c => PROFILE_TAGS[c].some(([t, not = []]) => on(t) && !not.some(on)));
+    // A cached book-similarity.json from before weights were written passes every weight test.
+    const w = new Map(p.v.map(([i, , wt]) => [i, wt ?? 3])), on = (t, least = 1) => (w.get(at.get(t)) || 0) >= least;
+    const got = Object.keys(PROFILE_TAGS).filter(c => PROFILE_TAGS[c].some(([t, not = [], least]) => on(t, least) && !not.some(x => on(x))));
     if (got.length) out[p.id] = got;
   });
   return out;

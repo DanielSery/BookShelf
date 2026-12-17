@@ -23,7 +23,8 @@ MANDATORY = ["axis:opening", "axis:occult", "axis:detective", "axis:worldbuildin
              "axis:protagonist", "axis:motives"]
 TAGS = {"exploration"}
 # Must match PROFILE_TAGS and GENRE_TAGS in index.html: read from the similarity profiles, not book-cache.json.
-# A book gets the tag when one of the (profile tag, tags it must not have) pairs matches, or its genre is in GENRE_TAGS.
+# A book gets the tag when one of the (profile tag, tags it must not have[, least weight]) rules matches,
+# or its genre is in GENRE_TAGS.
 NOT_MODERN = {"ancient", "medieval", "pseudo-medieval", "early-modern", "nineteenth-century",
               "secondary-world", "space", "alien-world", "far-future"}
 PROFILE_TAGS = {
@@ -32,7 +33,7 @@ PROFILE_TAGS = {
     "modern-war": [("ww1", set()), ("ww2", set()), ("war-novel", NOT_MODERN)], "ww2": [("ww2", set())],
     "holocaust": [("holocaust", set())], "communist-era": [("communist-era", set())], "space": [("space", set())],
     "big-questions": [(t, set()) for t in ("memoir", "biography", "popular-science", "essays", "faith-nonfiction")],
-    "true-story": [(t, set()) for t in ("memoir", "biography", "history-nonfiction", "true-story")],
+    "true-story": [(t, set(), 2) for t in ("memoir", "biography", "history-nonfiction")] + [("true-story", set())],
 }
 GENRE_TAGS = {"ideas": "big-questions"}
 VERDICTS = {"earns", "clear", "costs", "fires", "unknown"}
@@ -64,11 +65,12 @@ def estimates():
 def profile_tags():
     lines, _ = split(read(PROFILES))
     profiles = (json.loads(l) for l in lines[1:] if l.strip())
-    return {p["id"][2:]: lifted(set(p.get("tags", {}))) for p in profiles if p.get("id", "").startswith("c:")}
+    return {p["id"][2:]: lifted(p.get("tags", {})) for p in profiles if p.get("id", "").startswith("c:")}
 
 
 def lifted(tags):
-    return {c for c, pairs in PROFILE_TAGS.items() if any(t in tags and not tags & no for t, no in pairs)}
+    return {c for c, rules in PROFILE_TAGS.items()
+            if any(tags.get(t, 0) >= (least[0] if least else 1) and not tags.keys() & no for t, no, *least in rules)}
 
 
 def fresh(route, ttl):
