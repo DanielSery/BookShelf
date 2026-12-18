@@ -55,7 +55,8 @@ first time an axis is reworded.
   `ancient` · `medieval` · `medieval-fantasy` · `modern-war` · `ww2` · `holocaust` ·
   `communist-era` · `space` · `big-questions` (memoir, biography, popular science, essays,
   faith non-fiction, and every `ideas` book) · `true-story` (memoir, biography, history, and novels
-  whose own story happened), which match the similarity profile in `book-profiles.jsonl`
+  whose own story happened) · `inner-life` (true accounts, and novels inside a real person's head,
+  carried by that person's own thoughts and feelings, not by events), which match the similarity profile in `book-profiles.jsonl`
   by the rules in `PROFILE_TAGS` of `tools/deep.py`), `form`,
   `audience`, matched against `book-cache.json`.
   Several genres means one independent run per genre, each with its own target.
