@@ -741,10 +741,11 @@ const profileTags = PW => {
 };
 // How far a book's story can be believed, shown as a card badge: the first level that matches.
 // `true-story` marks a true account only when the book is non-fiction (collected testimony).
+const NOVEL_FORMS = ['novel', 'novella'];
 const INVENTED_WORLD = ['secondary-world', 'alien-world', 'space', 'far-future', 'magic', 'alt-history'];
 const BELIEF = [
   ['true account', 'Non-fiction: real people and events, reported as fact',
-   on => ['memoir', 'biography', 'history-nonfiction'].some(t => on(t, 2))],
+   (on, form) => !NOVEL_FORMS.includes(form) && ['memoir', 'biography', 'history-nonfiction'].some(t => on(t, 2))],
   ['true account', 'Non-fiction: real people and events, reported as fact',
    (on, form) => on('true-story') && form === 'nonfiction'],
   ['based on a true story', 'A novel whose people and events are real; its scenes and thoughts are the author\'s',
