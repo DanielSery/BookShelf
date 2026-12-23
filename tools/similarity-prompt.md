@@ -54,12 +54,12 @@ the output path you are given, same ids as the input. Nothing else, anywhere.
   leads in a real era or a real war are `historical-novel` or `war-novel`, not `true-story`,
   however carefully researched. Weight 3 when the true story is what the book is known for,
   else 2; never 1. Only from knowledge you are sure of, never from the blurb's wording.
-- `inner-life` is for a true account (`memoir`, `biography`, testimony or a `true-story`
-  novel) carried by a real person's inner life: what they felt, thought, feared and believed,
-  and how they reasoned their way through, told from inside. Not for an account carried by
-  events, facts or history, however dramatic, that shows its person from outside. A novel
-  that lives inside a real person's head counts, though the novelist imagined it (Wolf Hall);
-  one whose lead is invented never does. Weight 2, never 1; only from knowledge you are sure of.
+- `inner-life` is for a book carried by a character's inner life: what they feel, think,
+  fear and believe, and how they reason their way through, told from inside and on the page
+  throughout. Fiction or a true account, a real person or an invented one. Not for a book
+  carried by events, action, facts or history, however dramatic, that shows its people from
+  outside with their thoughts only in passing. Weight 2, never 1; only from knowledge you are
+  sure of.
 
 ## Vocabulary
 
@@ -249,7 +249,7 @@ when it applies.
 | twists | twists & reveals | zvraty a odhalení | reveals that reframe what came before |
 | series | long series | dlouhá série | one volume of a longer series that must be read in order |
 | episodic | episodic | epizodické | loosely linked episodes |
-| inner-life | inner life | vnitřní svět | a real person's own thoughts and feelings carry the book, told from inside |
+| inner-life | inner life | vnitřní svět | a character's own thoughts and feelings carry the book, told from inside |
 
 ### Lead
 | tag | en | cs | use when |
