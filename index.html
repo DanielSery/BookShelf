@@ -719,18 +719,43 @@ const PROFILE_TAGS = {
 };
 const GENRE_TAGS = { ideas: 'big-questions' };
 const allTags = (own, profiled, genre) => [...new Set([...(own || []), ...(profiled || []), GENRE_TAGS[genre]].filter(Boolean))];
-const profileTags = sim => {
+// id -> on(tag, least weight) over that book's profile.
+const profileWeights = sim => {
   const out = {};
   if (!sim) return out;
   const at = new Map(sim.tags.map((x, i) => [x[0], i]));
   sim.books.forEach(p => {
     // A cached book-similarity.json from before weights were written passes every weight test.
-    const w = new Map(p.v.map(([i, , wt]) => [i, wt ?? 3])), on = (t, least = 1) => (w.get(at.get(t)) || 0) >= least;
-    const got = Object.keys(PROFILE_TAGS).filter(c => PROFILE_TAGS[c].some(([t, not = [], least]) => on(t, least) && !not.some(x => on(x))));
-    if (got.length) out[p.id] = got;
+    const w = new Map(p.v.map(([i, , wt]) => [i, wt ?? 3]));
+    out[p.id] = (t, least = 1) => (w.get(at.get(t)) || 0) >= least;
   });
   return out;
 };
+const profileTags = PW => {
+  const out = {};
+  for (const [id, on] of Object.entries(PW)) {
+    const got = Object.keys(PROFILE_TAGS).filter(c => PROFILE_TAGS[c].some(([t, not = [], least]) => on(t, least) && !not.some(x => on(x))));
+    if (got.length) out[id] = got;
+  }
+  return out;
+};
+// How far a book's story can be believed, shown as a card badge: the first level that matches.
+// `true-story` marks a true account only when the book is non-fiction (collected testimony).
+const NOVEL_FORMS = ['novel', 'novella'];
+const REAL_ACCOUNT = on => ['memoir', 'biography', 'history-nonfiction'].some(t => on(t, 2));
+const INVENTED_WORLD = ['secondary-world', 'alien-world', 'space', 'far-future', 'magic', 'alt-history'];
+const BELIEF = [
+  ['true account', 'Non-fiction: real people and events, reported as fact',
+   (on, form) => !NOVEL_FORMS.includes(form) && REAL_ACCOUNT(on)],
+  ['true account', 'Non-fiction: real people and events, reported as fact',
+   (on, form) => on('true-story') && form === 'nonfiction'],
+  ['based on a true story', 'A novel whose people and events are real; its scenes and thoughts are the author\'s',
+   on => on('true-story') || REAL_ACCOUNT(on)],
+  ['real history, invented story', 'Invented characters in a real era or a real war',
+   on => ['historical-novel', 'war-novel'].some(t => on(t, 2)) && !INVENTED_WORLD.some(t => on(t))],
+];
+const beliefOf = (on, form) => on && BELIEF.find(([, , test]) => test(on, form)) || null;
+const beliefBadge = bl => bl && badge('belief', bl[0], bl[1]);
 const tagLabels = tags => tags.map(t => TAGS[t] || t);
 const genreMatch = (x, gen) => !gen || (gen in TAGS ? x.tags.includes(gen) : x.genre === gen);
 // 'adult' and 'translation' are the overwhelming defaults, so only the exceptions are named.
@@ -758,11 +783,12 @@ const readRows = doc => Object.entries(doc.reviews || {})
   .map(([id, rv]) => ({ title: rv.title || '', author: rv.author || '', score: score100(rv), notes: rv.notes || '',
                         at: rv.at, key: id.slice(2) }));
 
-function readDecorate(r, { RM, RF, PT, OR }) {
+function readDecorate(r, { RM, RF, PT, PW, OR }) {
   r.media = RM[r.key] || {};
   const f = RF[r.key] || {};
   r.genre = f.genre || ''; r.form = f.form || '';
   r.tags = allTags(f.tags, PT['r:' + r.key], f.genre);
+  r.belief = beliefOf(PW['r:' + r.key], f.form);
   // '' rather than 'adult': an unfaceted read row must not masquerade as adult,
   // or a missing facet row silently joins the wrong bucket instead of showing as a gap.
   r.audience = f.audience || '';
@@ -826,13 +852,14 @@ async function load() {
   const M = media.media || {}, RM = media.readMedia || {}, JM = media.rejectMedia || {}, SM = media.seriesMedia || {};
   const OB = originDoc.books || {}, OR = originDoc.read || {};
   const DEEP = Object.fromEntries(jsonl(deepText).filter(d => d.key).map(d => [d.key, d]));
-  const PT = profileTags(sim);
+  const PW = profileWeights(sim), PT = profileTags(PW);
 
   const books = est.map(e => {
     const b = byKey[e.key] || {}, m = M[e.key] || {};
     const cz = b.cz || {}, et = b.enText || {};
     const gemRoute = cz.state !== 'verified' && GEM_LEVELS.includes(et.level);
     const tags = allTags(b.tags, PT['c:' + e.key], b.genre);
+    const belief = beliefOf(PW['c:' + e.key], b.form);
     const stale = [];
     for (const [route, r, k] of [['CZ print', cz, 'cz']]) {
       const lim = ttl[k + '.' + r.state], age = r.checked ? daysSince(r.checked) : null;
@@ -851,7 +878,7 @@ async function load() {
       // predicted range centres on 80 or more (lowered from 85 the same day).
       gemRoute, enGem: gemRoute && !!e.est && (e.est[0] + e.est[1]) / 2 >= 80,
       lib: cz.state === 'verified' ? cz.library || 'valmez' : '',
-      genre: b.genre || '', tags, form: b.form || '', audience: b.audience || 'adult',
+      genre: b.genre || '', tags, belief, form: b.form || '', audience: b.audience || 'adult',
       origin: (OB[e.key] || {}).orig || '',
       hay: [e.key, e.t, b.title, b.czTitle, b.author, e.why, m.blurb, m.pitch,
             GENRE[b.genre] || b.genre, ...tagLabels(tags), FORM[b.form] || b.form,
@@ -861,7 +888,7 @@ async function load() {
   });
 
   const reviews = rvApplyPending(reviewsDoc);
-  const readCtx = { RM, RF: readFacets.facets || {}, PT, OR };
+  const readCtx = { RM, RF: readFacets.facets || {}, PT, PW, OR };
   const read = { rows: readRows(reviews).map(r => readDecorate(r, readCtx)) };
 
   const rejects = jsonl(rejText).slice(1).map(r => ({
@@ -1148,6 +1175,7 @@ function candidateCard(b) {
     title: czt || en, alt: czt && en && czt !== en ? en : '',
     author: (b.cache.author || '') + (b.cache.series ? ' · ' + b.cache.series : ''),
     badges: [
+      beliefBadge(b.belief),
       b.depth === 'deep' && badge('deep', 'deep-dived'),
       D.taste && !b.taste && badge('', 'agent estimate', 'Not marked yet: the range is the agent\'s, not the markers\''),
       b.blocked && badge('blocked', 'blocked · ' + nice(b.blocked)),
@@ -1306,7 +1334,7 @@ function pageReadRow(b) {
   return {
     title: b.cache.czTitle || b.cache.title || b.key, author: b.cache.author || '', key: b.key, ref: 'c:' + b.key,
     book: b, at: rv.at, score: rv.score ? WORD[rv.score] : null, notes: rv.notes || '',
-    media: b.media, genre: b.genre, tags: b.tags, form: b.form, audience: b.audience, origin: b.origin,
+    media: b.media, genre: b.genre, tags: b.tags, belief: b.belief, form: b.form, audience: b.audience, origin: b.origin,
     hay: [b.hay, rv.notes || ''].join(' ').toLowerCase(),
   };
 }
@@ -1318,7 +1346,7 @@ function readCard(r) {
   return shell({
     key: r.key, media: r.media, fallback: r.author, title: r.title, author: r.author, mapId: r.ref || 'r:' + r.key,
     tone: r.score == null ? 'bN' : tone(r.score), score: readScore(r),
-    badges: [dnf && badge('', 'did not finish'), r.at && badge('', 'reviewed ' + r.at)].filter(Boolean),
+    badges: [beliefBadge(r.belief), dnf && badge('', 'did not finish'), r.at && badge('', 'reviewed ' + r.at)].filter(Boolean),
     tips, actions: reviewButton(editRef(r), 'Edit review'),
     body: inlineTips(tips) + (r.notes ? whyBlock(esc(r.notes)) : ''),
   });
