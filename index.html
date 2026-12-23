@@ -597,6 +597,7 @@
     <div class="fsbody">
       <label class="frow" data-for="candidates similar"><span class="flab">Access</span><select id="access" aria-label="Access"></select></label>
       <label class="frow" data-for="candidates read similar"><span class="flab">Genre</span><select id="genre" aria-label="Genre"></select></label>
+      <label class="frow" data-for="candidates read similar"><span class="flab">Theme</span><select id="themetag" aria-label="Theme"></select></label>
       <label class="frow" data-for="candidates read similar"><span class="flab">Score</span><select id="minscore" aria-label="Minimum score">
         <option value="0">Any score</option>
         <option value="45">Discourage or better</option>
@@ -696,7 +697,6 @@ const AUDIENCE = { adult: 'adult', ya: 'young adult', childrens: "children's" };
 // translation loses is the reader's own judgement and is not recorded anywhere here.
 const ORIGIN = { cs: 'Czech original', foreign: 'translation' };
 // Themes orthogonal to genre: one book can be fantasy and world exploration at once.
-// They share the Genre select; a value found here filters on `tags` instead of `genre`.
 const TAGS = {
   ancient: 'ancient world', medieval: 'medieval', 'medieval-fantasy': 'medieval fantasy',
   'modern-war': 'modern war', ww2: 'Second World War', holocaust: 'Holocaust',
@@ -757,7 +757,7 @@ const BELIEF = [
 const beliefOf = (on, form) => on && BELIEF.find(([, , test]) => test(on, form)) || null;
 const beliefBadge = bl => bl && badge('belief', bl[0], bl[1]);
 const tagLabels = tags => tags.map(t => TAGS[t] || t);
-const genreMatch = (x, gen) => !gen || (gen in TAGS ? x.tags.includes(gen) : x.genre === gen);
+const facetMatch = (x, gen, theme) => (!gen || x.genre === gen) && (!theme || x.tags.includes(theme));
 // 'adult' and 'translation' are the overwhelming defaults, so only the exceptions are named.
 const facetText = x => [GENRE[x.genre] || x.genre, ...tagLabels(x.tags), FORM[x.form] || x.form,
   x.audience && x.audience !== 'adult' ? AUDIENCE[x.audience] || x.audience : null,
@@ -942,9 +942,10 @@ function fillFacets(view, want = {}) {
     return Object.keys(n).sort((a, c) => n[c] - n[a]).map(v => [v, `${dict[v] || v} (${n[v]})`]);
   };
   for (const [id, all, pairs] of [
-    ['genre', 'All genres', facet('genre', GENRE).concat(Object.keys(TAGS)
+    ['genre', 'All genres', facet('genre', GENRE)],
+    ['themetag', 'All themes', Object.keys(TAGS)
       .map(t => [t, rows.filter(b => b.tags.includes(t)).length]).filter(([, n]) => n)
-      .map(([t, n]) => [t, `— ${TAGS[t]} (${n})`]))],
+      .map(([t, n]) => [t, `${TAGS[t]} (${n})`])],
     ['form', 'Any form', facet('form', FORM)],
     // 'kids' is a convenience union, not a stored value: ya + childrens together.
     ['audience', 'Any audience', facet('audience', AUDIENCE).concat([['kids', "— children's + YA"]])],
@@ -1382,7 +1383,7 @@ const F = id => document.getElementById(id);
 // Shared by the Candidates tab and the similar list.
 function candidateFilter() {
   const q = F('q').value.trim().toLowerCase(), min = +F('minscore').value, tag = F('maptag').value;
-  const gen = F('genre').value, frm = F('form').value, aud = F('audience').value;
+  const gen = F('genre').value, theme = F('themetag').value, frm = F('form').value, aud = F('audience').value;
   const org = F('origin').value, kind = F('kind').value;
   const norisk = F('norisk').checked, deep = F('deeponly').checked, blocked = F('showblocked').checked;
   const route = (ACCESS.find(([v]) => v === F('access').value) || [])[2] || (() => true);
@@ -1390,7 +1391,7 @@ function candidateFilter() {
     if (kind === 'series' ? !b.isSeries : kind === 'single' && b.isSeries) return false;
     if (!blocked && b.blocked) return false;
     if (q && !b.hay.includes(q)) return false;
-    if (!genreMatch(b, gen)) return false;
+    if (!facetMatch(b, gen, theme)) return false;
     if (frm && b.form !== frm) return false;
     if (aud === 'kids' ? b.audience === 'adult' : aud && b.audience !== aud) return false;
     // A book with no origin row is excluded by either value rather than defaulting to
@@ -1452,13 +1453,13 @@ function candidates() {
 
 function readFilter() {
   const q = F('q').value.trim().toLowerCase(), min = +F('minscore').value, tag = F('maptag').value;
-  const gen = F('genre').value, frm = F('form').value, aud = F('audience').value;
+  const gen = F('genre').value, theme = F('themetag').value, frm = F('form').value, aud = F('audience').value;
   const org = F('origin').value, kind = F('kind').value;
   return r => {
     if (kind === 'series' ? !r.isSeries : kind === 'single' && r.isSeries) return false;
     if (q && !r.hay.includes(q)) return false;
     if (r.score != null && r.score < min) return false;
-    if (!genreMatch(r, gen)) return false;
+    if (!facetMatch(r, gen, theme)) return false;
     if (frm && r.form !== frm) return false;
     // An unfaceted row has audience '' and is excluded by any audience filter,
     // including 'kids' — being unclassified is not evidence of being adult.
@@ -1478,7 +1479,7 @@ function readView() {
   // scored books so they never sit among the low scores.
   const unfinished = sortBy(kept.filter(r => r.score == null), 'title');
   const rows = sortBy(kept.filter(r => r.score != null), F('sort').value);
-  const sliced = ['genre', 'form', 'audience', 'origin'].some(id => F(id).value);
+  const sliced = ['genre', 'themetag', 'form', 'audience', 'origin'].some(id => F(id).value);
   setCount(plural(kept.length, 'book') +
     (sliced && rows.length ? ` · mean ${band(rows.reduce((s, r) => s + r.score, 0) / rows.length)}` : ''));
   if (!kept.length) return EMPTY;
@@ -1528,7 +1529,7 @@ const VIEWS = { candidates, read: readView, rejected: rejectedView, similar: sim
 // The similar list starts from a card, so a reload or a link cannot land on it.
 const canOpen = v => !!VIEWS[v] && v !== 'similar';
 
-const PREF_SELECTS = ['access', 'genre', 'maptag', 'form', 'audience', 'origin', 'kind', 'minscore', 'rfilter', 'rscope', 'sort'];
+const PREF_SELECTS = ['access', 'genre', 'themetag', 'maptag', 'form', 'audience', 'origin', 'kind', 'minscore', 'rfilter', 'rscope', 'sort'];
 const PREF_CHECKS = ['norisk', 'deeponly', 'showblocked', 'astable'];
 
 function captureView() {
