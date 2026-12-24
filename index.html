@@ -1536,7 +1536,8 @@ function cardOpen(i) {
   el.querySelector('[data-card-close]').focus({ preventScroll: true });
 }
 
-// history.back() is asynchronous: a view change waits for it (then), or the popped entry's hash would undo it.
+// history.back() is asynchronous: a view change waits for its popstate (then), or the popped entry's hash would undo it.
+// Without then, the close keeps a hash that setView wrote while the card was open.
 function cardClose(then) {
   if (cardIsOpen) {
     cardIsOpen = false;
@@ -1545,8 +1546,12 @@ function cardClose(then) {
     el.innerHTML = '';
     document.body.classList.remove('card-open');
   }
-  if (cardEntry) { cardEntry = false; afterCardClose = then || null; history.back(); }
-  else if (then) then();
+  if (cardEntry) {
+    const hash = location.hash;
+    cardEntry = false;
+    afterCardClose = then || (() => { if (location.hash !== hash) history.replaceState(null, '', hash); });
+    history.back();
+  } else if (then) then();
 }
 
 const sheetOverCard = () => !F('authorsheet').hidden || !F('reviewsheet').hidden;
@@ -1555,7 +1560,13 @@ const sheetOverCard = () => !F('authorsheet').hidden || !F('reviewsheet').hidden
 addEventListener('popstate', () => {
   const then = afterCardClose;
   afterCardClose = null;
-  if (then) { then(); return; }
+  if (then) {
+    // The browser restores the popped entry's scroll after popstate, which would scroll a new view to the shelf's place.
+    history.scrollRestoration = 'manual';
+    then();
+    setTimeout(() => { history.scrollRestoration = 'auto'; });
+    return;
+  }
   if (!cardIsOpen) { cardEntry = false; return; }
   if (sheetOverCard()) {
     history.pushState({ card: true }, '');
