@@ -1517,6 +1517,43 @@ function spine(s) {
 
 const shelf = spines => `<div class="shelf">${spines.map(spine).join('')}</div>`;
 
+let simPlaces = null;
+function mapPlace(ids) {
+  if (!simPlaces || simPlaces.sim !== D.sim) simPlaces = { sim: D.sim, at: new Map((D.sim?.books || []).map(s => [s.id, s])) };
+  const at = ids.map(id => simPlaces.at.get(id)).filter(Boolean);
+  if (!at.length) return null;
+  return [at.reduce((s, p) => s + p.x, 0) / at.length, at.reduce((s, p) => s + p.y, 0) / at.length];
+}
+
+// Starts at the first row in sort order, then steps to the nearest unplaced row on the similarity map.
+function nearestWalk(rows, placeOf) {
+  const placed = rows.map(r => ({ r, p: placeOf(r) }));
+  const todo = placed.filter(x => x.p), out = [];
+  let at = todo.shift();
+  while (at) {
+    out.push(at.r);
+    let best = -1, bestD = Infinity;
+    todo.forEach((x, i) => {
+      const d = (x.p[0] - at.p[0]) ** 2 + (x.p[1] - at.p[1]) ** 2;
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    at = best < 0 ? null : todo.splice(best, 1)[0];
+  }
+  return out.concat(placed.filter(x => !x.p).map(x => x.r));
+}
+
+// A genre's shelf comes where its first row comes in the sort; books without a genre stand last.
+function genreShelves(rows, placeOf, spinesOf) {
+  const groups = new Map();
+  rows.forEach(r => groups.set(r.genre || '', [...(groups.get(r.genre || '') || []), r]));
+  return [...groups].sort(([a], [b]) => (a === '') - (b === '')).map(([g, rs]) => {
+    const spines = nearestWalk(rs, placeOf).flatMap(spinesOf);
+    return `<h2 class="grouphead">${esc(GENRE[g] || g || 'Other')}<span>${spines.length}</span></h2>${shelf(spines)}`;
+  }).join('');
+}
+const candidatePlace = b => mapPlace(b.isSeries ? b.s.members.map(m => 'c:' + m.book.key) : ['c:' + b.key]);
+const readPlace = r => mapPlace((r.isSeries ? r.vols : [r]).map(x => (x.book ? 'c:' : 'r:') + x.key));
+
 const CLOSE_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 let cardIsOpen = false, cardEntry = false, afterCardClose = null;
 
@@ -1591,7 +1628,7 @@ function candidates() {
   setCount(plural(rows.length, 'book'));
   if (!rows.length) return EMPTY;
   const layout = F('layout').value;
-  if (layout === 'shelf') { shelfCards = []; return shelf(rows.flatMap(candidateSpines)); }
+  if (layout === 'shelf') { shelfCards = []; return genreShelves(rows, candidatePlace, candidateSpines); }
   if (layout !== 'table') return longGrid(rows.map(b => b.isSeries ? seriesCard(b) : candidateCard(b)));
   return table(`<th>Book</th><th>Author</th><th>Genre</th><th class="num">Predicted</th>
       <th>Risks</th><th>Access</th><th>Pitch</th>`,
@@ -1639,7 +1676,7 @@ function readView() {
   const layout = F('layout').value;
   if (layout === 'shelf') {
     shelfCards = [];
-    return shelf(rows.flatMap(readSpines)) + (unfinished.length
+    return genreShelves(rows, readPlace, readSpines) + (unfinished.length
       ? `<h2 class="grouphead">Not finished<span>${unfinished.length}</span></h2>${shelf(unfinished.flatMap(readSpines))}` : '');
   }
   if (layout === 'table') return table(`<th class="num">Score</th><th>Book</th><th>Author</th>
