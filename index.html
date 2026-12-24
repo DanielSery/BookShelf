@@ -301,7 +301,7 @@
   .sheetside { min-height: 0; overflow-y: auto; padding: 14px; border-left: 1px solid var(--hairline); }
   .sheetside .card { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 14px; }
   .sheetside .card .cover, .sheetside .card .cover-ph { width: 72px; height: 108px; }
-  body.sheet-open, body.rv-open, body.fs-open { overflow: hidden; }
+  body.sheet-open, body.card-open, body.rv-open, body.fs-open { overflow: hidden; }
   .authorsheet.rvsheet { z-index: 50; padding: 3vh 16px; }
   .rvpanel {
     margin: auto; width: min(640px, 100%); height: min(780px, 100%); display: flex; flex-direction: column; outline: none;
@@ -498,6 +498,44 @@
   ul.wplinks li { margin-bottom: 4px; }
   ul.wplinks .wk { font-size: 10.5px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-muted); margin-right: 4px; }
 
+  .shelf {
+    --row: 212px; display: flex; flex-wrap: wrap; align-items: flex-end; padding: 0 12px; margin-bottom: 18px;
+    background: linear-gradient(to bottom, transparent calc(var(--row) - 12px), #9c7a55 0, #7d5f40) 0 0 / 100% var(--row);
+  }
+  .spine {
+    position: relative; flex: none; display: block; overflow: hidden;
+    width: var(--w); height: var(--h); margin: calc(var(--row) - 12px - var(--h)) 1px 12px 0; padding: 9px 0 6px;
+    border: 0; border-radius: 2px 2px 0 0; background: var(--c); color: #fff; cursor: pointer;
+    font: 600 11px/1.15 var(--sans);
+    box-shadow: inset 2px 0 3px -1px rgba(255,255,255,0.25), inset -3px 0 4px -2px rgba(0,0,0,0.35);
+  }
+  .spine.ink-dark { color: #1d1814; }
+  .spine.dim { opacity: 0.55; }
+  .spine::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 5px; background: var(--bandcolor); }
+  .spine.bN::before { display: none; }
+  .spine.numbered { padding-bottom: 20px; }
+  /* On the inner span, not the button: older Safari ignores writing-mode on form controls. */
+  .spine .sp-txt { writing-mode: vertical-rl; display: flex; flex-direction: column; gap: 1px; height: 100%; margin: 0 auto; overflow: hidden; text-align: start; }
+  .spine .sp-txt > span { min-height: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .spine .sp-a { font-weight: 400; opacity: 0.85; }
+  .spine .sp-n { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font-size: 10px; }
+  .spine:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .authorsheet.cardsheet { padding: 3vh 16px; }
+  .cardpanel {
+    margin: auto; width: min(560px, 100%); max-height: 100%; display: flex; flex-direction: column;
+    background: var(--surface); border-radius: 14px; overflow: hidden; box-shadow: 0 24px 60px -20px rgba(0,0,0,0.55);
+  }
+  .cardpanel .cphead { display: flex; justify-content: flex-end; padding: 4px 14px 0; }
+  .cardpanel .cpbody { min-height: 0; overflow-y: auto; padding: 0 14px 14px; }
+  @media (max-width: 640px) {
+    .shelf { --row: 196px; padding: 0 6px; }
+    .authorsheet.cardsheet { padding: 0; }
+    .cardpanel {
+      width: 100%; max-height: calc(100% - 44px - env(safe-area-inset-top, 0px)); margin: auto 0 0;
+      border-radius: 18px 18px 0 0; padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  }
+
   @media (max-width: 900px) {
     .authorsheet { padding: 0; }
     .sheetpanel { border-radius: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
@@ -630,10 +668,11 @@
   <span class="spacer"></span>
   <span class="count" id="count"></span>
   <select id="sort" data-for="candidates read rejected" aria-label="Sort"></select>
-  <label class="toggle" data-for="candidates read rejected" title="Table">
-    <input type="checkbox" id="astable" aria-label="Table view">
-    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 2.5h12M1 7h12M1 11.5h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-  </label>
+  <select id="layout" data-for="candidates read rejected" aria-label="Layout">
+    <option value="cards">Cards</option>
+    <option value="shelf">Shelf</option>
+    <option value="table">Table</option>
+  </select>
 </div>
 
 <main>
@@ -641,6 +680,7 @@
   <div id="simbar"></div>
   <div id="view"></div>
 </main>
+<div class="authorsheet cardsheet" id="cardsheet" hidden></div>
 <div class="authorsheet" id="authorsheet" hidden></div>
 <div class="authorsheet rvsheet" id="reviewsheet" hidden></div>
 <div class="install" id="install" role="region" aria-label="Install the app" hidden></div>
@@ -829,7 +869,7 @@ async function load() {
     return kind === 'text' ? r.text() : r.json();
   };
   const [cache, revsDoc, media, estText, rejText, readFacets, originDoc, deepText, sim, seriesDoc, worldsDoc,
-         markersDoc, tasteText, reviewsDoc, profilesText] = await Promise.all([
+         markersDoc, tasteText, reviewsDoc, profilesText, spinesDoc] = await Promise.all([
     get('book-cache.json'), get('book-revs.json'), get('book-media.json'),
     get('book-estimates.jsonl', 'text'), get('book-rejects.jsonl', 'text'),
     // A missing facets file is survivable: the notices list the orphans.
@@ -843,6 +883,7 @@ async function load() {
     get('book-taste.jsonl', 'text').catch(() => ''),
     get('book-reviews.json'),
     get('book-profiles.jsonl', 'text').catch(() => ''),
+    get('book-spines.json').catch(() => ({})),
   ]);
 
   const est = jsonl(estText).slice(1);
@@ -914,6 +955,7 @@ async function load() {
   });
 
   D = { cache, revs, books, read, readCtx, rejects, sim, series, seriesOf, readSeries, readSeriesOf, seriesMedia: SM,
+        spines: { media: spinesDoc.media || {}, readMedia: spinesDoc.readMedia || {} },
         seriesDoc: seriesDoc.series || {}, worlds: worldsDoc.worlds || {},
         taste: markersDoc && { model: tasteModel(markersDoc, tasteText, reviews, profilesText), fit: null } };
   if (D.taste) tasteRefresh();
@@ -1431,6 +1473,115 @@ function growList(y = scrollY) {
 addEventListener('scroll', () => growList(), { passive: true });
 addEventListener('resize', () => growList());
 
+// The shelf view: every book an upright spine. Colour and page count come from book-spines.json
+// (tools/spines.py); a book missing there is drawn in its genre's colour at a standard thickness.
+let shelfCards = [];
+
+const hashOf = t => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const genreColour = g => g ? `hsl(${hashOf(g) % 360} 32% 36%)` : 'hsl(30 12% 40%)';
+const lightColour = c => {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);
+  return !!m && (0.2126 * parseInt(m[1], 16) + 0.7152 * parseInt(m[2], 16) + 0.0722 * parseInt(m[3], 16)) / 255 > 0.6;
+};
+
+function candidateSpines(b) {
+  const one = (x, card, n) => ({
+    ns: 'media', key: x.key, title: x.cache.czTitle || x.cache.title || x.key, author: x.cache.author || '',
+    genre: x.genre, tone: x.est ? tone(x.mid) : 'bN', mark: x.est ? rng(x.est[0], x.est[1]) : '', dim: !!x.blocked, n, card,
+  });
+  if (!b.isSeries) return [one(b, () => candidateCard(b))];
+  return b.s.members.filter(m => !pageReview(m.book))
+    .map((m, i) => one(m.book, () => seriesCard(b), m.n || i + 1));
+}
+
+function readSpines(r) {
+  const one = (x, card, n) => ({
+    ns: x.book ? 'media' : 'readMedia', key: x.key, title: x.title.replace(/\s*\([^)]*\)\s*$/, '') || x.title,
+    author: x.author, genre: x.genre, tone: x.score == null ? 'bN' : tone(x.score), mark: x.score == null ? 'not finished' : band(x.score), n, card,
+  });
+  if (!r.isSeries) return [one(r, () => readCard(r))];
+  return r.vols.map((v, i) => one(v, () => readSeriesCard(r), i + 1));
+}
+
+function spine(s) {
+  const sp = D.spines[s.ns][s.key] || {}, colour = sp.c || genreColour(s.genre);
+  const w = sp.p ? Math.round(Math.min(46, Math.max(16, 12 + sp.p / 20))) : 24;
+  const h = 150 + hashOf(s.key) % 36;
+  const label = [s.title, s.author, s.mark].filter(Boolean).join(' · ');
+  shelfCards.push(s.card);
+  return `<button type="button" class="spine ${s.tone}${lightColour(colour) ? ' ink-dark' : ''}${s.dim ? ' dim' : ''}${s.n ? ' numbered' : ''}"
+    data-spine="${shelfCards.length - 1}" style="--c:${colour};--w:${w}px;--h:${h}px" title="${esc(label)}" aria-label="${esc(label)}">
+    <span class="sp-txt"><span>${esc(s.title)}</span>${w >= 30 && s.author ? `<span class="sp-a">${esc(s.author)}</span>` : ''}</span>${
+    s.n ? `<span class="sp-n">${esc(s.n)}</span>` : ''}</button>`;
+}
+
+const shelf = spines => `<div class="shelf">${spines.map(spine).join('')}</div>`;
+
+const CLOSE_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+let cardIsOpen = false, cardEntry = false, afterCardClose = null;
+
+// The sheet takes a history entry, so a phone's back button closes it instead of leaving the page.
+// cardEntry tracks that entry itself: setView's replaceState wipes history.state.
+function cardOpen(i) {
+  const card = shelfCards[i], el = F('cardsheet');
+  if (!card) return;
+  el.innerHTML = `<div class="cardpanel" role="dialog" aria-modal="true" aria-label="Book">
+    <div class="cphead"><button type="button" class="rvclose" data-card-close aria-label="Close">${CLOSE_ICON}</button></div>
+    <div class="cpbody">${card()}</div></div>`;
+  el.hidden = false;
+  document.body.classList.add('card-open');
+  markClips([el]);
+  if (!cardEntry) history.pushState({ card: true }, '');
+  cardIsOpen = cardEntry = true;
+  el.querySelector('[data-card-close]').focus({ preventScroll: true });
+}
+
+// history.back() is asynchronous: a view change waits for its popstate (then), or the popped entry's hash would undo it.
+// Without then, the close keeps a hash that setView wrote while the card was open.
+function cardClose(then) {
+  if (cardIsOpen) {
+    cardIsOpen = false;
+    const el = F('cardsheet');
+    el.hidden = true;
+    el.innerHTML = '';
+    document.body.classList.remove('card-open');
+  }
+  if (cardEntry) {
+    const hash = location.hash;
+    cardEntry = false;
+    afterCardClose = then || (() => { if (location.hash !== hash) history.replaceState(null, '', hash); });
+    history.back();
+  } else if (then) then();
+}
+
+const sheetOverCard = () => !F('authorsheet').hidden || !F('reviewsheet').hidden;
+
+// Back over the card closes the author map on top of it; it leaves an open review alone, so no typing is lost.
+addEventListener('popstate', () => {
+  const then = afterCardClose;
+  afterCardClose = null;
+  if (then) {
+    // The browser restores the popped entry's scroll after popstate, which would scroll a new view to the shelf's place.
+    history.scrollRestoration = 'manual';
+    then();
+    setTimeout(() => { history.scrollRestoration = 'auto'; });
+    return;
+  }
+  if (!cardIsOpen) { cardEntry = false; return; }
+  if (sheetOverCard()) {
+    history.pushState({ card: true }, '');
+    if (!F('authorsheet').hidden) mapCloseAuthor();
+    return;
+  }
+  cardEntry = false;
+  cardClose();
+});
+document.addEventListener('click', e => {
+  const sp = e.target.closest('[data-spine]');
+  if (sp) { cardOpen(+sp.dataset.spine); return; }
+  if (cardIsOpen && (e.target === F('cardsheet') || e.target.closest('[data-card-close]'))) cardClose();
+});
+
 const table = (head, rows) =>
   `<div class="tablewrap"><table><thead><tr>${head}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
 const setCount = text => { F('count').textContent = text; };
@@ -1439,7 +1590,9 @@ function candidates() {
   const rows = sortBy(groupSeries(D.books.filter(b => !pageReview(b))).filter(candidateFilter()), F('sort').value);
   setCount(plural(rows.length, 'book'));
   if (!rows.length) return EMPTY;
-  if (!F('astable').checked) return longGrid(rows.map(b => b.isSeries ? seriesCard(b) : candidateCard(b)));
+  const layout = F('layout').value;
+  if (layout === 'shelf') { shelfCards = []; return shelf(rows.flatMap(candidateSpines)); }
+  if (layout !== 'table') return longGrid(rows.map(b => b.isSeries ? seriesCard(b) : candidateCard(b)));
   return table(`<th>Book</th><th>Author</th><th>Genre</th><th class="num">Predicted</th>
       <th>Risks</th><th>Access</th><th>Pitch</th>`,
     rows.map(b => `<tr class="${b.est ? tone(b.mid) : 'bN'}"><td>${b.isSeries ? '<b>Series:</b> ' : ''}${esc(b.cache.czTitle || b.cache.title)}${
@@ -1483,7 +1636,13 @@ function readView() {
   setCount(plural(kept.length, 'book') +
     (sliced && rows.length ? ` · mean ${band(rows.reduce((s, r) => s + r.score, 0) / rows.length)}` : ''));
   if (!kept.length) return EMPTY;
-  if (F('astable').checked) return table(`<th class="num">Score</th><th>Book</th><th>Author</th>
+  const layout = F('layout').value;
+  if (layout === 'shelf') {
+    shelfCards = [];
+    return shelf(rows.flatMap(readSpines)) + (unfinished.length
+      ? `<h2 class="grouphead">Not finished<span>${unfinished.length}</span></h2>${shelf(unfinished.flatMap(readSpines))}` : '');
+  }
+  if (layout === 'table') return table(`<th class="num">Score</th><th>Book</th><th>Author</th>
       <th>Genre</th><th>Notes</th>`,
     rows.concat(unfinished).map(r => `<tr class="${r.score == null ? 'bN' : tone(r.score)}">
       <td class="num">${r.score == null ? 'not finished' : band(r.score)}</td>
@@ -1499,7 +1658,7 @@ function rejectedView() {
     (!f || r.filter === f) && (!sc || r.level === sc)), F('sort').value);
   setCount(`${rows.length} rejected`);
   if (!rows.length) return EMPTY;
-  if (!F('astable').checked) return longGrid(rows.map(rejectCard));
+  if (F('layout').value !== 'table') return longGrid(rows.map(rejectCard));
   return table('<th>Name</th><th>Author</th><th>Filter</th><th>Scope</th><th>Why</th><th>Recorded</th>',
     rows.map(r => `<tr><td>${esc(r.entity)}</td><td>${esc(r.author)}</td><td>${esc(nice(r.filter))}</td>
       <td>${esc(r.level)}</td><td>${esc(r.why)}</td><td>${esc([r.at, r.source].filter(Boolean).join(' · '))}</td></tr>`));
@@ -1519,6 +1678,12 @@ function setView(v, want = {}) {
     // Explicit, not the browser's option 0: sortBy() looks the key up, so '' would crash.
     sel.value = SORTS[v].some(([k]) => k === keep) ? keep : SORTS[v][0][0];
   }
+  // Rejected has no shelf: it shows cards there and the shelf comes back on leaving it.
+  const layout = F('layout');
+  if (v === 'rejected' && layout.value === 'shelf') { layout.value = 'cards'; state.shelfAway = true; }
+  else if (v !== 'rejected' && state.shelfAway) { if (layout.value === 'cards') layout.value = 'shelf'; state.shelfAway = false; }
+  const shelfOption = layout.querySelector('[value="shelf"]');
+  shelfOption.hidden = shelfOption.disabled = v === 'rejected';
   // Filled on every tab: a restore straight onto Rejected would otherwise lose the saved genre.
   fillFacets(v === 'read' ? 'read' : 'candidates', want);
   render();
@@ -1529,17 +1694,20 @@ const VIEWS = { candidates, read: readView, rejected: rejectedView, similar: sim
 // The similar list starts from a card, so a reload or a link cannot land on it.
 const canOpen = v => !!VIEWS[v] && v !== 'similar';
 
-const PREF_SELECTS = ['access', 'genre', 'themetag', 'maptag', 'form', 'audience', 'origin', 'kind', 'minscore', 'rfilter', 'rscope', 'sort'];
-const PREF_CHECKS = ['norisk', 'deeponly', 'showblocked', 'astable'];
+const PREF_SELECTS = ['access', 'genre', 'themetag', 'maptag', 'form', 'audience', 'origin', 'kind', 'minscore', 'rfilter', 'rscope', 'sort', 'layout'];
+const PREF_CHECKS = ['norisk', 'deeponly', 'showblocked'];
 
 function captureView() {
   const was = { view: state.view === 'similar' && MAP.from ? MAP.from.view : state.view };
   PREF_SELECTS.forEach(id => { was[id] = F(id).value; });
   PREF_CHECKS.forEach(id => { was[id] = F(id).checked; });
+  if (state.shelfAway && was.layout === 'cards') was.layout = 'shelf';
   return was;
 }
 
 function restoreView(was) {
+  // Saved before the Layout select existed, the table view was a checkbox.
+  if (!was.layout) was = { ...was, layout: was.astable ? 'table' : PHONE.matches ? 'shelf' : 'cards' };
   PREF_SELECTS.forEach(id => {
     if ([...F(id).options].some(o => o.value === was[id])) F(id).value = was[id];
   });
@@ -1551,6 +1719,7 @@ const saveView = () => store('bookshelf.view', JSON.stringify(captureView()));
 const savedView = () => { try { return JSON.parse(recall('bookshelf.view')) || {}; } catch { return {}; } };
 
 function render() {
+  cardClose();
   renderNotices();
   const bar = F('simbar');
   bar.innerHTML = state.view === 'similar' ? mapBar() : '';
@@ -1638,6 +1807,7 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   closePops(null);
   fsOpen(false);
+  cardClose();
 });
 
 // Installing matters on a phone, where the page otherwise lives in a browser tab. "Not now"
