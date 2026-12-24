@@ -1055,6 +1055,9 @@ Idempotent and additive — it fills only missing covers, keeps existing blurbs,
 drops entries for keys no longer in the cache, and prints the keys that still
 need a blurb. Run it after every screening pass; it refuses to guess the date.
 
+Then `python tools/spines.py`, which gives new books their spine colour and page count
+in `book-spines.json` for the shelf view; it downloads only covers it has not seen.
+
 - **Cover** — Open Library search by English title + author, then
   `https://covers.openlibrary.org/b/id/<cover_i>-M.jpg`. `limit=1` frequently
   returns a coverless edition record even when the work has covers, so widen to
