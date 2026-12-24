@@ -625,7 +625,7 @@ document.addEventListener('click', e => {
   const sim = e.target.closest('[data-similar]');
   if (sim) {
     const v = sim.dataset.similar, at = v.indexOf(':');
-    mapStart(v.slice(0, at), v.slice(at + 1));
+    cardClose(() => mapStart(v.slice(0, at), v.slice(at + 1)));
     return;
   }
   const to = e.target.closest('[data-toauthor]');
@@ -662,7 +662,8 @@ document.addEventListener('input', e => {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && MAP.world) { mapCloseAuthor(); return; }
+  // Also stops index.html's Escape handler, which would close the shelf card under the author map.
+  if (e.key === 'Escape' && MAP.world) { e.stopImmediatePropagation(); mapCloseAuthor(); return; }
   const node = (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.wnode[data-mark]');
   if (node) { e.preventDefault(); node.click(); }
 });

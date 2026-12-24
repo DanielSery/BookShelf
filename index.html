@@ -1518,9 +1518,10 @@ function spine(s) {
 const shelf = spines => `<div class="shelf">${spines.map(spine).join('')}</div>`;
 
 const CLOSE_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
-let cardIsOpen = false;
+let cardIsOpen = false, cardEntry = false, afterCardClose = null;
 
 // The sheet takes a history entry, so a phone's back button closes it instead of leaving the page.
+// cardEntry tracks that entry itself: setView's replaceState wipes history.state.
 function cardOpen(i) {
   const card = shelfCards[i], el = F('cardsheet');
   if (!card) return;
@@ -1530,22 +1531,40 @@ function cardOpen(i) {
   el.hidden = false;
   document.body.classList.add('card-open');
   markClips([el]);
-  if (!cardIsOpen) history.pushState({ card: true }, '');
-  cardIsOpen = true;
+  if (!cardEntry) history.pushState({ card: true }, '');
+  cardIsOpen = cardEntry = true;
   el.querySelector('[data-card-close]').focus({ preventScroll: true });
 }
 
-function cardClose(fromHistory = false) {
-  if (!cardIsOpen) return;
-  cardIsOpen = false;
-  const el = F('cardsheet');
-  el.hidden = true;
-  el.innerHTML = '';
-  document.body.classList.remove('card-open');
-  if (!fromHistory && history.state && history.state.card) history.back();
+// history.back() is asynchronous: a view change waits for it (then), or the popped entry's hash would undo it.
+function cardClose(then) {
+  if (cardIsOpen) {
+    cardIsOpen = false;
+    const el = F('cardsheet');
+    el.hidden = true;
+    el.innerHTML = '';
+    document.body.classList.remove('card-open');
+  }
+  if (cardEntry) { cardEntry = false; afterCardClose = then || null; history.back(); }
+  else if (then) then();
 }
 
-addEventListener('popstate', () => cardClose(true));
+const sheetOverCard = () => !F('authorsheet').hidden || !F('reviewsheet').hidden;
+
+// Back over the card closes the author map on top of it; it leaves an open review alone, so no typing is lost.
+addEventListener('popstate', () => {
+  const then = afterCardClose;
+  afterCardClose = null;
+  if (then) { then(); return; }
+  if (!cardIsOpen) { cardEntry = false; return; }
+  if (sheetOverCard()) {
+    history.pushState({ card: true }, '');
+    if (!F('authorsheet').hidden) mapCloseAuthor();
+    return;
+  }
+  cardEntry = false;
+  cardClose();
+});
 document.addEventListener('click', e => {
   const sp = e.target.closest('[data-spine]');
   if (sp) { cardOpen(+sp.dataset.spine); return; }
