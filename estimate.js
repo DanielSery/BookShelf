@@ -6,6 +6,7 @@
 
 const TASTE_LAM = 10, TASTE_LAM_TAGS = 50, TASTE_RELAX = 1;
 const TASTE_SHAPE = [0.33, 0.67, 1];
+const TASTE_MIN_EVIDENCE = 2;
 
 function tasteModel(markersDoc, tasteText, reviewsDoc, profilesText) {
   const markers = markersDoc.markers || [];
@@ -102,13 +103,13 @@ function tasteFit(model, scored) {
   return { base: theta[0], w, wt, n: rows.length, ticked: Object.fromEntries(cols.map((c, i) => [c, ticked[i + 1]])) };
 }
 
-// null when screening has not marked the book, or marked nothing because it did not know it:
-// an empty set is no evidence, and would otherwise come out at the baseline as a confident average.
+// null when the markers' strengths add up to too little evidence: such a book would otherwise come
+// out at the baseline, which is the average of books the reader chose to read and looks like a recommendation.
 function tasteEstimate(model, fit, id) {
-  const m = model.taste[id];
-  if (!m || !Object.keys(m).length) return null;
+  const m = model.taste[id] || {};
   const veto = tasteVeto(model, m);
   if (veto) return { veto };
+  if (Object.values(m).reduce((a, s) => a + s, 0) < TASTE_MIN_EVIDENCE) return null;
   const all = Object.entries(m).filter(([t]) => fit.w[t] != null)
     .map(([t, s]) => ({ id: t, label: model.byId[t].label, s, points: fit.w[t] * tasteValue(model, t, s) }));
   const parts = all.filter(p => Math.abs(p.points) >= 0.5).sort((a, b) => Math.abs(b.points) - Math.abs(a.points));

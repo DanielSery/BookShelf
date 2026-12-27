@@ -1116,13 +1116,12 @@ const missingBefore = b => (b.cache.prereq || [])
 const riskBadges = (risks, gapped) => (risks || []).filter(r => !(gapped && r === 'axis:sequels'))
   .map(r => badge('risk', nice(r), 'Risk'));
 
-// A marked book is estimated from its markers alone; the agent's range shows only on a book without markers.
 function applyTaste(b, model, te) {
-  if (!('agentEst' in b)) Object.assign(b, { agentEst: b.est, agentBlocked: b.blocked, agentMid: b.mid });
+  if (!('agentBlocked' in b)) b.agentBlocked = b.blocked;
   b.taste = te;
   b.blocked = b.agentBlocked || (te && te.veto ? model.byId[te.veto].axis : null);
-  b.est = !te ? b.agentEst : te.veto ? null : [te.points, te.points];
-  b.mid = !te ? b.agentMid : te.veto ? -1 : te.points;
+  b.est = te && !te.veto ? [te.points, te.points] : null;
+  b.mid = b.est ? te.points : -1;
   b.enGem = b.gemRoute && !!b.est && b.mid >= 80;
 }
 
@@ -1169,7 +1168,7 @@ function candidateCard(b) {
     badges: [
       beliefBadge(b.belief),
       b.depth === 'deep' && badge('deep', 'deep-dived'),
-      D.taste && !b.taste && badge('', 'agent estimate', 'Not marked yet: the range is the agent\'s, not the markers\''),
+      D.taste && !b.taste && !b.blocked && badge('', 'not enough known', 'Too little is known about this book to predict a score'),
       b.blocked && badge('blocked', 'blocked · ' + nice(b.blocked)),
       ...gaps.map(g => badge('risk high', 'needs ' + g, 'High risk')),
       ...riskBadges(b.risks, gaps.length),
