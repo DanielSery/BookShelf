@@ -27,7 +27,6 @@ TAGS = {"exploration"}
 # or its genre is in GENRE_TAGS.
 NOT_MODERN = {"ancient", "medieval", "pseudo-medieval", "early-modern", "nineteenth-century",
               "secondary-world", "space", "alien-world", "far-future"}
-NOT_INTROSPECTIVE = {"thriller", "popular-science", "knowledge", "for-children"}
 PROFILE_TAGS = {
     "ancient": [("ancient", set())], "medieval": [("medieval", set())],
     "medieval-fantasy": [("pseudo-medieval", set())],
@@ -36,10 +35,10 @@ PROFILE_TAGS = {
     "big-questions": [(t, set()) for t in ("memoir", "biography", "popular-science", "essays", "faith-nonfiction")],
     "true-story": [(t, set(), 2) for t in ("memoir", "biography", "history-nonfiction")] + [("true-story", set())],
     "inner-life": [("inner-life", set())],
-    "introspective": [("psychological", NOT_INTROSPECTIVE, 2)],
-    "first-person": [("first-person", set()), ("memoir", set(), 2)],
+    "first-person": [("first-person", set())],
 }
 GENRE_TAGS = {"ideas": "big-questions"}
+NOT_INTROSPECTIVE = {"thriller", "popular-science", "for-children"}
 VERDICTS = {"earns", "clear", "costs", "fires", "unknown"}
 MIN_WIDTH = 6
 
@@ -66,10 +65,22 @@ def estimates():
     return [json.loads(l) for l in lines[1:] if l.strip()]
 
 
-def profile_tags():
+def profile_tags(cache):
     lines, _ = split(read(PROFILES))
     profiles = (json.loads(l) for l in lines[1:] if l.strip())
-    return {p["id"][2:]: lifted(p.get("tags", {})) for p in profiles if p.get("id", "").startswith("c:")}
+    out = {}
+    for p in profiles:
+        if p.get("id", "").startswith("c:"):
+            key, tags = p["id"][2:], p.get("tags", {})
+            form = cache.get(key, {}).get("form")
+            out[key] = lifted(tags) | ({"introspective"} if introspective(tags, form) else set())
+    return out
+
+
+# Must match isIntrospective() in index.html.
+def introspective(tags, form):
+    return tags.get("psychological", 0) >= 2 and (
+        "inner-life" in tags or (form != "nonfiction" and not tags.keys() & NOT_INTROSPECTIVE))
 
 
 def lifted(tags):
@@ -87,7 +98,7 @@ def fresh(route, ttl):
 def select(a):
     cache = books()
     ttl = json.loads(read(CACHE))["_ttlDays"]
-    ptags, themes = profile_tags(), TAGS | set(PROFILE_TAGS)
+    ptags, themes = profile_tags(cache), TAGS | set(PROFILE_TAGS) | {"introspective"}
     reviewed = {r["key"] for r in readlog.rows(kind="c")}
     rows = []
     for e in estimates():

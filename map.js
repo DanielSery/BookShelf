@@ -662,8 +662,7 @@ document.addEventListener('input', e => {
 });
 
 document.addEventListener('keydown', e => {
-  // Also stops index.html's Escape handler, which would close the shelf card under the author map.
-  if (e.key === 'Escape' && MAP.world) { e.stopImmediatePropagation(); mapCloseAuthor(); return; }
+  if (e.key === 'Escape' && MAP.world) { mapCloseAuthor(); return; }
   const node = (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.wnode[data-mark]');
   if (node) { e.preventDefault(); node.click(); }
 });

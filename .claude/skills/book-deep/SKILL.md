@@ -57,8 +57,8 @@ first time an axis is reworded.
   faith non-fiction, and every `ideas` book) · `true-story` (memoir, biography or history as a main
   strand, and novels whose own story happened) · `inner-life` (books carried by a character's own
   thoughts and feelings, told from inside, not by events; fiction or true) · `introspective`
-  (states of mind are the subject; no thrillers or manuals) · `first-person` (told in the first
-  person, memoirs included), which match the similarity profile in `book-profiles.jsonl`
+  (states of mind are the subject; manuals out, and thrillers unless they are also `inner-life`) ·
+  `first-person` (told in the first person, wholly or in part), which match the similarity profile in `book-profiles.jsonl`
   by the rules in `PROFILE_TAGS` of `tools/deep.py`), `form`,
   `audience`, matched against `book-cache.json`.
   Several genres means one independent run per genre, each with its own target.
