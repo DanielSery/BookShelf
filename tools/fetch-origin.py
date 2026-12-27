@@ -187,7 +187,12 @@ FOREIGN_AUTHORS = {
     # Backfilled 2026-10-25 for the books screened on 2026-10-24/25.
     "Alan Dean Foster", "Albert Camus", "Alastair Reynolds", "Aldous Huxley", "Alex Pheby", "Alexandr Solženicyn", "Alexei Panshin", "Alice Munroová", "Andrew Rowe", "Anil Ananthaswamy", "Ann Aguirre", "Anne McCaffrey", "Audre Lorde", "Bernard Werber", "Bill Mesler", "Brother Yun", "C. J. Cherryh", "Carl Sagan", "Chris Beckett", "Christopher Ruocchio", "Claire North", "Corrie ten Boom", "Dan Carlin", "Daniel Keyes", "David Herbert Lawrence", "David Weber", "Devon Price", "Elizabeth Moon", "Emma Newman", "Flannery O'Connor", "Frank Herbert", "Frans de Waal", "Fred Hoyle", "Frederik Pohl", "Gordon R. Dickson", "Graham Greene", "Greg Bear", "Guy de Maupassant", "Günter Grass", "Hal Clement", "Harry Harrison", "Hervé Le Tellier", "Hugh Howey", "Hyeonseo Lee", "Ian McEwan", "Imre Kertesz", "Ishmael Beah", "J.M. Coetzee", "Jack Campbell", "James L. Cambias", "Jennifer L. Armentroutová", "Jim Butcher", "Joan Didionová", "Joe Haldeman", "John Marsden", "John Scalzi", "John Steakley", "John Updike", "John V. Fleming", "John Wyndham", "John le Carré", "Jose Saramago", "Julian Barnes", "Kai Bird", "Karen Traviss", "Karin Boyeová", "Kazuo Ishiguro", "Kurt Vonnegut", "Kurt Vonnegut jr", "Kurt Vonnegut ml", "Larry Niven", "Linda Nagata", "Lindsay Ellis", "Lois McMaster Bujold", "Louis-Ferdinand Celine", "M. L. Wang", "Margaret Atwoodová", "Mario Vargas Llosa", "Mark Lawrence", "Martin Amis", "Mary Doria Russell", "Mary E. Pearson", "Michael Cunningham", "Michel Faber", "Nana Kwame Adjei-Brenyah", "Oliver Sacks", "Orson Scott Card", "Paolo Bacigalupi", "Philip E. Tetlock", "Philip K. Dick", "Piers Paul Read", "Rae Carson", "Robert A. Heinlein", "Robert Aickman", "Robert Buettner", "Robert Charles Wilson", "Robert Holdstock", "Robert Irwin", "Robert J. Sawyer", "Robert L. Forward", "Robin Hobb", "Rui Zink", "Saul Bellow", "Scott Westerfeld", "Sébastien de Castell", "Siddhartha Mukherjee", "Simon Jimenez", "Sofia Samatarová", "Stanislaw Lem", "Stanisław Lem", "Stefan Zweig", "Sue Burke", "Suzanne Rogerson", "Vernor Vinge", "Victoria Aveyardová", "Viktor Pelevin", "Vladimir Nabokov", "Vladimír Nabokov", "Walter Jon Williams", "Walter M. Miller, Jr", "Walter Moers", "Wesley Chu", "Will Wight", "Willa Catherová", "William Faulkner",
     "Adrian Tchaikovsky", "Alan Paton", "Alfred Lansing", "Bilquis Sheikh", "Bruce Olson", "C. Robert Cargill", "Daniel Suarez", "Don Richardson", "Elias Chacour", "Emily Tesh", "Gracia Burnham", "Holly Ordway", "Jim Lovell, Jeffrey Kluger", "Jonathan Renshaw", "Maryam Rostampour, Marziyeh Amirizadeh", "Michael J. Sullivan", "Nik Ripken", "Steve Saint", "Trevor Noah", "William Kamkwamba, Bryan Mealer", "Brother Andrew, John Sherrill, Elizabeth Sherrill",
+    # Backfilled 2026-12-27 for the books at 65 or more, spelled as book-cache.json has them.
+    "Alan Ereira", "Aldo Leopold", "Betty Friedan", "Brian Keenan", "Charles Darwin", "Christopher Dawson", "Erich Fromm", "Francis Scott Fitzgerald", "Henri Bergson", "Jeho Svatost dalajlama", "Karen Blixen", "Konrad Lorenz", "Paul Schmidt", "Predrag Matvejevič", "Quentin Skinnner", "Roger Scruton", "Stephen Hawking a Roger Penrose", "Steven Runciman", "[Tändzin Gjamccho]", "uspořádal Jan Kumpera",
 }
+
+# A single book written in another language than its author's others: Patočka wrote this one in German.
+FOREIGN_BOOKS = {"evropa-a-doba-poevropska"}
 
 # Only where the honest value needed something no field in the repo states.
 NOTES = {
@@ -317,6 +322,8 @@ for b in cache["books"]:
         o, src = "foreign", "translator"
     elif translated:
         o, src = "foreign", "statement"
+    elif k in FOREIGN_BOOKS:
+        o, src = "foreign", "author"
     elif aname(a) in CS_N:
         o, src = "cs", "author"
     elif aname(a) in FOREIGN_N:

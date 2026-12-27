@@ -221,10 +221,15 @@ def listing(a):
 
 
 def series_of(doc, r, authors):
-    """The shelf's record of this book's series, by name and a shared author."""
+    """The shelf's record of this book's series: by name and a shared author, else by name alone where this
+    volume's number is still free, as every volume of a series can have its own author."""
     names, by = {flat(r["series"])} - {""}, set(surnames(r["author"]))
-    return next((s for s in doc["series"].values() if names & {flat(s["name"]), flat(s.get("nameEn"))}
-                 and (not s["members"] or any(by & set(surnames(authors.get(m["key"]))) for m in s["members"]))), None)
+    named = [s for s in doc["series"].values() if names & {flat(s["name"]), flat(s.get("nameEn"))}]
+    shared = [s for s in named
+              if not s["members"] or any(by & set(surnames(authors.get(m["key"]))) for m in s["members"])]
+    free = [s for s in named if r.get("n") and not (r["n"] == 1 and s.get("read"))
+            and all(m.get("n") != r["n"] for m in s["members"])]
+    return next(iter(shared + free), None)
 
 
 def cannot_start(doc, r, authors, adding):
@@ -234,8 +239,8 @@ def cannot_start(doc, r, authors, adding):
     s = series_of(doc, r, authors)
     if s and (s.get("read") or any(m.get("n") == 1 for m in s["members"])):
         return None
-    if any(x.get("series") == r["series"] and x.get("n") == 1 and set(surnames(x["author"])) & set(surnames(r["author"]))
-           for x in adding):
+    if any(x.get("series") == r["series"] and x.get("n") == 1
+           and (r.get("n") or set(surnames(x["author"])) & set(surnames(r["author"]))) for x in adding):
         return None
     return (f"volume {r['n']}" if r.get("n") else f"in the series {r['series']} without a volume number") + ", and volume 1 is not here"
 
@@ -299,7 +304,8 @@ def add(a):
             s = series_of(doc, r, authors) or doc["series"].setdefault(
                 next(i for i in [flat(r["series"]), f"{flat(r['series'])}-{by}"] if i not in doc["series"]), {"name": r["series"], "nameEn": r["series"], "kind": "series", "members": [], "read": [],
                                     "rejected": [], "volumes": r.get("volumes"), "note": ""})
-            s["members"].append({"key": key, "n": r.get("n")})
+            if all(m["key"] != key for m in s["members"]):
+                s["members"].append({"key": key, "n": r.get("n")})
             s["members"].sort(key=lambda m: (m["n"] is None, m["n"] or 0))
         added += 1
         print(f"  + {score[r['id']]} {key}")
