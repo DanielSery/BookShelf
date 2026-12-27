@@ -34,6 +34,7 @@ your head; only the sentence it leads to is written.
 2. **What is the best thing in it?** The one element that sets this book apart from others
    like it: a character, a friendship, the central invention, an idea pushed to its end,
    the voice, a kind of scene it does better than anyone. Name it concretely.
+
 Different books should come out different, because they are built differently. If two
 books in your batch get the same line, ask whether they really share that.
 
