@@ -9,47 +9,23 @@ Five things run on these rules, and each owns exactly one kind of write:
 | | Owns | Invalidated by |
 |---|---|---|
 | the page (`index.html`) | the reader's reviews in `book-reviews.json`: a score word and the markers that moved it; the marker estimate refits from them | — |
-| `/book-screen` | discovery, in two tiers: `book-triage.jsonl` (every record pulled, machine class, rough band) and then `book-cache.json` access facts, `book-rejects.jsonl`, `book-media.json`, **first** predictions for what it promotes | time passing |
-| `/book-deep` | a sourced re-derivation of one candidate's prediction, marked `depth: deep`, with its per-axis evidence in `book-deep.jsonl` | a rule here moving (re-priced from the dossier) |
+| `/book-screen` | new books: every record pulled in `book-triage.jsonl`, every title screened in `book-screened.jsonl`, and for those it adds the cache entry, markers, tags and blurb; `book-rejects.jsonl` | time passing |
+| `/book-deep` | one book's markers corrected from sources, with the evidence in `book-deep.jsonl` | — |
 | `/book-suggest` | the Snoozed list below, and nothing else | — |
 | `index.html` | nothing — read-only viewer (`./serve.ps1`) | — |
 
-**Three tiers, and only the last is an opinion worth quoting.** Between the two below
-sits [book-ai-rank.jsonl](book-ai-rank.jsonl): a persisted 1-5 plausibility score per work
-from a cheap model, keyed to a hash of `tools/ai-rank-prompt.md` so it is computed once and
-never recomputed until that prompt changes. It answers "is this worth twenty minutes", not
-"would he like it". A `3` there means *the model did not recognise the book* — never read it
-as a negative.
+**The predicted score is computed** (agreed 2026-12-27): a baseline plus points for each of the book's markers
+(`book-taste.jsonl`, vocabulary in `book-markers.json`) and tags (`book-profiles.jsonl`), with weights fitted from the reader's
+reviews. The page does it in `estimate.js` and `python tools/taste.py scores` prints the same numbers. Nothing written by
+hand overrides it, and a book with too little marked has no score. The rules below say what the reader wants and why;
+the markers are how they reach a score, so **a changed rule only counts once its marker says so**.
 
-**Two tiers, and only one of them is an opinion.** [book-triage.jsonl](book-triage.jsonl)
-holds a row for every record ever pulled from the catalogue with a machine class and a
-rough band — `conf: auto`, meaning a regex looked at the title, author and publisher and
-nothing else. A band there is **not** a prediction and must never be quoted as one; a
-`drop` there is *not pursued, revisit on request*, never a reject. Titles that clear the
-promotion gate get the expensive treatment and appear in the three files below. This exists
-because a sweep once pulled 16,687 records, recorded 67, and lost the rest.
+[book-estimates.jsonl](book-estimates.jsonl) is a frozen archive: the research notes and ranges written per book until
+2026-12. Nothing reads its ranges, and nothing writes to it. Where the rules below speak of an estimate's `why`, `risks`,
+`deps`, `radar` or of re-deriving, they describe that archive.
 
-Predictions live in [book-estimates.jsonl](book-estimates.jsonl) with the
-dependencies each was derived under, counted in [book-revs.json](book-revs.json).
-Changing a rule below therefore has a mechanical consequence: bump that rule's
-counter and grep the estimates for it, and the subset that named it is exactly what
-is stale (`/book-log` rescored it until it was retired on 2026-11-21). So **rewording a rule is a real action, not a note** — and a rule
-nothing depends on is a rule that will never be applied. **A changed score reaches the
-estimates another way** (added 2026-10-29, on a rerank that moved 28 scores at once): each
-line's `anchors` records which read-book scores cited in its `why` the range was set against,
-and `python tools/anchors.py rescore` moves exactly those ranges and rewrites the cited numbers.
-
-**A prediction is anchored to read books and to the rules here — never to another
-candidate** (2026-08-26). Candidates do not mention each other: an estimate
-calibrated against another estimate is a guess anchored to a guess, and both move
-together when either turns out wrong. Every `why` therefore argues from scores in
-[book-reviews.json](book-reviews.json) and from the axes below, in its own words, even
-where that means two volumes by one author repeating the same reasoning. Sequence
-and edition notes — read volume 1 first, this story also sits inside that
-collection — are *facts*, so they belong in `book-cache.json` as `flags`, where
-naming a sibling title is correct. Enforced by `python tools/crossrefs.py`, which
-came out of 22 lines derived the other way, one of them arguing from "451 read"
-when *Fahrenheit 451* is itself an unread candidate.
+A row in [book-triage.jsonl](book-triage.jsonl) or [book-ai-rank.jsonl](book-ai-rank.jsonl) is a machine's rough sorting of
+catalogue records, never a prediction, and a `drop` there is *not pursued*, never a reject.
 
 **This file must not grow with the log.** The log is heading past 100 books, so
 evidence cites the two or three *strongest* exemplars for an axis — ideally a
@@ -306,23 +282,11 @@ Unifies the profile across genres. Three faces, each with its own evidence: *pre
 | Jules Verne, Ken Follett, Erich Maria Remarque, Jaroslav Hašek, Viktor Frankl, Yuval Noah Harari, Dan Brown, Michael Crichton | **Confirmed unread** (asked 2026-08-19) | none | Verified open space, not merely absent from the log. Large and well translated into Czech. Clarke came off this row 2026-08-26 on getting real titles; Bradbury keeps his own row above. **Asimov was removed from the cell outright 2026-09-03** — he is no longer unread, and his name sitting in two rows is what the one-row-per-author check exists to catch. |
 
 ## Candidate books not yet read
-**Every proposal must carry a worldbuilding verdict** — see `book-suggest` Phase 5. Check Snoozed first. `CZ` = Czech print verified in the catalogue · `EN-audio` = free English audiobook verified · `?` = unchecked.
-
-**[book-estimates.jsonl](book-estimates.jsonl) is authoritative for the predicted score and the worldbuilding verdict** (added 2026-08-26, replacing "work it out at suggestion time"). One line per candidate, with the score range, the risks it is conditional on, and the dependencies it was derived under. Nothing recomputes it when a rule those dependencies name changes (`/book-log` did until it was retired on 2026-11-21): grep the dep id to get exactly the affected subset, and re-derive one with `/book-deep`. `/book-suggest` reads it and does not recompute. Counters live in [book-revs.json](book-revs.json).
-
 **[book-cache.json](book-cache.json) is authoritative for access** (added 2026-08-26). It holds the links, runtimes, publishers and check dates with per-route TTLs; when it disagrees with an Access cell below, the cache wins and the cell gets fixed. Keep these cells short — duplicating link-laden access data here is what let *Mistborn*'s "no audio exists" survive two passes after it stopped being true.
 
-The per-title table that used to sit here was removed 2026-08-26 when the viewer
-app was built. It duplicated the access routes (authoritative in
-[book-cache.json](book-cache.json)) and the per-title assessment (authoritative in
-[book-estimates.jsonl](book-estimates.jsonl), as `why` / `risks` / `leanedOn`), and a
-duplicated cell is a cell that goes stale silently — which is precisely what let
-*Mistborn*'s "no audio exists" survive two passes after it stopped being true. All 24
-rows were carried across before deletion; nothing was dropped.
-
 To browse the candidates: `./serve.ps1`, then <http://localhost:8777/>. To add one:
-`/book-screen`. To log a read book: **Review** on the page. This file keeps the *rules*
-the agent estimates run on, and nothing per-title.
+`/book-screen`. To log a read book: **Review** on the page. This file keeps the *rules*,
+and nothing per-title.
 
 ## Snoozed
 Written by `book-suggest` when a proposal isn't wanted right now. Format: `- **Title** — until YYYY-MM-DD (reason)`.

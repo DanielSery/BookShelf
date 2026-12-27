@@ -55,7 +55,7 @@ READING_FILE = REPO / "book-reading.json"
 # session started from the page. Keep in sync with the ownership table in
 # .claude/skills/book-suggest/SKILL.md.
 WRITABLE = {
-    "book-cache.json", "book-estimates.jsonl", "book-rejects.jsonl",
+    "book-cache.json", "book-rejects.jsonl", "book-taste.jsonl",
     "book-revs.json", "book-media.json", "book-recommendations.md",
     "book-triage.jsonl", "book-ai-rank.jsonl",
     "book-origin.json", "book-deep.jsonl", "book-read-radar.json",

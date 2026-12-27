@@ -2,7 +2,7 @@
 
 The reader asked on 2026-10-24 for "why I could be interested", not why a book scored
 what it did. A pitch lives in book-media.json next to the blurb, because it is
-presentation, not judgement: re-deriving an estimate does not touch it.
+presentation, not judgement: a changed score does not touch it.
 
     python tools/pitch.py status [--min 60]
     python tools/pitch.py batches <outdir> [--min 60] [--size 100]
@@ -18,13 +18,15 @@ import json
 import re
 import sys
 
+import taste
+
 for _s in (sys.stdout, sys.stderr):
     try:
         _s.reconfigure(encoding="utf-8")
     except AttributeError:
         pass
 
-EST, CACHE, MEDIA = "book-estimates.jsonl", "book-cache.json", "book-media.json"
+CACHE, MEDIA = "book-cache.json", "book-media.json"
 MIN_LEN, MAX_LEN = 150, 600
 SCORE_LIKE = re.compile(r"(?<!\d)(?:[3-9]\d|100)(?!\d)|\d+\s*[-–]\s*\d+")
 MACHINERY = re.compile(r"\b(?:scored?|scores|points?|deduct\w*|axis|axes|filters?|estimated?|predict\w*|"
@@ -51,7 +53,7 @@ def problems(pitch, own_titles=()):
 
 
 def load():
-    est = [json.loads(l) for l in io.open(EST, encoding="utf-8") if l.startswith('{"key"')]
+    est = taste.shelf_rows()
     cache = {b["key"]: b for b in json.load(io.open(CACHE, encoding="utf-8"))["books"]}
     raw = io.open(MEDIA, encoding="utf-8", newline="").read()
     return est, cache, json.loads(raw), raw
@@ -59,20 +61,20 @@ def load():
 
 def wanted(est, media, minimum):
     mm = media.get("media", {})
-    return [e for e in est if e.get("est") and e["est"][0] >= minimum and not mm.get(e["key"], {}).get("pitch")]
+    return [e for e in est if e["score"] is not None and e["score"] >= minimum and not mm.get(e["key"], {}).get("pitch")]
 
 
 def status(a):
     est, _, media, _ = load()
-    live = [e for e in est if e.get("est")]
+    live = [e for e in est if not e["blocked"]]
     have = sum(1 for e in live if media.get("media", {}).get(e["key"], {}).get("pitch"))
     print(f"{have} of {len(live)} live candidates have a pitch; "
-          f"{len(wanted(est, media, a.min))} without one at est[0] >= {a.min}")
+          f"{len(wanted(est, media, a.min))} without one at a score of {a.min} or more")
 
 
 def batches(a):
     est, cache, media, _ = load()
-    todo = sorted(wanted(est, media, a.min), key=lambda e: -sum(e["est"]))
+    todo = sorted(wanted(est, media, a.min), key=lambda e: -e["score"])
     mm = media.get("media", {})
     for n in range(0, len(todo), a.size):
         path = f"{a.outdir}/pitch_{n // a.size:03d}.jsonl"
@@ -89,7 +91,7 @@ def batches(a):
 
 def merge(a):
     est, cache, media, raw = load()
-    live = {e["key"] for e in est if e.get("est")}
+    live = {e["key"] for e in est if not e["blocked"]}
     mm = media.setdefault("media", {})
     ok, refused, kept = 0, [], 0
     for path in a.files:

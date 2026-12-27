@@ -59,6 +59,29 @@
    "volumes": 2,
    "note": "The Peace War, Marooned in Realtime"
   },
+  "across-the-universe": {
+   "name": "Across the Universe",
+   "nameEn": "Across the Universe",
+   "kind": "series",
+   "members": [
+    {
+     "key": "lod-mezi-hvezdami",
+     "n": 1
+    },
+    {
+     "key": "milion-slunci",
+     "n": 2
+    },
+    {
+     "key": "vsechny-barvy-zeme",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "adventures-of-arabella-ashby": {
    "name": "Dobrodružství Arabelly Ashbyové",
    "nameEn": "The Adventures of Arabella Ashby",
@@ -1633,6 +1656,25 @@
    "volumes": null,
    "note": ""
   },
+  "dance-of-thieves": {
+   "name": "Dance of Thieves",
+   "nameEn": "Dance of Thieves",
+   "kind": "series",
+   "members": [
+    {
+     "key": "zlodejsky-tanec",
+     "n": 1
+    },
+    {
+     "key": "zlodejska-prisaha",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
   "dandelion-dynasty": {
    "name": "Dynastie pampelišek",
    "nameEn": "The Dandelion Dynasty",
@@ -1719,6 +1761,21 @@
    "members": [
     {
      "key": "den-kdy-voskovky-rekly-dost",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "dcera-zimy": {
+   "name": "Dcera zimy",
+   "nameEn": "Dcera zimy",
+   "kind": "series",
+   "members": [
+    {
+     "key": "dcera-zimy",
      "n": 1
     }
    ],
@@ -2778,8 +2835,20 @@
    "kind": "series",
    "members": [
     {
+     "key": "kruty-princ",
+     "n": 1
+    },
+    {
      "key": "ztracene-sestry",
      "n": 1.5
+    },
+    {
+     "key": "podly-kral",
+     "n": 2
+    },
+    {
+     "key": "kralovna-niceho",
+     "n": 3
     },
     {
      "key": "jak-se-kral-zeme-vil-naucil-nenavidet-pribeh",
@@ -4160,6 +4229,25 @@
    "volumes": 3,
    "note": "Matthew Ward; Legacy of Ash is volume 1"
   },
+  "legend": {
+   "name": "Legenda",
+   "nameEn": "Legend",
+   "kind": "series",
+   "members": [
+    {
+     "key": "legenda",
+     "n": 1
+    },
+    {
+     "key": "fenomen",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 4,
+   "note": ""
+  },
   "legends-of-dune": {
    "name": "Historie Duny",
    "nameEn": "Legends of Dune",
@@ -4477,6 +4565,18 @@
    "nameEn": "The Lunar Chronicles",
    "kind": "series",
    "members": [
+    {
+     "key": "cinder",
+     "n": 1
+    },
+    {
+     "key": "scarlet",
+     "n": 2
+    },
+    {
+     "key": "cress",
+     "n": 3
+    },
     {
      "key": "nejkrasnejsi",
      "n": 4
@@ -5346,6 +5446,21 @@
    "members": [
     {
      "key": "podobenstvi-o-rozsevaci",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
+  "passenger": {
+   "name": "Passenger",
+   "nameEn": "Passenger",
+   "kind": "series",
+   "members": [
+    {
+     "key": "pasazerka",
      "n": 1
     }
    ],
@@ -7457,6 +7572,25 @@
    "volumes": 3,
    "note": ""
   },
+  "the-aurora-cycle": {
+   "name": "The Aurora Cycle",
+   "nameEn": "The Aurora Cycle",
+   "kind": "series",
+   "members": [
+    {
+     "key": "aurora-povstava",
+     "n": 1
+    },
+    {
+     "key": "aurora",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "the-band": {
    "name": "Králové Wyldu",
    "nameEn": "The Band",
@@ -7471,6 +7605,21 @@
    "rejected": [
     "Krvava Rose (Bloody Rose)"
    ],
+   "volumes": 3,
+   "note": ""
+  },
+  "the-cambion-chronicles": {
+   "name": "The Cambion Chronicles",
+   "nameEn": "The Cambion Chronicles",
+   "kind": "series",
+   "members": [
+    {
+     "key": "kronika-kambionu",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
    "volumes": 3,
    "note": ""
   },
@@ -7769,6 +7918,25 @@
    "volumes": null,
    "note": ""
   },
+  "the-stolen-heir": {
+   "name": "The Stolen Heir",
+   "nameEn": "The Stolen Heir",
+   "kind": "series",
+   "members": [
+    {
+     "key": "ukradeny-dedic",
+     "n": 1
+    },
+    {
+     "key": "veznuv-trun",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
   "the-testing": {
    "name": "Zkouška",
    "nameEn": "The Testing",
@@ -7799,6 +7967,25 @@
    "volumes": 3,
    "note": "Eon, Eternity, Legacy (Legacy is a prequel-ish third)"
   },
+  "the-winner-s-trilogy": {
+   "name": "The Winner's Trilogy",
+   "nameEn": "The Winner's Trilogy",
+   "kind": "series",
+   "members": [
+    {
+     "key": "kletba-vitezu",
+     "n": 1
+    },
+    {
+     "key": "zrada-vitezu",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "the-witcher": {
    "name": "Zaklínač",
    "nameEn": "The Witcher",
@@ -7819,6 +8006,21 @@
    "members": [
     {
      "key": "spici-obri",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "thieves-of-shadow": {
+   "name": "Thieves of Shadow",
+   "nameEn": "Thieves of Shadow",
+   "kind": "series",
+   "members": [
+    {
+     "key": "zlodeji-stinu",
      "n": 1
     }
    ],

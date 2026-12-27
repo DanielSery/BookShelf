@@ -13,7 +13,7 @@ keys the card. A series is one card, so it gets one line and its volumes get non
     python tools/tips.py merge <files...> [--force]
 
 Read books and series with a read volume are always wanted; a candidate card only when its
-predicted floor is at least --min, and only while it has no line yet. `merge` refuses a line that
+predicted score is at least --min, and only while it has no line yet. `merge` refuses a line that
 leaks scoring machinery or runs past one sentence, and both commands list phrases shared by
 many cards, which is what copying a template looks like. `--force` overwrites existing
 lines, which are otherwise kept.
@@ -27,6 +27,7 @@ import sys
 
 sys.path.insert(0, "tools")
 import readlog
+import taste
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -34,8 +35,7 @@ for _s in (sys.stdout, sys.stderr):
     except AttributeError:
         pass
 
-EST, CACHE, MEDIA, SERIES, FACETS = ("book-estimates.jsonl", "book-cache.json", "book-media.json",
-                                     "book-series.json", "book-read-facets.json")
+CACHE, MEDIA, SERIES, FACETS = "book-cache.json", "book-media.json", "book-series.json", "book-read-facets.json"
 FIELDS = ("treasure",)
 MIN_LEN, MAX_LEN = 50, 220
 VOLUME_NOTES, SHINGLE, REPEAT_CARDS = 1500, 5, 4
@@ -64,7 +64,7 @@ def problems(field, text, own_titles=()):
 
 
 def load():
-    est = [json.loads(l) for l in io.open(EST, encoding="utf-8") if l.startswith('{"key"')]
+    est = taste.shelf_rows()
     cache = {b["key"]: b for b in json.load(io.open(CACHE, encoding="utf-8"))["books"]}
     series = json.load(io.open(SERIES, encoding="utf-8"))["series"]
     facets = json.load(io.open(FACETS, encoding="utf-8")).get("facets", {})
@@ -85,7 +85,7 @@ def units(est, cache, series, facets, media):
 
     def title_of(key):
         b = cache.get(key, {})
-        return b.get("czTitle") or b.get("title") or by_key[key].get("t")
+        return b.get("czTitle") or b.get("title")
 
     for sid, s in series.items():
         if s.get("kind") != "series":
@@ -97,9 +97,9 @@ def units(est, cache, series, facets, media):
         in_series.update(x["key"] for x in members)
         read_in_series.update(r["title"] for r in done)
         vols = [by_key[x["key"]] for x in members]
-        scored = [e for e in vols if e.get("est")]
-        floor = (None if any(e.get("blocked") for e in vols) or not scored
-                 else round(sum(e["est"][0] for e in scored) / len(scored)))
+        scored = [e for e in vols if e["score"] is not None]
+        floor = (None if any(e["blocked"] for e in vols) or not scored
+                 else round(sum(e["score"] for e in scored) / len(scored)))
         first = cache.get(members[0]["key"], {}) if members else {}
         out.append({
             "id": "s:" + sid, "kind": "series", "slot": sid, "floor": floor, "hasRead": bool(done),
@@ -113,12 +113,12 @@ def units(est, cache, series, facets, media):
         })
 
     for e in est:
-        if e["key"] in in_series or not e.get("est"):
+        if e["key"] in in_series or e["score"] is None:
             continue
         b, mk = cache.get(e["key"], {}), m.get(e["key"], {})
         czt, en = b.get("czTitle"), b.get("title")
         out.append({
-            "id": "c:" + e["key"], "kind": "book", "slot": e["key"], "floor": e["est"][0], "hasRead": False,
+            "id": "c:" + e["key"], "kind": "book", "slot": e["key"], "floor": e["score"], "hasRead": False,
             "titles": [czt, en],
             "row": {"title": czt or en, "alt": en if czt and en and czt != en else None, "author": b.get("author"),
                     "genre": b.get("genre"), "form": b.get("form"), "tags": b.get("tags") or [],

@@ -2,7 +2,7 @@
  "_readme": "Cover URLs and neutral blurbs for everything the viewer app renders. Three namespaces because the tabs are keyed differently: `media` by book-cache.json key, `readMedia` by the r: id in book-reviews.json, `rejectMedia` by a slug of entity+author in book-rejects.jsonl. Fully regenerable: run tools/fetch-media.py. Kept out of book-cache.json so a cover refresh never has to reserialise that hand-formatted file. Blurbs say what the book IS; whether the reader would like it is book-estimates.jsonl's `why` and must not be duplicated here. `coverOL` is an Open Library cover for a row whose `cover` is on obalkyknih.cz, which serves only registered library catalogues; the GitHub Pages copy of the viewer shows it instead, and null means Open Library had none.",
  "schema": 2,
  "_cover": "Open Library cover id resolved by title+author search, rendered as https://covers.openlibrary.org/b/id/<id>-M.jpg. Null with a 'coverNote' means no match - the app draws a typographic placeholder, which is a missing cover and not an error.",
- "fetched": "2026-11-26",
+ "fetched": "2026-12-27",
  "media": {
   "morning-star": {
    "cover": "https://covers.openlibrary.org/b/id/8566174-M.jpg",
@@ -17992,6 +17992,790 @@
    "coverSource": "katalog",
    "isbn": "9788026221487",
    "coverOL": "https://covers.openlibrary.org/b/id/5265915-M.jpg"
+  },
+  "kletba-vitezu": {
+   "blurb": "A general's daughter in a conquering empire buys a slave at auction, and the two grow close while each is bound to a people at odds with the other's.",
+   "pitch": "Kestrel is a general's daughter in an empire that conquered its neighbours. She must soon join the army or marry, and all she wants is her music. Then, almost by accident, she buys Arin at a slave auction. You follow both of them, each loyal to a people the other should hate, and Kestrel wins by thinking rather than fighting. It leaves you asking what victory costs the ones who win.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2027360/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788025338209",
+   "coverOL": "https://covers.openlibrary.org/b/id/10273222-M.jpg"
+  },
+  "legenda": {
+   "blurb": "In a militarised future Los Angeles, a fifteen-year-old army prodigy hunts the wanted boy she believes killed her brother.",
+   "pitch": "The western United States is now the Republic, a state always at war. June is its fifteen-year-old prodigy, raised for the highest ranks; Day is its most wanted criminal, a boy from the slums stealing medicine for his sick little brother. When June's own brother is killed, she sets out to find Day. You see the hunt from both sides, it moves fast, and what drives each of them is love for their family.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/740099/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788074471698",
+   "coverOL": "https://covers.openlibrary.org/b/id/7268930-M.jpg"
+  },
+  "zlodejska-prisaha": {
+   "blurb": "Newly married, Kazi and Jase are ambushed on the way home and separated, each unsure the other is alive, while a usurper takes over the family's town.",
+   "pitch": "Kazi and Jase are riding home newly married, and her biggest worry is whether his family will ever forgive her. Then they are ambushed and torn apart, neither knowing if the other is alive, and someone else holds their town. You follow each of them alone, fighting for the other and for a family that took her in. It is a story about keeping a promise when everything is against you.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2359939/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788075449580",
+   "coverOL": null
+  },
+  "fenomen": {
+   "blurb": "On the run, June and Day join the rebel Patriots, whose price for helping them is the assassination of the Republic's new young leader.",
+   "pitch": "June and Day have reached Las Vegas with nothing but each other, and the only people who can help them are the rebels. The price is steep: they must help kill the Republic's new young leader. June gets close to him and has to decide for herself what kind of man he is. You get a fast story about whom to trust, and whether a hated country is better broken or mended.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/760294/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788074473807",
+   "coverOL": "https://covers.openlibrary.org/b/id/9257778-M.jpg"
+  },
+  "zlodejsky-tanec": {
+   "blurb": "A former street thief, now a soldier of the queen, is sent to a lawless family's stronghold to find a fugitive and ends up chained to its new young leader.",
+   "pitch": "Kazi grew up stealing to stay alive and now serves in the queen's guard. Her mission takes her to Hell's Mouth, a town run by an outlaw family, to look for a hidden fugitive. Jase has just inherited the rule of that family from his father. Then slavers seize them both and chain them together. You follow two people with secrets and firm loyalties learning to trust each other when their duties say they should not.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2746774/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788076613874",
+   "coverOL": null
+  },
+  "cinder": {
+   "blurb": "In a future Beijing struck by plague, a cyborg mechanic despised by her stepmother is drawn into the struggle between the prince and the moon's queen.",
+   "pitch": "Cinderella as a cyborg: in a future Beijing, Cinder is the best mechanic in the city and little more than property to her stepmother. One day the prince brings her a broken android, while a deadly plague spreads and the queen of the moon circles his throne. You will be on Cinder's side from the start. She fixes what others throw away, and has to find out why she is worth more than anyone told her.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/711198/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788025221105",
+   "coverOL": "https://covers.openlibrary.org/b/id/6998634-M.jpg"
+  },
+  "cress": {
+   "blurb": "A young hacker held alone in a satellite tries to escape with the help of Cinder's crew, who need her to stop the moon queen's wedding.",
+   "pitch": "Cress has spent years alone in a satellite, forced to spy on Earth for the queen of the moon, with only her screens and daydreams for company. When she offers her help to Cinder's crew, the rescue goes badly wrong. You get Rapunzel as a hacker, seeing the real world for the first time, and a band of very different people who come to rely on each other as they try to stop a royal wedding.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/887779/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788025229521",
+   "coverOL": "https://covers.openlibrary.org/b/id/10979462-M.jpg"
+  },
+  "kralovna-niceho": {
+   "blurb": "Exiled to the mortal world, Jude returns to Faerie disguised as her twin sister to save her from a murder inquest, and is caught up in her foster father's rebellion and a curse on the crown.",
+   "pitch": "Jude is a queen nobody knows about, exiled to the human world and living on odd jobs for stray faeries. Then her twin sister turns up in trouble and asks Jude to take her place at a royal inquest, which means walking back into the court that threw her out. Her foster father is raising an army, and she has to decide what she owes to family, to the throne and to the man who banished her. A closing volume about what power is worth, and what you would refuse to do to keep it.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2430907/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788075449870",
+   "coverOL": null
+  },
+  "podly-kral": {
+   "blurb": "Five months after putting Cardan on the throne, the mortal Jude secretly rules Faerie through him while the Undersea threatens war and someone close to her prepares to betray her.",
+   "pitch": "Jude has what she schemed for: the High King of Faerie must obey her, and nobody may know it. The bond lasts only a year and a day, the Queen of the Undersea is pressing for the throne, and a warning reaches Jude that someone she trusts has already betrayed her. You watch a mortal girl hold power by wit and nerve alone, and see what holding it does to her. Kirkus thought it better than the first book, with even more intrigue.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2754684/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788076614178",
+   "coverOL": null
+  },
+  "scarlet": {
+   "blurb": "A young Frenchwoman searches for her kidnapped grandmother with the help of a street fighter, while Cinder breaks out of prison.",
+   "pitch": "Scarlet trusts nobody but the grandmother who raised her, and now her grandmother has vanished and the police have given up. The only one with a lead is Wolf, a shy street fighter who may be hiding something. Meanwhile Cinder is breaking out of prison beside a charming, self-satisfied captain. You get Red Riding Hood in a future France, two stories closing in on each other, and a heroine who will not give up on her family.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2458452/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788025225776",
+   "coverOL": "https://covers.openlibrary.org/b/id/5654516-M.jpg"
+  },
+  "zrada-vitezu": {
+   "blurb": "Betrothed to the emperor's heir as the price of Herran's independence, Kestrel spies for the Herrani from inside the court and hides it from Arin.",
+   "pitch": "Kestrel has bought a people's freedom with her own: she is now betrothed to the emperor's heir and lives at a court where every word is weighed. In secret she passes on what she learns, and the one man she would like to tell is the one she has to deceive. You get a clever tangle of spying and lies, with two people at its heart whose intelligence and integrity win you over.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2130206/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788025341261",
+   "coverOL": "https://covers.openlibrary.org/b/id/9507219-M.jpg"
+  },
+  "aurora": {
+   "blurb": "Framed for a massacre and hunted across the galaxy, Squad 312 searches for an ancient weapon that could stop a world-devouring enemy, while Auri struggles to control her powers.",
+   "pitch": "Squad 312 has been framed for a massacre, and now the whole galaxy is after them. Meanwhile something ancient that swallows whole planets is waking, and the only clue to stopping it may lie in the black box of the lost ship where Auri was found. The crew has to steal, bluff and run while she learns to master what is inside her. Readers praise the banter and how the characters grow, and the secrets they keep from each other put their friendship to a real test.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2866995/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788076616042",
+   "coverOL": "https://covers.openlibrary.org/b/id/7425787-M.jpg"
+  },
+  "ukradeny-dedic": {
+   "blurb": "Wren, a runaway child queen living wild in the woods of the human world, is drawn by Prince Oak into a journey north to stop her cruel mother from raising an army with an ancient relic.",
+   "pitch": "Wren was once a child queen, used and hurt by the faeries who claimed her as a daughter. Now she lives wild in the woods beside the human family that no longer knows her, breaking cruel faerie bargains by night. Then Prince Oak, charming and hard to read, asks her to travel north and face the mother she ran from. You get a wounded, watchful heroine, a journey through strange fae country whose magic keeps to its rules, and the steady question of whom she can trust.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/3004074/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788076618244",
+   "coverOL": "https://covers.openlibrary.org/b/id/13122196-M.jpg"
+  },
+  "kruty-princ": {
+   "blurb": "Stolen as a child and raised in Faerie by the general who killed her parents, the mortal girl Jude wants a place at the High Court and becomes a spy in a struggle over the succession.",
+   "pitch": "Jude was seven when a faerie general killed her parents and took her and her sisters to be raised at his court. Ten years on she is a mortal among beings who despise mortals, and instead of running she wants to win a place there. She trains, she spies, and she learns how power works among people who cannot lie but deceive all the time. You get a stubborn heroine with a clear want, a tangled family, and a court where every bargain has a hook in it.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2056548/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788075446664",
+   "coverOL": null
+  },
+  "veznuv-trun": {
+   "blurb": "Prince Oak, held captive in the icy north by Wren, whom he deceived, tries to win back her trust and to prevent a war between her and his family in Elfhame.",
+   "pitch": "Oak has charmed his way through life, and now it has caught up with him: he sits in an icy prison, held by Wren, the girl he deceived. His family is coming to free him, which means war, unless he can talk everyone out of it. For the first time you are inside his head and see how much of the easy prince is an act, and what it costs him. A story of court plots, divided loyalty, and whether trust can be rebuilt after a lie.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/3176797/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788074987311",
+   "coverOL": "https://covers.openlibrary.org/b/id/14594863-M.jpg"
+  },
+  "aurora-povstava": {
+   "blurb": "In 2380 a star cadet is left with a squad of misfits nobody wanted, and a girl he rescued from a ship lost for two centuries turns out to be at the centre of a threat to the galaxy.",
+   "pitch": "Tyler Jones, the best cadet of his year, misses his pick of a crew because he stopped to rescue a girl asleep on a ship lost for two hundred years. He ends up with the squad nobody wanted, and she wakes with powers she cannot explain and people hunting her. Each of the crew tells part of the story in a voice of their own, and the banter is quick. You get misfits learning to trust each other, and the question of what really happened to her lost colony.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2425007/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788076610392",
+   "coverOL": null
+  },
+  "zlodeji-stinu": {
+   "blurb": "Five young criminals are hired to steal a closely guarded treasure from the most powerful sorcerer in the city.",
+   "pitch": "Five young thieves who barely know each other get an offer nobody sane would take: steal a treasure from the most powerful sorcerer in the city, a job that has already beaten the adults. Callan, the con artist among them, has been told all his life that magic turns on whoever uses it. If they succeed, they can leave crime behind for good. You get a fast, clever heist and a crew who learn to work together.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2970240/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788025363355",
+   "coverOL": "https://covers.openlibrary.org/b/id/14142870-M.jpg"
+  },
+  "duvod-k-nadeji": {
+   "blurb": "The primatologist Jane Goodall tells her life, from wartime England to the chimpanzees of Gombe, and explains how she keeps her faith and hope despite loss and environmental damage.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2782859/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788076700758",
+   "coverOL": null,
+   "pitch": "Jane Goodall goes from a childhood in wartime England to the forest of Gombe, where she watches chimpanzees closely enough to know them one by one. She also asks what you might ask her: how can someone who has seen loss and a damaged planet still hold on to faith and hope?",
+   "treasure": "A scientist who has watched cruelty and destruction up close sets out her grounds for hope, and ties each one to something she lived through."
+  },
+  "kolebka-zla": {
+   "blurb": "An Irish teacher recounts his four and a half years as a hostage in Beirut, much of it chained and blindfolded alongside the journalist John McCarthy.",
+   "cover": "https://obalky.cvtisr.sk/file/cover/2647861/preview510",
+   "coverSource": "katalog",
+   "isbn": "8070179856",
+   "pitch": "An Irish teacher in Beirut is seized and held hostage for four and a half years, much of it chained and blindfolded. Beside him is the journalist John McCarthy, and you see how two men keep each other's minds alive when almost everything else has been taken away.",
+   "treasure": "Its heart is the friendship with a fellow captive, where teasing, argument and loyalty become the means of staying sane."
+  },
+  "svoboda-v-exilu": {
+   "blurb": "The fourteenth Dalai Lama tells of his childhood, the Chinese occupation of Tibet, his flight in 1959 and his life in India.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/1888795/preview510",
+   "coverSource": "katalog",
+   "isbn": "8090083595",
+   "coverOL": "https://covers.openlibrary.org/b/id/6973458-M.jpg",
+   "pitch": "A small boy in a remote village is recognised as the Dalai Lama and raised to lead Tibet. Then China occupies his country, and in 1959 he has to flee to India. You hear it from him: the strange childhood, the impossible choices and the work of rebuilding a life in exile.",
+   "treasure": "You get a turning point in Tibetan history from the man who had to make the decisions, told with curiosity, frankness and an unexpectedly light touch."
+  },
+  "v-mori-jsou-krokodyli": {
+   "blurb": "The true story of an Afghan boy left alone in Pakistan at ten, who spends five years working and travelling through Iran, Turkey and Greece to Italy.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/606417/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788024916590",
+   "coverOL": "https://covers.openlibrary.org/b/id/11578855-M.jpg",
+   "pitch": "Enaiatollah is ten when he wakes in a room in Pakistan and finds that his mother, who brought him out of Taliban-ruled Afghanistan, is gone. From there you travel with him through Iran, Turkey and Greece toward Italy, as a boy alone works out whom to trust and how to stay alive.",
+   "treasure": "The long journey comes to you in a boy's plain, matter-of-fact voice, which makes both the dangers and the small kindnesses hit harder."
+  },
+  "nikdo-nikde": {
+   "blurb": "An Australian woman tells of growing up with undiagnosed autism in an abusive home and of the invented selves she used to face other people.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2436820/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788073676001",
+   "coverOL": "https://covers.openlibrary.org/b/id/10857533-M.jpg",
+   "pitch": "Donna Williams grows up in an abusive home, autistic at a time when nobody around her understands what that means. To face other people she invents other selves. You see the world as she perceived it, and follow a sharp mind finding its own way to cope.",
+   "treasure": "It lets you inside an autistic mind from the person who has it, showing why behaviour that baffled everyone made sense to her."
+  },
+  "melo-to-smysl": {
+   "blurb": "A Miami English teacher with terminal brain cancer stops treatment and travels across America to visit former students and ask what his teaching meant to them.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/880399/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788073218331",
+   "coverOL": "https://covers.openlibrary.org/b/id/9911309-M.jpg",
+   "pitch": "David Menasche loved teaching English in Miami and had a rare bond with his students. When brain cancer proves terminal, he stops treatment and sets off across America to find former pupils and ask them what, if anything, his teaching left in their lives.",
+   "treasure": "Former students answer the question most teachers never get to ask, and their stories show what one person's attention can change."
+  },
+  "pad-carihradu": {
+   "blurb": "A narrative history of the Ottoman siege and capture of Constantinople in 1453 and its consequences.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2380644/preview510",
+   "coverSource": "katalog",
+   "isbn": "8086328163",
+   "coverOL": "https://covers.openlibrary.org/b/id/336758-M.jpg",
+   "pitch": "In 1453 an Ottoman army closes in on Constantinople, the last great remnant of the Roman world, defended by far too few people behind very old walls. This narrative history takes you through the siege and the capture, and on to what the city's fall set in motion.",
+   "treasure": "Runciman tells the siege with the tension of a story while giving both the defenders and the besiegers their reasons."
+  },
+  "strach-ze-svobody": {
+   "blurb": "A psychological study of why modern people, freed from older bonds, flee the isolation of freedom into submission, conformity and authoritarian movements.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/879054/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788026206156",
+   "coverOL": "https://covers.openlibrary.org/b/id/1051932-M.jpg",
+   "pitch": "Modern people broke free from many of the old bonds that told them who they were. So why do so many run from that freedom into obedience, conformity or authoritarian movements? Fromm looks for the answer in loneliness and in what people will trade to escape it.",
+   "treasure": "Its force lies in one unsettling idea followed through: freedom can feel so lonely that giving it away comes as a relief."
+  },
+  "cesta-k-mravencum": {
+   "blurb": "Two leading myrmecologists describe how ants live, fight, communicate and organise their colonies, and how they themselves came to study them.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/1343629/preview510",
+   "coverSource": "katalog",
+   "isbn": "8020006125",
+   "coverOL": "https://covers.openlibrary.org/b/id/413449-M.jpg",
+   "pitch": "Two of the best-known experts on ants open up societies that wage war, send messages by scent and divide up their work with startling order. They also tell how they came to spend their lives on their knees watching insects, so the science comes with two people's enthusiasm.",
+   "treasure": "Discoveries about ant societies arrive together with the story of how they were made, so you share the delight of two researchers finding things out."
+  },
+  "nez-prijdou-deste": {
+   "blurb": "A writer raised in Rhodesia and Zambia looks back on her parents, her marriage to an American and its breakdown in Wyoming.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/1300215/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788073067922",
+   "coverOL": null,
+   "pitch": "Alexandra Fuller grew up in Rhodesia and Zambia with parents she calls mad but wonderful, amid wild country, disease and poverty. Then she married an American who seemed ideal and moved to Wyoming. She looks back to understand why that marriage came apart and what she carries from home.",
+   "treasure": "Her unruly parents are the great pleasure here: funny, maddening and tough, and the measure she holds her own adult life against."
+  },
+  "zivot-za-sklem": {
+   "blurb": "An autobiographical account of growing up and living with undiagnosed autism after years of being treated for schizophrenia.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/1343642/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788073673895",
+   "coverOL": "https://covers.openlibrary.org/b/id/901647-M.jpg",
+   "pitch": "For years Wendy Lawson was treated for schizophrenia, when what had shaped her life from childhood was autism that nobody had recognised. In her own account you learn how everyday life looks from behind that pane of glass, and how it feels to be so badly misread.",
+   "treasure": "It shows from the inside what a wrong label costs a person, and how much changes when the right explanation finally becomes possible."
+  },
+  "machiavelli": {
+   "blurb": "A short introduction to Machiavelli's life and political thought, set against the humanism of Renaissance Florence.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/1064913/preview510",
+   "coverSource": "katalog",
+   "isbn": "8085794616",
+   "coverOL": "https://covers.openlibrary.org/b/id/12726168-M.jpg",
+   "pitch": "You may know Machiavelli as a byword for cunning. This short introduction puts the man back into Renaissance Florence, with its diplomats, republics and humanist advice books, so you can see what he was actually answering and why his advice shocked.",
+   "treasure": "Skinner makes the notorious advice intelligible by showing which respected ideas of its day Machiavelli was deliberately turning upside down."
+  },
+  "v-pekle-mezi-ostnatymi-draty": {
+   "blurb": "Manny Steinberg recalls his childhood in the Radom ghetto and his years as a teenage prisoner in several Nazi camps.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/1469558/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788074331725",
+   "coverOL": "https://covers.openlibrary.org/b/id/10582627-M.jpg",
+   "pitch": "Manny Steinberg is a boy in the Radom ghetto when the Nazi occupation closes around his family, and a teenager when he is sent on through several camps. He tells it himself, directly, so you see what each day demanded of someone so young.",
+   "treasure": "A survivor's direct, unadorned testimony keeps to what a teenager saw and did, and that restraint gives it its weight."
+  },
+  "v-zahrade-bestii": {
+   "blurb": "A history of the American ambassador William Dodd and his daughter Martha during their first year in Hitler's Berlin, 1933 to 1934.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2935577/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788024920344",
+   "coverOL": "https://covers.openlibrary.org/b/id/6754403-M.jpg",
+   "pitch": "In 1933 a mild history professor, William Dodd, becomes America's ambassador in Berlin and brings along his adventurous daughter Martha. At first the new Germany can look almost charming to them. You watch from their side as it grows harder to explain away what is happening.",
+   "treasure": "Seeing Hitler's first year through two outsiders who did not yet know what was coming shows how easy it was to misjudge."
+  },
+  "cisar-rimsky": {
+   "blurb": "A thematic history of what Roman emperors did and how they were imagined, from Julius Caesar to Alexander Severus.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/3594300/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788027161140",
+   "coverOL": null,
+   "pitch": "What did a Roman emperor actually do all day, and how much of what you have heard about mad or monstrous rulers should you believe? Mary Beard goes theme by theme from Julius Caesar to Alexander Severus, through dinners, paperwork, travel and palaces, to find the job behind the legends.",
+   "treasure": "Beard treats lurid anecdotes as evidence to be questioned, asking what each one reveals about what Romans feared or expected from their ruler."
+  },
+  "mocni-a-vsemohouci": {
+   "blurb": "The former US Secretary of State reflects on the part religion plays in foreign policy and how diplomacy should take account of it.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2344273/preview510",
+   "coverSource": "katalog",
+   "isbn": "8072521519",
+   "coverOL": null,
+   "pitch": "Madeleine Albright ran American foreign policy as Secretary of State, and here she asks what diplomats miss when they treat religion as someone else's business. She draws on her own experience to think about faith as a source of conflict and also as a way out of it.",
+   "treasure": "A practitioner who was trained to keep religion out of diplomacy reconsiders that habit and shows what it has cost."
+  },
+  "vytrvalost": {
+   "blurb": "A science journalist and former runner surveys research on what limits human endurance and how far the brain, not the muscles, sets those limits.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2687690/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788020448897",
+   "coverOL": "https://covers.openlibrary.org/b/id/8814451-M.jpg",
+   "pitch": "When you feel you cannot go a step further, is it your body that has run out or your brain calling a halt? A science journalist who used to race goes through the research on pain, heat, thirst, oxygen and willpower to find where the limits of endurance really lie.",
+   "treasure": "Each supposed bodily limit is put to the test through vivid experiments and athletic feats, and the answers turn out to be stranger than a simple rule."
+  },
+  "katastrofa-1914": {
+   "blurb": "A history of how the First World War broke out and of its first months of fighting, told through commanders, soldiers and civilians.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2217068/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788073353704",
+   "coverOL": "https://covers.openlibrary.org/b/id/7264719-M.jpg",
+   "pitch": "Europe stumbles into war in the summer of 1914, and within months the armies are fighting on a scale nobody was ready for. Max Hastings moves between statesmen, generals, soldiers and civilians, so you see both how the decisions were taken and who paid for them.",
+   "treasure": "Hastings argues plainly about who bears responsibility while letting letters and diaries show what those decisions felt like on the ground."
+  },
+  "komenskeho-vlastni-zivotopis": {
+   "blurb": "Comenius's own account of his life, wanderings and work, compiled from his writings by Jan Kumpera.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/1656194/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788087494264",
+   "coverOL": null,
+   "pitch": "Comenius spent much of his life driven from place to place while writing about how people should learn and how the world might be mended. Jan Kumpera has put this account together from his own writings, so you meet the teacher and exile in his own words.",
+   "treasure": "You hear the man behind the school-wall portrait explain his wanderings and labours for himself."
+  },
+  "muz-ktery-pronikl-do-osvetimi": {
+   "blurb": "A British soldier recalls the desert war, his captivity in a labour camp beside Auschwitz and his claim to have swapped places with a Jewish prisoner to see the camp from inside.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2143062/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788024234960",
+   "coverOL": "https://covers.openlibrary.org/b/id/10396807-M.jpg",
+   "pitch": "Denis Avey, a British soldier, fights in the desert war and ends up a prisoner in a labour camp beside Auschwitz. He says he swapped places with a Jewish prisoner to see the camp from inside, and his account takes you from the battlefield to that decision.",
+   "treasure": "At its centre is the claim of a man who went toward the horror on purpose, because he wanted to be able to bear witness."
+  },
+  "pribeh-tibetu": {
+   "blurb": "A journalist recounts the history of Tibet from its origin myths to the present on the basis of long interviews with the Dalai Lama.",
+   "cover": "https://obalky.cvtisr.sk/file/cover/2527613/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788073063856",
+   "pitch": "A journalist sits down for long conversations with the Dalai Lama and walks through the whole history of Tibet, from the myths of its origin to the present. You get the past explained alongside the views of someone who is himself part of it.",
+   "treasure": "The Dalai Lama's own reflections run beside the historical record, so legend, belief and politics can be weighed against one another."
+  },
+  "vzpominky-na-afriku": {
+   "blurb": "A Danish writer recalls the years she ran a coffee farm below the Ngong Hills in Kenya, the people who lived there and the loss of the farm.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2139128/preview510",
+   "coverSource": "katalog",
+   "isbn": "8020703950",
+   "coverOL": "https://covers.openlibrary.org/b/id/4212788-M.jpg",
+   "pitch": "Karen Blixen runs a coffee farm below the Ngong Hills in Kenya, far from her native Denmark. She remembers the people who lived and worked there, her friends, the animals and the land itself, knowing as she writes that the farm is lost to her.",
+   "treasure": "Blixen's gift for storytelling turns landscape and people into scenes that linger, warmed throughout by longing for a place she cannot return to."
+  },
+  "albert-einstein": {
+   "blurb": "A detailed scientific and personal biography of Albert Einstein, from his youth in Germany and Switzerland to his exile in Princeton.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/3076246/preview510",
+   "coverSource": "katalog",
+   "isbn": "8072074180",
+   "coverOL": "https://covers.openlibrary.org/b/id/401434-M.jpg",
+   "pitch": "This large biography follows Einstein from his youth in Germany and Switzerland to exile in Princeton. It gives room to both the science and the man, so you can see the ideas taking shape amid jobs, friendships, family troubles and the politics of his time.",
+   "treasure": "The physics is not skipped over: you can trace how the questions he kept worrying at led from one idea to the next."
+  },
+  "dejiny-psychologie": {
+   "blurb": "A history of psychology from the ancient Greeks to modern research, told through the lives and ideas of its main figures.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/3461862/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788026219873",
+   "coverOL": "https://covers.openlibrary.org/b/id/7075160-M.jpg",
+   "pitch": "How do you study the mind when the thing doing the studying is a mind? Morton Hunt starts with the ancient Greeks and comes down to modern research, telling it through the people who tried, what they believed, how they tested it and where they disagreed.",
+   "treasure": "It turns a whole discipline into a chain of personalities and experiments, so each new school appears as an answer to the one before."
+  },
+  "kratke-dejiny-novoveke-filosofie": {
+   "blurb": "A survey of the main arguments of modern Western philosophers from Descartes to Wittgenstein.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2351393/preview510",
+   "coverSource": "katalog",
+   "isbn": "8085947935",
+   "coverOL": "https://covers.openlibrary.org/b/id/8772612-M.jpg",
+   "pitch": "If you want to know what the great modern philosophers actually argued, this survey takes you from Descartes to Wittgenstein. It concentrates on the arguments themselves, so you can see how one thinker's answer becomes the next one's problem.",
+   "treasure": "Scruton compresses difficult thinkers without flattening them, keeping in view why each argument mattered and what it left open."
+  },
+  "moudrost-lesa": {
+   "blurb": "A German forester writes about how forests live, how people treat them and how they could be managed more gently.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2039572/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788090719743",
+   "coverOL": null,
+   "pitch": "Peter Wohlleben has spent his working life as a forester, and here he writes about how forests live, what people do to them and how they could be looked after more gently. You may find yourself looking differently at the next stand of trees you walk through.",
+   "treasure": "The observations come from someone who has managed real woodland and is willing to question the habits of his own trade."
+  },
+  "poslouchej-sve-bricho": {
+   "blurb": "A microbiologist explains what the microbes in the human body do and how they may affect health, weight and mood.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/1457336/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788081113642",
+   "coverOL": null,
+   "pitch": "Your body is home to an enormous community of microbes, and they are doing more than digesting lunch. Rob Knight, a microbiologist who studies them, explains what they do and how they may affect your health, weight and mood.",
+   "treasure": "A brisk, accessible account from a working researcher that is open about which links are established and which are still being investigated."
+  },
+  "zrozeni-evropy": {
+   "blurb": "A history of how Roman, Christian, barbarian and Eastern traditions merged into a European culture between the fourth and eleventh centuries.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/907436/preview510",
+   "coverSource": "katalog",
+   "isbn": "8070211148",
+   "coverOL": "https://covers.openlibrary.org/b/id/607569-M.jpg",
+   "pitch": "Between the fourth and eleventh centuries, what was left of Rome met Christianity, the barbarian peoples and influences from the East. Christopher Dawson follows how these very different traditions gradually merged into something that could be called European culture.",
+   "treasure": "Dawson treats the so-called dark centuries as a time of creation, showing faith, learning and peoples slowly forming one civilisation."
+  },
+  "1089-a-dalsi-paradni-cisla": {
+   "blurb": "A short tour of mathematical ideas, from number tricks and geometry to calculus, chaos and imaginary numbers, for general readers.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2964486/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788076751415",
+   "coverOL": "https://covers.openlibrary.org/b/id/9129712-M.jpg",
+   "pitch": "Pick a three-digit number, do a couple of simple things to it, and you land on 1089. David Acheson starts from surprises like that and takes you on a short tour through geometry, calculus, chaos and imaginary numbers, written for people who are not mathematicians.",
+   "treasure": "It goes straight for the moments of surprise, giving you the thrill of mathematics in very few pages and with a sense of play."
+  },
+  "feminine-mystique": {
+   "blurb": "A 1963 study of the discontent of educated American housewives and of the postwar ideal that confined women to home and family.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/3071352/preview510",
+   "coverSource": "katalog",
+   "isbn": "8072058932",
+   "coverOL": "https://covers.openlibrary.org/b/id/95389-M.jpg",
+   "pitch": "In the years after the war, American women were told that home and family were all the fulfilment they could want. Betty Friedan, writing in 1963, asks why so many educated housewives felt empty anyway, and looks at who was building that ideal and why.",
+   "treasure": "Friedan gives a name and an explanation to a private unhappiness that many women had each taken to be their own personal failing."
+  },
+  "poselstvi-ze-srdce-sveta": {
+   "blurb": "A BBC film-maker describes how the Kogi, an isolated people of Colombia's Sierra Nevada, let him in to film their warning to the outside world about the damage done to the earth.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/3534458/preview510",
+   "coverSource": "katalog",
+   "isbn": "8086182819",
+   "coverOL": "https://covers.openlibrary.org/b/id/3976277-M.jpg",
+   "pitch": "High in Colombia's Sierra Nevada live the Kogi, who have long kept the outside world at a distance. Then they let a BBC film-maker in, because they have a warning about the damage being done to the earth, and you learn how they see the world and us in it.",
+   "treasure": "An isolated people chooses to address the rest of humanity, and you get to see our way of life through their eyes."
+  },
+  "smich": {
+   "blurb": "A philosophical essay that explains the comic as something mechanical laid over the living and laughter as society's corrective.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/970608/preview510",
+   "coverSource": "katalog",
+   "isbn": "8020604049",
+   "coverOL": "https://covers.openlibrary.org/b/id/14016039-M.jpg",
+   "pitch": "Why is a man slipping in the street funny, and what is your laughter doing to him? Bergson's essay proposes that we laugh when something living behaves like a machine, and that laughter is society's way of nudging people back into line.",
+   "treasure": "One simple, memorable idea is tried on gestures, situations, words and characters, and you will start testing it on whatever makes you laugh."
+  },
+  "vesmir-plny-umeni": {
+   "blurb": "A cosmologist explores how the structure of the universe and human evolution shaped our sense of beauty in landscape, colour, size and music.",
+   "cover": "https://obalky.cvtisr.sk/file/cover/761251/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788074623332",
+   "pitch": "Why do certain landscapes, colours, sizes and sounds please us? A cosmologist looks for answers in the structure of the universe and in human evolution, joining astronomy, biology and art in a way that may change how you look at a view or listen to music.",
+   "treasure": "Barrow links the laws of the cosmos to everyday taste, finding reasons for beauty in places where you might never think to look."
+  },
+  "denik-z-guantanama": {
+   "blurb": "A Mauritanian prisoner held without charge at Guantánamo describes his arrest, transfers between countries and interrogations.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/1174130/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788074628542",
+   "coverOL": "https://covers.openlibrary.org/b/id/10342501-M.jpg",
+   "pitch": "Mohamedou Ould Slahi, a Mauritanian, was held at Guantánamo without any charge, and he wrote this while still inside. You follow him from arrest through one country after another and into the interrogation rooms, hearing what such a system looks like from the chair of the man being questioned. It leaves you asking what law is worth once it can be switched off.",
+   "treasure": "What stays with you is the writer's own voice, observant, even humorous and fair to some of his guards, written from inside the place in a language he learned there."
+  },
+  "euthyfron": {
+   "blurb": "In a dialogue by Plato, Socrates asks a man who is prosecuting his own father what piety is and whether the gods define it.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/882307/preview510",
+   "coverSource": "katalog",
+   "isbn": "8072981404",
+   "coverOL": "https://covers.openlibrary.org/b/id/6497816-M.jpg",
+   "pitch": "Socrates meets a man so sure of what is holy that he is taking his own father to court, and politely asks him to explain what holiness is. The talk that follows is short, sly and often funny, and it arrives at a question people still argue over: is something good because the gods love it, or do they love it because it is good?",
+   "treasure": "In a few pages it hands you a puzzle about goodness and divine command that you can carry into any argument about where morality comes from."
+  },
+  "obrazky-z-chatrce-a-rozmanite-poznamky": {
+   "blurb": "Month-by-month observations from a worn-out Wisconsin farm, followed by essays that argue for an ethic of responsibility towards the land.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/480331/preview510",
+   "coverSource": "katalog",
+   "isbn": "8088699134",
+   "coverOL": "https://covers.openlibrary.org/b/id/10934389-M.jpg",
+   "pitch": "On a worn-out farm in Wisconsin, Aldo Leopold watches the year turn month by month and notices what most people walk past: tracks, birds, trees, the return of the seasons. Then he steps back and asks what we owe the land itself. You get quiet, sharp observation first and an idea that shaped modern conservation after it.",
+   "treasure": "Leopold earns his big idea about the land through small things he saw himself, so the ethics grows naturally out of watching a goose, a pine or a mouse."
+  },
+  "takzvane-zlo": {
+   "blurb": "An ethologist explains aggression within species as an instinct with useful functions, from coral-reef fish to geese, and asks what it means for humans.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/970322/preview510",
+   "coverSource": "katalog",
+   "isbn": "8020402640",
+   "coverOL": "https://covers.openlibrary.org/b/id/14912777-M.jpg",
+   "pitch": "Why do creatures attack their own kind, and could that ever be good for anything? Konrad Lorenz takes you from fighting fish on coral reefs to the geese he lived among, showing how aggression is tied up with rituals, restraint and even lasting bonds, and then turns the question on people. You can argue with him, which is part of the fun.",
+   "treasure": "The finest part is watching an instinct for fighting get turned, by way of ritual, into greeting and attachment, shown through animals Lorenz observed closely."
+  },
+  "co-ryba-vi": {
+   "blurb": "An ethologist surveys research on how fish perceive, feel, learn, cooperate and deceive, and asks what we owe them.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2322591/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788088316343",
+   "coverOL": "https://covers.openlibrary.org/b/id/8408966-M.jpg",
+   "pitch": "What is it like to be a fish? Jonathan Balcombe gathers research showing that fish perceive far more than we assume, and that they learn, cooperate, recognise one another and sometimes cheat. Chapter by chapter a creature you barely think about starts to look like someone, and you are left asking how we ought to treat it.",
+   "treasure": "Its gift is one surprising true story after another about clever, social fish, until an animal you took for a blank becomes an individual."
+  },
+  "povaha-prostoru-a-casu": {
+   "blurb": "Lectures and a closing debate in which Hawking and Penrose set out their differing views on quantum gravity, black holes and the origin of the universe.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2125113/preview510",
+   "coverSource": "katalog",
+   "isbn": "8020007458",
+   "coverOL": null,
+   "pitch": "Two of the great physicists of their time, Stephen Hawking and Roger Penrose, take turns lecturing and then argue it out face to face. At stake are black holes, the beginning of the universe and what a theory joining gravity with the quantum world should look like. It is demanding, but you watch two brilliant minds disagree honestly.",
+   "treasure": "The rare thing here is the open duel: two masters lay out rival pictures of the universe and then answer each other directly."
+  },
+  "hippias-vetsi": {
+   "blurb": "In a dialogue by Plato, Socrates and the sophist Hippias try and fail to define what beauty is.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2637751/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788072984541",
+   "coverOL": "https://covers.openlibrary.org/b/id/14380330-M.jpg",
+   "pitch": "Hippias is a celebrated teacher who is certain he can say what beauty is, and Socrates is delighted to let him try. A beautiful girl, gold, a useful spoon: each answer is tested and each one wobbles. It is a comic little duel that shows how hard it is to define something you were sure you understood.",
+   "treasure": "Watching Socrates invent a blunt imaginary questioner so he can mock his pompous companion's answers without seeming rude is the comic treat of this dialogue."
+  },
+  "myslivcuv-rok": {
+   "blurb": "A diary of one year, 1987 to 1988, in which the poet Czesław Miłosz records travels and reading and thinks back over Lithuania, wartime Warsaw, exile, poetry and religion.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/1639790/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788072945139",
+   "coverOL": null,
+   "pitch": "For one year, from 1987 to 1988, the Nobel poet Czesław Miłosz keeps a diary, and it opens onto a whole century. Trips, encounters and books lead him back to a Lithuanian childhood, wartime Warsaw and the hard early years of exile, with portraits of friends and short reflections on poetry, religion and politics.",
+   "treasure": "A single ordinary year becomes a doorway into a long life, with a great poet letting today's walk or book summon people and places that history swept away."
+  },
+  "pameti-hitlerova-tlumocnika": {
+   "blurb": "The German Foreign Office's chief interpreter recalls the diplomatic meetings he translated for Hitler and other statesmen.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2434403/preview510",
+   "coverSource": "katalog",
+   "isbn": "8085947218",
+   "coverOL": "https://covers.openlibrary.org/b/id/726896-M.jpg",
+   "pitch": "Paul Schmidt was the man in the room: the chief interpreter of the German Foreign Office, translating as Hitler and other statesmen talked. You hear how the famous meetings before and during the war actually went, how leaders bargained, stalled and lost their temper, from someone whose job was to catch every word.",
+   "treasure": "The value is the close-up view: how statesmen actually spoke and behaved across the table, noted by the one person who had to follow every sentence both ways."
+  },
+  "psychoterapie-pro-laiky": {
+   "blurb": "Radio lectures in which Frankl explains neuroses, anxiety, insomnia and the search for meaning to a general audience.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/3084711/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788072953189",
+   "coverOL": null,
+   "pitch": "In short radio talks meant for ordinary listeners, Viktor Frankl explains anxiety, sleepless nights, neuroses and the hunger for meaning. He speaks as a doctor who survived the camps and still trusts people to take a stand towards their troubles. Each talk is clear, practical and encouraging, and you can read them one at a time.",
+   "treasure": "Frankl turns psychiatry into plain talk that gives you something to do with a worry, above all how to stop feeding it by fighting it."
+  },
+  "umeni-prezit": {
+   "blurb": "An examination of real accidents and survival stories that uses psychology and neuroscience to ask why some people live and others die.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/1914592/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788075652508",
+   "coverOL": "https://covers.openlibrary.org/b/id/1468661-M.jpg",
+   "pitch": "A plane goes down, a climber falls, a boat is lost: why does one person walk out alive while another, perhaps better equipped, does not? Laurence Gonzales follows real accidents and uses psychology and brain science to show how fear, habit and stubborn hope steer decisions. You will catch yourself asking what you would do.",
+   "treasure": "It joins gripping true accidents to what happens in the brain, so you understand why sensible people walk calmly into danger and what keeps others thinking."
+  },
+  "byl-jsem-mengeleho-asistentem": {
+   "blurb": "A Hungarian Jewish pathologist describes his months as a prisoner forced to perform autopsies for Josef Mengele at Auschwitz.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/3274812/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788020029218",
+   "coverOL": "https://covers.openlibrary.org/b/id/6822749-M.jpg",
+   "pitch": "Miklós Nyiszli, a Hungarian Jewish pathologist, survived at Auschwitz by being useful: he was made to perform autopsies for Josef Mengele. His account is plain and precise, told from a place very few witnesses could describe. It is harrowing reading, and it forces you to ask what a person can be made to do to stay alive.",
+   "treasure": "Its force lies in a doctor's exact, unadorned record of what he saw from a position almost no other witness lived to describe."
+  },
+  "evropa-a-doba-poevropska": {
+   "blurb": "A philosophical study of how Europe lost its dominance in the twentieth century and what its founding idea, the Greek care of the soul, can mean afterwards.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/478649/preview510",
+   "coverSource": "katalog",
+   "isbn": "8071060178",
+   "coverOL": "https://covers.openlibrary.org/b/id/5293510-M.jpg",
+   "pitch": "Europe ran the world, and in the twentieth century it stopped. The Czech philosopher Jan Patočka asks what brought that about and whether anything at its root is still worth keeping: the old Greek idea of caring for the soul. It is a serious, concentrated book about where we come from and how to go on.",
+   "treasure": "Patočka offers one demanding thread, the care of the soul, and uses it to make the whole European story, rise and fall alike, something to answer for."
+  },
+  "kup-si-svou-revoltu": {
+   "blurb": "Two Canadian philosophers argue that countercultural rebellion does not threaten consumer capitalism but drives it.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/713543/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788087067123",
+   "coverOL": "https://covers.openlibrary.org/b/id/7968582-M.jpg",
+   "pitch": "What if rebelling against consumer society is one of the things that keeps it running? Joseph Heath and Andrew Potter take on cool brands, alternative lifestyles and anti-consumer gestures, and argue that the hunger to stand out sells goods very well. It is a lively, provocative argument that may make you look at your own choices.",
+   "treasure": "It flips a comfortable belief on its head with concrete everyday examples and then insists that dull reforms and fair rules achieve more than poses."
+  },
+  "protagoras": {
+   "blurb": "In a dialogue by Plato, Socrates debates with the sophist Protagoras whether virtue can be taught and whether the virtues are one.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/1119380/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788072982011",
+   "coverOL": "https://covers.openlibrary.org/b/id/14401485-M.jpg",
+   "pitch": "The most famous teacher of his day says he can teach people to be good, and a young man is eager to pay him. Socrates wants to know whether goodness can be taught at all, and whether courage, justice and wisdom are one thing or several. You get a lively house full of thinkers and a contest where both sides are clever.",
+   "treasure": "The best of it is the theatre of minds, and the neat surprise of how the two opponents' positions shift as the talk goes on."
+  },
+  "psychoanalyza-a-nabozenstvi": {
+   "blurb": "Lectures that distinguish authoritarian from humanistic religion and ask whether psychoanalysis is an enemy of faith or its ally.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2346150/preview510",
+   "coverSource": "katalog",
+   "isbn": "8072990667",
+   "coverOL": "https://covers.openlibrary.org/b/id/6895203-M.jpg",
+   "pitch": "Are psychoanalysis and religion enemies? Erich Fromm says it depends on which religion you mean: one that asks you to submit, or one that helps you grow into your own strength. In a few compact lectures he redraws the quarrel, and gives believers and doubters alike a question to put to their own convictions.",
+   "treasure": "Its sharp distinction between faith that shrinks a person and faith that enlarges one can be turned on any creed, party or leader."
+  },
+  "lev-a-jednorozec": {
+   "blurb": "A selection of George Orwell's essays on literature, politics and society, including his wartime reflection on the English character and socialism.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/832221/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788025710388",
+   "coverOL": "https://covers.openlibrary.org/b/id/6588124-M.jpg",
+   "pitch": "George Orwell writes about books, politics and everyday habits with the same clear eye. Among these essays is his wartime portrait of the English and his case for a socialism that fits them, written while bombs were falling. Even where you disagree, you hear a man saying exactly what he means and checking himself for cant.",
+   "treasure": "Orwell's plain, exact prose lets you see a nation's habits and your own political reflexes freshly, without a trace of hiding behind big words."
+  },
+  "tajna-sit-prirody": {
+   "blurb": "A forester describes how animals, plants, rivers and climate affect one another and what happens when people interfere.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/1916841/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788090681965",
+   "coverOL": null,
+   "pitch": "A forester shows you the threads that tie together wolves and rivers, trees and fish, insects and weather. Pull one and something far away moves, often in a direction nobody expected, especially when people step in to help. Peter Wohlleben tells it through vivid examples that will change how a walk in the woods looks to you.",
+   "treasure": "Each chain of cause and effect unfolds like a small mystery, showing how a well-meant human fix can set off trouble several links away."
+  },
+  "dcera-zimy": {
+   "blurb": "Morana, bound with her sister Vesna to the world of the living, tries to break the curse that makes Vesna be reborn again and again.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2690946/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788025353059",
+   "coverOL": null,
+   "pitch": "Black magic has trapped Morana and her sister Vesna among the living. Mortals fear Morana for her cruelty, yet all she wants is to save gentle Vesna, who is reborn again and again, and to win the two of them a single ordinary life. After centuries of trying, they must face demons from the underworld and their own past."
+  },
+  "zivot-po-zivote": {
+   "blurb": "A physician collects accounts from people who came close to death and describes the features their experiences share.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/953849/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788024245201",
+   "coverOL": "https://covers.openlibrary.org/b/id/4672800-M.jpg",
+   "pitch": "A doctor listens to people who came close to death and notices that their stories share striking features. Raymond Moody sets those accounts side by side, in the speakers' own terms, and asks what they might mean. However you end up explaining them, you are left thinking about dying, and about how these people lived afterwards.",
+   "treasure": "The recurring details told independently by very different people are what grip you and invite you to judge for yourself what they show."
+  },
+  "emma-faun-a-zapomenuta-kniha": {
+   "blurb": "At a boarding school in an old castle, Emma finds a chronicle in which whatever is written comes true and learns that others want it.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2432253/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788025347829",
+   "coverOL": null,
+   "pitch": "Emma, a passionate reader whose father runs a boarding school in an ancient castle, wants nothing more than to hide in the old library. While tidying up she finds a school chronicle with an astonishing habit: whatever is written in it really happens. She soon learns she is not the only one who would like to hold the pen.",
+   "treasure": "The best idea is a book that obeys the pen, which makes every careless sentence a risk and hands a devoted reader the power writers only dream of."
+  },
+  "etika-pro-nove-milenium": {
+   "blurb": "The Dalai Lama argues for an ethics based on compassion and the shared wish for happiness that does not depend on religious belief.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/3091387/preview510",
+   "coverSource": "katalog",
+   "isbn": "807205788X",
+   "coverOL": null,
+   "pitch": "Can people agree on how to live without agreeing on God? The Dalai Lama thinks so, and starts from something everyone shares: the wish to be happy and not to suffer. From there he builds an ethics of compassion for believers and nonbelievers alike, in calm, direct language you can test against your own days.",
+   "treasure": "A religious leader making the case for goodness without requiring religion, by plain reasoning about what hurts and helps others, is what sets it apart."
+  },
+  "krajiny-metropole-smrti": {
+   "blurb": "A historian of Nazi Germany reflects on the images and private myths he has carried since his boyhood in the Theresienstadt family camp at Auschwitz.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/954560/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788072154784",
+   "coverOL": "https://covers.openlibrary.org/b/id/10338575-M.jpg",
+   "pitch": "Otto Dov Kulka spent decades as a historian of Nazi Germany while keeping his own boyhood in the family camp at Auschwitz apart from that work. Here he finally turns to the pictures that stayed with him, including a blue summer sky. It is a short, strange and searching book about how a child's memory shapes a whole life.",
+   "treasure": "Kulka refuses the familiar shape of camp testimony and instead circles a few haunting inner images, showing how memory really lives in a person."
+  },
+  "umeni-byt": {
+   "blurb": "Essays on self-awareness, concentration and meditation as steps from a life based on having to one based on being.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2091554/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788026211051",
+   "coverOL": "https://covers.openlibrary.org/b/id/10201764-M.jpg",
+   "pitch": "Erich Fromm asks what it would take to live by being rather than by having. These essays look at self-awareness, concentration and meditation, and are frank about shortcuts and false gurus along the way. You come away with things to try, and with a sharper sense of how much of life goes into owning and protecting.",
+   "treasure": "It is at its strongest when it strips away easy spiritual recipes and asks you to notice honestly what you are doing and why."
+  },
+  "vule-ke-smyslu": {
+   "blurb": "Selected lectures in which Frankl sets out logotherapy and the view that the search for meaning is the basic human motive.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/3004048/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788026220909",
+   "coverOL": "https://covers.openlibrary.org/b/id/8390963-M.jpg",
+   "pitch": "What drives us most deeply? Viktor Frankl answers: not pleasure or power, but the search for meaning. In these lectures he sets out logotherapy, the approach he built, and shows how a person can find a reason to go on even when circumstances cannot be changed. It is hopeful without being soft, and clear about why it matters.",
+   "treasure": "The idea worth keeping is that life asks questions of you and you answer by what you do, which turns despair about purpose around."
+  },
+  "nez-stromum-dojde-dech": {
+   "blurb": "A forester explains how trees cope with a changing climate and argues that forests recover best when left to themselves.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2701684/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788076700505",
+   "coverOL": "https://covers.openlibrary.org/b/id/12366237-M.jpg",
+   "pitch": "Summers grow hotter and drier, and forests are struggling. Peter Wohlleben explains what trees can do on their own to cope, how they learn from hard years, and why planting and tidying can get in their way. His case for leaving woods alone to recover is a hopeful one, told with a forester's eye for detail.",
+   "treasure": "It lets you see a tree as something that reacts and adapts, and makes restraint look like the cleverest thing a forest owner can do."
+  },
+  "cesta-norbury": {
+   "blurb": "An unhappy small dragon and a wise panda set out on a journey, meeting other animals and learning to accept change; told in short text with the author's ink illustrations.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2942509/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788024288499",
+   "coverOL": "https://covers.openlibrary.org/b/id/13215283-M.jpg",
+   "pitch": "A small dragon is unhappy and brings the trouble to a wise panda, who sets the two of them on a road that leads away from home and closer to themselves. They meet other creatures, face hard moments and slowly learn that change is part of living. The words are few and gentle, and the author's ink drawings give them room.",
+   "treasure": "Its strength is how much comfort fits into a few lines and an ink drawing, a friendship you can return to on a bad day."
+  },
+  "kronika-kambionu": {
+   "blurb": "Samara, who works in a bookshop, discovers that her colleague Caleb is a cambion who shares his body with a spirit feeding on human life energy.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/996265/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788025322123",
+   "coverOL": "https://covers.openlibrary.org/b/id/8249985-M.jpg",
+   "pitch": "Samara works in a bookshop to save for her first car. Her colleague Caleb is charming and mysterious, and hardly any woman can resist his gaze, but only Samara senses danger behind the smile. He is a cambion, sharing his body with a spirit that feeds on human life energy, and now she has to work out what that means for her."
+  },
+  "moje-duchovni-pout-zivotem": {
+   "blurb": "Talks, writings and recollections of the Dalai Lama arranged as a spiritual autobiography: as a human being, a Buddhist monk and the leader of exiled Tibet.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/482873/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788025702901",
+   "coverOL": null,
+   "pitch": "The Dalai Lama's talks, writings and memories are arranged here as the story of one life seen three ways: as an ordinary human being, as a Buddhist monk and as the leader of Tibetans in exile. You get the man behind the public figure, with his warmth and humour, and hear how he holds on to compassion after losing his country.",
+   "treasure": "Hearing a world figure speak of himself first as just another human being makes his practice of kindness feel within reach."
+  },
+  "o-pohlavnim-vyberu": {
+   "blurb": "Darwin's account of how competition for mates and mate choice shaped the ornaments, weapons and behaviour of animals.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2344305/preview510",
+   "coverSource": "katalog",
+   "isbn": "8020013113",
+   "coverOL": "https://covers.openlibrary.org/b/id/442285-M.jpg",
+   "pitch": "Why would a bird carry a tail that slows it down, or a deer grow such antlers? Charles Darwin answers with a second force beside the struggle to survive: rivals fighting for mates, and mates choosing whom they like. Packed with observations from across the animal world, it shows a great naturalist building an idea case by case.",
+   "treasure": "The thrill is seeing how one idea, that being chosen matters as much as staying alive, explains plumage, song and horns across the animal world."
+  },
+  "pasazerka": {
+   "blurb": "A young violinist is pulled from present-day New York to 1776 and must find a hidden device with the help of the privateer Nicholas.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/1464325/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788075442123",
+   "coverOL": "https://covers.openlibrary.org/b/id/11556778-M.jpg",
+   "pitch": "A young violinist in present-day New York is suddenly pulled back to the year 1776 and finds herself at sea. To have any say in her own fate she must track down a hidden device, and her help is Nicholas, a privateer. It offers a chase through time, danger on several sides and a romance between two people from different worlds."
+  },
+  "prasklina": {
+   "blurb": "Essays and notebook entries in which F. Scott Fitzgerald looks back on the Jazz Age and describes his own breakdown in the mid-1930s.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2645608/preview510",
+   "coverSource": "katalog",
+   "isbn": "8085395800",
+   "coverOL": "https://covers.openlibrary.org/b/id/12595612-M.jpg",
+   "pitch": "F. Scott Fitzgerald gave the Jazz Age its name, and in these essays and notebook pieces he looks back on it after the party is over. In the title essays he describes his own breakdown in the mid-1930s with unusual candour. You meet the private man behind The Great Gatsby, still writing beautifully about what went wrong.",
+   "treasure": "A celebrated stylist turns his exact eye on his own collapse without self-flattering excuses, and the sentences stay luminous even as he describes running empty."
+  },
+  "breviar-stredomori": {
+   "blurb": "An essayistic portrait of the Mediterranean through its harbours, islands, winds, maps, words and peoples.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2201851/preview510",
+   "coverSource": "katalog",
+   "isbn": "8071065455",
+   "coverOL": "https://covers.openlibrary.org/b/id/325870-M.jpg",
+   "pitch": "Predrag Matvejević portrays the Mediterranean the way you would get to know an old friend: through its harbours and islands, its winds, maps, words and people. There is no single story to follow. You wander from one curious detail to the next and slowly feel how much a sea can hold together.",
+   "treasure": "It treats words, winds, nets and maps as characters, so a whole civilisation comes alive through the small things sailors and fishermen name."
+  },
+  "byt-sam-sebou": {
+   "blurb": "Papers by the founder of client-centred psychotherapy on what helps a person grow, in therapy, education and ordinary relationships.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/3454241/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788026207962",
+   "coverOL": "https://covers.openlibrary.org/b/id/896254-M.jpg",
+   "pitch": "What actually helps a person change? Carl Rogers, who put the client at the centre of therapy, answers from long practice: being listened to honestly and accepted without judgement. These papers carry the idea into teaching and everyday relationships, so you can try it on the people around you, and on yourself.",
+   "treasure": "Rogers writes as a person admitting what he has learned from his own mistakes, and his trust that people can grow is contagious."
+  },
+  "dejiny-smrti": {
+   "blurb": "A history of how Western attitudes to dying, burial and mourning changed from the early Middle Ages to the twentieth century.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2431496/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788025732519",
+   "coverOL": "https://covers.openlibrary.org/b/id/3373556-M.jpg",
+   "pitch": "People once expected death, gathered round the bed and buried their dead in the middle of town life; later they hid it away. Philippe Ariès traces that change from the early Middle Ages to the twentieth century through graves, wills, rituals and art. You start to see that how we mourn is not fixed, and could be different.",
+   "treasure": "From tombstones, wills and paintings it reconstructs something seemingly unrecorded, what people felt as they faced the end, and makes our own habits look strange."
+  },
+  "politika-i": {
+   "blurb": "The first book of Aristotle's Politics, on the household, slavery, property and the city as the natural form of human community.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2228377/preview510",
+   "coverSource": "katalog",
+   "isbn": "8086005925",
+   "coverOL": "https://covers.openlibrary.org/b/id/6365632-M.jpg",
+   "pitch": "Why do people live in cities at all? Aristotle begins at the household and builds upward to his claim that a human being is by nature a creature of the community. Along the way he argues about property, trade and slavery, including positions you will want to fight, which makes it a fine place to test your own.",
+   "treasure": "Here you can watch political thought being built from the ground up, household by household, with each step open for you to challenge."
+  },
+  "krysi-stezka": {
+   "blurb": "A lawyer traces the life, flight and unexplained death in Rome of the Nazi governor Otto Wächter, in conversation with Wächter's son.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2549610/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788072604791",
+   "coverOL": "https://covers.openlibrary.org/b/id/10622258-M.jpg",
+   "pitch": "Otto Wächter, a Nazi governor, slipped away after the war, hid, and died unexpectedly in Rome. Philippe Sands traces his life and flight with the help of letters and of Wächter's son, who is sure his father was a decent man. The result reads like a detective story and keeps asking what a child can bear to believe about a parent.",
+   "treasure": "A family archive turns into an investigation, with a son defending his father while the documents keep pressing back."
+  },
+  "vsechny-barvy-zeme": {
+   "blurb": "Amy and Elder land with part of the ship's crew on Centauri-Earth and find that something on the planet is killing them.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/731885/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788074472695",
+   "coverOL": "https://covers.openlibrary.org/b/id/15179814-M.jpg",
+   "pitch": "The last book of the trilogy finally takes Amy and Elder out from the walls of their ship and down to Centauri-Earth, the planet Amy crossed space to reach. They want to build a home, but the new world is no paradise: something there is killing the people who landed. You find out what waits at the end of the long journey."
+  },
+  "milion-slunci": {
+   "blurb": "With the drug that kept the crew docile gone, Elder tries to lead a restless ship while he and Amy follow clues to what was hidden about its voyage.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/731885/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788074472374",
+   "coverOL": null,
+   "pitch": "Three months after Amy was woken, Elder leads the ship and has decided to stop drugging and lying to his people. Freedom brings unrest, and he does not know the whole truth himself. Together with Amy he follows clues to what has been kept from everyone about the voyage, inside walls nobody can walk away from."
+  },
+  "lod-mezi-hvezdami": {
+   "blurb": "Amy is woken from frozen sleep fifty years early on a generation ship ruled by a tyrant, where someone is unplugging the other sleepers.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/721460/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788074471469",
+   "coverOL": null,
+   "pitch": "Amy joins her parents as frozen cargo on the spaceship Universum, expecting to wake on a new planet in three hundred years. Instead she is woken fifty years early, among people who live by their own rules under a harsh leader, and someone is unplugging the other sleepers. You will want to find out who, and what else this ship is hiding."
   }
  },
  "readMedia": {
@@ -19915,6 +20699,62 @@
   "nebeska-intrika-joshua-gilder-anne-lee-gilderova": {
    "cover": null,
    "coverNote": "no cover on Open Library after two passes (2026-11-26)"
+  },
+  "fantom-l-j-smith": {
+   "cover": "https://covers.openlibrary.org/b/id/13210058-M.jpg",
+   "isbn": "3899410289"
+  },
+  "kouzla-rodu-thornu-margaret-rogersonova": {
+   "cover": null,
+   "coverNote": "no cover on Open Library after two passes (2026-12-27)"
+  },
+  "kruta-krasa-rosamund-hodgeova": {
+   "cover": null,
+   "coverNote": "no cover on Open Library after two passes (2026-12-27)"
+  },
+  "krvavy-listek-crystal-smithova": {
+   "cover": null,
+   "coverNote": "no cover on Open Library after two passes (2026-12-27)"
+  },
+  "naprosto-pozoruhodna-vec-hank-green": {
+   "cover": "https://covers.openlibrary.org/b/id/8565416-M.jpg",
+   "isbn": "1524744131"
+  },
+  "pani-pulnoci-clare-cassandra": {
+   "cover": "https://covers.openlibrary.org/b/id/10121449-M.jpg",
+   "isbn": "1534431780"
+  },
+  "prvni-stribrna-kniha-snu-kerstin-gierova": {
+   "cover": null,
+   "coverNote": "no cover on Open Library after two passes (2026-12-27)"
+  },
+  "rise-prokletych-jay-kristoff": {
+   "cover": "https://covers.openlibrary.org/b/id/8390850-M.jpg",
+   "isbn": "0008180016"
+  },
+  "tajemny-andel-l-j-smith": {
+   "cover": "https://covers.openlibrary.org/b/id/13210058-M.jpg",
+   "isbn": "3899410289"
+  },
+  "tajemstvi-domu-thornu-margaret-rogersonova": {
+   "cover": null,
+   "coverNote": "no cover on Open Library after two passes (2026-12-27)"
+  },
+  "tri-srdce-tri-lvi-poul-anderson": {
+   "cover": "https://covers.openlibrary.org/b/id/479500-M.jpg",
+   "isbn": "1441782842"
+  },
+  "vlada-vlku-leigh-bardugo": {
+   "cover": "https://covers.openlibrary.org/b/id/12667417-M.jpg",
+   "isbn": "9781522609728"
+  },
+  "zlodeji-dymu-sally-greenova": {
+   "cover": null,
+   "coverNote": "no cover on Open Library after two passes (2026-12-27)"
+  },
+  "chromy-jelen-john-fire-lame-deer-richard-erdoes": {
+   "cover": "https://covers.openlibrary.org/b/id/4648390-M.jpg",
+   "isbn": "0671888021"
   }
  },
  "_null_cover": "null with a coverNote is a SETTLED row, not a gap: the search already ran on the date in the note and Open Library had nothing, so the app draws a typographic placeholder and its Gaps panel does not count it - re-running this script cannot clear it, and reporting it would name a shortfall the reader can do nothing about. Later runs skip it too; --retry-missing searches again. 'names a group, not a book' means the row covers an author or a category, so there is no single cover that would be honest. null with NO coverNote is the real gap: a row nothing has looked up yet.",
@@ -21223,6 +22063,36 @@
   },
   "strasidlo-z-2-b": {
    "treasure": "A small, warm school mystery for very young readers, with two new pupils, an unfair accusation and big pictures on every spread."
+  },
+  "dance-of-thieves": {
+   "treasure": "The sparring between a sharp-witted thief and a young ruler, each testing how far the other can be trusted, is what gives the adventure its spark."
+  },
+  "legend": {
+   "treasure": "Two gifted teenagers from opposite ends of a divided state take turns telling it, so you see how the same Republic looks to its favourite daughter and to its most wanted boy."
+  },
+  "the-winner-s-trilogy": {
+   "treasure": "Kestrel fights with her head rather than a blade, and watching her weigh love against loyalty in a game of strategy where each move costs something is the great pull."
+  },
+  "the-aurora-cycle": {
+   "treasure": "A squad of misfits who bicker, joke and slowly learn to stand up for one another, each with a voice of their own, carries the whole galactic chase."
+  },
+  "the-stolen-heir": {
+   "treasure": "Its faerie courts run on bargains and words that mislead without lying, so every tender moment between the two leads has to be checked for a trap."
+  },
+  "thieves-of-shadow": {
+   "treasure": "A crew of young swindlers planning an impossible job against a wizard gives you the pleasure of a heist where magic keeps rewriting the plan."
+  },
+  "across-the-universe": {
+   "treasure": "A sealed ship where nobody can leave turns every secret into a pressing puzzle, and Amy's outsider eyes question what everyone born there accepts."
+  },
+  "dcera-zimy": {
+   "treasure": "At its heart is a bond between sisters steeped in Slavic myth, with the feared one as the lead whose tenderness you get to discover."
+  },
+  "passenger": {
+   "treasure": "Time travel here has routes and rules to puzzle out, and a modern musician's assumptions keep colliding with a past that treats her very differently."
+  },
+  "the-cambion-chronicles": {
+   "treasure": "A wry bookshop girl who keeps her wits about her gives the supernatural attraction a welcome bite."
   }
  }
 }

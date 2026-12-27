@@ -36,7 +36,7 @@ for _s in (sys.stdout, sys.stderr):
         pass
 
 EST, CACHE, MEDIA = "book-estimates.jsonl", "book-cache.json", "book-media.json"
-FACETS = "book-read-facets.json"
+FACETS, SUMMARIES = "book-read-facets.json", "book-annotations.jsonl"
 PROMPT, PROFILES, OUT = "tools/similarity-prompt.md", "book-profiles.jsonl", "book-similarity.json"
 NOTES_MAX, BLURB_MAX = 700, 300
 MIN_TAGS, MAX_TAGS = 4, 18
@@ -85,23 +85,50 @@ def read_rows():
     return [{k: r[k] for k in ("key", "title", "author", "notes")} for r in readlog.rows(kind="r")]
 
 
+def cache_books():
+    return json.load(io.open(CACHE, encoding="utf-8"))["books"]
+
+
+def norm(s):
+    s = unicodedata.normalize("NFKD", s or "")
+    s = "".join(c for c in s if not unicodedata.combining(c)).lower()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def workkey(t, a):
+    """Must match workkey() in tools/ai_rank.py: the key of the library's per-title files."""
+    return f"{norm(t)[:48]}~{norm(a)[:32]}"
+
+
+def notes(books):
+    """{cache key: what is known about the book}: the archived estimate's note, else the library's summary."""
+    out = {e["key"]: e.get("why") or "" for e in
+           (json.loads(l) for l in io.open(EST, encoding="utf-8") if l.startswith('{"key"'))}
+    missing = {workkey(b.get("czTitle") or b.get("title"), b.get("author")): b["key"] for b in books if not out.get(b["key"])}
+    if missing:
+        for l in io.open(SUMMARIES, encoding="utf-8"):
+            r = json.loads(l)
+            if r.get("k") in missing:
+                out[missing[r["k"]]] = r["a"]
+    return out
+
+
 def shelf():
     """Every book the page can show on the map, as the batch line an agent sees."""
-    est = [json.loads(l) for l in io.open(EST, encoding="utf-8") if l.startswith('{"key"')]
-    cache = {b["key"]: b for b in json.load(io.open(CACHE, encoding="utf-8"))["books"]}
+    books = cache_books()
+    known = notes(books)
     media = json.load(io.open(MEDIA, encoding="utf-8")).get("media", {})
     facets = json.load(io.open(FACETS, encoding="utf-8")).get("facets", {})
     items = []
-    for e in est:
-        b = cache.get(e["key"], {})
-        czt, en = b.get("czTitle"), b.get("title") or e.get("t")
+    for b in books:
+        czt, en = b.get("czTitle"), b.get("title")
         items.append({
-            "id": "c:" + e["key"], "title": czt or en, "alt": en if czt and en != czt else None,
+            "id": "c:" + b["key"], "title": czt or en, "alt": en if czt and en != czt else None,
             "author": b.get("author"), "series": b.get("series"),
             "genre": b.get("genre"), "form": b.get("form"),
             "audience": b.get("audience") if b.get("audienceSource") in AUDIENCE_DECIDED else None,
-            "blurb": (media.get(e["key"], {}).get("blurb") or "")[:BLURB_MAX] or None,
-            "notes": (e.get("why") or "")[:NOTES_MAX],
+            "blurb": (media.get(b["key"], {}).get("blurb") or "")[:BLURB_MAX] or None,
+            "notes": known.get(b["key"], "")[:NOTES_MAX],
         })
     for r in read_rows():
         s = r["key"]

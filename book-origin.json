@@ -2231,7 +2231,7 @@
   },
   "the-blade-itself": {
    "orig": "foreign",
-   "src": "author"
+   "src": "translator"
   },
   "the-cider-house-rules": {
    "orig": "foreign",
@@ -4809,7 +4809,7 @@
   },
   "vlk-a-lev": {
    "orig": "foreign",
-   "src": "author"
+   "src": "statement"
   },
   "z-domu-a-zahrady": {
    "orig": "cs",
@@ -8511,9 +8511,1397 @@
   "the-insanity-of-god": {
    "orig": "foreign",
    "src": "author"
+  },
+  "chanurina-pycha": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "dabli": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "frankenstein": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "kralovna-andelu": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "stanice-pell": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "trocha-zle-krve": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "zrada-cherryh": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "cary-cti": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "cestou-svobody": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "eifelheim": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "hominide": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "hudba-krve": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "january-a-deset-tisic-dveri": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "proklety-rok": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "setkani-s-ramou": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "smrtici-luna": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "vsichni-jsme-z-toho-uplne-na-vetvi": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "friday": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "martanska-cesta": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "spin": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "assassin-s-fate": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "cas-zmen": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "draci-domov": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "draci-krev": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "draci-mesto-hobb": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "draci-strazce": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "fool-s-assassin": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "fool-s-quest": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "lod-osudu": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "magicka-lod": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "silena-lod": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "stara-krev": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "tajemny-ucen": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "the-inheritance-and-other-stories": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "the-willful-princess-and-the-piebald-prince": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "vahadlo-osudu": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "zlovestne-sny": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "honor-among-thieves": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "hry-nemesis": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "kalibanova-valka": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "leviatanova-zhouba": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "livesuit": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "o-poklad-ciboly": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "popel-babylonu": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "the-mercy-of-gods": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "tiamatin-hnev": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "vzestup-persepole": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "a-hory-odpovedely": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "a-ocean-byl-nasi-oblohou": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "anna": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "anton-a-jonatan": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "bez-chlapce-bez": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "brzy": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "cervnec": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "cizinci-ve-meste": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "desaty-stupen": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "dite-v-pravy-cas": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "divka-s-pomeranci": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "domu-ze-slunecnych-stepi": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "duvody-proc-zustat-nazivu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "gwilanina-harfa-a-jine-povidky": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "halo-je-tu-nekdo": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "hodiny-v-zahrade": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "holka-ktera-zachranila-vanoce": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "hrad-v-pyrenejich": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "jako-v-zrcadle-jen-v-hadance": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "je-tezke-byt-lvem": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "kdyz-psi-placou": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "kdyz": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "klub-mrtvych-otcu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "kluk-jmenem-vanoce": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "kniha-utechy": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "kouzelny-kalendar": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "kridlocky": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "labyrint-nedokoncenych-setkani": {
+   "orig": "cs",
+   "src": "author"
+  },
+  "lazensky-host": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "mestecko-pines-2": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "mestecko-pines-3": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "mestecko-pines": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "migrena": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "milostne-povidky": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "misto-odkud-neni-navratu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "morska-modlitba": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "mozna": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "narcis-a-goldmund": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "nevinny": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "nova-zprava-o-treti-planete": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "o-snozroutkovi": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "ostrov-delfinu": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "pansky-dum": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "pohadky": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "pokani": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "potom": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "princ-se-zlutou-hvezdou": {
+   "orig": "cs",
+   "src": "author"
+  },
+  "proc-cist-fantasy-jak-to-ze-zvirata-v-knizka": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "prvni-laska-posledni-pomazani": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "prvni-zakon-kniha-druha-az-budou-viset": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "prvni-zakon-kniha-treti-posledni-argument-kr": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "prvorozeni": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "putovani": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "radleyovi": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "rodrigo-raubir-a-neohrozeny-spunt": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "roky-pod-psa": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "satanarcheolegenialkohrozny-punc-prani": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "slunecni-boure": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "smecka-rvacu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "sobota": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "solar": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "souborne-dilo-x": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "stopa-ze-snu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "stribrna-vetev": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "strom-stul-kniha": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "stupne": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "svetlonosi": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "tajemstvi-divokeho-hvozdu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "tajemstvi-karet": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "tak-akorat": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "ted-je-to-na-nas": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "tessin": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "to-je-otazka": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "upgrade": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "uvahy-a-imprese": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "vetrelci-z-hlubin": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "vezeni-svobody": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "virus-stesti": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "vnitrni-zalezitosti": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "volani-netvora": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "zabi-zamek": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "zaludny-vesmir-johna-wyndhama": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "zavrazdeni-margaret-thatcherove-a-jine-povid": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "zprava-o-treti-planete": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "oko-casu": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "cernobily-svet": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "daleka-cesta-za-domovem": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "dedic-imperia": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "ja-jsem-malala": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "jako-zabit-ptacka": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "jsou-svetla-ktera-nevidime": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "koleje-osudu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "mlceni-endo": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "muz-jmenem-ove": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "na-zapadni-fronte-klid": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "nejstastnejsi-muz-na-zemi": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "nepravdepodobna-pout-harolda-frye": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "o-mysich-a-lidech": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "posledni-povel": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "sedm-let-v-tibetu": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "slavik-hannah": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "starec-a-more": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "tajuplny-ostrov": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "temna-sila-na-vzestupu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "tri-kamaradi": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "vezenkyne-z-teheranu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "vypalena-nenavist": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "cerveny-trpaslik-lepsi-nez-zivot": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "cerveny-trpaslik-posledni-clovek": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "cerveny-trpaslik-pozpatku": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "cizinec-v-cizi-zemi": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "hvezdotreseni": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "konec-detstvi": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "marsovsky-skluz-v-case": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "obcan-galaxie": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "protektorat-pad-do-chaosu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "protektorat-rychlostni-zbran": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "ten-bajecny-den": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "vladci-loutek": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "zahada-sfingy": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "etika-pro-dnesni-svet": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "fraktalista": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "male-dejiny-filosofie": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "moje-silene-stoleti": {
+   "orig": "cs",
+   "src": "author"
+  },
+  "moje-tricetileta-valka": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "mozek-v-plamenech": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "pameti-stalinovy-dcery": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "pribeh-konverze": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "souostrovi-gulag": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "umeni-milovat": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "utajeny-les": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "a-proto-skacu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "archimeduv-kodex": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "astrofyzika-pro-lidi-ve-spechu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "cekani-na-snih-v-havane": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "cerne-diry-reithuv-cyklus-prednasek-pro-bbc": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "cesta-k-lidstvi": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "co-kdyby": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "doba-z-druhe-ruky": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "elegantni-vesmir": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "genialni-omyly": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "hledani-materskeho-stromu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "hovory-k-sobe": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "ilustrovana-teorie-vseho": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "jak-svet-doopravdy-funguje": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "kdyz-se-zle-veci-stavaji-dobrym-lidem": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "kratke-privitani-ve-vesmiru": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "lidstvo": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "male-uvahy-o-velkych-vecech": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "marnotratny-buh": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "mit-nebo-byt": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "mizejici-lzice-ruzovy-snih-a-jiskrici-bonbon": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "muj-posledni-vydech": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "mzik": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "naha-opice": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "nas-neobycejny-vesmir": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "nebudu-nenavidet": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "neklidna-mysl": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "nekonecny-zazrak": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "neresitelna-rovnice": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "nezlomeny": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "o-dusevnim-klidu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "o-smyslu-zivota": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "odpustila-jsem": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "otazka-viny": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "pani-curieova": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "pianista": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "podzemi": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "pomoc-dekuji-pani": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "poustevnici-v-tajze": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "pozvani-do-sociologie": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "pribeh-meho-zivota": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "prisne-milosrdenstvi": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "proc-spime": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "profesor-a-silenec": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "propleteny-zivot": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "pruvodce-inteligentniho-cloveka-filosofii": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "putovani-s-epikurem": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "sapiens": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "setri-se-einsteine": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "skryta-realita": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "snad-ti-nedelaji-starosti-cizi-nazory": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "stephen-hawking": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "stret-civilizaci": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "strucna-historie-casu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "strucna-historie-temer-vseho": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "strucne-odpovedi-na-velke-otazky": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "strucnejsi-historie-casu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "svet-vcerejska": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "symposion": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "syr-a-cervi": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "tajny-zivot-stromu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "tyranie": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "ustava": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "utekl-jsem-z-osvetimi": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "uvod-do-filosofie": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "v-existencialisticke-kavarne": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "v-sere-zone": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "v-zajeti-geografie": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "vabive-ticho": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "velky-vysvetlovac": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "vesmir-v-kostce": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "vesmir-z-niceho": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "vytouzene-davnoveke-pahorky": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "vyznani": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "zivot-jak-ho-nezname": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "metafory-kterymi-zijeme": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "kletba-vitezu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "legenda": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "zlodejska-prisaha": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "fenomen": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "zlodejsky-tanec": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "cinder": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "cress": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "kralovna-niceho": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "podly-kral": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "scarlet": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "zrada-vitezu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "aurora": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "ukradeny-dedic": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "kruty-princ": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "veznuv-trun": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "aurora-povstava": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "zlodeji-stinu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "duvod-k-nadeji": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "v-mori-jsou-krokodyli": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "nikdo-nikde": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "melo-to-smysl": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "strach-ze-svobody": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "cesta-k-mravencum": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "nez-prijdou-deste": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "zivot-za-sklem": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "v-pekle-mezi-ostnatymi-draty": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "v-zahrade-bestii": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "cisar-rimsky": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "mocni-a-vsemohouci": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "vytrvalost": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "katastrofa-1914": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "muz-ktery-pronikl-do-osvetimi": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "pribeh-tibetu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "albert-einstein": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "dejiny-psychologie": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "moudrost-lesa": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "poslouchej-sve-bricho": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "1089-a-dalsi-paradni-cisla": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "vesmir-plny-umeni": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "denik-z-guantanama": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "euthyfron": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "co-ryba-vi": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "hippias-vetsi": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "myslivcuv-rok": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "psychoterapie-pro-laiky": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "umeni-prezit": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "byl-jsem-mengeleho-asistentem": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "kup-si-svou-revoltu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "protagoras": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "lev-a-jednorozec": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "tajna-sit-prirody": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "dcera-zimy": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "zivot-po-zivote": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "emma-faun-a-zapomenuta-kniha": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "krajiny-metropole-smrti": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "umeni-byt": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "vule-ke-smyslu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "nez-stromum-dojde-dech": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "cesta-norbury": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "kronika-kambionu": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "moje-duchovni-pout-zivotem": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "pasazerka": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "byt-sam-sebou": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "dejiny-smrti": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "politika-i": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "krysi-stezka": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "vsechny-barvy-zeme": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "milion-slunci": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "lod-mezi-hvezdami": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "kolebka-zla": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "svoboda-v-exilu": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "pad-carihradu": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "machiavelli": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "komenskeho-vlastni-zivotopis": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "vzpominky-na-afriku": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "kratke-dejiny-novoveke-filosofie": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "zrozeni-evropy": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "feminine-mystique": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "poselstvi-ze-srdce-sveta": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "smich": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "obrazky-z-chatrce-a-rozmanite-poznamky": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "takzvane-zlo": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "povaha-prostoru-a-casu": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "pameti-hitlerova-tlumocnika": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "evropa-a-doba-poevropska": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "psychoanalyza-a-nabozenstvi": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "etika-pro-nove-milenium": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "o-pohlavnim-vyberu": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "prasklina": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "breviar-stredomori": {
+   "orig": "foreign",
+   "src": "author"
   }
  },
  "read": {
+  "ozvena-veci-budoucich-an-echo-of-things-to-come": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "project-hail-mary": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "seeking-allah-finding-jesus": {
+   "orig": "foreign",
+   "src": "author"
+  },
   "svetlo-veci-konecnych-the-light-of-all-that-falls": {
    "orig": "foreign",
    "src": "translator"
@@ -8526,19 +9914,7 @@
    "orig": "foreign",
    "src": "translator"
   },
-  "ozvena-veci-budoucich-an-echo-of-things-to-come": {
-   "orig": "foreign",
-   "src": "translator"
-  },
-  "project-hail-mary": {
-   "orig": "foreign",
-   "src": "author"
-  },
   "golden-son-red-rising-2": {
-   "orig": "foreign",
-   "src": "author"
-  },
-  "seeking-allah-finding-jesus": {
    "orig": "foreign",
    "src": "author"
   },
@@ -8565,10 +9941,6 @@
   "ender-s-game": {
    "orig": "foreign",
    "src": "author"
-  },
-  "pocitani-hvezd-the-calculating-stars": {
-   "orig": "foreign",
-   "src": "statement"
   },
   "the-hobbit": {
    "orig": "foreign",
@@ -8602,7 +9974,11 @@
    "orig": "foreign",
    "src": "author"
   },
-  "the-silmarillion": {
+  "pocitani-hvezd-the-calculating-stars": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "vule-vetsiny-the-will-of-the-many": {
    "orig": "foreign",
    "src": "author"
   },
@@ -8618,16 +9994,16 @@
    "orig": "foreign",
    "src": "author"
   },
+  "les-miserables": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "the-silmarillion": {
+   "orig": "foreign",
+   "src": "author"
+  },
   "saturnin": {
    "orig": "cs",
-   "src": "author"
-  },
-  "the-count-of-monte-cristo": {
-   "orig": "foreign",
-   "src": "author"
-  },
-  "son-of-hamas": {
-   "orig": "foreign",
    "src": "author"
   },
   "pycha-a-predsudek-pride-and-prejudice": {
@@ -8638,19 +10014,7 @@
    "orig": "foreign",
    "src": "author"
   },
-  "hranicaruv-ucen-5": {
-   "orig": "foreign",
-   "src": "author"
-  },
   "hranicaruv-ucen-6": {
-   "orig": "foreign",
-   "src": "author"
-  },
-  "hranicaruv-ucen-7-10": {
-   "orig": "foreign",
-   "src": "author"
-  },
-  "hranicaruv-ucen-11": {
    "orig": "foreign",
    "src": "author"
   },
@@ -8662,27 +10026,19 @@
    "orig": "foreign",
    "src": "author"
   },
-  "bratrstvo-1-3-brotherband": {
-   "orig": "foreign",
-   "src": "author"
-  },
-  "les-miserables": {
-   "orig": "foreign",
-   "src": "author"
-  },
-  "hitchhiker-s-sequels-2-5": {
-   "orig": "foreign",
-   "src": "author"
-  },
   "labyrint-sveta-a-raj-srdce": {
    "orig": "cs",
    "src": "author"
   },
-  "unfinished-tales": {
+  "the-count-of-monte-cristo": {
    "orig": "foreign",
    "src": "author"
   },
-  "artemis": {
+  "son-of-hamas": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "bratrstvo-1-3-brotherband": {
    "orig": "foreign",
    "src": "author"
   },
@@ -8694,27 +10050,39 @@
    "orig": "foreign",
    "src": "author"
   },
-  "caropisci-foundryside": {
-   "orig": "foreign",
-   "src": "translator"
-  },
   "quo-vadis": {
    "orig": "foreign",
    "src": "author"
   },
-  "the-ballad-of-songbirds-and-snakes": {
+  "zaslana-posta-going-postal": {
    "orig": "foreign",
-   "src": "author"
+   "src": "translator"
   },
   "1984": {
    "orig": "foreign",
    "src": "author"
   },
-  "divergent-series": {
+  "vydech-exhalation": {
+   "orig": "foreign",
+   "src": "statement"
+  },
+  "hranicaruv-ucen-5": {
    "orig": "foreign",
    "src": "author"
   },
-  "promena-the-metamorphosis": {
+  "hranicaruv-ucen-7-10": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "hitchhiker-s-sequels-2-5": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "unfinished-tales": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "artemis": {
    "orig": "foreign",
    "src": "author"
   },
@@ -8722,11 +10090,23 @@
    "orig": "foreign",
    "src": "author"
   },
-  "oliver-twist": {
+  "hranicaruv-ucen-11": {
    "orig": "foreign",
    "src": "author"
   },
-  "ready-player-one": {
+  "caropisci-foundryside": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "the-ballad-of-songbirds-and-snakes": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "divergent-series": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "oliver-twist": {
    "orig": "foreign",
    "src": "author"
   },
@@ -8738,6 +10118,14 @@
    "orig": "foreign",
    "src": "author"
   },
+  "promena-the-metamorphosis": {
+   "orig": "foreign",
+   "src": "author"
+  },
+  "ready-player-one": {
+   "orig": "foreign",
+   "src": "author"
+  },
   "the-witcher-series": {
    "orig": "foreign",
    "src": "author"
@@ -8746,11 +10134,23 @@
    "orig": "foreign",
    "src": "author"
   },
-  "the-diary-of-a-young-girl": {
+  "havran-the-raven": {
    "orig": "foreign",
    "src": "author"
   },
-  "havran-the-raven": {
+  "permafrost": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "strepy-zeme-shards-of-earth": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "problem-tri-teles-the-three-body-problem": {
+   "orig": "foreign",
+   "src": "translator"
+  },
+  "the-diary-of-a-young-girl": {
    "orig": "foreign",
    "src": "author"
   },
@@ -8765,30 +10165,6 @@
   "the-gunslinger-the-dark-tower-1": {
    "orig": "foreign",
    "src": "author"
-  },
-  "problem-tri-teles-the-three-body-problem": {
-   "orig": "foreign",
-   "src": "translator"
-  },
-  "permafrost": {
-   "orig": "foreign",
-   "src": "translator"
-  },
-  "strepy-zeme-shards-of-earth": {
-   "orig": "foreign",
-   "src": "translator"
-  },
-  "zaslana-posta-going-postal": {
-   "orig": "foreign",
-   "src": "translator"
-  },
-  "vule-vetsiny-the-will-of-the-many": {
-   "orig": "foreign",
-   "src": "author"
-  },
-  "vydech-exhalation": {
-   "orig": "foreign",
-   "src": "statement"
   }
  }
 }
