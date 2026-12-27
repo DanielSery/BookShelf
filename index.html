@@ -824,7 +824,8 @@ async function load() {
   const [cache, revsDoc, media, estText, rejText, readFacets, originDoc, deepText, sim, seriesDoc, worldsDoc,
          markersDoc, tasteText, reviewsDoc, profilesText] = await Promise.all([
     get('book-cache.json'), get('book-revs.json'), get('book-media.json'),
-    get('book-estimates.jsonl', 'text'), get('book-rejects.jsonl', 'text'),
+    // The published site takes the small copy, built by tools/page_estimates.py; here the full file is never out of date.
+    get(LOOPBACK ? 'book-estimates.jsonl' : 'book-estimates-page.jsonl', 'text'), get('book-rejects.jsonl', 'text'),
     // A missing facets file is survivable: the notices list the orphans.
     get('book-read-facets.json').catch(() => ({ facets: {} })),
     get('book-origin.json').catch(() => ({ books: {}, read: {} })),
@@ -873,7 +874,7 @@ async function load() {
       lib: cz.state === 'verified' ? cz.library || 'valmez' : '',
       genre: b.genre || '', tags, belief, form: b.form || '', audience: b.audience || 'adult',
       origin: (OB[e.key] || {}).orig || '',
-      hay: [e.key, e.t, b.title, b.czTitle, b.author, e.why, m.blurb, m.pitch,
+      hay: [e.key, e.t, b.title, b.czTitle, b.author, m.blurb, m.pitch,
             GENRE[b.genre] || b.genre, ...tagLabels(tags), FORM[b.form] || b.form,
             AUDIENCE[b.audience] || b.audience,
             ORIGIN[(OB[e.key] || {}).orig] || ''].join(' ').toLowerCase(),
@@ -1116,8 +1117,7 @@ const missingBefore = b => (b.cache.prereq || [])
 const riskBadges = (risks, gapped) => (risks || []).filter(r => !(gapped && r === 'axis:sequels'))
   .map(r => badge('risk', nice(r), 'Risk'));
 
-// A marked book is estimated from its markers alone; the agent's range stays beside it for
-// comparison (reader, 2026-11-21), until his reviews show which of the two lands closer.
+// A marked book is estimated from its markers alone; the agent's range shows only on a book without markers.
 function applyTaste(b, model, te) {
   if (!('agentEst' in b)) Object.assign(b, { agentEst: b.est, agentBlocked: b.blocked, agentMid: b.mid });
   b.taste = te;
@@ -1179,12 +1179,8 @@ function candidateCard(b) {
     tips, actions: reviewButton(b.key),
     body: `${pitchOf(b.media)}${inlineTips(tips)}
       <div class="access">${accessLine(b)}</div>
-      <details class="scoring"><summary>Why</summary>
-        ${b.taste ? tasteBlock(b) : ''}
-        <p class="why">${b.taste ? `<b>Agent estimate${b.agentEst ? ' ' + esc(rng(b.agentEst[0], b.agentEst[1])) : ''}:</b> ` : ''}${esc(b.why)}</p>
-        ${b.dossier ? dossierBlock(b.dossier) : ''}
-        ${(b.leanedOn || []).length ? `<div class="leaned">Rests on ${b.leanedOn.map(x => esc(nice(x))).join(', ')}</div>` : ''}
-      </details>`,
+      ${b.taste || b.dossier ? `<details class="scoring"><summary>Why</summary>
+        ${b.taste ? tasteBlock(b) : ''}${b.dossier ? dossierBlock(b.dossier) : ''}</details>` : ''}`,
   });
 }
 
@@ -1234,7 +1230,7 @@ function volumeLine(b) {
     : 'not in print here';
   return `${esc(czt || en)}${czt && en && czt !== en ? ` <span class="vr">(${esc(en)})</span>` : ''}
     <span class="vr">· ${range} · ${access}${missingBefore(b).map(g => ` · needs ${esc(g)}`).join('')}${D.taste ? ' · ' + reviewLink(b.key) : ''}</span>
-    <details class="scoring"><summary>Why</summary><p class="why">${esc(b.why)}</p></details>`;
+    ${b.taste ? `<details class="scoring"><summary>Why</summary>${tasteBlock(b)}</details>` : ''}`;
 }
 
 const volumeList = s => `<ol class="vols">${s.members.map(m =>

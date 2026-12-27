@@ -223,6 +223,7 @@ go back to Phase 2. Otherwise stop.
   dossier line and vice versa (read books' dossiers stay, with `actual`).
 - No dep rev on a touched line differs from `book-revs.json`.
 - `python tools/crossrefs.py` and `python tools/radar.py check` exit 0.
+- `python tools/page_estimates.py build` ran last: the published page reads its output.
 - **Liveness-check the library record** of every good book before presenting it —
   the catalogue API with the title's diacritics stripped (see Access-checking
   methods in `book-recommendations.md`).

@@ -1138,6 +1138,9 @@ need a blurb. Run it after every screening pass; it refuses to guess the date.
 - All three invariant commands above come back clean — the last one,
   `tools/crossrefs.py`, exits 1 if any `why` you wrote names another candidate.
 - Every new estimate's `deps` revs match `book-revs.json`.
+- `python tools/page_estimates.py build` ran after the last change to
+  `book-estimates.jsonl`: the published page reads its output, so a new book is
+  missing there without it.
 - Every new unblocked estimate has a `radar`, and `python tools/radar.py check`
   exits 0.
 - `python tools/taste.py status` and `python tools/similarity.py status` count every
