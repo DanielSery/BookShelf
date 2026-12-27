@@ -190,15 +190,14 @@
     font: 14.5px/1.6 var(--serif);
   }
   .blurb { color: var(--ink-2); font-size: 14px; font-style: italic; }
-  .howto { margin: 0 0 12px; font: 13.5px/1.55 var(--serif); color: var(--ink-2); }
-  .howto + .howto { margin-top: -4px; }
-  .howto b {
+  .treasure { margin: 0 0 12px; font: 13.5px/1.55 var(--serif); color: var(--ink-2); }
+  .treasure b {
     display: block; margin-bottom: 1px; font: 600 11px/1.4 var(--sans);
     letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent);
   }
   .tips.side { display: none; width: 100%; margin-top: 6px; }
-  .tips.side .howto { font-size: 12px; line-height: 1.45; hyphens: auto; overflow-wrap: break-word; margin-bottom: 10px; }
-  .tips.side .howto b { font-size: 10px; }
+  .tips.side .treasure { font-size: 12px; line-height: 1.45; hyphens: auto; overflow-wrap: break-word; margin-bottom: 10px; }
+  .tips.side .treasure b { font-size: 10px; }
   .grid .card .tips.side { display: block; }
   .grid .card .tips.inline { display: none; }
   @media (max-width: 640px) {
@@ -1097,8 +1096,7 @@ function dossierBlock(d) {
 const badge = (cls, text, title = '') =>
   `<span class="badge ${cls}"${title ? ` title="${esc(title)}"` : ''}>${esc(text)}</span>`;
 const pitchOf = m => m.pitch ? `<p class="pitch">${esc(m.pitch)}</p>` : m.blurb ? `<p class="blurb">${esc(m.blurb)}</p>` : '';
-const tipsOf = (m = {}) => [['The treasure', m.treasure], ['How to read it', m.howto]]
-  .map(([label, text]) => text ? `<p class="howto"><b>${label}</b>${esc(text)}</p>` : '').join('');
+const tipsOf = (m = {}) => m.treasure ? `<p class="treasure"><b>The treasure</b>${esc(m.treasure)}</p>` : '';
 const seriesTips = id => tipsOf(D.seriesMedia[id]);
 // Drawn twice: under the cover on a card in the grid, in the text column on a phone and in
 // the map panel, where the side column is too narrow to read. CSS shows one of the two.
