@@ -161,6 +161,25 @@ CS_AUTHORS = {
     "Zlatuše Marková", "Štěpán Kučera",
     # Backfilled 2026-10-25 for the books screened on 2026-10-24/25.
     "Alexej Fedjarov", "František Drašner", "Hlavinková L.", "Jakub Arbes", "Jakub Jahl", "Jan Bobek", "Jan Fikáček", "Jiří Poskočil", "Josef Kuře", "Pavel Hrejsemnou", "Petr Hejna", "Rudolf Těsnohlídek", "Tomáš Kučera", "Tomáš Sedláček", "Vladimír Poklop", "Zdeněk Jarchovský",
+    # Backfilled 2026-12-27 for the 1,580 books of the middling pass.
+    "Albert Kudělka", "Albert Čuba", "Alena Damijo", "Alexander Stainforth", "Anna Strnadová", "Blanka Jehlíková",
+    "Bára Dočkalová", "Dagmar Zezulová", "Daniela Drtinová, Jiří Horáček", "David Jan Žák", "Eduard Bass",
+    "Eduard Goldstücker", "Egon Hostovský", "Erazim Kohák", "Erich Kulka", "Evžen Vítkovský", "František Koukolík",
+    "Halina Pawlowská", "Hana Kulasová", "Hana Marie Körnerová", "Hana Parkánová-Whitton", "Hana Pinknerová",
+    "Hana Whitton", "Ilona Borská", "Inesa Trojovská", "Irena Fuchsová", "Iva Hercíková", "Ivan Fíla", "Ivan Kraus",
+    "Jakub Stanjura", "Jan Amos Komenský", "Jan Kucin", "Jan Novák", "Jan Sokol", "Jan Stejskal", "Jan Švrček",
+    "Jan Žáček", "Jana Bernášková", "Jana Poncarová", "Jana Svobodová", "Jaroslav Boubín", "Jaroslav Boček",
+    "Jaroslav J.R. Tylich", "Jaroslav Rudiš", "Jaroslava Skleničková", "Jindra Jarošová", "Jiří Grygar",
+    "Jiří Lederer", "Jiří S. Kupka", "Jiří Stránský", "Josef Bureš", "Josef Fousek", "Josef Toman", "Josef Volf",
+    "Josef Škvorecký", "Kamila Kopřivová", "Karel Hvížďala", "Karel Kalecký", "Karel Pecka", "Ladislav Špaček",
+    "Lucie Strachová", "Ludvík Souček", "Magdaléna Platzová", "Marek Baroš", "Marek Eben", "Martin Selner",
+    "Michaela Dopitová", "Michaela Duffková, ilustrace Jindra Applová", "Michaela Hošková", "Michal Vlk",
+    "Milena Štráfeldová", "Mirka Skočílková", "Natálie Kocábová", "Ota Filip", "Peter Zamarovský", "Petr Brožovský",
+    "Petr Vydra", "Petr Šabach", "Petra Klabouchová", "Petra Kubašková", "Petra Zhřívalová", "Radmila Ravenn",
+    "Richard Glazar", "Rudolf Těsnohlídek & Vendula Chalánková", "Sabina Hrabáčová", "Tereza Komorousová",
+    "Tereza Kratochvílová", "Tomáš Halík", "Uljana Donátová", "Viktorie Bartoníčková, Alžběta Dvořáková",
+    "Vlasta Svobodová", "Vojtěch Jochim, Jakub Cahlík", "Václav Havel", "Václav Hrabě", "Václav Křístek",
+    "Věra Řeháčková", "Zdeněk Galuška", "Zuzana Hubeňáková", "Zuzana Koubková", "Štěpán Javůrek",
 }
 
 # Only the authors the two deterministic rules never reach: a Czech record that omits
@@ -189,11 +208,26 @@ FOREIGN_AUTHORS = {
     "Adrian Tchaikovsky", "Alan Paton", "Alfred Lansing", "Bilquis Sheikh", "Bruce Olson", "C. Robert Cargill", "Daniel Suarez", "Don Richardson", "Elias Chacour", "Emily Tesh", "Gracia Burnham", "Holly Ordway", "Jim Lovell, Jeffrey Kluger", "Jonathan Renshaw", "Maryam Rostampour, Marziyeh Amirizadeh", "Michael J. Sullivan", "Nik Ripken", "Steve Saint", "Trevor Noah", "William Kamkwamba, Bryan Mealer", "Brother Andrew, John Sherrill, Elizabeth Sherrill",
     # Backfilled 2026-12-27 for the books at 65 or more, spelled as book-cache.json has them.
     "Alan Ereira", "Aldo Leopold", "Betty Friedan", "Brian Keenan", "Charles Darwin", "Christopher Dawson", "Erich Fromm", "Francis Scott Fitzgerald", "Henri Bergson", "Jeho Svatost dalajlama", "Karen Blixen", "Konrad Lorenz", "Paul Schmidt", "Predrag Matvejevič", "Quentin Skinnner", "Roger Scruton", "Stephen Hawking a Roger Penrose", "Steven Runciman", "[Tändzin Gjamccho]", "uspořádal Jan Kumpera",
+    "Albert Einstein", "Alexis de Tocqueville", "Alfred Bester", "Amy Thomson", "Annalee Newitz",
+    "Arkadij a Boris Strugačtí", "Arthur Schopenhauer", "Aurelius Augustinus", "Brian W. Aldiss", "Charles Stross",
+    "Charlie Jane Anders", "Connie Willis", "Dan Simmons", "David Brin", "Donna Woolfolk Crossová", "E.T. Seton",
+    "Emily St. John Mandel", "Erich Maria Remarque", "George Orwell", "Gustaw Herling-Grudziński", "Ian McDonald",
+    "Immaculée Ilibagiza", "Ingmar Bergman", "Isaac Asimov", "Issak Emmanuilovič Babel", "Jack London",
+    "Jack McDevitt", "James Kruss", "Jan Pavel II.", "Jeff VanderMeer", "John Varley", "Jostein Gaarder",
+    "José Ortega y Gasset", "Kaliane Bradley", "Kim Stanley Robinson", "Larry Niven, Jerry Pournelle",
+    "Margaret Atwood", "Michael Ende", "Michael R. Fletcher", "N. K. Jemisin", "Neal Stephenson", "Octavia E. Butler",
+    "P. D. James", "Patrick Ness", "Patrick Rothfuss", "Paul Davies", "Paul Zindel", "Peter Watts",
+    "Philip Jose Farmer", "Pierre Boulle", "Rachel Caine", "Robert Merle", "Sam J. Miller", "Susanna Clarke",
+    "Suzy McKee Charnas", "Thomas Keneally", "Thor Heyerdahl", "Timothy Garton Ash",
+    "John W. Campbell", "Ursula K. Le Guin", "Vonda N. McIntyre",
+    "Walter Tevis", "William Golding", "Wilson Rawls", "Yoon Ha Lee",
+    "podle Rudyarda Kiplinga píše a kreslí Jan Hora",
 }
 
 # Where the rules below go wrong for one book: Patočka wrote this one in German, and the catalogue
 # has a translation statement on the Čtyřlístek volume.
-BY_BOOK = {"evropa-a-doba-poevropska": "foreign", "velke-dobrodruzstvi-ctyrlistku": "cs"}
+BY_BOOK = {"evropa-a-doba-poevropska": "foreign", "velke-dobrodruzstvi-ctyrlistku": "cs",
+           "kacirske-eseje-o-filosofii-dejin": "cs"}
 
 # Only where the honest value needed something no field in the repo states.
 NOTES = {

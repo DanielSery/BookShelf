@@ -25,6 +25,44 @@
    "volumes": 3,
    "note": "Third book; the first two are not on the shelf"
   },
+  "a-dog-s-purpose": {
+   "name": "A Dog's Purpose",
+   "nameEn": "A Dog's Purpose",
+   "kind": "series",
+   "members": [
+    {
+     "key": "psi-poslani",
+     "n": 1
+    },
+    {
+     "key": "psi-cesta",
+     "n": 2
+    },
+    {
+     "key": "psi-slib",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "a-dog-s-way-home": {
+   "name": "A Dog's Way Home",
+   "nameEn": "A Dog's Way Home",
+   "kind": "series",
+   "members": [
+    {
+     "key": "psi-domov",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
   "a-dogs-purpose-puppy-tales": {
    "name": "Příběhy štěňátek",
    "nameEn": "A Dog's Purpose Puppy Tales",
@@ -37,12 +75,58 @@
     {
      "key": "pribeh-lily",
      "n": 2
+    },
+    {
+     "key": "pribeh-baileyho",
+     "n": null
+    },
+    {
+     "key": "pribeh-tobyho",
+     "n": null
+    },
+    {
+     "key": "pribeh-molly",
+     "n": null
     }
    ],
    "read": [],
    "rejected": [],
    "volumes": null,
    "note": "Numbers are relative; the full series has more volumes"
+  },
+  "a-thousand-boy-kisses": {
+   "name": "A Thousand Boy Kisses",
+   "nameEn": "A Thousand Boy Kisses",
+   "kind": "series",
+   "members": [
+    {
+     "key": "tisic-polibku",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
+  "abandon": {
+   "name": "Abandon",
+   "nameEn": "Abandon",
+   "kind": "series",
+   "members": [
+    {
+     "key": "mezi-laskou-a-smrti",
+     "n": 1
+    },
+    {
+     "key": "laska-v-podsveti",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
   },
   "across-realtime": {
    "name": "Across Realtime",
@@ -203,6 +287,29 @@
    "volumes": null,
    "note": ""
   },
+  "all-creatures-great-and-small": {
+   "name": "All Creatures Great and Small",
+   "nameEn": "All Creatures Great and Small",
+   "kind": "series",
+   "members": [
+    {
+     "key": "to-by-se-zverolekari-stat-nemelo",
+     "n": 1
+    },
+    {
+     "key": "zverolekar-opet-v-jednom-kole",
+     "n": 4
+    },
+    {
+     "key": "zverolekar-ma-namale",
+     "n": null
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "all-of-us-villains": {
    "name": "My všichni neřádi",
    "nameEn": "All of Us Villains",
@@ -216,6 +323,21 @@
    "read": [],
    "rejected": [],
    "volumes": 2,
+   "note": ""
+  },
+  "aloha-shifters-jewels-of-the-heart": {
+   "name": "Aloha Shifters: Jewels of the Heart",
+   "nameEn": "Aloha Shifters: Jewels of the Heart",
+   "kind": "series",
+   "members": [
+    {
+     "key": "vabeni-draka",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
    "note": ""
   },
   "amelia-fang": {
@@ -247,6 +369,21 @@
    "rejected": [],
    "volumes": 9,
    "note": "Czech key amulet is The Cloud Searchers, vol 3"
+  },
+  "animant-crumb": {
+   "name": "Animant Crumb",
+   "nameEn": "Animant Crumb",
+   "kind": "series",
+   "members": [
+    {
+     "key": "kroniky-prachu",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
   },
   "annals-of-the-western-shore": {
    "name": "Kroniky Západního pobřeží",
@@ -401,6 +538,21 @@
    "read": [],
    "rejected": [],
    "volumes": 4,
+   "note": ""
+  },
+  "ashmore-castle": {
+   "name": "Ashmore Castle",
+   "nameEn": "Ashmore Castle",
+   "kind": "series",
+   "members": [
+    {
+     "key": "tajemstvi-zamku-ashmore",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
    "note": ""
   },
   "asian-saga": {
@@ -558,6 +710,104 @@
    "volumes": null,
    "note": "book 2"
   },
+  "beck-sisters": {
+   "name": "Beck Sisters",
+   "nameEn": "Beck Sisters",
+   "kind": "series",
+   "members": [
+    {
+     "key": "plan-plavby",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "before-the-storm": {
+   "name": "Before the Storm",
+   "nameEn": "Before the Storm",
+   "kind": "series",
+   "members": [
+    {
+     "key": "pred-bouri",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
+  "bella-vista-chronicles": {
+   "name": "Bella Vista Chronicles",
+   "nameEn": "Bella Vista Chronicles",
+   "kind": "series",
+   "members": [
+    {
+     "key": "v-jablonovem-sadu",
+     "n": 1
+    },
+    {
+     "key": "vune-medu",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "benny-griessel": {
+   "name": "Benny Griessel",
+   "nameEn": "Benny Griessel",
+   "kind": "series",
+   "members": [
+    {
+     "key": "dablova-hora",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "better-than-the-movies": {
+   "name": "Better Than the Movies",
+   "nameEn": "Better Than the Movies",
+   "kind": "series",
+   "members": [
+    {
+     "key": "lepsi-nez-ve-filmu",
+     "n": 1
+    },
+    {
+     "key": "laska-jako-ve-filmu",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
+  "bilodo-the-postman": {
+   "name": "Bilodo the Postman",
+   "nameEn": "Bilodo the Postman",
+   "kind": "series",
+   "members": [
+    {
+     "key": "podivuhodny-zivot-osameleho-postaka",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
   "black-dagger-brotherhood": {
    "name": "Bratrstvo černé dýky",
    "nameEn": "Black Dagger Brotherhood",
@@ -571,6 +821,25 @@
    "read": [],
    "rejected": [],
    "volumes": null,
+   "note": ""
+  },
+  "black-death": {
+   "name": "Black Death",
+   "nameEn": "Black Death",
+   "kind": "series",
+   "members": [
+    {
+     "key": "posledni-hodiny",
+     "n": 1
+    },
+    {
+     "key": "nejtemnejsi-pulnoc",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
    "note": ""
   },
   "black-fleet": {
@@ -660,6 +929,21 @@
    "volumes": null,
    "note": "order by publication year"
   },
+  "bloodlines": {
+   "name": "Bloodlines",
+   "nameEn": "Bloodlines",
+   "kind": "series",
+   "members": [
+    {
+     "key": "pokrevni-pouta-mead",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 6,
+   "note": ""
+  },
   "blue-ant": {
    "name": "Blue Ant",
    "nameEn": "Blue Ant",
@@ -745,6 +1029,10 @@
    "kind": "series",
    "members": [
     {
+     "key": "sekera-a-skala-mec-a-zar",
+     "n": 1
+    },
+    {
      "key": "sip-a-vitr-dyka-a-more",
      "n": 2
     }
@@ -762,6 +1050,21 @@
     {
      "key": "chlapec-ktery-letal-s-dracky",
      "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "boys-of-avix": {
+   "name": "Boys of Avix",
+   "nameEn": "Boys of Avix",
+   "kind": "series",
+   "members": [
+    {
+     "key": "prisahej",
+     "n": 1
     }
    ],
    "read": [],
@@ -796,11 +1099,54 @@
     {
      "key": "dech",
      "n": 1
+    },
+    {
+     "key": "vzdor-crossan",
+     "n": 2
     }
    ],
    "read": [],
    "rejected": [],
    "volumes": 2,
+   "note": ""
+  },
+  "bridgertons": {
+   "name": "Bridgertons",
+   "nameEn": "Bridgertons",
+   "kind": "series",
+   "members": [
+    {
+     "key": "vevoda-a-ja",
+     "n": 1
+    },
+    {
+     "key": "vikomt-ktery-me-miloval",
+     "n": 2
+    },
+    {
+     "key": "nevhodny-navrh",
+     "n": 3
+    },
+    {
+     "key": "cekanka",
+     "n": 4
+    },
+    {
+     "key": "s-laskou-eloise",
+     "n": 5
+    },
+    {
+     "key": "necekana-laska",
+     "n": 6
+    },
+    {
+     "key": "poznas-to-z-polibku",
+     "n": 7
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 8,
    "note": ""
   },
   "bristol-keats": {
@@ -872,6 +1218,21 @@
    "volumes": null,
    "note": ""
   },
+  "buckingham-hotel": {
+   "name": "Buckingham Hotel",
+   "nameEn": "Buckingham Hotel",
+   "kind": "series",
+   "members": [
+    {
+     "key": "hotel-buckingham",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "caladan-trilogy": {
    "name": "Caladan",
    "nameEn": "Caladan Trilogy",
@@ -885,6 +1246,25 @@
    "read": [],
    "rejected": [],
    "volumes": 3,
+   "note": ""
+  },
+  "camulod-chronicles": {
+   "name": "Camulod Chronicles",
+   "nameEn": "Camulod Chronicles",
+   "kind": "series",
+   "members": [
+    {
+     "key": "nebesky-kamen",
+     "n": 1
+    },
+    {
+     "key": "zpivajici-mec",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 9,
    "note": ""
   },
   "canadian-west": {
@@ -965,6 +1345,29 @@
    "volumes": 3,
    "note": "Unfinished trilogy; The Faith of Beasts (n2, 2026) staged but held at low confidence; Livesuit is a 2024 novella"
   },
+  "caraval": {
+   "name": "Caraval",
+   "nameEn": "Caraval",
+   "kind": "series",
+   "members": [
+    {
+     "key": "caraval",
+     "n": 1
+    },
+    {
+     "key": "legenda-garber",
+     "n": 2
+    },
+    {
+     "key": "finale",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "carls": {
    "name": "The Carls",
    "nameEn": "The Carls",
@@ -979,6 +1382,21 @@
    "rejected": [],
    "volumes": 2,
    "note": "First volume An Absolutely Remarkable Thing not on this shelf batch"
+  },
+  "casey-benedict": {
+   "name": "Casey Benedict",
+   "nameEn": "Casey Benedict",
+   "kind": "series",
+   "members": [
+    {
+     "key": "lidska-trofej",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
   },
   "cassidy-blake": {
    "name": "Cassidy Blake",
@@ -1421,6 +1839,21 @@
    "volumes": 3,
    "note": ""
   },
+  "clan-kendrick": {
+   "name": "Clan Kendrick",
+   "nameEn": "Clan Kendrick",
+   "kind": "series",
+   "members": [
+    {
+     "key": "skotsky-ochrance",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "clash-of-empires": {
    "name": "Clash of Empires",
    "nameEn": "Clash of Empires",
@@ -1440,6 +1873,21 @@
    "volumes": 2,
    "note": "Order uncertain; Hannibal story across both"
   },
+  "cloverleigh-farms": {
+   "name": "Cloverleigh Farms",
+   "nameEn": "Cloverleigh Farms",
+   "kind": "series",
+   "members": [
+    {
+     "key": "neodolatelna",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "codex-alera": {
    "name": "Codex Alera",
    "nameEn": "Codex Alera",
@@ -1454,6 +1902,25 @@
    "rejected": [],
    "volumes": 6,
    "note": "Not held in Czech by either library (checked 2026-11-10): volumes 2-6."
+  },
+  "conquest": {
+   "name": "Conquest",
+   "nameEn": "Conquest",
+   "kind": "series",
+   "members": [
+    {
+     "key": "ve-znameni-mece",
+     "n": 1
+    },
+    {
+     "key": "rozervane-kralovstvi",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
   },
   "consentiency": {
    "name": "ConSentiency",
@@ -1548,6 +2015,21 @@
    "read": [],
    "rejected": [],
    "volumes": 12,
+   "note": ""
+  },
+  "cruel-castaways": {
+   "name": "Cruel Castaways",
+   "nameEn": "Cruel Castaways",
+   "kind": "series",
+   "members": [
+    {
+     "key": "nemilosrdny-rival",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
    "note": ""
   },
   "crystal-cycle": {
@@ -1690,6 +2172,29 @@
    "volumes": 4,
    "note": ""
   },
+  "dare-valley": {
+   "name": "Dare Valley",
+   "nameEn": "Dare Valley",
+   "kind": "series",
+   "members": [
+    {
+     "key": "zeme-nory-robertsove",
+     "n": 1
+    },
+    {
+     "key": "francouzska-hostina",
+     "n": 2
+    },
+    {
+     "key": "slavnostni-otevreni",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "dark-eden": {
    "name": "Dark Eden",
    "nameEn": "Dark Eden",
@@ -1713,6 +2218,10 @@
     {
      "key": "zmije-a-vlk",
      "n": 1
+    },
+    {
+     "key": "zli-a-zatraceni",
+     "n": 2
     }
    ],
    "read": [],
@@ -1754,6 +2263,59 @@
    "volumes": 3,
    "note": ""
   },
+  "daughter-of-sparta": {
+   "name": "Daughter of Sparta",
+   "nameEn": "Daughter of Sparta",
+   "kind": "series",
+   "members": [
+    {
+     "key": "dcera-sparty",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "daughters-of-new-york": {
+   "name": "Daughters of New York",
+   "nameEn": "Daughters of New York",
+   "kind": "series",
+   "members": [
+    {
+     "key": "stalo-se-v-new-yorku",
+     "n": 1
+    },
+    {
+     "key": "ztracena-divka-z-berlina",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "daughters-of-war": {
+   "name": "Daughters of War",
+   "nameEn": "Daughters of War",
+   "kind": "series",
+   "members": [
+    {
+     "key": "dcery-valky",
+     "n": 1
+    },
+    {
+     "key": "skryty-palac",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "day-the-crayons-quit": {
    "name": "Den, kdy voskovky řekly dost",
    "nameEn": "The Day the Crayons Quit",
@@ -1761,6 +2323,21 @@
    "members": [
     {
      "key": "den-kdy-voskovky-rekly-dost",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "daydreamers": {
+   "name": "Daydreamers",
+   "nameEn": "Daydreamers",
+   "kind": "series",
+   "members": [
+    {
+     "key": "jako-z-romanu",
      "n": 1
     }
    ],
@@ -1859,6 +2436,21 @@
    "volumes": 3,
    "note": ""
   },
+  "defying-the-crown": {
+   "name": "Defying the Crown",
+   "nameEn": "Defying the Crown",
+   "kind": "series",
+   "members": [
+    {
+     "key": "dcera-krale",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "delirium": {
    "name": "Delirium",
    "nameEn": "Delirium",
@@ -1889,6 +2481,29 @@
    "volumes": 3,
    "note": ""
   },
+  "designing-debutantes": {
+   "name": "Designing Debutantes",
+   "nameEn": "Designing Debutantes",
+   "kind": "series",
+   "members": [
+    {
+     "key": "vevoda-pro-dianu",
+     "n": 1
+    },
+    {
+     "key": "hrabe-pro-elizu",
+     "n": 2
+    },
+    {
+     "key": "vikomt-pro-verity",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "devet-dni": {
    "name": "Devět dní",
    "nameEn": "Devět dní",
@@ -1900,6 +2515,25 @@
     },
     {
      "key": "devet-noci",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "difficult-dukes": {
+   "name": "Difficult Dukes",
+   "nameEn": "Difficult Dukes",
+   "kind": "series",
+   "members": [
+    {
+     "key": "vevoda-v-zarive-zbroji",
+     "n": 1
+    },
+    {
+     "key": "nesnesitelny-vevoda",
      "n": 2
     }
    ],
@@ -2168,6 +2802,29 @@
    "volumes": 3,
    "note": ""
   },
+  "dragon": {
+   "name": "Dragon",
+   "nameEn": "Dragon",
+   "kind": "series",
+   "members": [
+    {
+     "key": "dcery-dvouhlaveho-draka",
+     "n": 1
+    },
+    {
+     "key": "draci-kralovna",
+     "n": 2
+    },
+    {
+     "key": "s-odvahou-draka",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "dragon-storm": {
    "name": "Dračí bouře",
    "nameEn": "Dragon Storm",
@@ -2247,6 +2904,29 @@
    "volumes": null,
    "note": ""
   },
+  "duke-dynasty": {
+   "name": "Duke Dynasty",
+   "nameEn": "Duke Dynasty",
+   "kind": "series",
+   "members": [
+    {
+     "key": "jak-se-stat-vevodkyni",
+     "n": 1
+    },
+    {
+     "key": "tajemstvi-lady-gwyn",
+     "n": 2
+    },
+    {
+     "key": "kdo-by-si-chtel-brat-vevodu",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 4,
+   "note": ""
+  },
   "dune": {
    "name": "Duna",
    "nameEn": "Dune",
@@ -2306,6 +2986,10 @@
    "kind": "series",
    "members": [
     {
+     "key": "orlove-ve-valce",
+     "n": 1
+    },
+    {
      "key": "stvanice-na-orly",
      "n": 2
     },
@@ -2332,6 +3016,29 @@
    "read": [],
    "rejected": [],
    "volumes": null,
+   "note": ""
+  },
+  "eleanor-of-aquitaine": {
+   "name": "Eleanor of Aquitaine",
+   "nameEn": "Eleanor of Aquitaine",
+   "kind": "series",
+   "members": [
+    {
+     "key": "letni-kralovna-chadwick",
+     "n": 1
+    },
+    {
+     "key": "zimni-koruna",
+     "n": 2
+    },
+    {
+     "key": "podzimni-trun",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
    "note": ""
   },
   "elias": {
@@ -2414,11 +3121,38 @@
    "volumes": null,
    "note": "Order by year"
   },
+  "emily-of-new-moon": {
+   "name": "Emily of New Moon",
+   "nameEn": "Emily of New Moon",
+   "kind": "series",
+   "members": [
+    {
+     "key": "emily-z-novoluni",
+     "n": 1
+    },
+    {
+     "key": "emily-zdolava-prekazky",
+     "n": 2
+    },
+    {
+     "key": "emily-hleda-cestu",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "emily-wilde": {
    "name": "Emily Wilde",
    "nameEn": "Emily Wilde",
    "kind": "series",
    "members": [
+    {
+     "key": "encyklopedie-vil-emily-wildove",
+     "n": 1
+    },
     {
      "key": "mapa-jinozemi-emily-wildove",
      "n": 2
@@ -2520,6 +3254,21 @@
    "rejected": [],
    "volumes": null,
    "note": "Michael Dahl, not Roald; volume number unverified"
+  },
+  "everlife": {
+   "name": "Everlife",
+   "nameEn": "Everlife",
+   "kind": "series",
+   "members": [
+    {
+     "key": "prvni-zivot",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
   },
   "expanse": {
    "name": "Expanse",
@@ -2627,6 +3376,21 @@
    "volumes": 2,
    "note": "Petr Schink's steampunk monster-hunter; volume 1 is linked stories, volume 2 a novel."
   },
+  "father-tim": {
+   "name": "Father Tim",
+   "nameEn": "Father Tim",
+   "kind": "series",
+   "members": [
+    {
+     "key": "domu-do-holly-springs",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
   "felix-and-zelda": {
    "name": "Felix a Zelda",
    "nameEn": "Felix and Zelda",
@@ -2685,6 +3449,21 @@
    "volumes": 3,
    "note": ""
   },
+  "finlay-donovan": {
+   "name": "Finlay Donovan",
+   "nameEn": "Finlay Donovan",
+   "kind": "series",
+   "members": [
+    {
+     "key": "finlay-na-zabiti-cosiman",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "fire-and-thorns": {
    "name": "Fire and Thorns",
    "nameEn": "Fire and Thorns",
@@ -2698,6 +3477,21 @@
    "read": [],
    "rejected": [],
    "volumes": 3,
+   "note": ""
+  },
+  "fire-girl": {
+   "name": "Fire Girl",
+   "nameEn": "Fire Girl",
+   "kind": "series",
+   "members": [
+    {
+     "key": "dcera-ohne",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
    "note": ""
   },
   "first-formic-war": {
@@ -2786,6 +3580,10 @@
    "kind": "series",
    "members": [
     {
+     "key": "vadna",
+     "n": 1
+    },
+    {
      "key": "dokonala",
      "n": 2
     }
@@ -2805,13 +3603,36 @@
      "n": 1
     },
     {
+     "key": "vzhlednout-k-nebi",
+     "n": 2
+    },
+    {
      "key": "za-hranice-lasky",
      "n": 3
+    },
+    {
+     "key": "padnout-na-zem",
+     "n": 4
     }
    ],
    "read": [],
    "rejected": [],
    "volumes": null,
+   "note": ""
+  },
+  "flood": {
+   "name": "Flood",
+   "nameEn": "Flood",
+   "kind": "series",
+   "members": [
+    {
+     "key": "potopa",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
    "note": ""
   },
   "flusterwald": {
@@ -2890,6 +3711,25 @@
    "volumes": 2,
    "note": "Forever Free is the direct sequel; Forever Peace is only thematically linked. Not held in Czech by either library (checked 2026-11-10): Forever Free."
   },
+  "found-things": {
+   "name": "Found Things",
+   "nameEn": "Found Things",
+   "kind": "series",
+   "members": [
+    {
+     "key": "kramek-se-starozitnostmi",
+     "n": 1
+    },
+    {
+     "key": "tajemstvi-cokoladovny",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "foundation": {
    "name": "Nadace",
    "nameEn": "Foundation",
@@ -2963,6 +3803,21 @@
    "volumes": null,
    "note": "Publication order after To Sleep in a Sea of Stars; Fractal Noise is chronologically a prequel"
   },
+  "frank-derrick": {
+   "name": "Frank Derrick",
+   "nameEn": "Frank Derrick",
+   "kind": "series",
+   "members": [
+    {
+     "key": "mimoradny-zivot-franka-derricka-81-let",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
   "frontlines": {
    "name": "První linie",
    "nameEn": "Frontlines",
@@ -3006,6 +3861,21 @@
    "volumes": 8,
    "note": ""
   },
+  "full-steam": {
+   "name": "Full Steam",
+   "nameEn": "Full Steam",
+   "kind": "series",
+   "members": [
+    {
+     "key": "laska-na-druhy-pokus",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "galactic-empire": {
    "name": "Galactic Empire",
    "nameEn": "Galactic Empire",
@@ -3028,6 +3898,21 @@
    "rejected": [],
    "volumes": 3,
    "note": "standalone novels set in one future history"
+  },
+  "gallica": {
+   "name": "Gallica",
+   "nameEn": "Gallica",
+   "kind": "series",
+   "members": [
+    {
+     "key": "gallica",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
   },
   "gangsta-granny": {
    "name": "Babička drsňačka",
@@ -3056,6 +3941,14 @@
     {
      "key": "ve-stinu-vlci-kralovny",
      "n": 1
+    },
+    {
+     "key": "na-kridlech-jestraba",
+     "n": 2
+    },
+    {
+     "key": "pred-branami-podsveti",
+     "n": 3
     }
    ],
    "read": [],
@@ -3124,6 +4017,21 @@
    "volumes": 4,
    "note": ""
   },
+  "glen-avich": {
+   "name": "Glen Avich",
+   "nameEn": "Glen Avich",
+   "kind": "series",
+   "members": [
+    {
+     "key": "stuj-pri-mne",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "glittering-court": {
    "name": "Třpytný dvůr",
    "nameEn": "The Glittering Court",
@@ -3158,6 +4066,21 @@
    "volumes": null,
    "note": "Order unverified, both 2022"
   },
+  "gods-and-warriors": {
+   "name": "Gods and Warriors",
+   "nameEn": "Gods and Warriors",
+   "kind": "series",
+   "members": [
+    {
+     "key": "bohove-a-valecnici",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 5,
+   "note": ""
+  },
   "good-luck-girls": {
    "name": "Šťastné dívky",
    "nameEn": "The Good Luck Girls",
@@ -3177,11 +4100,30 @@
    "volumes": 2,
    "note": ""
   },
+  "goth-girl": {
+   "name": "Goth Girl",
+   "nameEn": "Goth Girl",
+   "kind": "series",
+   "members": [
+    {
+     "key": "ada-a-mysi-strasidlo",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "grail-quest": {
    "name": "Hledání Grálu",
    "nameEn": "The Grail Quest",
    "kind": "series",
    "members": [
+    {
+     "key": "lucistnik",
+     "n": 1
+    },
     {
      "key": "inkvizitor",
      "n": 2
@@ -3200,6 +4142,33 @@
     {
      "key": "grandhotel-schwarzenberg",
      "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "gravekeeper": {
+   "name": "Gravekeeper",
+   "nameEn": "Gravekeeper",
+   "kind": "series",
+   "members": [
+    {
+     "key": "septajici-mrtvi",
+     "n": 1
+    },
+    {
+     "key": "zrudni-mrtvi",
+     "n": 3
+    },
+    {
+     "key": "bezdusi-mrtvi",
+     "n": 4
+    },
+    {
+     "key": "mstivi-mrtvi",
+     "n": null
     }
    ],
    "read": [],
@@ -3324,6 +4293,55 @@
    "volumes": null,
    "note": ""
   },
+  "hakon-s-saga": {
+   "name": "Hakon's Saga",
+   "nameEn": "Hakon's Saga",
+   "kind": "series",
+   "members": [
+    {
+     "key": "kladivo-bozi",
+     "n": 1
+    },
+    {
+     "key": "hostina-krkavcu",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "hamish": {
+   "name": "Hamish",
+   "nameEn": "Hamish",
+   "kind": "series",
+   "members": [
+    {
+     "key": "hamish-a-svetokazi",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "hardacre": {
+   "name": "Hardacre",
+   "nameEn": "Hardacre",
+   "kind": "series",
+   "members": [
+    {
+     "key": "saga-rodu-hardacru",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "harry-potter": {
    "name": "Harry Potter",
    "nameEn": "Harry Potter",
@@ -3407,6 +4425,21 @@
    "volumes": null,
    "note": ""
   },
+  "highland-adventure": {
+   "name": "Highland Adventure",
+   "nameEn": "Highland Adventure",
+   "kind": "series",
+   "members": [
+    {
+     "key": "muj-vasnivy-skot",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "hitchhikers-guide": {
    "name": "Stopařův průvodce Galaxií",
    "nameEn": "The Hitchhiker's Guide to the Galaxy",
@@ -3455,6 +4488,29 @@
    "volumes": 14,
    "note": ""
   },
+  "hope-river": {
+   "name": "Hope River",
+   "nameEn": "Hope River",
+   "kind": "series",
+   "members": [
+    {
+     "key": "porodni-baba-od-reky-hope",
+     "n": 1
+    },
+    {
+     "key": "porodni-babou-proti-sve-vuli",
+     "n": 2
+    },
+    {
+     "key": "porodni-babou-navzdy",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "hotzenplotz": {
    "name": "Loupežník Zurivous",
    "nameEn": "Der Rauber Hotzenplotz",
@@ -3500,11 +4556,50 @@
    "volumes": 8,
    "note": ""
   },
+  "house-of-shadows": {
+   "name": "House of Shadows",
+   "nameEn": "House of Shadows",
+   "kind": "series",
+   "members": [
+    {
+     "key": "dum-tajemnych-stinu",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
   "how-to-train-your-dragon": {
    "name": "Jak vycvičit draka",
    "nameEn": "How to Train Your Dragon",
    "kind": "series",
    "members": [
+    {
+     "key": "jak-vycvicit-draka",
+     "n": 1
+    },
+    {
+     "key": "jak-se-stat-piratem",
+     "n": 2
+    },
+    {
+     "key": "jak-spravne-mluvit-dracky",
+     "n": 3
+    },
+    {
+     "key": "jak-zlomit-draci-prokleti",
+     "n": 4
+    },
+    {
+     "key": "jak-zamotat-draci-pribeh",
+     "n": 5
+    },
+    {
+     "key": "hrdinuv-atlas-smrticich-draku",
+     "n": 6
+    },
     {
      "key": "jak-prezit-draci-bouri",
      "n": 7
@@ -3520,6 +4615,10 @@
     {
      "key": "jak-zradit-draciho-hrdinu",
      "n": 11
+    },
+    {
+     "key": "jak-bojovat-s-dracim-hnevem",
+     "n": 12
     }
    ],
    "read": [],
@@ -3644,6 +4743,40 @@
    "volumes": 3,
    "note": "Ancillary Sword (vol 2) not on shelf"
   },
+  "impossible-creatures": {
+   "name": "Impossible Creatures",
+   "nameEn": "Impossible Creatures",
+   "kind": "series",
+   "members": [
+    {
+     "key": "bajni-tvorove",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "in-an-instant": {
+   "name": "Ve vteřině",
+   "nameEn": "In an Instant",
+   "kind": "series",
+   "members": [
+    {
+     "key": "ve-vterine",
+     "n": 1
+    },
+    {
+     "key": "osudny-okamzik",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
   "incarceron": {
    "name": "Inkarceron",
    "nameEn": "Incarceron",
@@ -3730,6 +4863,57 @@
    "volumes": 5,
    "note": "Library holds the omnibus of five novellas"
   },
+  "irish-country": {
+   "name": "Irish Country",
+   "nameEn": "Irish Country",
+   "kind": "series",
+   "members": [
+    {
+     "key": "doktore-fofrem-jde-o-zivot",
+     "n": 1
+    },
+    {
+     "key": "doktore-ted-to-chce-klid",
+     "n": 2
+    },
+    {
+     "key": "doktore-stastny-a-vesely",
+     "n": 3
+    },
+    {
+     "key": "doktore-ne-tak-zhurta",
+     "n": 6
+    },
+    {
+     "key": "doktore-vy-jste-se-zamiloval",
+     "n": 11
+    },
+    {
+     "key": "doktore-to-je-ale-mazec",
+     "n": 12
+    },
+    {
+     "key": "doktore-to-bude-v-cajku",
+     "n": 13
+    },
+    {
+     "key": "doktore-to-byla-jizda",
+     "n": 16
+    },
+    {
+     "key": "doktore-poplach-jde-o-vsecko",
+     "n": null
+    },
+    {
+     "key": "doktore-to-bude-bolet",
+     "n": null
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "iron-widow": {
    "name": "Železná vdova",
    "nameEn": "Iron Widow",
@@ -3743,6 +4927,36 @@
    "read": [],
    "rejected": [],
    "volumes": null,
+   "note": ""
+  },
+  "isabela": {
+   "name": "Isabela",
+   "nameEn": "Isabela",
+   "kind": "series",
+   "members": [
+    {
+     "key": "isabela-a-bile-mraky",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "isabella-and-ferdinand": {
+   "name": "Isabella and Ferdinand",
+   "nameEn": "Isabella and Ferdinand",
+   "kind": "series",
+   "members": [
+    {
+     "key": "kastilie-pro-isabelu",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
    "note": ""
   },
   "jack-reacher": {
@@ -3877,6 +5091,21 @@
    "volumes": 4,
    "note": ""
   },
+  "jeanette-of-kent": {
+   "name": "Jeanette of Kent",
+   "nameEn": "Jeanette of Kent",
+   "kind": "series",
+   "members": [
+    {
+     "key": "kralovska-rebelka",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "jenny-casey": {
    "name": "Jenny Casey",
    "nameEn": "Jenny Casey",
@@ -3934,11 +5163,34 @@
    "volumes": 3,
    "note": ""
   },
+  "julia-domna": {
+   "name": "Julia Domna",
+   "nameEn": "Julia Domna",
+   "kind": "series",
+   "members": [
+    {
+     "key": "ja-iulia",
+     "n": 1
+    },
+    {
+     "key": "a-iulia-vyzvala-bohy-na-souboj",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
   "jumper": {
    "name": "Jumper",
    "nameEn": "Jumper",
    "kind": "series",
    "members": [
+    {
+     "key": "jumper",
+     "n": 1
+    },
     {
      "key": "jumper-griffinuv-pribeh",
      "n": 3
@@ -4000,6 +5252,21 @@
    "read": [],
    "rejected": [],
    "volumes": null,
+   "note": ""
+  },
+  "killers-of-a-certain-age": {
+   "name": "Killers of a Certain Age",
+   "nameEn": "Killers of a Certain Age",
+   "kind": "series",
+   "members": [
+    {
+     "key": "damy-na-zabiti",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
    "note": ""
   },
   "kingkiller-chronicle": {
@@ -4078,6 +5345,29 @@
    "volumes": null,
    "note": ""
   },
+  "knockemout": {
+   "name": "Knockemout",
+   "nameEn": "Knockemout",
+   "kind": "series",
+   "members": [
+    {
+     "key": "co-uz-nikdy-nepreboli",
+     "n": 1
+    },
+    {
+     "key": "co-skryvame-pred-svetem",
+     "n": 2
+    },
+    {
+     "key": "co-jsme-nechali-za-sebou",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "known-space": {
    "name": "Known Space",
    "nameEn": "Known Space",
@@ -4100,6 +5390,25 @@
    "members": [
     {
      "key": "kolaborant-2-vyvrhel",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "koruna-snu": {
+   "name": "Koruna snů",
+   "nameEn": "Koruna snů",
+   "kind": "series",
+   "members": [
+    {
+     "key": "kdyz-padaly-hvezdy",
+     "n": 1
+    },
+    {
+     "key": "nekonecny-krok",
      "n": 2
     }
    ],
@@ -4131,6 +5440,21 @@
    "volumes": null,
    "note": "standalone nonfiction volumes"
   },
+  "kouzlo-veku": {
+   "name": "Kouzlo věků",
+   "nameEn": "Kouzlo věků",
+   "kind": "series",
+   "members": [
+    {
+     "key": "kouzlo-veku",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "krysy-apokalypsy": {
    "name": "Krysy apokalypsy",
    "nameEn": "Krysy apokalypsy",
@@ -4138,6 +5462,36 @@
    "members": [
     {
      "key": "krysy-apokalypsy",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "kydd": {
+   "name": "Kydd",
+   "nameEn": "Kydd",
+   "kind": "series",
+   "members": [
+    {
+     "key": "kydd",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "labyrinth-of-reflections": {
+   "name": "Labyrinth of Reflections",
+   "nameEn": "Labyrinth of Reflections",
+   "kind": "series",
+   "members": [
+    {
+     "key": "bludiste-odrazu-lukjanenko",
      "n": 1
     }
    ],
@@ -4220,6 +5574,10 @@
    "kind": "series",
    "members": [
     {
+     "key": "odkaz-popela",
+     "n": 1
+    },
+    {
      "key": "odkaz-oceli",
      "n": 2
     }
@@ -4297,6 +5655,52 @@
    "read": [],
    "rejected": [],
    "volumes": 2,
+   "note": ""
+  },
+  "letters-to-the-lost": {
+   "name": "Letters to the Lost",
+   "nameEn": "Letters to the Lost",
+   "kind": "series",
+   "members": [
+    {
+     "key": "dopisy-ztracenym",
+     "n": 1
+    },
+    {
+     "key": "na-co-slova-nestaci",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
+  "liam-taggart-and-catherine-lockhart": {
+   "name": "Liam Taggart and Catherine Lockhart",
+   "nameEn": "Liam Taggart and Catherine Lockhart",
+   "kind": "series",
+   "members": [
+    {
+     "key": "byvali-jsme-bratri",
+     "n": 1
+    },
+    {
+     "key": "dvojcata-pani-karoliny",
+     "n": 3
+    },
+    {
+     "key": "houslistka-z-berlina",
+     "n": 5
+    },
+    {
+     "key": "obhajoba-britty-steinove",
+     "n": 6
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
    "note": ""
   },
   "licanius": {
@@ -4388,6 +5792,21 @@
    "volumes": null,
    "note": "Volume number unverified"
   },
+  "little-beach-street-bakery": {
+   "name": "Little Beach Street Bakery",
+   "nameEn": "Little Beach Street Bakery",
+   "kind": "series",
+   "members": [
+    {
+     "key": "ostrov-s-vuni-cerstveho-chleba",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 4,
+   "note": ""
+  },
   "little-brother": {
    "name": "Malý bratr",
    "nameEn": "Little Brother",
@@ -4401,6 +5820,21 @@
    "read": [],
    "rejected": [],
    "volumes": 3,
+   "note": ""
+  },
+  "little-house": {
+   "name": "Little House",
+   "nameEn": "Little House",
+   "kind": "series",
+   "members": [
+    {
+     "key": "maly-dum-ve-velkem-lese",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 9,
    "note": ""
   },
   "little-sod": {
@@ -4439,6 +5873,33 @@
    "read": [],
    "rejected": [],
    "volumes": 3,
+   "note": ""
+  },
+  "lonesome-dove": {
+   "name": "Lonesome Dove",
+   "nameEn": "Lonesome Dove",
+   "kind": "series",
+   "members": [
+    {
+     "key": "osamela-holubice",
+     "n": 1
+    },
+    {
+     "key": "ulicemi-lareda",
+     "n": 2
+    },
+    {
+     "key": "cesta-mrtveho-muze",
+     "n": 3
+    },
+    {
+     "key": "mesic-nad-prerii",
+     "n": 4
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 4,
    "note": ""
   },
   "long-earth": {
@@ -4488,6 +5949,25 @@
    "note": "",
    "readWhole": true
   },
+  "lords": {
+   "name": "Lords",
+   "nameEn": "Lords",
+   "kind": "series",
+   "members": [
+    {
+     "key": "pohledny-horal",
+     "n": 1
+    },
+    {
+     "key": "lady-a-velitel",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "lost-fleet": {
    "name": "The Lost Fleet",
    "nameEn": "The Lost Fleet",
@@ -4526,6 +6006,33 @@
    "volumes": 3,
    "note": ""
   },
+  "love-and-let-spy": {
+   "name": "Love and Let Spy",
+   "nameEn": "Love and Let Spy",
+   "kind": "series",
+   "members": [
+    {
+     "key": "prekvapive-dedictvi",
+     "n": 1
+    },
+    {
+     "key": "nebezpecna-zamena",
+     "n": 2
+    },
+    {
+     "key": "vychytraly-plan",
+     "n": 3
+    },
+    {
+     "key": "kazdy-rostak-ma-svuj-sarm",
+     "n": 4
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 4,
+   "note": ""
+  },
   "love-comes-softly": {
    "name": "Láska přichází po špičkách",
    "nameEn": "Love Comes Softly",
@@ -4539,6 +6046,21 @@
    "read": [],
    "rejected": [],
    "volumes": 8,
+   "note": ""
+  },
+  "love-in-galway": {
+   "name": "Love in Galway",
+   "nameEn": "Love in Galway",
+   "kind": "series",
+   "members": [
+    {
+     "key": "tvuj-az-za-hrob",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
    "note": ""
   },
   "lucinka": {
@@ -4559,6 +6081,21 @@
    "rejected": [],
    "volumes": null,
    "note": "Order within the Czech series not verified"
+  },
+  "luke-daniels": {
+   "name": "Luke Daniels",
+   "nameEn": "Luke Daniels",
+   "kind": "series",
+   "members": [
+    {
+     "key": "devaty-muz",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
   },
   "lunar-chronicles": {
    "name": "Měsíční kroniky",
@@ -4646,8 +6183,24 @@
    "kind": "series",
    "members": [
     {
+     "key": "zelezna-zkouska",
+     "n": 1
+    },
+    {
+     "key": "medena-rukavice",
+     "n": 2
+    },
+    {
+     "key": "bronzovy-klic",
+     "n": 3
+    },
+    {
      "key": "stribrna-maska",
      "n": 4
+    },
+    {
+     "key": "zlata-vez",
+     "n": 5
     }
    ],
    "read": [],
@@ -4668,6 +6221,21 @@
    "read": [],
    "rejected": [],
    "volumes": 3,
+   "note": ""
+  },
+  "marc-dane": {
+   "name": "Marc Dane",
+   "nameEn": "Marc Dane",
+   "kind": "series",
+   "members": [
+    {
+     "key": "nomad",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 6,
    "note": ""
   },
   "marnie-midnight": {
@@ -4697,6 +6265,29 @@
     {
      "key": "rudy-mars",
      "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "mason": {
+   "name": "Mason",
+   "nameEn": "Mason",
+   "kind": "series",
+   "members": [
+    {
+     "key": "pribeh-arthura-truluva",
+     "n": 1
+    },
+    {
+     "key": "noc-zazraku",
+     "n": 2
+    },
+    {
+     "key": "zpovedni-klub",
+     "n": 3
     }
    ],
    "read": [],
@@ -4757,6 +6348,40 @@
    "volumes": null,
    "note": ""
   },
+  "matt-lester": {
+   "name": "Matt Lester",
+   "nameEn": "Matt Lester",
+   "kind": "series",
+   "members": [
+    {
+     "key": "kouzelnik-ze-lhasy",
+     "n": 1
+    },
+    {
+     "key": "tajna-mantra",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
+  "matthew-redd": {
+   "name": "Matthew Redd",
+   "nameEn": "Matthew Redd",
+   "kind": "series",
+   "members": [
+    {
+     "key": "horici-pole",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "maxmilian": {
    "name": "Maxmilian",
    "nameEn": "Maxmilian trilogy",
@@ -4764,6 +6389,21 @@
    "members": [
     {
      "key": "maxmilian",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "maybe": {
+   "name": "Maybe",
+   "nameEn": "Maybe",
+   "kind": "series",
+   "members": [
+    {
+     "key": "mozna-jednou",
      "n": 1
     }
    ],
@@ -4795,6 +6435,33 @@
     {
      "key": "andelin-popel",
      "n": 1
+    },
+    {
+     "key": "andelina-zeme",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "me-before-you": {
+   "name": "Me Before You",
+   "nameEn": "Me Before You",
+   "kind": "series",
+   "members": [
+    {
+     "key": "nez-jsem-te-poznala",
+     "n": 1
+    },
+    {
+     "key": "zivot-po-tobe",
+     "n": 2
+    },
+    {
+     "key": "sama-sebou-moyes",
+     "n": 3
     }
    ],
    "read": [],
@@ -4853,6 +6520,21 @@
    "volumes": null,
    "note": ""
   },
+  "michael-gannon": {
+   "name": "Michael Gannon",
+   "nameEn": "Michael Gannon",
+   "kind": "series",
+   "members": [
+    {
+     "key": "pred-nicim-se-nezastavi",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "minecraft-adventures": {
    "name": "Dobrodružství Minecraftu",
    "nameEn": "Minecraft Adventures",
@@ -4895,6 +6577,10 @@
     {
      "key": "sirotcinec-slecny-peregrinove",
      "n": 1
+    },
+    {
+     "key": "sirotcinec-slecny-peregrinove-riggs",
+     "n": 5
     },
     {
      "key": "povidky-podivnych",
@@ -5023,6 +6709,21 @@
    "volumes": null,
    "note": ""
   },
+  "most-likely-to": {
+   "name": "Most Likely To",
+   "nameEn": "Most Likely To",
+   "kind": "series",
+   "members": [
+    {
+     "key": "znovu-a-lepe",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "moties": {
    "name": "Tříska v božím oku",
    "nameEn": "Moties",
@@ -5072,6 +6773,44 @@
    "volumes": 7,
    "note": ""
   },
+  "mure": {
+   "name": "Mure",
+   "nameEn": "Mure",
+   "kind": "series",
+   "members": [
+    {
+     "key": "kavarnicka-na-pobrezi",
+     "n": 1
+    },
+    {
+     "key": "nekonecna-plaz",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "my-crazy-century": {
+   "name": "Moje šílené století",
+   "nameEn": "My Crazy Century",
+   "kind": "series",
+   "members": [
+    {
+     "key": "moje-silene-stoleti",
+     "n": 1
+    },
+    {
+     "key": "moje-silene-stoleti-ii",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
   "mycelium": {
    "name": "Mycelium",
    "nameEn": "Mycelium",
@@ -5114,8 +6853,16 @@
      "n": 1
     },
     {
-     "key": "urla",
+     "key": "faja",
      "n": 2
+    },
+    {
+     "key": "nasterea",
+     "n": 3
+    },
+    {
+     "key": "urla",
+     "n": 4
     }
    ],
    "read": [],
@@ -5214,6 +6961,101 @@
    "volumes": 2,
    "note": ""
   },
+  "night-huntress-world": {
+   "name": "Night Huntress World",
+   "nameEn": "Night Huntress World",
+   "kind": "series",
+   "members": [
+    {
+     "key": "prvni-ruda-kapka",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
+  "no-ordinary-hero": {
+   "name": "No Ordinary Hero",
+   "nameEn": "No Ordinary Hero",
+   "kind": "series",
+   "members": [
+    {
+     "key": "hrdina-z-hor",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "nora-beady": {
+   "name": "Nora Beady",
+   "nameEn": "Nora Beady",
+   "kind": "series",
+   "members": [
+    {
+     "key": "v-jeho-stinu",
+     "n": 1
+    },
+    {
+     "key": "chirurgova-dcera",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "nora-kelly": {
+   "name": "Nora Kelly",
+   "nameEn": "Nora Kelly",
+   "kind": "series",
+   "members": [
+    {
+     "key": "ztracene-kosti",
+     "n": 1
+    },
+    {
+     "key": "tajemstvi-skorpiona",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "northern-michigan-asylum": {
+   "name": "Northern Michigan Asylum",
+   "nameEn": "Northern Michigan Asylum",
+   "kind": "series",
+   "members": [
+    {
+     "key": "ti-co-vidi",
+     "n": 1
+    },
+    {
+     "key": "ti-co-se-v-prach-obratili",
+     "n": 3
+    },
+    {
+     "key": "ti-co-se-nevratili",
+     "n": null
+    },
+    {
+     "key": "ti-co-tusi-smrt",
+     "n": null
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "noumena": {
    "name": "Noumena",
    "nameEn": "Noumena",
@@ -5307,6 +7149,29 @@
    "volumes": null,
    "note": "numbers approximate"
   },
+  "once-upon-a-broken-heart": {
+   "name": "Once Upon a Broken Heart",
+   "nameEn": "Once Upon a Broken Heart",
+   "kind": "series",
+   "members": [
+    {
+     "key": "bylo-nebylo-jedno-zlomene-srdce",
+     "n": 1
+    },
+    {
+     "key": "balada-o-nestastnych-koncich",
+     "n": 2
+    },
+    {
+     "key": "kletba-prave-lasky",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "one-second-after": {
    "name": "Jedna vteřina poté",
    "nameEn": "One Second After",
@@ -5339,6 +7204,21 @@
    "read": [],
    "rejected": [],
    "volumes": 3,
+   "note": ""
+  },
+  "orcs": {
+   "name": "Orcs",
+   "nameEn": "Orcs",
+   "kind": "series",
+   "members": [
+    {
+     "key": "navrat-orku",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
    "note": ""
   },
   "origin-mystery": {
@@ -5499,6 +7379,36 @@
    "volumes": 5,
    "note": "omnibus of the first three of five novels"
   },
+  "paul-janson": {
+   "name": "Paul Janson",
+   "nameEn": "Paul Janson",
+   "kind": "series",
+   "members": [
+    {
+     "key": "jansonuv-rozsudek",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "paws-in-the-city": {
+   "name": "Paws in the City",
+   "nameEn": "Paws in the City",
+   "kind": "series",
+   "members": [
+    {
+     "key": "jezevcik-nosi-pradu",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "percy-jackson": {
    "name": "Percy Jackson",
    "nameEn": "Percy Jackson and the Olympians",
@@ -5618,6 +7528,40 @@
    "volumes": 4,
    "note": "Standalone novels with different leads"
   },
+  "playful-brides": {
+   "name": "Playful Brides",
+   "nameEn": "Playful Brides",
+   "kind": "series",
+   "members": [
+    {
+     "key": "necekane-vevodkyni",
+     "n": 1
+    },
+    {
+     "key": "neodolatelny-nicema",
+     "n": 4
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "poisoner-mysteries": {
+   "name": "Poisoner Mysteries",
+   "nameEn": "Poisoner Mysteries",
+   "kind": "series",
+   "members": [
+    {
+     "key": "jed",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "poldark": {
    "name": "Poldark",
    "nameEn": "Poldark",
@@ -5638,6 +7582,10 @@
     {
      "key": "besnici-priboj",
      "n": 7
+    },
+    {
+     "key": "poldark",
+     "n": 8
     }
    ],
    "read": [],
@@ -5658,6 +7606,21 @@
    "read": [],
    "rejected": [],
    "volumes": null,
+   "note": ""
+  },
+  "pony-club-rivals": {
+   "name": "Pony Club Rivals",
+   "nameEn": "Pony Club Rivals",
+   "kind": "series",
+   "members": [
+    {
+     "key": "na-jizdarne",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 4,
    "note": ""
   },
   "powder-mage": {
@@ -5681,6 +7644,10 @@
    "kind": "series",
    "members": [
     {
+     "key": "bezmocna",
+     "n": 1
+    },
+    {
      "key": "bezradna",
      "n": 3
     }
@@ -5698,6 +7665,25 @@
     {
      "key": "prasina",
      "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "precious-stones": {
+   "name": "Precious Stones",
+   "nameEn": "Precious Stones",
+   "kind": "series",
+   "members": [
+    {
+     "key": "zimni-slib",
+     "n": 1
+    },
+    {
+     "key": "dcerin-udel",
+     "n": 4
     }
    ],
    "read": [],
@@ -5812,6 +7798,10 @@
     {
      "key": "predtuchy-smyslnosti",
      "n": 2
+    },
+    {
+     "key": "okovy-minulosti",
+     "n": 4
     }
    ],
    "read": [],
@@ -5869,6 +7859,21 @@
     {
      "key": "martanska-cesta",
      "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "quarantine": {
+   "name": "Quarantine",
+   "nameEn": "Quarantine",
+   "kind": "series",
+   "members": [
+    {
+     "key": "karantena-thomas",
+     "n": 1
     }
    ],
    "read": [],
@@ -6137,6 +8142,21 @@
    "volumes": null,
    "note": "Red Rising and Golden Son are read; the saga continues past Light Bringer"
   },
+  "red-sparrow": {
+   "name": "Red Sparrow",
+   "nameEn": "Red Sparrow",
+   "kind": "series",
+   "members": [
+    {
+     "key": "ruda-volavka",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "regaci": {
    "name": "Regáči",
    "nameEn": "Regáči",
@@ -6232,6 +8252,36 @@
    "read": [],
    "rejected": [],
    "volumes": null,
+   "note": ""
+  },
+  "revenants": {
+   "name": "Revenants",
+   "nameEn": "Revenants",
+   "kind": "series",
+   "members": [
+    {
+     "key": "okouzlena-noci",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "richard-the-lionheart": {
+   "name": "Richard the Lionheart",
+   "nameEn": "Richard the Lionheart",
+   "kind": "series",
+   "members": [
+    {
+     "key": "richard-lvi-srdce",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
    "note": ""
   },
   "riftwar-saga": {
@@ -6362,6 +8412,21 @@
    "volumes": 2,
    "note": "Day of Fallen Night is a prequel published second"
   },
+  "rosie-hopkins-sweetshop": {
+   "name": "Rosie Hopkins' Sweetshop",
+   "nameEn": "Rosie Hopkins' Sweetshop",
+   "kind": "series",
+   "members": [
+    {
+     "key": "rosiin-sladky-kramek-snu",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "rostaci-v-akci": {
    "name": "Rošťáci v akci",
    "nameEn": "Rošťáci v akci",
@@ -6422,6 +8487,36 @@
    "volumes": 3,
    "note": ""
   },
+  "royal-highlander": {
+   "name": "Royal Highlander",
+   "nameEn": "Royal Highlander",
+   "kind": "series",
+   "members": [
+    {
+     "key": "rebelka-z-vysociny",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "ruin": {
+   "name": "Ruin",
+   "nameEn": "Ruin",
+   "kind": "series",
+   "members": [
+    {
+     "key": "znicena",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "rulantica": {
    "name": "Rulantika",
    "nameEn": "Rulantica",
@@ -6471,6 +8566,25 @@
    "volumes": 2,
    "note": ""
   },
+  "ryan-decker": {
+   "name": "Ryan Decker",
+   "nameEn": "Ryan Decker",
+   "kind": "series",
+   "members": [
+    {
+     "key": "zachranna-operace",
+     "n": 1
+    },
+    {
+     "key": "utok",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "saga-of-new-earth": {
    "name": "Epic",
    "nameEn": "Saga of New Earth",
@@ -6493,6 +8607,25 @@
    "members": [
     {
      "key": "pekelne-zvony",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "sanctuary-sound": {
+   "name": "Sanctuary Sound",
+   "nameEn": "Sanctuary Sound",
+   "kind": "series",
+   "members": [
+    {
+     "key": "vzpominky-na-tebe",
+     "n": 1
+    },
+    {
+     "key": "prislib-nas-dvou",
      "n": 2
     }
    ],
@@ -6590,6 +8723,25 @@
    "volumes": 4,
    "note": ""
   },
+  "scottish-bookshop": {
+   "name": "Scottish Bookshop",
+   "nameEn": "Scottish Bookshop",
+   "kind": "series",
+   "members": [
+    {
+     "key": "pojizdny-kramek-snu",
+     "n": 1
+    },
+    {
+     "key": "knihkupectvi-u-jezera",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "sea-of-rust": {
    "name": "Sea of Rust",
    "nameEn": "Sea of Rust",
@@ -6617,11 +8769,42 @@
     {
      "key": "ohnivy-kvet",
      "n": 1
+    },
+    {
+     "key": "ocelovy-priboj",
+     "n": 2
+    },
+    {
+     "key": "oko-hurikanu",
+     "n": 3
     }
    ],
    "read": [],
    "rejected": [],
    "volumes": 3,
+   "note": ""
+  },
+  "searching-for": {
+   "name": "Searching For",
+   "nameEn": "Searching For",
+   "kind": "series",
+   "members": [
+    {
+     "key": "hledani-vytouzeneho-dne",
+     "n": 1
+    },
+    {
+     "key": "hledani-dokonale-lasky",
+     "n": 2
+    },
+    {
+     "key": "hledani-podmanive-krasy",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
    "note": ""
   },
   "secrets-of-the-nile": {
@@ -6632,6 +8815,10 @@
     {
      "key": "o-cem-reka-vi",
      "n": 1
+    },
+    {
+     "key": "kde-se-skryva-knihovna",
+     "n": 2
     }
    ],
    "read": [],
@@ -6703,6 +8890,21 @@
    "volumes": null,
    "note": ""
   },
+  "seven-brides-for-seven-scotsmen": {
+   "name": "Seven Brides for Seven Scotsmen",
+   "nameEn": "Seven Brides for Seven Scotsmen",
+   "kind": "series",
+   "members": [
+    {
+     "key": "kdyz-te-zachrani-skot",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "seven-sisters": {
    "name": "Sedm sester",
    "nameEn": "The Seven Sisters",
@@ -6765,11 +8967,49 @@
     {
      "key": "stinove-eso",
      "n": 1
+    },
+    {
+     "key": "kral-blaznu",
+     "n": 2
+    },
+    {
+     "key": "voltova-kralovna",
+     "n": 3
     }
    ],
    "read": [],
    "rejected": [],
    "volumes": 3,
+   "note": ""
+  },
+  "shadowscent": {
+   "name": "Shadowscent",
+   "nameEn": "Shadowscent",
+   "kind": "series",
+   "members": [
+    {
+     "key": "vune-aramteshe",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
+  "shanghai-girls": {
+   "name": "Shanghai Girls",
+   "nameEn": "Shanghai Girls",
+   "kind": "series",
+   "members": [
+    {
+     "key": "divky-ze-sanghaje",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
    "note": ""
   },
   "shannara": {
@@ -6863,6 +9103,25 @@
    "volumes": 3,
    "note": "The Drowned Cities is book 2"
   },
+  "shiva-trilogy": {
+   "name": "Shiva Trilogy",
+   "nameEn": "Shiva Trilogy",
+   "kind": "series",
+   "members": [
+    {
+     "key": "nesmrtelni-z-meluhy",
+     "n": 1
+    },
+    {
+     "key": "tajemstvi-nagu",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "show-stopper": {
    "name": "Show Stopper",
    "nameEn": "Show Stopper",
@@ -6936,6 +9195,10 @@
     {
      "key": "skandar-a-kostliva-kletba",
      "n": 4
+    },
+    {
+     "key": "skandar-a-duchovni-valka",
+     "n": 5
     }
    ],
    "read": [],
@@ -6985,6 +9248,40 @@
    "volumes": 4,
    "note": ""
   },
+  "slains": {
+   "name": "Slains",
+   "nameEn": "Slains",
+   "kind": "series",
+   "members": [
+    {
+     "key": "zimni-more",
+     "n": 1
+    },
+    {
+     "key": "ohnivy-ptak",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "sleeper-13": {
+   "name": "Sleeper 13",
+   "nameEn": "Sleeper 13",
+   "kind": "series",
+   "members": [
+    {
+     "key": "spac-cislo-13",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "slepici-babicka": {
    "name": "Příběhy slepičí babičky",
    "nameEn": "Příběhy slepičí babičky",
@@ -7004,6 +9301,48 @@
    "volumes": null,
    "note": ""
   },
+  "small-spaces": {
+   "name": "Small Spaces",
+   "nameEn": "Small Spaces",
+   "kind": "series",
+   "members": [
+    {
+     "key": "zradne-mlhy",
+     "n": 1
+    },
+    {
+     "key": "mrtve-hlasy",
+     "n": 2
+    },
+    {
+     "key": "temne-vody",
+     "n": 3
+    },
+    {
+     "key": "prazdne-usmevy",
+     "n": 4
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 4,
+   "note": ""
+  },
+  "smythe-smith-quartet": {
+   "name": "Smythe-Smith Quartet",
+   "nameEn": "Smythe-Smith Quartet",
+   "kind": "series",
+   "members": [
+    {
+     "key": "jako-v-raji",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 4,
+   "note": ""
+  },
   "soldier-son": {
    "name": "Soldier Son",
    "nameEn": "The Soldier Son",
@@ -7017,6 +9356,25 @@
    ],
    "volumes": 3,
    "note": "No Czech translation"
+  },
+  "sophie-mills": {
+   "name": "Sophie Mills",
+   "nameEn": "Sophie Mills",
+   "kind": "series",
+   "members": [
+    {
+     "key": "matkou-ze-dne-na-den",
+     "n": 1
+    },
+    {
+     "key": "rodina-ze-dne-na-den",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
   },
   "southern-reach": {
    "name": "Jižní Zóna",
@@ -7117,6 +9475,21 @@
    "volumes": null,
    "note": ""
   },
+  "spellwright": {
+   "name": "Spellwright",
+   "nameEn": "Spellwright",
+   "kind": "series",
+   "members": [
+    {
+     "key": "carotepec",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "spiderwick-chronicles": {
    "name": "Kronika rodu Spiderwicků",
    "nameEn": "The Spiderwick Chronicles",
@@ -7148,6 +9521,29 @@
    ],
    "volumes": 3,
    "note": "Not held in Czech by either library (checked 2026-11-10): Mona Lisa Overdrive."
+  },
+  "stage-dive": {
+   "name": "Stage Dive",
+   "nameEn": "Stage Dive",
+   "kind": "series",
+   "members": [
+    {
+     "key": "rockova-hvezda",
+     "n": 1
+    },
+    {
+     "key": "rockove-solo",
+     "n": 2
+    },
+    {
+     "key": "rockovy-risk",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 4,
+   "note": ""
   },
   "star-cat": {
    "name": "Hvězdokotě",
@@ -7285,11 +9681,34 @@
     {
      "key": "zahada-hlavolamu",
      "n": 1
+    },
+    {
+     "key": "tajemstvi-velkeho-vonta",
+     "n": 3
     }
    ],
    "read": [],
    "rejected": [],
    "volumes": 3,
+   "note": ""
+  },
+  "stolen-tongues": {
+   "name": "Stolen Tongues",
+   "nameEn": "Stolen Tongues",
+   "kind": "series",
+   "members": [
+    {
+     "key": "ukradene-jazyky",
+     "n": 1
+    },
+    {
+     "key": "ve-stinu-hory",
+     "n": null
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
    "note": ""
   },
   "stormlight-archive": {
@@ -7337,6 +9756,21 @@
    "rejected": [],
    "volumes": null,
    "note": "Franchise tie-in novel"
+  },
+  "strangers-in-love": {
+   "name": "Strangers in Love",
+   "nameEn": "Strangers in Love",
+   "kind": "series",
+   "members": [
+    {
+     "key": "kraska-a-hrac",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
   },
   "strangeworlds-travel-agency": {
    "name": "Cestovní kancelář Jinosvěty",
@@ -7462,6 +9896,36 @@
    "volumes": 3,
    "note": ""
   },
+  "tales-from-alagaesia": {
+   "name": "Tales from Alagaësia",
+   "nameEn": "Tales from Alagaësia",
+   "kind": "series",
+   "members": [
+    {
+     "key": "poutnik-carodejnice-a-cerv",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "tales-of-the-lawless-land": {
+   "name": "Tales of the Lawless Land",
+   "nameEn": "Tales of the Lawless Land",
+   "kind": "series",
+   "members": [
+    {
+     "key": "zeme-bezpravi",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "tamuli": {
    "name": "Tamuli",
    "nameEn": "The Tamuli",
@@ -7476,6 +9940,21 @@
    "rejected": [],
    "volumes": 3,
    "note": "Likely the Czech omnibus of the whole trilogy"
+  },
+  "tanglewood": {
+   "name": "Tanglewood",
+   "nameEn": "Tanglewood",
+   "kind": "series",
+   "members": [
+    {
+     "key": "pad-lorda-draysona",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
   },
   "tao": {
    "name": "Tao",
@@ -7549,6 +10028,100 @@
    "volumes": 2,
    "note": ""
   },
+  "ten-tiny-breaths": {
+   "name": "Ten Tiny Breaths",
+   "nameEn": "Ten Tiny Breaths",
+   "kind": "series",
+   "members": [
+    {
+     "key": "deset-malych-nadechnuti",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 4,
+   "note": ""
+  },
+  "terra-incognita": {
+   "name": "Terra Incognita",
+   "nameEn": "Terra Incognita",
+   "kind": "series",
+   "members": [
+    {
+     "key": "pomezi-sveta",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "the-adventurers-guild": {
+   "name": "The Adventurers Guild",
+   "nameEn": "The Adventurers Guild",
+   "kind": "series",
+   "members": [
+    {
+     "key": "cech-dobrodruhu",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "the-anatomy-duology": {
+   "name": "The Anatomy Duology",
+   "nameEn": "The Anatomy Duology",
+   "kind": "series",
+   "members": [
+    {
+     "key": "anatomie",
+     "n": 1
+    },
+    {
+     "key": "nesmrtelnost-schwartz",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
+  "the-apollo-murders": {
+   "name": "The Apollo Murders",
+   "nameEn": "The Apollo Murders",
+   "kind": "series",
+   "members": [
+    {
+     "key": "smrtici-apollo",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "the-archived": {
+   "name": "The Archived",
+   "nameEn": "The Archived",
+   "kind": "series",
+   "members": [
+    {
+     "key": "archiv",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "the-atlas": {
    "name": "Atlas",
    "nameEn": "The Atlas",
@@ -7608,6 +10181,100 @@
    "volumes": 3,
    "note": ""
   },
+  "the-bird-and-the-sword-chronicles": {
+   "name": "The Bird and the Sword Chronicles",
+   "nameEn": "The Bird and the Sword Chronicles",
+   "kind": "series",
+   "members": [
+    {
+     "key": "mec-ptacek",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
+  "the-bird-that-drinks-tears": {
+   "name": "The Bird That Drinks Tears",
+   "nameEn": "The Bird That Drinks Tears",
+   "kind": "series",
+   "members": [
+    {
+     "key": "ptak-ktery-pije-slzy",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 4,
+   "note": ""
+  },
+  "the-book-woman-of-troublesome-creek": {
+   "name": "The Book Woman of Troublesome Creek",
+   "nameEn": "The Book Woman of Troublesome Creek",
+   "kind": "series",
+   "members": [
+    {
+     "key": "knihovnice-z-troublesome-creeku",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "the-borderland": {
+   "name": "The Borderland",
+   "nameEn": "The Borderland",
+   "kind": "series",
+   "members": [
+    {
+     "key": "led-kornev",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "the-brightest-stars": {
+   "name": "The Brightest Stars",
+   "nameEn": "The Brightest Stars",
+   "kind": "series",
+   "members": [
+    {
+     "key": "nejjasnejsi-hvezdy",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "the-bronze-horseman": {
+   "name": "The Bronze Horseman",
+   "nameEn": "The Bronze Horseman",
+   "kind": "series",
+   "members": [
+    {
+     "key": "medeny-jezdec",
+     "n": 1
+    },
+    {
+     "key": "tatana-a-alexandr",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "the-cambion-chronicles": {
    "name": "The Cambion Chronicles",
    "nameEn": "The Cambion Chronicles",
@@ -7621,6 +10288,36 @@
    "read": [],
    "rejected": [],
    "volumes": 3,
+   "note": ""
+  },
+  "the-christmas-bookshop": {
+   "name": "The Christmas Bookshop",
+   "nameEn": "The Christmas Bookshop",
+   "kind": "series",
+   "members": [
+    {
+     "key": "vanoce-v-knihkupectvi",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "the-cuba-saga": {
+   "name": "The Cuba Saga",
+   "nameEn": "The Cuba Saga",
+   "kind": "series",
+   "members": [
+    {
+     "key": "na-videnou-v-havane",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
    "note": ""
   },
   "the-devils": {
@@ -7655,6 +10352,40 @@
    "read": [],
    "rejected": [],
    "volumes": 2,
+   "note": ""
+  },
+  "the-elements": {
+   "name": "The Elements",
+   "nameEn": "The Elements",
+   "kind": "series",
+   "members": [
+    {
+     "key": "voda",
+     "n": 1
+    },
+    {
+     "key": "vzduch",
+     "n": 4
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 4,
+   "note": ""
+  },
+  "the-empress-of-rome": {
+   "name": "The Empress of Rome",
+   "nameEn": "The Empress of Rome",
+   "kind": "series",
+   "members": [
+    {
+     "key": "pani-rima",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 4,
    "note": ""
   },
   "the-faithful-and-the-fallen": {
@@ -7714,6 +10445,44 @@
    "volumes": 3,
    "note": ""
   },
+  "the-florios-of-sicily": {
+   "name": "The Florios of Sicily",
+   "nameEn": "The Florios of Sicily",
+   "kind": "series",
+   "members": [
+    {
+     "key": "sicilsti-lvi",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "the-footmen-s-club": {
+   "name": "The Footmen's Club",
+   "nameEn": "The Footmen's Club",
+   "kind": "series",
+   "members": [
+    {
+     "key": "lokaj-a-ja",
+     "n": 1
+    },
+    {
+     "key": "podkoni-nebo-vevoda",
+     "n": 2
+    },
+    {
+     "key": "komornik-ktery-me-miloval",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "the-girl-with-all-the-gifts": {
    "name": "Všemi dary obdarovaná",
    "nameEn": "The Girl with All the Gifts",
@@ -7752,6 +10521,66 @@
    "volumes": null,
    "note": ""
   },
+  "the-high-kingdom": {
+   "name": "The High Kingdom",
+   "nameEn": "The High Kingdom",
+   "kind": "series",
+   "members": [
+    {
+     "key": "vznesene-kralovstvi",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "the-hook-up": {
+   "name": "The Hook Up",
+   "nameEn": "The Hook Up",
+   "kind": "series",
+   "members": [
+    {
+     "key": "to-si-zkus",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 4,
+   "note": ""
+  },
+  "the-influencer": {
+   "name": "The Influencer",
+   "nameEn": "The Influencer",
+   "kind": "series",
+   "members": [
+    {
+     "key": "zaostreno-na-tebe",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "the-inheritance-games": {
+   "name": "The Inheritance Games",
+   "nameEn": "The Inheritance Games",
+   "kind": "series",
+   "members": [
+    {
+     "key": "hra-o-dedictvi",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "the-interdependency": {
    "name": "Interdependency",
    "nameEn": "The Interdependency",
@@ -7765,6 +10594,115 @@
    "read": [],
    "rejected": [],
    "volumes": 3,
+   "note": ""
+  },
+  "the-invisible-library": {
+   "name": "The Invisible Library",
+   "nameEn": "The Invisible Library",
+   "kind": "series",
+   "members": [
+    {
+     "key": "neviditelna-knihovna",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 8,
+   "note": ""
+  },
+  "the-ivy-years": {
+   "name": "The Ivy Years",
+   "nameEn": "The Ivy Years",
+   "kind": "series",
+   "members": [
+    {
+     "key": "kdyz-jsme-se-poznali",
+     "n": 1
+    },
+    {
+     "key": "kdyz-jsme-se-skryvali",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "the-jungle-book": {
+   "name": "The Jungle Book",
+   "nameEn": "The Jungle Book",
+   "kind": "series",
+   "members": [
+    {
+     "key": "kniha-dzungli",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
+  "the-kindred-s-curse-saga": {
+   "name": "The Kindred's Curse Saga",
+   "nameEn": "The Kindred's Curse Saga",
+   "kind": "series",
+   "members": [
+    {
+     "key": "jiskra-vecneho-plamene",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 4,
+   "note": ""
+  },
+  "the-last-dragonslayer": {
+   "name": "The Last Dragonslayer",
+   "nameEn": "The Last Dragonslayer",
+   "kind": "series",
+   "members": [
+    {
+     "key": "kronika-jennifer-strangeove",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 4,
+   "note": ""
+  },
+  "the-last-hours": {
+   "name": "The Last Hours",
+   "nameEn": "The Last Hours",
+   "kind": "series",
+   "members": [
+    {
+     "key": "retez-ze-zlata",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "the-last-thing-he-told-me": {
+   "name": "The Last Thing He Told Me",
+   "nameEn": "The Last Thing He Told Me",
+   "kind": "series",
+   "members": [
+    {
+     "key": "jeho-posledni-slova",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
    "note": ""
   },
   "the-left-hand-of-god": {
@@ -7805,6 +10743,36 @@
    "volumes": 3,
    "note": ""
   },
+  "the-lost-daughters": {
+   "name": "The Lost Daughters",
+   "nameEn": "The Lost Daughters",
+   "kind": "series",
+   "members": [
+    {
+     "key": "italska-dcera",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "the-lynburn-legacy": {
+   "name": "The Lynburn Legacy",
+   "nameEn": "The Lynburn Legacy",
+   "kind": "series",
+   "members": [
+    {
+     "key": "tajemstvi-lynburnu",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "the-magicians": {
    "name": "Mágové",
    "nameEn": "The Magicians",
@@ -7818,6 +10786,63 @@
    "read": [],
    "rejected": [],
    "volumes": 3,
+   "note": ""
+  },
+  "the-mckennas": {
+   "name": "The McKennas",
+   "nameEn": "The McKennas",
+   "kind": "series",
+   "members": [
+    {
+     "key": "rytir-ktery-me-miloval",
+     "n": 1
+    },
+    {
+     "key": "troufale-rozhodnuti",
+     "n": 2
+    },
+    {
+     "key": "vzacna-vysada",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "the-mcquoids-of-mayfair": {
+   "name": "The McQuoids of Mayfair",
+   "nameEn": "The McQuoids of Mayfair",
+   "kind": "series",
+   "members": [
+    {
+     "key": "osamely-vevoda",
+     "n": 1
+    },
+    {
+     "key": "na-vlnach-lasky",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "the-midwife": {
+   "name": "The Midwife",
+   "nameEn": "The Midwife",
+   "kind": "series",
+   "members": [
+    {
+     "key": "tajemstvi-porodni-baby",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 5,
    "note": ""
   },
   "the-mortal-instruments": {
@@ -7834,6 +10859,36 @@
    "rejected": [],
    "volumes": 6,
    "note": "Possibly an omnibus edition"
+  },
+  "the-night-trilogy": {
+   "name": "The Night Trilogy",
+   "nameEn": "The Night Trilogy",
+   "kind": "series",
+   "members": [
+    {
+     "key": "noc-wiesel",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "the-nightmare-thief": {
+   "name": "The Nightmare Thief",
+   "nameEn": "The Nightmare Thief",
+   "kind": "series",
+   "members": [
+    {
+     "key": "zlodejka-nocnich-mur",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
   },
   "the-passenger": {
    "name": "Pasažér",
@@ -7854,6 +10909,21 @@
    "volumes": 2,
    "note": "Companion novels published together"
   },
+  "the-peculiar": {
+   "name": "The Peculiar",
+   "nameEn": "The Peculiar",
+   "kind": "series",
+   "members": [
+    {
+     "key": "deti-vil",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
   "the-poison-wars": {
    "name": "Jedové války",
    "nameEn": "The Poison Wars",
@@ -7867,6 +10937,25 @@
    "read": [],
    "rejected": [],
    "volumes": 2,
+   "note": ""
+  },
+  "the-polar-bear-explorers-club": {
+   "name": "The Polar Bear Explorers' Club",
+   "nameEn": "The Polar Bear Explorers' Club",
+   "kind": "series",
+   "members": [
+    {
+     "key": "pruzkumnicky-klub-lednich-medvedu",
+     "n": 1
+    },
+    {
+     "key": "pruzkumnici-na-hore-carodejnic",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
    "note": ""
   },
   "the-prey": {
@@ -7884,6 +10973,21 @@
    "volumes": 3,
    "note": ""
   },
+  "the-protectorate": {
+   "name": "The Protectorate",
+   "nameEn": "The Protectorate",
+   "kind": "series",
+   "members": [
+    {
+     "key": "protektorat-keef",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "the-red": {
    "name": "The Red",
    "nameEn": "The Red",
@@ -7891,6 +10995,74 @@
    "members": [
     {
      "key": "the-red-first-light",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "the-regret-duet": {
+   "name": "The Regret Duet",
+   "nameEn": "The Regret Duet",
+   "kind": "series",
+   "members": [
+    {
+     "key": "psano-s-litosti",
+     "n": 1
+    },
+    {
+     "key": "psano-s-nadeji",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
+  "the-renegades": {
+   "name": "The Renegades",
+   "nameEn": "The Renegades",
+   "kind": "series",
+   "members": [
+    {
+     "key": "wilder",
+     "n": 1
+    },
+    {
+     "key": "nova",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "the-river": {
+   "name": "The River",
+   "nameEn": "The River",
+   "kind": "series",
+   "members": [
+    {
+     "key": "reka",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "the-sacred-stones": {
+   "name": "The Sacred Stones",
+   "nameEn": "The Sacred Stones",
+   "kind": "series",
+   "members": [
+    {
+     "key": "ustvit-onyxu",
      "n": 1
     }
    ],
@@ -7918,6 +11090,131 @@
    "volumes": null,
    "note": ""
   },
+  "the-secret-series": {
+   "name": "The Secret Series",
+   "nameEn": "The Secret Series",
+   "kind": "series",
+   "members": [
+    {
+     "key": "jmeno-teto-knihy-je-tajne",
+     "n": 1
+    },
+    {
+     "key": "jestli-toto-ctes-tak-uz-je-pozde",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 5,
+   "note": ""
+  },
+  "the-secrets-of-charlotte-street": {
+   "name": "The Secrets of Charlotte Street",
+   "nameEn": "The Secrets of Charlotte Street",
+   "kind": "series",
+   "members": [
+    {
+     "key": "rozkos-pod-maskou",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "the-shadow-of-the-raven": {
+   "name": "The Shadow of the Raven",
+   "nameEn": "The Shadow of the Raven",
+   "kind": "series",
+   "members": [
+    {
+     "key": "synove-severu",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "the-shipyard-girls": {
+   "name": "The Shipyard Girls",
+   "nameEn": "The Shipyard Girls",
+   "kind": "series",
+   "members": [
+    {
+     "key": "holky-z-lodenice",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "the-simple-wild": {
+   "name": "The Simple Wild",
+   "nameEn": "The Simple Wild",
+   "kind": "series",
+   "members": [
+    {
+     "key": "nespoutana-aljaska",
+     "n": 1
+    },
+    {
+     "key": "divoka-aljaska",
+     "n": 2
+    },
+    {
+     "key": "nezkrotna-aljaska",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "the-soulmate-equation": {
+   "name": "The Soulmate Equation",
+   "nameEn": "The Soulmate Equation",
+   "kind": "series",
+   "members": [
+    {
+     "key": "rovnice-lasky",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
+  "the-spinster-club": {
+   "name": "The Spinster Club",
+   "nameEn": "The Spinster Club",
+   "kind": "series",
+   "members": [
+    {
+     "key": "uz-jsem-normalni",
+     "n": 1
+    },
+    {
+     "key": "je-tohle-laska",
+     "n": 2
+    },
+    {
+     "key": "jsem-holka-co-s-tim",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "the-stolen-heir": {
    "name": "The Stolen Heir",
    "nameEn": "The Stolen Heir",
@@ -7937,6 +11234,36 @@
    "volumes": 2,
    "note": ""
   },
+  "the-sweet-trilogy": {
+   "name": "The Sweet Trilogy",
+   "nameEn": "The Sweet Trilogy",
+   "kind": "series",
+   "members": [
+    {
+     "key": "svudne-zlo",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "the-tamir-triad": {
+   "name": "The Tamír Triad",
+   "nameEn": "The Tamír Triad",
+   "kind": "series",
+   "members": [
+    {
+     "key": "dite-proroctvi",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "the-testing": {
    "name": "Zkouška",
    "nameEn": "The Testing",
@@ -7944,6 +11271,59 @@
    "members": [
     {
      "key": "zkouska",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "the-vampire-files": {
+   "name": "The Vampire Files",
+   "nameEn": "The Vampire Files",
+   "kind": "series",
+   "members": [
+    {
+     "key": "krvavy-seznam",
+     "n": 1
+    },
+    {
+     "key": "krvavy-zivot",
+     "n": 2
+    },
+    {
+     "key": "krvavy-kruh",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "the-watchers": {
+   "name": "The Watchers",
+   "nameEn": "The Watchers",
+   "kind": "series",
+   "members": [
+    {
+     "key": "zlodeji-tvari",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
+  "the-wave-walkers": {
+   "name": "The Wave Walkers",
+   "nameEn": "The Wave Walkers",
+   "kind": "series",
+   "members": [
+    {
+     "key": "pirati-z-karibiku",
      "n": 1
     }
    ],
@@ -7966,6 +11346,113 @@
    "rejected": [],
    "volumes": 3,
    "note": "Eon, Eternity, Legacy (Legacy is a prequel-ish third)"
+  },
+  "the-way-i-used-to-be": {
+   "name": "The Way I Used to Be",
+   "nameEn": "The Way I Used to Be",
+   "kind": "series",
+   "members": [
+    {
+     "key": "takova-jsem-byla",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
+  "the-wicked-quills-of-london": {
+   "name": "The Wicked Quills of London",
+   "nameEn": "The Wicked Quills of London",
+   "kind": "series",
+   "members": [
+    {
+     "key": "navzdy-tvuj-hrabe",
+     "n": 1
+    },
+    {
+     "key": "skandal-na-divadle",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "the-wild-wicked-highlanders": {
+   "name": "The Wild Wicked Highlanders",
+   "nameEn": "The Wild Wicked Highlanders",
+   "kind": "series",
+   "members": [
+    {
+     "key": "vsude-samy-skot",
+     "n": 1
+    },
+    {
+     "key": "dobre-utajeny-skot",
+     "n": 2
+    },
+    {
+     "key": "sem-s-tim-skotem",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
+  "the-wilder-family": {
+   "name": "The Wilder Family",
+   "nameEn": "The Wilder Family",
+   "kind": "series",
+   "members": [
+    {
+     "key": "jedine-ty",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "the-wildes-of-lindow-castle": {
+   "name": "The Wildes of Lindow Castle",
+   "nameEn": "The Wildes of Lindow Castle",
+   "kind": "series",
+   "members": [
+    {
+     "key": "osudovy-navrat",
+     "n": 1
+    },
+    {
+     "key": "smluvene-manzelstvi",
+     "n": 3
+    },
+    {
+     "key": "rekni-ne-vevodovi",
+     "n": 4
+    },
+    {
+     "key": "rekni-ano-vevodovi",
+     "n": 5
+    },
+    {
+     "key": "zachranena-povest",
+     "n": 6
+    },
+    {
+     "key": "moje-posledni-vevodkyne",
+     "n": null
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
   },
   "the-winner-s-trilogy": {
    "name": "The Winner's Trilogy",
@@ -8233,6 +11720,40 @@
    "volumes": null,
    "note": ""
   },
+  "transcend": {
+   "name": "Transcend",
+   "nameEn": "Transcend",
+   "kind": "series",
+   "members": [
+    {
+     "key": "transcendence",
+     "n": 1
+    },
+    {
+     "key": "epocha",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
+  "troll-trilogy": {
+   "name": "Troll Trilogy",
+   "nameEn": "Troll Trilogy",
+   "kind": "series",
+   "members": [
+    {
+     "key": "trolli-vrch",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "trurl-and-klapaucius": {
    "name": "Trurl a Klapaucius",
    "nameEn": "Trurl and Klapaucius",
@@ -8266,6 +11787,21 @@
    "rejected": [],
    "volumes": null,
    "note": "Number unverified"
+  },
+  "twist-of-fate": {
+   "name": "Twist of Fate",
+   "nameEn": "Twist of Fate",
+   "kind": "series",
+   "members": [
+    {
+     "key": "svedeni-osudem",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
   },
   "two-dukes-of-wyndham": {
    "name": "Two Dukes of Wyndham",
@@ -8519,6 +12055,29 @@
    "volumes": null,
    "note": ""
   },
+  "vip": {
+   "name": "VIP",
+   "nameEn": "VIP",
+   "kind": "series",
+   "members": [
+    {
+     "key": "idol",
+     "n": 1
+    },
+    {
+     "key": "manazer",
+     "n": 2
+    },
+    {
+     "key": "jax",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 4,
+   "note": ""
+  },
   "vorkosigan-saga": {
    "name": "Vorkosigan Saga",
    "nameEn": "Vorkosigan Saga",
@@ -8588,11 +12147,53 @@
    "volumes": null,
    "note": ""
   },
+  "wallflowers": {
+   "name": "Wallflowers",
+   "nameEn": "Wallflowers",
+   "kind": "series",
+   "members": [
+    {
+     "key": "tajemstvi-letni-noci",
+     "n": 1
+    },
+    {
+     "key": "kouzlo-podzimu",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 4,
+   "note": ""
+  },
+  "war-at-home": {
+   "name": "War at Home",
+   "nameEn": "War at Home",
+   "kind": "series",
+   "members": [
+    {
+     "key": "sbohem-piccadilly",
+     "n": 1
+    },
+    {
+     "key": "cas-novych-zacatku",
+     "n": 5
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 6,
+   "note": ""
+  },
   "warren-the-13th": {
    "name": "Warren XIII.",
    "nameEn": "Warren the 13th",
    "kind": "series",
    "members": [
+    {
+     "key": "warren-xiii-a-vsevidouci-oko",
+     "n": 1
+    },
     {
      "key": "warren-xiii-a-septajici-les",
      "n": 2
@@ -8675,6 +12276,29 @@
    "volumes": 3,
    "note": ""
   },
+  "welcome-to-harpers-emporium": {
+   "name": "Welcome to Harpers Emporium",
+   "nameEn": "Welcome to Harpers Emporium",
+   "kind": "series",
+   "members": [
+    {
+     "key": "devcata-z-harpers",
+     "n": 1
+    },
+    {
+     "key": "tezke-casy-v-harpers",
+     "n": 3
+    },
+    {
+     "key": "hrdinky-z-harpers",
+     "n": 4
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
   "wess-har-wars": {
    "name": "Wess'har Wars",
    "nameEn": "Wess'har Wars",
@@ -8688,6 +12312,25 @@
    "read": [],
    "rejected": [],
    "volumes": 6,
+   "note": ""
+  },
+  "what-if": {
+   "name": "Co kdyby?",
+   "nameEn": "What If?",
+   "kind": "series",
+   "members": [
+    {
+     "key": "co-kdyby",
+     "n": 1
+    },
+    {
+     "key": "co-kdyby-2",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
    "note": ""
   },
   "wheel-of-time": {
@@ -8728,6 +12371,14 @@
     {
      "key": "temna-zima",
      "n": 1
+    },
+    {
+     "key": "vanice-maxwell",
+     "n": 1
+    },
+    {
+     "key": "mrazeni",
+     "n": null
     }
    ],
    "read": [],
@@ -8748,6 +12399,25 @@
    "read": [],
    "rejected": [],
    "volumes": 5,
+   "note": ""
+  },
+  "wild-swans": {
+   "name": "Divoké labutě",
+   "nameEn": "Wild Swans",
+   "kind": "series",
+   "members": [
+    {
+     "key": "divoke-labute",
+     "n": 1
+    },
+    {
+     "key": "lette-divoke-labute",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
    "note": ""
   },
   "william-and-meriwether": {
@@ -8825,6 +12495,29 @@
    "rejected": [],
    "volumes": null,
    "note": "Chalion novels have different leads"
+  },
+  "would-be-wallflowers": {
+   "name": "Would-Be Wallflowers",
+   "nameEn": "Would-Be Wallflowers",
+   "kind": "series",
+   "members": [
+    {
+     "key": "zaludna-sazka",
+     "n": 1
+    },
+    {
+     "key": "tajne-zasnuby",
+     "n": 2
+    },
+    {
+     "key": "vyhodny-snatek",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
   },
   "wynd": {
    "name": "Wynd",
@@ -8932,6 +12625,37 @@
     {
      "key": "zapisnik-alkoholicky",
      "n": 1
+    },
+    {
+     "key": "zapisnik-abstinentky",
+     "n": 2
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "zlata-grai": {
+   "name": "Zlatá Grai",
+   "nameEn": "Zlatá Grai",
+   "kind": "series",
+   "members": [
+    {
+     "key": "zlata-grai",
+     "n": 1
+    },
+    {
+     "key": "polibek-maintre",
+     "n": null
+    },
+    {
+     "key": "dotek-viataru",
+     "n": null
+    },
+    {
+     "key": "otisky-chribdy",
+     "n": null
     }
    ],
    "read": [],
