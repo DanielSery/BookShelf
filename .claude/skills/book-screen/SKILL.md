@@ -1055,9 +1055,6 @@ Idempotent and additive — it fills only missing covers, keeps existing blurbs,
 drops entries for keys no longer in the cache, and prints the keys that still
 need a blurb. Run it after every screening pass; it refuses to guess the date.
 
-Then `python tools/spines.py`, which gives new books their spine colour and page count
-in `book-spines.json` for the shelf view; it downloads only covers it has not seen.
-
 - **Cover** — Open Library search by English title + author, then
   `https://covers.openlibrary.org/b/id/<cover_i>-M.jpg`. `limit=1` frequently
   returns a coverless edition record even when the work has covers, so widen to
@@ -1141,6 +1138,9 @@ in `book-spines.json` for the shelf view; it downloads only covers it has not se
 - All three invariant commands above come back clean — the last one,
   `tools/crossrefs.py`, exits 1 if any `why` you wrote names another candidate.
 - Every new estimate's `deps` revs match `book-revs.json`.
+- `python tools/page_estimates.py build` ran after the last change to
+  `book-estimates.jsonl`: the published page reads its output, so a new book is
+  missing there without it.
 - Every new unblocked estimate has a `radar`, and `python tools/radar.py check`
   exits 0.
 - `python tools/taste.py status` and `python tools/similarity.py status` count every

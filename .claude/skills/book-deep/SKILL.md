@@ -56,7 +56,9 @@ first time an axis is reworded.
   `communist-era` · `space` · `big-questions` (memoir, biography, popular science, essays,
   faith non-fiction, and every `ideas` book) · `true-story` (memoir, biography or history as a main
   strand, and novels whose own story happened) · `inner-life` (books carried by a character's own
-  thoughts and feelings, told from inside, not by events; fiction or true), which match the similarity profile in `book-profiles.jsonl`
+  thoughts and feelings, told from inside, not by events; fiction or true) · `introspective`
+  (states of mind are the subject; manuals out, and thrillers unless they are also `inner-life`) ·
+  `first-person` (told in the first person, wholly or in part), which match the similarity profile in `book-profiles.jsonl`
   by the rules in `PROFILE_TAGS` of `tools/deep.py`), `form`,
   `audience`, matched against `book-cache.json`.
   Several genres means one independent run per genre, each with its own target.
@@ -221,6 +223,7 @@ go back to Phase 2. Otherwise stop.
   dossier line and vice versa (read books' dossiers stay, with `actual`).
 - No dep rev on a touched line differs from `book-revs.json`.
 - `python tools/crossrefs.py` and `python tools/radar.py check` exit 0.
+- `python tools/page_estimates.py build` ran last: the published page reads its output.
 - **Liveness-check the library record** of every good book before presenting it —
   the catalogue API with the title's diacritics stripped (see Access-checking
   methods in `book-recommendations.md`).

@@ -1,16 +1,11 @@
-"""Two one-sentence lines per card: the treasure (why this book is worth reading) and how to read it.
+"""One sentence per card: the treasure, why this book is worth reading.
 
-The reader asked on 2026-11-03, after finding that Výdech wants one story per sitting and a
-pause, while Stín věcí ztracených wants immersion: "for each book, even the read ones", and
-"do not just copy it, analyze it and propose your own style". The writer analyses how each
-book is built and derives the reading style from that; only the resulting sentence is kept.
-The same day he asked for a second line of the same size, the treasure: "why this book is
-special, what is the best thing on it, why it should be read".
+The reader asked on 2026-11-03, "for each book, even the read ones": "why this book is special,
+what is the best thing on it, why it should be read", and "do not just copy it, analyze it".
 
-Both are presentation, like a pitch, so they live in book-media.json as `treasure` and
-`howto`: `media` for a candidate, `readMedia` for a read book, `seriesMedia` for a series
-card, keyed the way the viewer keys the card. A series is one card, so it gets one pair and
-its volumes get none.
+It is presentation, like a pitch, so it lives in book-media.json as `treasure`: `media` for a
+candidate, `readMedia` for a read book, `seriesMedia` for a series card, keyed the way the viewer
+keys the card. A series is one card, so it gets one line and its volumes get none.
 
     python tools/tips.py status [--min 60]
     python tools/tips.py batches <outdir> [--min 60] [--size 60] [--only read|book|series]
@@ -18,8 +13,7 @@ its volumes get none.
     python tools/tips.py merge <files...> [--force]
 
 Read books and series with a read volume are always wanted; a candidate card only when its
-predicted floor is at least --min. A batch row's `want` names the lines that card still
-lacks, so a card that has one line is only asked for the other. `merge` refuses a line that
+predicted floor is at least --min, and only while it has no line yet. `merge` refuses a line that
 leaks scoring machinery or runs past one sentence, and both commands list phrases shared by
 many cards, which is what copying a template looks like. `--force` overwrites existing
 lines, which are otherwise kept.
@@ -42,7 +36,7 @@ for _s in (sys.stdout, sys.stderr):
 
 EST, CACHE, MEDIA, SERIES, FACETS = ("book-estimates.jsonl", "book-cache.json", "book-media.json",
                                      "book-series.json", "book-read-facets.json")
-FIELDS = ("treasure", "howto")
+FIELDS = ("treasure",)
 MIN_LEN, MAX_LEN = 50, 220
 VOLUME_NOTES, SHINGLE, REPEAT_CARDS = 1500, 5, 4
 BUCKET = {"book": "media", "read": "readMedia", "series": "seriesMedia"}
@@ -200,8 +194,7 @@ def batches(a):
         path = f"{a.outdir}/tips_{n // a.size:03d}.jsonl"
         with io.open(path, "w", encoding="utf-8", newline="\n") as f:
             for u in todo[n:n + a.size]:
-                f.write(json.dumps({"id": u["id"], "kind": u["kind"], "want": missing(u), **u["row"],
-                                    **{f"has_{k}": v for k, v in u["have"].items()}}, ensure_ascii=False) + "\n")
+                f.write(json.dumps({"id": u["id"], "kind": u["kind"], **u["row"]}, ensure_ascii=False) + "\n")
         print(path, min(a.size, len(todo) - n))
 
 
