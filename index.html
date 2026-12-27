@@ -652,10 +652,8 @@ const rng = (a, b) => band(a) === band(b) ? band(a) : `${band(a)}–${band(b)}`;
 const TONE = { Endorse: 'bS', Recommend: 'bA', Neutral: 'bB', Discourage: 'bC', Oppose: 'bF' };
 const tone = s => TONE[band(s)];
 
-// A bulk exclusion written from the catalogue's own genre heading by
-// tools/screen-headings.py — ~1,200 rows, none of which anybody read. fetch-media.py
-// skips them by design, so counting them as a cover gap reports a permanent shortfall
-// the reader can do nothing about.
+// A bulk exclusion written from the catalogue's own genre heading by tools/screen-headings.py:
+// ~1,200 rows nobody read, so the Rejected tab leaves them out. The author maps still mark them.
 const HEADING_VETO = r => String(r.source || '').startsWith('catalogue-heading');
 
 // A coverNote means the two-pass lookup already ran and Open Library had nothing, so
@@ -911,8 +909,9 @@ async function load() {
         seriesDoc: seriesDoc.series || {}, worlds: worldsDoc.worlds || {},
         taste: markersDoc && { model: tasteModel(markersDoc, tasteText, reviews, profilesText), fit: null } };
   if (D.taste) tasteRefresh();
-  fillSelect('rfilter', 'All filters', [...new Set(rejects.map(r => r.filter))].sort().map(f => [f, nice(f)]));
-  fillSelect('rscope', 'All scopes', [...new Set(rejects.map(r => r.level))].sort().map(l => [l, l]));
+  const shown = rejects.filter(r => !HEADING_VETO(r));
+  fillSelect('rfilter', 'All filters', [...new Set(shown.map(r => r.filter))].sort().map(f => [f, nice(f)]));
+  fillSelect('rscope', 'All scopes', [...new Set(shown.map(r => r.level))].sort().map(l => [l, l]));
   fillAccess();
   mapFillTags();
 }
@@ -1466,7 +1465,7 @@ function readView() {
 
 function rejectedView() {
   const q = F('q').value.trim().toLowerCase(), f = F('rfilter').value, sc = F('rscope').value;
-  const rows = sortBy(D.rejects.filter(r => (!q || r.hay.includes(q)) &&
+  const rows = sortBy(D.rejects.filter(r => !HEADING_VETO(r) && (!q || r.hay.includes(q)) &&
     (!f || r.filter === f) && (!sc || r.level === sc)), F('sort').value);
   setCount(`${rows.length} rejected`);
   if (!rows.length) return EMPTY;
