@@ -40,7 +40,7 @@ properly when the reader wants to be sure.
    reader has reviewed more books, `add` alone can find more: the stored markers are scored again with the new weights.
 4. **Covers, pitches and map.** `python tools/fetch-library.py <today>` (record link and Czech cover),
    `python tools/fetch-media.py <today>` (Open Library cover for the published page), `python tools/fetch-origin.py`,
-   `python tools/pitch.py batches <scratchdir> --min 65` with `tools/pitch-prompt.md`, and last
+   `python tools/pitch.py batches <scratchdir> --min 65` with `tools/pitch-prompt.md`, the same with `tools/tips.py` and `tools/tips-prompt.md` (the treasure line), and last
    `python tools/similarity.py build` in the background.
 5. **Check.** `python tools/series.py check`, `python tools/taste.py status` and `python tools/similarity.py status` report
    nothing missing.

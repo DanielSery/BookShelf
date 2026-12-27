@@ -154,18 +154,6 @@ const MAP_GROUPS = [['Kind', 'Kind'], ['Setting', 'Setting'], ['Theme', 'Theme']
 
 const mapBestFirst = (a, b) => (b.score ?? -1) - (a.score ?? -1);
 
-// The profile tags behind Similar, offered as one more filter on the lists.
-function mapFillTags() {
-  const sel = F('maptag');
-  if (!sel || !D.sim) return;
-  const B = mapBuild(), n = new Array(B.NT).fill(0);
-  B.books.forEach(p => p.sv.forEach(([f]) => { if (f < B.NT) n[f]++; }));
-  sel.innerHTML = '<option value="">Any tag</option>' + MAP_GROUPS.map(([g, label]) =>
-    `<optgroup label="${esc(label)}">${B.tagIds.map((t, f) => [t, f]).filter(([, f]) => B.tagGroup[f] === g && n[f])
-      .sort((a, b) => B.tagLabel[a[1]].localeCompare(B.tagLabel[b[1]]))
-      .map(([t, f]) => `<option value="${esc(t)}">${esc(B.tagLabel[f])} (${n[f]})</option>`).join('')}</optgroup>`).join('');
-}
-
 // A book with no profile has no tags, so any tag excludes it.
 function mapTagged(mapId, tag) {
   if (!D.sim) return false;

@@ -102,6 +102,7 @@
   }
   .filters select:hover, .pop > summary.field:hover, .toggle:hover { border-color: var(--ink-muted); }
   #q { width: 240px; padding: 0 10px; }
+  #genre, #tag { width: 118px; }
   .count { color: var(--ink-muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .toggle { position: relative; display: inline-grid; place-items: center; width: 30px; color: var(--ink-2); cursor: pointer; }
   .toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -429,6 +430,16 @@
 
   .fbtn, .fbreak, .fshead, .fsfoot, .flab, .fsback { display: none; }
   .fsheet, .fsbody, .frow { display: contents; }
+  .terms { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex-basis: 100%; font-size: 13px; }
+  .terms:empty, .terms.insheet { display: none; }
+  .anyof { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 2px; border: 1px solid var(--accent); border-radius: 9px; }
+  .term { display: inline-flex; align-items: center; gap: 2px; height: 26px; padding-left: 9px; border-radius: 7px; background: var(--track); color: var(--ink); }
+  .terms button { font: inherit; background: none; border: 0; border-radius: 7px; cursor: pointer; }
+  .term button { width: 24px; height: 26px; padding: 0; color: var(--ink-muted); }
+  .term button:hover { color: var(--ink); }
+  .terms .joiner { height: 26px; padding: 0 6px; color: var(--accent); font-weight: 600; text-decoration: underline dotted; text-underline-offset: 3px; }
+  .terms .offer { height: 26px; padding: 0 9px; border: 1px dashed var(--ink-muted); color: var(--ink-2); }
+  .terms .offer:hover { color: var(--ink); border-color: var(--ink); }
   .tab svg { display: none; }
   .wphead {
     display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-start; justify-content: space-between;
@@ -532,7 +543,11 @@
     .fsbody { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding: 0 16px 8px; }
     .frow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; border-bottom: 1px solid var(--hairline); }
     .flab { display: block; font-size: 14px; font-weight: 600; }
-    .filters .frow select { flex: 0 1 62%; min-width: 0; height: 40px; border-radius: 10px; }
+    .terms.insheet:not(:empty) { display: flex; flex-basis: auto; padding: 10px 0; border-bottom: 1px solid var(--hairline); }
+    .term, .term button, .terms .joiner, .terms .offer { height: 34px; }
+    .term button { width: 34px; }
+    .terms .joiner { padding: 0 9px; }
+    .filters .frow select { flex: 0 1 62%; width: auto; min-width: 0; height: 40px; border-radius: 10px; }
     #more > summary { display: none; }
     #more > .poppanel { position: static; display: flex; flex-direction: column; gap: 0; min-width: 0; padding: 0; border: 0; box-shadow: none; background: none; }
     #more .chk { min-height: 50px; font-size: 14px; color: var(--ink); border-bottom: 1px solid var(--hairline); }
@@ -590,7 +605,8 @@
     <div class="fsbody">
       <label class="frow" data-for="candidates similar"><span class="flab">Access</span><select id="access" aria-label="Access"></select></label>
       <label class="frow" data-for="candidates read similar"><span class="flab">Genre</span><select id="genre" aria-label="Genre"></select></label>
-      <label class="frow" data-for="candidates read similar"><span class="flab">Theme</span><select id="themetag" aria-label="Theme"></select></label>
+      <label class="frow" data-for="candidates read similar"><span class="flab">Tag</span><select id="tag" aria-label="Tag"></select></label>
+      <div class="terms insheet" data-for="candidates read similar"></div>
       <label class="frow" data-for="candidates read similar"><span class="flab">Score</span><select id="minscore" aria-label="Minimum score">
         <option value="0">Any score</option>
         <option value="45">Discourage or better</option>
@@ -603,7 +619,6 @@
       <details class="pop" id="more" data-for="candidates read similar">
         <summary class="field">More</summary>
         <div class="poppanel">
-          <label class="frow"><span class="flab">Tag</span><select id="maptag" aria-label="Tag"></select></label>
           <label class="frow"><span class="flab">Form</span><select id="form" aria-label="Form"></select></label>
           <label class="frow"><span class="flab">Audience</span><select id="audience" aria-label="Audience"></select></label>
           <label class="frow"><span class="flab">Origin</span><select id="origin" aria-label="Origin"></select></label>
@@ -622,6 +637,7 @@
   <span class="spacer"></span>
   <span class="count" id="count"></span>
   <select id="sort" data-for="candidates read rejected" aria-label="Sort"></select>
+  <div class="terms" id="terms" data-for="candidates read similar"></div>
 </div>
 
 <main>
@@ -751,7 +767,23 @@ const BELIEF = [
 const beliefOf = (on, form) => on && BELIEF.find(([, , test]) => test(on, form)) || null;
 const beliefBadge = bl => bl && badge('belief', bl[0], bl[1]);
 const tagLabels = tags => tags.map(t => TAGS[t] || t);
-const facetMatch = (x, gen, theme) => (!gen || x.genre === gen) && (!theme || x.tags.includes(theme));
+
+// The genre and tag filter: groups joined by "and", the terms inside a group by "or".
+// A term is g:<genre>, t:<theme of TAGS> or p:<profile tag>.
+const termLabel = t => {
+  const id = t.slice(2);
+  return (t[0] === 'g' ? GENRE[id] : t[0] === 't' ? TAGS[id] : (D.profileTags[id] || {}).label) || null;
+};
+const hasTerm = (x, mapId, t) => t[0] === 'g' ? x.genre === t.slice(2) : t[0] === 't' ? x.tags.includes(t.slice(2))
+  : mapTagged(mapId, t.slice(2));
+const termsMatch = (x, mapId) => state.terms.every(any => any.some(t => hasTerm(x, mapId, t)));
+const plain = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const queryWords = () => plain(F('q').value).split(/\s+/).filter(Boolean);
+const wordsMatch = (words, x) => {
+  if (!words.length) return true;
+  x.plainHay = x.plainHay || plain(x.hay);
+  return words.every(w => x.plainHay.includes(w));
+};
 
 const SORTS = {
   candidates: [['mid','By prediction'],['high','By best case'],['low','By safest floor'],
@@ -804,7 +836,7 @@ function readSync(id, entry) {
   if (!s.reads.length) delete D.readSeries[sid];
 }
 
-const state = { view: 'candidates' };
+const state = { view: 'candidates', terms: [] };
 let D = null;
 
 const LOOPBACK = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
@@ -896,7 +928,7 @@ async function load() {
     }
   });
 
-  D = { cache, books, read, readCtx, rejects, sim, series, seriesOf, readSeries, readSeriesOf, seriesMedia: SM,
+  D = { profileTags: profileTagInfo(sim), cache, books, read, readCtx, rejects, sim, series, seriesOf, readSeries, readSeriesOf, seriesMedia: SM,
         seriesDoc: seriesDoc.series || {}, worlds: worldsDoc.worlds || {},
         taste: markersDoc && { model: tasteModel(markersDoc, tasteText, reviews, profilesText), fit: null } };
   if (D.taste) tasteRefresh();
@@ -904,7 +936,16 @@ async function load() {
   fillSelect('rfilter', 'All filters', [...new Set(shown.map(r => r.filter))].sort().map(f => [f, nice(f)]));
   fillSelect('rscope', 'All scopes', [...new Set(shown.map(r => r.level))].sort().map(l => [l, l]));
   fillAccess();
-  mapFillTags();
+}
+
+// {tag: {label, group, n}} for every profile tag some book has. One that means the same as a theme is left to the theme.
+function profileTagInfo(sim) {
+  if (!sim) return {};
+  const n = new Array(sim.tags.length).fill(0);
+  sim.books.forEach(b => b.v.forEach(([f]) => { if (f < n.length) n[f]++; }));
+  const same = new Set(Object.values(PROFILE_TAGS).filter(r => r.length === 1 && r[0].length === 1).map(r => r[0][0]));
+  return Object.fromEntries(sim.tags.map(([id, label, , group], f) => [id, { label, group, n: n[f], theme: same.has(id) }])
+    .filter(([, t]) => t.n));
 }
 
 function fillSelect(id, allLabel, pairs) {
@@ -926,10 +967,6 @@ function fillFacets(view, want = {}) {
     return Object.keys(n).sort((a, c) => n[c] - n[a]).map(v => [v, `${dict[v] || v} (${n[v]})`]);
   };
   for (const [id, all, pairs] of [
-    ['genre', 'All genres', facet('genre', GENRE)],
-    ['themetag', 'All themes', Object.keys(TAGS)
-      .map(t => [t, rows.filter(b => b.tags.includes(t)).length]).filter(([, n]) => n)
-      .map(([t, n]) => [t, `${TAGS[t]} (${n})`])],
     ['form', 'Any form', facet('form', FORM)],
     // 'kids' is a convenience union, not a stored value: ya + childrens together.
     ['audience', 'Any audience', facet('audience', AUDIENCE).concat([['kids', "— children's + YA"]])],
@@ -939,6 +976,51 @@ function fillFacets(view, want = {}) {
     fillSelect(id, all, pairs);
     F(id).value = pairs.some(([v]) => v === keep) ? keep : '';
   }
+  fillSelect('genre', 'Add genre', facet('genre', GENRE).map(([v, l]) => ['g:' + v, l]));
+  const themes = Object.keys(TAGS).map(t => [t, rows.filter(b => b.tags.includes(t)).length]).filter(([, n]) => n);
+  const groups = [['Themes', themes.map(([t, n]) => ['t:' + t, TAGS[t], n])],
+    ...MAP_GROUPS.map(([g, label]) => [label, Object.entries(D.profileTags).filter(([, t]) => t.group === g && !t.theme)
+      .map(([id, t]) => ['p:' + id, t.label, t.n]).sort((a, b) => a[1].localeCompare(b[1]))])];
+  F('tag').innerHTML = '<option value="">Add tag</option>' + groups.filter(([, list]) => list.length).map(([label, list]) =>
+    `<optgroup label="${esc(label)}">${list.map(([v, l, n]) => `<option value="${esc(v)}">${esc(l)} (${n})</option>`).join('')}</optgroup>`).join('');
+}
+
+// A second genre is an alternative to the first, since a book has one genre; a tag narrows.
+function addTerm(t) {
+  if (state.terms.flat().includes(t)) return;
+  const genres = t[0] === 'g' && state.terms.find(any => any.every(x => x[0] === 'g'));
+  if (genres) genres.push(t);
+  else state.terms.push([t]);
+}
+
+function dropTerm(t) {
+  state.terms = state.terms.map(any => any.filter(x => x !== t)).filter(any => any.length);
+}
+
+// The word before term `t` switches: "or" splits its group there, "and" joins the two groups.
+function switchJoiner(t) {
+  const g = state.terms.findIndex(any => any.includes(t)), at = state.terms[g].indexOf(t);
+  if (at) state.terms.splice(g, 1, state.terms[g].slice(0, at), state.terms[g].slice(at));
+  else state.terms.splice(g - 1, 2, [...state.terms[g - 1], ...state.terms[g]]);
+}
+
+// Genres and tags whose name fits what is typed, offered as filters below the search box.
+function offers() {
+  const q = plain(F('q').value.trim());
+  if (q.length < 2) return [];
+  const all = [...Object.keys(GENRE).map(g => 'g:' + g), ...Object.keys(TAGS).map(t => 't:' + t),
+    ...Object.entries(D.profileTags).filter(([, t]) => !t.theme).map(([id]) => 'p:' + id)];
+  return all.map(t => [t, plain(termLabel(t))]).filter(([t, l]) => (' ' + l).includes(' ' + q) && !state.terms.flat().includes(t))
+    .sort((a, b) => b[1].startsWith(q) - a[1].startsWith(q) || a[1].length - b[1].length).slice(0, 6).map(([t]) => t);
+}
+
+function renderTerms() {
+  const chip = t => `<span class="term">${esc(termLabel(t))}<button type="button" data-term-drop="${esc(t)}" aria-label="${esc('Remove ' + termLabel(t))}">×</button></span>`;
+  const joiner = (t, word) => `<button type="button" class="joiner" data-term-join="${esc(t)}" title="Switch to “${word === 'or' ? 'and' : 'or'}”">${word}</button>`;
+  const html = state.terms.map((any, g) => (g ? joiner(any[0], 'and') : '') + (any.length > 1
+    ? `<span class="anyof">${any.map((t, i) => (i ? joiner(t, 'or') : '') + chip(t)).join('')}</span>` : chip(any[0]))).join('');
+  const more = offers().map(t => `<button type="button" class="offer" data-term-add="${esc(t)}">+ ${esc(termLabel(t))}</button>`).join('');
+  document.querySelectorAll('.terms').forEach(el => { el.innerHTML = html + (el.id === 'terms' ? more : ''); });
 }
 
 // E-loans (2026-10-24) and Czech editions neither library holds (2026-11-03) are routes
@@ -1348,16 +1430,15 @@ const F = id => document.getElementById(id);
 
 // Shared by the Candidates tab and the similar list.
 function candidateFilter() {
-  const q = F('q').value.trim().toLowerCase(), min = +F('minscore').value, tag = F('maptag').value;
-  const gen = F('genre').value, theme = F('themetag').value, frm = F('form').value, aud = F('audience').value;
+  const words = queryWords(), min = +F('minscore').value, frm = F('form').value, aud = F('audience').value;
   const org = F('origin').value, kind = F('kind').value;
   const deep = F('deeponly').checked, blocked = F('showblocked').checked;
   const route = (ACCESS.find(([v]) => v === F('access').value) || [])[2] || (() => true);
   return b => {
     if (kind === 'series' ? !b.isSeries : kind === 'single' && b.isSeries) return false;
     if (!blocked && b.blocked) return false;
-    if (q && !b.hay.includes(q)) return false;
-    if (!facetMatch(b, gen, theme)) return false;
+    if (!wordsMatch(words, b)) return false;
+    if (!termsMatch(b, b.isSeries ? 's:' + b.s.id : 'c:' + b.key)) return false;
     if (frm && b.form !== frm) return false;
     if (aud === 'kids' ? b.audience === 'adult' : aud && b.audience !== aud) return false;
     // A book with no origin row is excluded by either value rather than defaulting to
@@ -1365,7 +1446,6 @@ function candidateFilter() {
     if (org && b.origin !== org) return false;
     if (deep && !b.dossier) return false;
     if (min && !(b.est && b.est[0] >= min)) return false;
-    if (tag && !mapTagged(b.isSeries ? 's:' + b.s.id : 'c:' + b.key, tag)) return false;
     return route(b);
   };
 }
@@ -1406,21 +1486,19 @@ function candidates() {
 }
 
 function readFilter() {
-  const q = F('q').value.trim().toLowerCase(), min = +F('minscore').value, tag = F('maptag').value;
-  const gen = F('genre').value, theme = F('themetag').value, frm = F('form').value, aud = F('audience').value;
+  const words = queryWords(), min = +F('minscore').value, frm = F('form').value, aud = F('audience').value;
   const org = F('origin').value, kind = F('kind').value;
   return r => {
     if (kind === 'series' ? !r.isSeries : kind === 'single' && r.isSeries) return false;
-    if (q && !r.hay.includes(q)) return false;
+    if (!wordsMatch(words, r)) return false;
     if (r.score != null && r.score < min) return false;
-    if (!facetMatch(r, gen, theme)) return false;
+    if (!termsMatch(r, r.isSeries ? r.mapId || 'rs:' + r.s.id : r.ref || 'r:' + r.key)) return false;
     if (frm && r.form !== frm) return false;
     // An unfaceted row has audience '' and is excluded by any audience filter,
     // including 'kids' — being unclassified is not evidence of being adult.
     if (aud === 'kids' ? !(r.audience === 'ya' || r.audience === 'childrens')
                        : aud && r.audience !== aud) return false;
     if (org && r.origin !== org) return false;
-    if (tag && !mapTagged(r.isSeries ? r.mapId || 'rs:' + r.s.id : r.ref || 'r:' + r.key, tag)) return false;
     return true;
   };
 }
@@ -1433,7 +1511,7 @@ function readView() {
   // scored books so they never sit among the low scores.
   const unfinished = sortBy(kept.filter(r => r.score == null), 'title');
   const rows = sortBy(kept.filter(r => r.score != null), F('sort').value);
-  const sliced = ['genre', 'themetag', 'form', 'audience', 'origin'].some(id => F(id).value);
+  const sliced = state.terms.length || ['form', 'audience', 'origin'].some(id => F(id).value);
   setCount(plural(kept.length, 'book') +
     (sliced && rows.length ? ` · mean ${band(rows.reduce((s, r) => s + r.score, 0) / rows.length)}` : ''));
   if (!kept.length) return EMPTY;
@@ -1442,8 +1520,8 @@ function readView() {
 }
 
 function rejectedView() {
-  const q = F('q').value.trim().toLowerCase(), f = F('rfilter').value, sc = F('rscope').value;
-  const rows = sortBy(D.rejects.filter(r => !HEADING_VETO(r) && (!q || r.hay.includes(q)) &&
+  const words = queryWords(), f = F('rfilter').value, sc = F('rscope').value;
+  const rows = sortBy(D.rejects.filter(r => !HEADING_VETO(r) && wordsMatch(words, r) &&
     (!f || r.filter === f) && (!sc || r.level === sc)), F('sort').value);
   setCount(`${rows.length} rejected`);
   if (!rows.length) return EMPTY;
@@ -1464,7 +1542,7 @@ function setView(v, want = {}) {
     // Explicit, not the browser's option 0: sortBy() looks the key up, so '' would crash.
     sel.value = SORTS[v].some(([k]) => k === keep) ? keep : SORTS[v][0][0];
   }
-  // Filled on every tab: a restore straight onto Rejected would otherwise lose the saved genre.
+  // Filled on every tab: a restore straight onto Rejected would otherwise lose the saved form.
   fillFacets(v === 'read' ? 'read' : 'candidates', want);
   render();
   saveView();
@@ -1474,17 +1552,23 @@ const VIEWS = { candidates, read: readView, rejected: rejectedView, similar: sim
 // The similar list starts from a card, so a reload or a link cannot land on it.
 const canOpen = v => !!VIEWS[v] && v !== 'similar';
 
-const PREF_SELECTS = ['access', 'genre', 'themetag', 'maptag', 'form', 'audience', 'origin', 'kind', 'minscore', 'rfilter', 'rscope', 'sort'];
+const PREF_SELECTS = ['access', 'form', 'audience', 'origin', 'kind', 'minscore', 'rfilter', 'rscope', 'sort'];
 const PREF_CHECKS = ['deeponly', 'showblocked'];
 
 function captureView() {
-  const was = { view: state.view === 'similar' && MAP.from ? MAP.from.view : state.view };
+  const was = { view: state.view === 'similar' && MAP.from ? MAP.from.view : state.view, terms: state.terms };
   PREF_SELECTS.forEach(id => { was[id] = F(id).value; });
   PREF_CHECKS.forEach(id => { was[id] = F(id).checked; });
   return was;
 }
 
+// Views saved before 2026-12-27 hold one genre, one theme and one tag instead of `terms`.
+const savedTerms = was => (Array.isArray(was.terms) ? was.terms
+  : [was.genre && ['g:' + was.genre], was.themetag && ['t:' + was.themetag], was.maptag && ['p:' + was.maptag]].filter(Boolean))
+  .map(any => [].concat(any).filter(t => typeof t === 'string' && termLabel(t))).filter(any => any.length);
+
 function restoreView(was) {
+  state.terms = savedTerms(was);
   PREF_SELECTS.forEach(id => {
     if ([...F(id).options].some(o => o.value === was[id])) F(id).value = was[id];
   });
@@ -1497,6 +1581,7 @@ const savedView = () => { try { return JSON.parse(recall('bookshelf.view')) || {
 
 function render() {
   renderNotices();
+  renderTerms();
   const bar = F('simbar');
   bar.innerHTML = state.view === 'similar' ? mapBar() : '';
   bar.style.setProperty('--headh', document.querySelector('header.top').offsetHeight + 'px');
@@ -1521,7 +1606,7 @@ function markClips(roots = [document]) {
 function markMore() {
   const set = box => [...box.querySelectorAll('select, input')]
     .filter(el => !el.closest('[hidden]') && (el.type === 'checkbox' ? el.checked : el.value && el.value !== '0')).length;
-  const on = set(F('more')), all = set(F('fsheet'));
+  const on = set(F('more')), all = set(F('fsheet')) + (F('terms').hidden ? 0 : state.terms.flat().length);
   const summary = F('more').querySelector('summary');
   summary.textContent = on ? `More · ${on}` : 'More';
   summary.classList.toggle('set', on > 0);
@@ -1543,6 +1628,7 @@ function fsOpen(on) {
 }
 
 function fsReset() {
+  state.terms = [];
   F('fsheet').querySelectorAll('select').forEach(s => { s.value = FILTER_DEFAULTS[s.id] ?? ''; });
   F('fsheet').querySelectorAll('input[type="checkbox"]').forEach(c => { c.checked = false; });
   render();
@@ -1563,7 +1649,26 @@ F('theme').onclick = () => {
   store('bookshelf.theme', document.documentElement.dataset.theme);
 };
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => { scrollTo(0, 0); setView(t.dataset.view); });
-F('filters').addEventListener('input', () => { render(); saveView(); });
+F('filters').addEventListener('input', e => {
+  if (e.target.id === 'genre' || e.target.id === 'tag') {
+    if (e.target.value) addTerm(e.target.value);
+    e.target.value = '';
+  }
+  render();
+  saveView();
+});
+F('filters').addEventListener('click', e => {
+  const b = e.target.closest('[data-term-add], [data-term-drop], [data-term-join]');
+  if (!b) return;
+  const { termAdd, termDrop, termJoin } = b.dataset, box = b.closest('.terms');
+  if (termAdd) { addTerm(termAdd); F('q').value = ''; }
+  else if (termDrop) dropTerm(termDrop);
+  else switchJoiner(termJoin);
+  render();
+  saveView();
+  const again = termJoin && [...box.querySelectorAll('[data-term-join]')].find(x => x.dataset.termJoin === termJoin);
+  (again || (PHONE.matches ? null : F(termAdd ? 'q' : 'tag')))?.focus({ preventScroll: true });
+});
 addEventListener('hashchange', () => {
   const v = location.hash.slice(1);
   if (canOpen(v) && v !== state.view) { scrollTo(0, 0); setView(v); }
