@@ -6,11 +6,11 @@ has seen keeps its line in book-screened.jsonl, so it is never sent again, and w
 reviews move the scores `add` can pick up a book that fell short before.
 
     python tools/screen.py batches <outdir> [--genre sf,fantasy] [--cls ideas,litfic] [--match REGEX]
-                                            [--size 60] [--limit 600]
+                                            [--ranked 4] [--size 60] [--limit 600]
         -> one agent per batch file, each following tools/screen-prompt.md
     python tools/screen.py merge <files...>          # into book-screened.jsonl
     python tools/screen.py list [--min 65]           # screened books by score, not on the shelf
-    python tools/screen.py add [<id> ...] [--min 75] [--dry]
+    python tools/screen.py add [<id> ...] [--min 65] [--dry]
         -> puts the books at --min or more on the shelf, and the blocked ones into book-rejects.jsonl
 """
 import argparse
@@ -73,20 +73,20 @@ class Decided:
         for b in similarity.cache_books():
             self.keys.add(b["key"])
             for t in (b.get("czTitle"), b.get("title")):
-                self._title(t, b.get("author"))
+                self.note(t, b.get("author"))
         for r in readlog.rows(withdrawn=True):
-            self._title(r["title"], r["author"])
+            self.note(r["title"], r["author"])
         for r in jsonl(REJECTS):
             if r.get("level") == "author" and r.get("author"):
                 self.authors.add(surname(r["author"]))
             elif r.get("level") == "series" and r.get("author"):
                 self.series.add((flat(r["entity"]), surname(r["author"])))
             elif r.get("level") == "title":
-                self._title(r["entity"], r.get("author"))
+                self.note(r["entity"], r.get("author"))
                 if r.get("key"):
                     self.keys.add(r["key"])
 
-    def _title(self, title, author):
+    def note(self, title, author):
         for x in {flat(x) for x in [title or "", *re.split(r"[()]", title or "")]} - {""}:
             self.titles.add(x)
             if author:
@@ -111,25 +111,26 @@ def batches(a):
     facts = {r["k"]: r for r in jsonl(ai_rank.CATALOG)}
     editions = {r["k"]: r["cz"] for r in jsonl(EDITIONS)}
     summaries = {r["k"]: r["a"] for r in jsonl(similarity.SUMMARIES)}
-    seen = {r["id"] for r in jsonl(SCREENED)}
+    seen, ranks = {r["id"] for r in jsonl(SCREENED)}, ai_rank.load_store() if a.ranked else {}
     want_genre, want_cls = ({x for x in (v or "").split(",") if x} for v in (a.genre, a.cls))
     rows, left_out = [], {"no Czech print here": 0, "no summary": 0}
     for k, w in works.items():
         f = facts.get(k, {})
         if (k in seen or w["skip"] or ai_rank.heading_veto(f.get("gf") or []) or decided.has(w["t"], w["a"])
                 or (want_genre and not want_genre & genres_of(f, w["cls"])) or (want_cls and w["cls"] not in want_cls)
+                or (a.ranked and not (ranks.get(k, {}).get("rec") and (ranks[k].get("s") or 0) >= a.ranked))
                 or (a.match and not re.search(a.match, " ".join([w["t"], w["a"], summaries.get(k, "")]), re.I))):
             continue
         cz = editions.get(k, {})
         if cz.get("state") != "verified" or cz.get("library"):
             left_out["no Czech print here"] += 1
             continue
-        if not summaries.get(k):
+        if not summaries.get(k) and not a.ranked:
             left_out["no summary"] += 1
             continue
         rows.append((w["rank"], {"id": k, "title": w["t"], "author": w["a"], "orig": f.get("orig"), "series": f.get("series"),
                                  "heading": f.get("gf"), "keywords": f.get("kw"), "year": cz.get("year"),
-                                 "publisher": cz.get("publisher"), "summary": summaries[k]}))
+                                 "publisher": cz.get("publisher"), "summary": summaries.get(k)}))
     rows.sort(key=lambda r: -r[0])
     rows = [r for _, r in rows[:a.limit]]
     rows.sort(key=lambda r: flat(r["author"]))
@@ -233,7 +234,8 @@ def add(a):
     added = 0
     for r in good:
         cz = editions.get(r["id"], {})
-        why = ("no Czech print here" if cz.get("state") != "verified" or cz.get("library") else
+        why = ("the same book as another one here" if decided.has(r["title"], r["author"]) or decided.has(r.get("en"), r["author"]) else
+               "no Czech print here" if cz.get("state") != "verified" or cz.get("library") else
                f"volume {r.get('n')}, and the series cannot be started" if not reads_from_start(doc, r, good) else
                "too few tags" if len(r["tags"]) < similarity.MIN_TAGS else "no blurb" if not r.get("blurb") else None)
         if why:
@@ -243,6 +245,8 @@ def add(a):
         if key in decided.keys:
             key = f"{key[:43 - len(surname(r['author']))]}-{surname(r['author'])}"
         decided.keys.add(key)
+        for t in filter(None, (r["title"], r.get("en"))):
+            decided.note(t, r["author"])
         title = r.get("en") or r["title"]
         cache["books"].append({
             "key": key, "title": title, "author": r["author"],
@@ -292,13 +296,14 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("batches")
     s.add_argument("outdir"), s.add_argument("--genre"), s.add_argument("--cls"), s.add_argument("--match")
+    s.add_argument("--ranked", type=int, help="only titles the old quick ranking knew and gave this or more; needs no summary")
     s.add_argument("--size", type=int, default=60), s.add_argument("--limit", type=int, default=600)
     s = sub.add_parser("merge")
     s.add_argument("files", nargs="+")
     s = sub.add_parser("list")
     s.add_argument("--min", type=int, default=65)
     s = sub.add_parser("add")
-    s.add_argument("ids", nargs="*"), s.add_argument("--min", type=int, default=75), s.add_argument("--dry", action="store_true")
+    s.add_argument("ids", nargs="*"), s.add_argument("--min", type=int, default=65), s.add_argument("--dry", action="store_true")
     a = ap.parse_args()
     {"batches": batches, "merge": merge, "list": listing, "add": add}[a.cmd](a)
 

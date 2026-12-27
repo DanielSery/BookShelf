@@ -1631,3 +1631,4 @@
 {"entity": "Tři srdce, tři lvi", "key": "tri-srdce-tri-lvi", "level": "title", "author": "Poul Anderson", "filter": "axis:occult", "why": "Blocked by the marker \"real-world occult\".", "at": "2026-12-27", "source": "screen"}
 {"entity": "Vláda vlků", "key": "vlada-vlku", "level": "title", "author": "Leigh Bardugo", "filter": "axis:same-sex-romance", "why": "Blocked by the marker \"same-sex relationship of a lead\".", "at": "2026-12-27", "source": "screen"}
 {"entity": "Zloději dýmu", "key": "zlodeji-dymu", "level": "title", "author": "Sally Greenová", "filter": "axis:same-sex-romance", "why": "Blocked by the marker \"same-sex relationship of a lead\".", "at": "2026-12-27", "source": "screen"}
+{"entity": "Chromý jelen", "key": "chromy-jelen", "level": "title", "author": "John Fire Lame Deer, Richard Erdoes", "filter": "axis:occult", "why": "Blocked by the marker \"real-world occult\".", "at": "2026-12-27", "source": "screen"}

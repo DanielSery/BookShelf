@@ -59,6 +59,29 @@
    "volumes": 2,
    "note": "The Peace War, Marooned in Realtime"
   },
+  "across-the-universe": {
+   "name": "Across the Universe",
+   "nameEn": "Across the Universe",
+   "kind": "series",
+   "members": [
+    {
+     "key": "lod-mezi-hvezdami",
+     "n": 1
+    },
+    {
+     "key": "milion-slunci",
+     "n": 2
+    },
+    {
+     "key": "vsechny-barvy-zeme",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "adventures-of-arabella-ashby": {
    "name": "Dobrodružství Arabelly Ashbyové",
    "nameEn": "The Adventures of Arabella Ashby",
@@ -1738,6 +1761,21 @@
    "members": [
     {
      "key": "den-kdy-voskovky-rekly-dost",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": null,
+   "note": ""
+  },
+  "dcera-zimy": {
+   "name": "Dcera zimy",
+   "nameEn": "Dcera zimy",
+   "kind": "series",
+   "members": [
+    {
+     "key": "dcera-zimy",
      "n": 1
     }
    ],
@@ -5416,6 +5454,21 @@
    "volumes": 2,
    "note": ""
   },
+  "passenger": {
+   "name": "Passenger",
+   "nameEn": "Passenger",
+   "kind": "series",
+   "members": [
+    {
+     "key": "pasazerka",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 2,
+   "note": ""
+  },
   "pathfinder-card": {
    "name": "Pathfinder",
    "nameEn": "Pathfinder",
@@ -7552,6 +7605,21 @@
    "rejected": [
     "Krvava Rose (Bloody Rose)"
    ],
+   "volumes": 3,
+   "note": ""
+  },
+  "the-cambion-chronicles": {
+   "name": "The Cambion Chronicles",
+   "nameEn": "The Cambion Chronicles",
+   "kind": "series",
+   "members": [
+    {
+     "key": "kronika-kambionu",
+     "n": 1
+    }
+   ],
+   "read": [],
+   "rejected": [],
    "volumes": 3,
    "note": ""
   },

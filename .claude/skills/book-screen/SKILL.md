@@ -31,11 +31,11 @@ properly when the reader wants to be sure.
 1. **Pick.** `python tools/screen.py batches <scratchdir>` writes titles with a print copy in Valašské Meziříčí and
    a library summary that are not on the shelf, read, rejected or screened before. Narrow it with `--genre sf,fantasy`,
    `--cls ideas,testimony-allegory` (classes of `book-triage.jsonl`) or `--match <regex>` over title, author and
-   summary. Say how many titles that is before starting on more than about 600.
+   summary; `--ranked 4` takes the titles the old quick ranking knew and rated well. Say how many titles that is before starting on more than about 600.
 2. **Mark.** One agent per batch file, in parallel, each told only: follow `tools/screen-prompt.md`, the input path, the
    output path. About 60 titles a batch. Then `python tools/screen.py merge <outputs>`; send back what it refuses.
    Every screened title keeps its line in `book-screened.jsonl`, also the poor ones.
-3. **Add.** `python tools/screen.py add --dry`, then without `--dry`. It takes scores of 75 or more (`--min`), leaves out a
+3. **Add.** `python tools/screen.py add --dry`, then without `--dry`. It takes scores of 65 or more (`--min`; the floor of Recommend, set by the reader 2026-12-27), leaves out a
    later volume when the shelf lacks the first, and records a clearly blocked title in `book-rejects.jsonl`. After the
    reader has reviewed more books, `add` alone can find more: the stored markers are scored again with the new weights.
 4. **Covers, pitches and map.** `python tools/fetch-library.py <today>` (record link and Czech cover),
