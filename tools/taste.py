@@ -3,21 +3,25 @@
 A book's markers say what in it moves the reader's score (book-markers.json holds the
 vocabulary and each marker's prior effect). Screening sets them once per book; after that
 the estimate is arithmetic: baseline plus each marker's effect, with the effects fitted
-from the reader's reviews and pulled toward their priors.
+from the reader's reviews and pulled toward their priors. estimate.js does the same sum on
+the page; `scores` prints it here.
 
     python tools/taste.py status
-    python tools/taste.py batches <outdir> [--size 120] [--read] [--redo] [--min-mid 60]
+    python tools/taste.py batches <outdir> [--size 120] [--read] [--redo] [--thin]
         -> one agent per batch file, following tools/taste-prompt.md
     python tools/taste.py merge <files...>
     python tools/taste.py ticks <outdir>
         -> read books with the reader's notes, for the ticks step of tools/taste-prompt.md
     python tools/taste.py merge-ticks <files...>
     python tools/taste.py fit
+    python tools/taste.py scores [--genre sf] [--form novel] [--audience adult] [--route cz|eloan]
+                                 [--min 65] [--limit 20] [--blocked] [--json]
 """
 import argparse
 import hashlib
 import io
 import json
+import math
 import sys
 
 import numpy as np
@@ -32,6 +36,8 @@ for _s in (sys.stdout, sys.stderr):
 
 MARKERS, TASTE, REVIEWS = "book-markers.json", "book-taste.jsonl", "book-reviews.json"
 DEFAULT_SHAPE = [0.33, 0.67, 1.0]
+# Must match TASTE_LAM, TASTE_LAM_TAGS, TASTE_RELAX and TASTE_MIN_EVIDENCE in estimate.js.
+LAM, LAM_TAGS, RELAX, MIN_EVIDENCE = 10, 50, 1, 2
 
 
 def vocabulary():
@@ -85,26 +91,11 @@ def status(a):
           f"{sum(1 for i in reads if i['id'] in ticked)} of {len(reads)} read books ticked")
 
 
-def shortlist(min_mid):
-    """Candidates in Czech print whose agent estimate centres on min_mid or more."""
-    cache = {b["key"]: b for b in json.load(io.open(similarity.CACHE, encoding="utf-8"))["books"]}
-    out = set()
-    for line in io.open(similarity.EST, encoding="utf-8"):
-        if not line.startswith('{"key"'):
-            continue
-        e = json.loads(line)
-        if (not e.get("blocked") and e.get("est") and sum(e["est"]) / 2 >= min_mid
-                and cache.get(e["key"], {}).get("cz", {}).get("state") == "verified"):
-            out.add("c:" + e["key"])
-    return out
-
-
 def batches(a):
     taste = load_taste()
-    keep = shortlist(a.min_mid) if a.min_mid is not None else None
+    thin = {i for i, t in taste.items() if a.thin and i.startswith("c:") and sum(t["m"].values()) < MIN_EVIDENCE}
     todo = [i for i in similarity.shelf()
-            if (a.redo or i["id"] not in taste) and (not a.read or i["id"].startswith("r:"))
-            and (keep is None or i["id"] in keep)]
+            if (a.redo or i["id"] not in taste or i["id"] in thin) and (not a.read or i["id"].startswith("r:"))]
     for n in range(0, len(todo), a.size):
         path = f"{a.outdir}/taste_{n // a.size:03d}.jsonl"
         with io.open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -291,6 +282,64 @@ def fit(a):
         print(f"  {c:28} prior {p:+6.1f} -> {w:+6.1f}")
 
 
+def predictor():
+    """A function (markers, profile tags) -> {"score", "veto", "parts"}, the page's tasteEstimate()."""
+    markers, _ = vocabulary()
+    cols, prior, is_tag, rows = design(markers, similarity.load_profiles(), load_taste(), load_reviews()["reviews"])
+    theta = solve(rows, prior, np.where(is_tag, LAM_TAGS, LAM), RELAX)
+    weight = dict(zip(cols, theta[1:]))
+
+    def predict(m, tags):
+        veto = next((t for t in m if markers[t]["kind"] == "veto"), None)
+        if veto or sum(m.values()) < MIN_EVIDENCE:
+            return {"score": None, "veto": veto, "parts": []}
+        parts = [(t, weight[t] * markers[t].get("shape", DEFAULT_SHAPE)[s - 1]) for t, s in m.items() if t in weight]
+        raw = theta[0] + sum(p for _, p in parts) + sum(weight.get("tag:" + t, 0) * w / 3 for t, w in tags.items())
+        return {"score": max(0, min(100, math.floor(raw + 0.5))), "veto": None,
+                "parts": sorted(((t, round(p, 1)) for t, p in parts if abs(p) >= 0.5), key=lambda x: -abs(x[1]))}
+
+    return predict
+
+
+def shelf_scores():
+    """{cache key: prediction} for every shelf book."""
+    predict, taste, profiles = predictor(), load_taste(), similarity.load_profiles()
+    return {b["key"]: predict(taste.get("c:" + b["key"], {}).get("m", {}), profiles.get("c:" + b["key"], {}).get("tags", {}))
+            for b in similarity.cache_books()}
+
+
+def shelf_rows():
+    """Every shelf book as {"key", "score", "blocked", "why"}, for the tools that write card texts."""
+    pred, books = shelf_scores(), similarity.cache_books()
+    known = similarity.notes(books)
+    return [{"key": b["key"], "score": pred[b["key"]]["score"], "blocked": pred[b["key"]]["veto"],
+             "why": known.get(b["key"], "")} for b in books]
+
+
+def scores(a):
+    pred = shelf_scores()
+    reviewed = {r["key"] for r in similarity.readlog.rows(kind="c")}
+    rows = []
+    for b in similarity.cache_books():
+        p, route = pred[b["key"]], b.get("cz", {}).get("state")
+        if (b["key"] in reviewed or any(v and b.get(f) != v for f, v in
+                                        (("genre", a.genre), ("form", a.form), ("audience", a.audience)))
+                or (a.route and route != {"cz": "verified", "eloan": "eloan"}[a.route])):
+            continue
+        if bool(p["veto"]) != a.blocked or (not a.blocked and (p["score"] is None or p["score"] < a.min)):
+            continue
+        rows.append((b, p, route))
+    rows.sort(key=lambda x: -(x[1]["score"] or 0))
+    for b, p, route in rows[:a.limit]:
+        if a.json:
+            print(json.dumps({"key": b["key"], "title": b.get("czTitle") or b.get("title"), "author": b.get("author"),
+                              "series": b.get("series"), "route": route, **p}, ensure_ascii=False))
+        else:
+            print(f"{p['veto'] or p['score']} {b['key']} | {b.get('czTitle') or b.get('title')} | {b.get('author')} | {route} | "
+                  + ", ".join(f"{t} {x:+.0f}" for t, x in p["parts"][:5]))
+    print(f"{len(rows)} books", file=sys.stderr)
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -298,7 +347,7 @@ def main():
     s = sub.add_parser("batches")
     s.add_argument("outdir"), s.add_argument("--size", type=int, default=120)
     s.add_argument("--read", action="store_true"), s.add_argument("--redo", action="store_true")
-    s.add_argument("--min-mid", type=float, help="only Czech-print candidates whose agent estimate centres here or higher")
+    s.add_argument("--thin", action="store_true", help="also the shelf books with too few markers for a score")
     s = sub.add_parser("merge")
     s.add_argument("files", nargs="+")
     s = sub.add_parser("ticks")
@@ -309,9 +358,13 @@ def main():
     s.add_argument("--lam-taste", type=float, nargs="+", default=[2, 5, 10])
     s.add_argument("--lam-tags", type=float, nargs="+", default=[50])
     s.add_argument("--relax", type=float, nargs="+", default=[0, 1, 3])
+    s = sub.add_parser("scores")
+    s.add_argument("--genre"), s.add_argument("--form"), s.add_argument("--audience")
+    s.add_argument("--route", choices=["cz", "eloan"]), s.add_argument("--min", type=int, default=0)
+    s.add_argument("--limit", type=int), s.add_argument("--blocked", action="store_true"), s.add_argument("--json", action="store_true")
     a = ap.parse_args()
     {"status": status, "batches": batches, "merge": merge, "ticks": ticks,
-     "merge-ticks": merge_ticks, "fit": fit}[a.cmd](a)
+     "merge-ticks": merge_ticks, "fit": fit, "scores": scores}[a.cmd](a)
 
 
 if __name__ == "__main__":

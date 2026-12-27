@@ -1,26 +1,24 @@
-"""Mechanics for the /book-deep skill: pick candidates, brief a dive, record its dossier.
+"""Mechanics for the /book-deep skill: pick candidates, brief a dive, record what it found.
 
     python tools/deep.py select --genre fantasy --route cz [--limit 15]
     python tools/deep.py payload <outdir> <key> [<key> ...]
-    python tools/deep.py record [--check] <dossier.json> [...]
+    python tools/deep.py record [--check] [--again] <dossier.json> [...]
 
 `select` lists undived candidates best-first with their series and prereq, because
 whether a volume can be read next is a judgement the cache cannot make on its own:
 most rows carry no `prereq`. `payload` writes the per-book brief a dive subagent
-reads. `record` validates each returned dossier against the skill's Phase 3 checks
-and, only if every file passes, appends it to book-deep.jsonl and rewrites the
-book's line in book-estimates.jsonl. Both files keep whatever newline they have on
-disk: a checkout with core.autocrlf rewrites them as CRLF.
+reads. `record` validates each returned dossier and, only if every file passes,
+corrects the book's markers in book-taste.jsonl and writes its line in
+book-deep.jsonl; the score follows from the markers. `--again` replaces the line of
+a book dived before. book-deep.jsonl keeps whatever newline it has on disk.
 """
 import argparse, datetime, io, json, sys
 
-import radar
 import readlog
+import similarity
+import taste
 
-EST, DEEP, CACHE, REVS, MEDIA, PROFILES = ("book-estimates.jsonl", "book-deep.jsonl", "book-cache.json",
-                                           "book-revs.json", "book-media.json", "book-profiles.jsonl")
-MANDATORY = ["axis:opening", "axis:occult", "axis:detective", "axis:worldbuilding",
-             "axis:protagonist", "axis:motives"]
+DEEP, CACHE, MEDIA, PROFILES = "book-deep.jsonl", "book-cache.json", "book-media.json", "book-profiles.jsonl"
 TAGS = {"exploration"}
 # Must match PROFILE_TAGS and GENRE_TAGS in index.html: read from the similarity profiles, not book-cache.json.
 # A book gets the tag when one of the (profile tag, tags it must not have[, least weight]) rules matches,
@@ -39,8 +37,6 @@ PROFILE_TAGS = {
 }
 GENRE_TAGS = {"ideas": "big-questions"}
 NOT_INTROSPECTIVE = {"thriller", "popular-science", "for-children"}
-VERDICTS = {"earns", "clear", "costs", "fires", "unknown"}
-MIN_WIDTH = 6
 
 
 def read(p):
@@ -60,9 +56,8 @@ def books():
     return {b["key"]: b for b in json.loads(read(CACHE))["books"]}
 
 
-def estimates():
-    lines, _ = split(read(EST))
-    return [json.loads(l) for l in lines[1:] if l.strip()]
+def dossiers():
+    return {d["key"]: d for d in map(json.loads, filter(str.strip, split(read(DEEP))[0])) if "key" in d}
 
 
 def profile_tags(cache):
@@ -100,12 +95,12 @@ def select(a):
     ttl = json.loads(read(CACHE))["_ttlDays"]
     ptags, themes = profile_tags(cache), TAGS | set(PROFILE_TAGS) | {"introspective"}
     reviewed = {r["key"] for r in readlog.rows(kind="c")}
-    rows = []
-    for e in estimates():
-        b = cache.get(e["key"], {})
-        if e.get("blocked") or not e.get("est") or e.get("depth") or e["key"] in reviewed:
+    dived, pred, rows = dossiers(), taste.shelf_scores(), []
+    for key, b in cache.items():
+        p = pred[key]
+        if p["score"] is None or key in dived or key in reviewed:
             continue
-        tags = set(b.get("tags") or []) | ptags.get(e["key"], set()) | {GENRE_TAGS.get(b.get("genre"))}
+        tags = set(b.get("tags") or []) | ptags.get(key, set()) | {GENRE_TAGS.get(b.get("genre"))}
         if a.genre in themes and a.genre not in tags:
             continue
         genre = None if a.genre in themes else a.genre
@@ -115,117 +110,74 @@ def select(a):
         en = fresh(b.get("enAudio", {}), ttl.get("enAudio.verified", 30))
         if not {"cz": cz, "en": en, "either": cz or en}[a.route]:
             continue
-        rows.append((sum(e["est"]) / 2, e, b))
+        rows.append((p["score"], key, b, p["parts"]))
     rows.sort(key=lambda r: -r[0])
-    for mid, e, b in rows[:a.limit]:
-        print(f"{mid:5.1f} {e['est']} {e['key']} | {b.get('czTitle') or b.get('title')} | {b.get('author')}"
-              f" | series {b.get('series')} | prereq {b.get('prereq')} | risks {e.get('risks')}")
+    for score, key, b, parts in rows[:a.limit]:
+        print(f"{score:3} {key} | {b.get('czTitle') or b.get('title')} | {b.get('author')}"
+              f" | series {b.get('series')} | prereq {b.get('prereq')} | "
+              + ", ".join(f"{t} {x:+.0f}" for t, x in parts[:5]))
 
 
 def payload(a):
-    est = {e["key"]: e for e in estimates()}
-    cache = books()
-    media = json.loads(read(MEDIA)).get("media", {})
-    axes = sorted(k for k in json.loads(read(REVS))["revs"] if k.startswith("axis:"))
+    cache, pred, marks = books(), taste.shelf_scores(), taste.load_taste()
+    media, known = json.loads(read(MEDIA)).get("media", {}), similarity.notes(cache.values())
     for k in a.keys:
         b = cache[k]
         brief = {
-            "estimateLine": est[k],
+            "key": k, "score": pred[k]["score"], "m": marks.get("c:" + k, {}).get("m", {}),
             "cache": {f: b.get(f) for f in ("title", "czTitle", "author", "series", "flags", "prereq",
                                             "genre", "form", "audience")},
             "czEdition": {f: b.get("cz", {}).get(f) for f in ("publisher", "year", "translator")},
-            "blurb": media.get(k, {}).get("blurb"),
-            "validAxisIds": axes,
+            "blurb": media.get(k, {}).get("blurb"), "notes": known.get(k),
         }
         write(f"{a.outdir}/{k}.json", json.dumps(brief, ensure_ascii=False, indent=1))
         print(k, "->", f"{a.outdir}/{k}.json")
 
 
-def problems(d, revs, est_keys, dived):
-    out = []
-    axes = d.get("axes", {})
-    for ax, v in axes.items():
-        if ax not in revs:
-            out.append(f"unknown axis id {ax}")
-        if v.get("v") not in VERDICTS:
-            out.append(f"{ax}: bad verdict {v.get('v')!r}")
-        if not v.get("note"):
-            out.append(f"{ax}: no note")
-    out += [f"mandatory {ax} missing" for ax in MANDATORY if ax not in axes]
-    fired = [ax for ax, v in axes.items() if v.get("v") == "fires"]
-    if fired and not d.get("blocked"):
-        out.append(f"fires without blocked: {fired}")
-    if d.get("blocked"):
-        if d.get("est") is not None:
-            out.append("blocked but est set")
-        if d["blocked"] not in fired:
-            out.append("blocked axis has no fires verdict")
-    else:
-        e = d.get("est")
-        if not (isinstance(e, list) and len(e) == 2 and e[0] <= e[1]):
-            out.append(f"bad est {e}")
-        elif e[1] - e[0] < MIN_WIDTH:
-            out.append(f"range narrower than {MIN_WIDTH}: {e}")
-    out += [f"risk {r} is not an unknown verdict" for r in d.get("risks", [])
-            if axes.get(r, {}).get("v") != "unknown"]
-    out += [f"leanedOn {ax} has no verdict" for ax in d.get("leanedOn", []) if ax not in axes]
-    if d.get("blocked"):
-        if d.get("radar") is not None:
-            out.append("blocked but radar set")
-    else:
-        out += ["radar: " + p for p in radar.problems(d.get("radar"), risks=d.get("risks"))]
-    if not 400 <= len(d.get("why", "")) <= 1800:
-        out.append(f"why length {len(d.get('why', ''))}")
-    if d.get("key") not in est_keys:
-        out.append("no estimate line")
-    if d.get("key") in dived:
-        out.append("already dived")
+def problems(d, markers, marks, keys, dived, again):
+    if d.get("key") not in keys:
+        return ["not on the shelf"]
+    m, ev, old = d.get("m") or {}, d.get("evidence") or {}, marks.get("c:" + d["key"], {}).get("m", {})
+    out = ["already dived (--again replaces it)"] if d["key"] in dived and not again else []
+    out += [f"unknown marker {t}" for t in {*m, *ev} if t not in markers]
+    out += [f"{t} strength {s!r}" for t, s in m.items() if s not in (1, 2, 3)]
+    out += [f"{t} was {old.get(t, 'not set')}, now {m.get(t, 'not set')}, without evidence"
+            for t in sorted({*m, *old}) if m.get(t) != old.get(t) and t not in ev]
+    out += [f"{t}: evidence without a note" for t, e in ev.items() if not e.get("note")]
+    out += [f"{t} blocks the book and has no source" for t in m
+            if markers.get(t, {}).get("kind") == "veto" and not (ev.get(t) or {}).get("src")]
+    if not d.get("readingOrder"):
+        out.append("no readingOrder")
     return out
 
 
 def record(a):
     today = datetime.date.today().isoformat()
-    revs = json.loads(read(REVS))["revs"]
-    lines, nl = split(read(EST))
-    index = {json.loads(l)["key"]: i for i, l in enumerate(lines) if l.startswith('{"key"')}
-    deep_text = read(DEEP)
-    deep_lines, dnl = split(deep_text)
-    dived = {json.loads(l)["key"] for l in deep_lines if l.startswith('{"key"')}
-    dossiers = [json.loads(read(p)) for p in a.files]
+    markers, vd = taste.vocabulary()
+    marks, keys, dived, before = taste.load_taste(), books().keys(), dossiers(), taste.shelf_scores()
+    found = [json.loads(read(p)) for p in a.files]
     bad = False
-    for d in dossiers:
-        pr = problems(d, revs, index, dived)
+    for d in found:
+        pr = problems(d, markers, marks, keys, dived, a.again)
         print(d.get("key"), "OK" if not pr else pr)
         bad = bad or bool(pr)
     if bad or a.check:
         return 1 if bad else 0
 
-    added = []
-    for d in dossiers:
-        i = index[d["key"]]
-        old = json.loads(lines[i])
-        deps = {k: revs[k] for k in old["deps"] if not k.startswith("axis:")}
-        deps.update({ax: revs[ax] for ax in d["axes"]})
-        line = {"key": old["key"], "t": old["t"], "est": d.get("est")}
-        if d.get("blocked"):
-            line["blocked"] = d["blocked"]
-        else:
-            line["radar"] = d["radar"]
-        line.update({"leanedOn": d["leanedOn"], "risks": d["risks"], "at": today, "why": d["why"],
-                     "deps": deps, "depth": "deep"})
-        lines[i] = json.dumps(line, ensure_ascii=False)
-        dossier = {"key": d["key"], "at": today,
-                   "pre": {"est": old.get("est"), "leanedOn": old.get("leanedOn", []),
-                           "risks": old.get("risks", [])},
-                   "est": d.get("est")}
-        if d.get("blocked"):
-            dossier["blocked"] = d["blocked"]
-        dossier.update({"readingOrder": d.get("readingOrder"), "axes": d["axes"]})
-        added.append(json.dumps(dossier, ensure_ascii=False))
-        print(d["key"], old.get("est"), "->", d.get("est") or "blocked " + d["blocked"], "| risks", d["risks"])
-
-    write(EST, nl.join(lines))
-    write(DEEP, deep_text.rstrip("\r\n") + dnl + dnl.join(added) + dnl)
+    old = {d["key"]: marks.get("c:" + d["key"], {}).get("m", {}) for d in found}
+    for d in found:
+        marks["c:" + d["key"]] = {"id": "c:" + d["key"], "m": dict(sorted(d["m"].items())), "vd": vd}
+    taste.save_taste(marks)
+    after, added = taste.shelf_scores(), []
+    for d in found:
+        k = d["key"]
+        added.append(json.dumps({"key": k, "at": today, "pre": {"score": before[k]["score"], "m": old[k]},
+                                 "score": after[k]["score"], "m": d["m"], "evidence": d.get("evidence") or {},
+                                 "readingOrder": d["readingOrder"]}, ensure_ascii=False))
+        print(k, before[k]["score"] or before[k]["veto"], "->", after[k]["score"] or after[k]["veto"])
+    lines, nl = split(read(DEEP))
+    kept = [l for l in lines if l.strip() and json.loads(l).get("key") not in old]
+    write(DEEP, nl.join(kept + added) + nl)
     return 0
 
 
@@ -242,7 +194,8 @@ def main():
     s.add_argument("outdir"), s.add_argument("keys", nargs="+")
     s.set_defaults(fn=payload)
     s = sub.add_parser("record")
-    s.add_argument("--check", action="store_true"), s.add_argument("files", nargs="+")
+    s.add_argument("--check", action="store_true"), s.add_argument("--again", action="store_true")
+    s.add_argument("files", nargs="+")
     s.set_defaults(fn=record)
     a = p.parse_args()
     return a.fn(a) or 0

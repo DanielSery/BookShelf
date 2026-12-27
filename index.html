@@ -612,7 +612,6 @@
             <option value="series">Series only</option>
             <option value="single">Singles only</option>
           </select></label>
-          <label class="chk" data-for="candidates similar"><input type="checkbox" id="norisk"> No open risks</label>
           <label class="chk" data-for="candidates similar"><input type="checkbox" id="deeponly"> Deep-dived only</label>
           <label class="chk" data-for="candidates similar"><input type="checkbox" id="showblocked"> Show blocked<span id="nblocked" class="bk-meta"></span></label>
         </div>
@@ -819,11 +818,9 @@ async function load() {
     if (!r.ok) throw new Error(p + ' → HTTP ' + r.status);
     return kind === 'text' ? r.text() : r.json();
   };
-  const [cache, revsDoc, media, estText, rejText, readFacets, originDoc, deepText, sim, seriesDoc, worldsDoc,
+  const [cache, media, rejText, readFacets, originDoc, deepText, sim, seriesDoc, worldsDoc,
          markersDoc, tasteText, reviewsDoc, profilesText] = await Promise.all([
-    get('book-cache.json'), get('book-revs.json'), get('book-media.json'),
-    // The published site takes the small copy, built by tools/page_estimates.py; here the full file is never out of date.
-    get(LOOPBACK ? 'book-estimates.jsonl' : 'book-estimates-page.jsonl', 'text'), get('book-rejects.jsonl', 'text'),
+    get('book-cache.json'), get('book-media.json'), get('book-rejects.jsonl', 'text'),
     // A missing facets file is survivable: the notices list the orphans.
     get('book-read-facets.json').catch(() => ({ facets: {} })),
     get('book-origin.json').catch(() => ({ books: {}, read: {} })),
@@ -837,45 +834,39 @@ async function load() {
     get('book-profiles.jsonl', 'text').catch(() => ''),
   ]);
 
-  const est = jsonl(estText).slice(1);
-  const revs = revsDoc.revs;
-  const byKey = Object.fromEntries(cache.books.map(b => [b.key, b]));
   const ttl = cache._ttlDays || {};
   const M = media.media || {}, RM = media.readMedia || {}, JM = media.rejectMedia || {}, SM = media.seriesMedia || {};
   const OB = originDoc.books || {}, OR = originDoc.read || {};
   const DEEP = Object.fromEntries(jsonl(deepText).filter(d => d.key).map(d => [d.key, d]));
   const PW = profileWeights(sim), PT = profileTags(PW);
 
-  const books = est.map(e => {
-    const b = byKey[e.key] || {}, m = M[e.key] || {};
+  const books = cache.books.map(b => {
+    const m = M[b.key] || {};
     const cz = b.cz || {}, et = b.enText || {};
     const gemRoute = cz.state !== 'verified' && GEM_LEVELS.includes(et.level);
-    const tags = allTags(b.tags, PT['c:' + e.key], b.genre, PW['c:' + e.key], b.form);
-    const belief = beliefOf(PW['c:' + e.key], b.form);
+    const tags = allTags(b.tags, PT['c:' + b.key], b.genre, PW['c:' + b.key], b.form);
+    const belief = beliefOf(PW['c:' + b.key], b.form);
     const stale = [];
     for (const [route, r, k] of [['CZ print', cz, 'cz']]) {
       const lim = ttl[k + '.' + r.state], age = r.checked ? daysSince(r.checked) : null;
       if (lim && age != null && age > lim) stale.push(route + ' checked ' + age + ' d ago, TTL ' + lim + ' d');
     }
-    const drift = Object.entries(e.deps || {}).filter(([d, v]) => revs[d] !== v)
-      .map(([d, v]) => d + ' @' + v + ' vs @' + revs[d]);
     return {
-      ...e, cache: b, cz, media: m, stale, drift,
-      dossier: e.depth === 'deep' ? DEEP[e.key] || null : null,
-      mid: e.est ? (e.est[0] + e.est[1]) / 2 : -1,
+      key: b.key, cache: b, cz, media: m, stale, dossier: DEEP[b.key] || null,
+      blocked: null, est: null, mid: -1,
       hasCz: cz.state === 'verified', hasEloan: cz.state === 'eloan',
       czEd: cz.state === 'none' ? b.czEdition || null : null,
       // A gem is a book worth hunting down in English (reader, 2026-10-25): neither
       // library has it in print, its English is easy for a non-native reader, and the
-      // predicted range centres on 80 or more (lowered from 85 the same day).
-      gemRoute, enGem: gemRoute && !!e.est && (e.est[0] + e.est[1]) / 2 >= 80,
+      // predicted score is 80 or more (lowered from 85 the same day).
+      gemRoute, enGem: false,
       lib: cz.state === 'verified' ? cz.library || 'valmez' : '',
       genre: b.genre || '', tags, belief, form: b.form || '', audience: b.audience || 'adult',
-      origin: (OB[e.key] || {}).orig || '',
-      hay: [e.key, e.t, b.title, b.czTitle, b.author, m.blurb, m.pitch,
+      origin: (OB[b.key] || {}).orig || '',
+      hay: [b.key, b.title, b.czTitle, b.author, m.blurb, m.pitch,
             GENRE[b.genre] || b.genre, ...tagLabels(tags), FORM[b.form] || b.form,
             AUDIENCE[b.audience] || b.audience,
-            ORIGIN[(OB[e.key] || {}).orig] || ''].join(' ').toLowerCase(),
+            ORIGIN[(OB[b.key] || {}).orig] || ''].join(' ').toLowerCase(),
     };
   });
 
@@ -905,7 +896,7 @@ async function load() {
     }
   });
 
-  D = { cache, revs, books, read, readCtx, rejects, sim, series, seriesOf, readSeries, readSeriesOf, seriesMedia: SM,
+  D = { cache, books, read, readCtx, rejects, sim, series, seriesOf, readSeries, readSeriesOf, seriesMedia: SM,
         seriesDoc: seriesDoc.series || {}, worlds: worldsDoc.worlds || {},
         taste: markersDoc && { model: tasteModel(markersDoc, tasteText, reviews, profilesText), fit: null } };
   if (D.taste) tasteRefresh();
@@ -978,10 +969,6 @@ function notices() {
   const add = (crit, html, list = [], cls = '') => out.push({ crit, html: `<div class="banner${crit ? ' critical' : ''}">
     <span class="mark">${crit ? '!' : '·'}</span><div>${html}${
       list.length ? `<div class="leaned ${cls}">${list.map(esc).join('<br>')}</div>` : ''}</div></div>` });
-  const drifted = D.books.filter(b => b.drift.length);
-  if (drifted.length) add(true, `<b>${plural(drifted.length, 'agent estimate')} carry a stale dependency</b> — a
-    rule moved after they were derived, or the profile was edited by hand. Re-derive one with
-    <code>/book-deep</code> before trusting its agent range.`, drifted.map(b => b.key + ' — ' + b.drift.join(', ')));
   const unfaceted = D.read.rows.filter(r => !r.genre || !r.form || !r.audience);
   if (unfaceted.length) add(false, `<b>${plural(unfaceted.length, 'read book')} without genre,
     form or audience</b> — invisible to the facet filters. Add them to <code>book-read-facets.json</code> under the key shown.`,
@@ -1031,18 +1018,19 @@ function whyBlock(html) {
 
 const VERDICT_ORDER = ['fires', 'costs', 'unknown', 'earns', 'clear'];
 
+// Dives before 2026-12-27 settled the rulebook's axes with a verdict each; later ones correct the markers.
 function dossierBlock(d) {
-  const axes = Object.entries(d.axes || {})
-    .sort(([, a], [, b]) => VERDICT_ORDER.indexOf(a.v) - VERDICT_ORDER.indexOf(b.v));
-  const pre = d.pre && d.pre.est ? `, was ${rng(d.pre.est[0], d.pre.est[1])}` : '';
-  const items = axes.map(([id, a]) => {
-    const src = (a.src || []).filter(u => /^https?:\/\//.test(u))
-      .map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(' ');
-    return `<li><span class="v ${esc(a.v)}">${esc(a.v)}</span> · ${esc(nice(id))} — ${esc(a.note || '')}` +
-      (src ? `<span class="src">[${src}]</span>` : '') + '</li>';
-  }).join('');
-  return `<details class="dossier"><summary>Deep dive ${esc(d.at || '')}${pre}</summary>
-    <ul>${items}</ul></details>`;
+  const links = e => (e.src || []).filter(u => /^https?:\/\//.test(u))
+    .map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(' ');
+  const item = (cls, head, e) => `<li><span class="v ${esc(cls)}">${esc(head)}</span> — ${esc(e.note || '')}${
+    links(e) ? `<span class="src">[${links(e)}]</span>` : ''}</li>`;
+  const items = d.axes
+    ? Object.entries(d.axes).sort(([, a], [, b]) => VERDICT_ORDER.indexOf(a.v) - VERDICT_ORDER.indexOf(b.v))
+      .map(([id, a]) => item(a.v, `${a.v} · ${nice(id)}`, a))
+    : Object.entries(d.evidence || {}).map(([id, e]) => item('', ((D.taste && D.taste.model.byId[id]) || { label: id }).label, e));
+  const was = d.pre && d.pre.score != null ? `, was ${band(d.pre.score)}` : '';
+  return `<details class="dossier"><summary>Deep dive ${esc(d.at || '')}${was}</summary>
+    <ul>${items.join('')}</ul></details>`;
 }
 
 const badge = (cls, text, title = '') =>
@@ -1112,14 +1100,9 @@ const missingBefore = b => (b.cache.prereq || [])
   .filter(p => p.need === 'hard' && (p.kind === 'absent' || (p.kind === 'rejected' && p.inherits === false)))
   .map(p => p.kind === 'absent' ? p.ref.replace(/^\(|\)$/g, '') : `${p.ref}, rejected`);
 
-// A missing predecessor already says what axis:sequels would.
-const riskBadges = (risks, gapped) => (risks || []).filter(r => !(gapped && r === 'axis:sequels'))
-  .map(r => badge('risk', nice(r), 'Risk'));
-
 function applyTaste(b, model, te) {
-  if (!('agentBlocked' in b)) b.agentBlocked = b.blocked;
   b.taste = te;
-  b.blocked = b.agentBlocked || (te && te.veto ? model.byId[te.veto].axis : null);
+  b.blocked = te && te.veto ? model.byId[te.veto].axis : null;
   b.est = te && !te.veto ? [te.points, te.points] : null;
   b.mid = b.est ? te.points : -1;
   b.enGem = b.gemRoute && !!b.est && b.mid >= 80;
@@ -1167,11 +1150,10 @@ function candidateCard(b) {
     author: (b.cache.author || '') + (b.cache.series ? ' · ' + b.cache.series : ''),
     badges: [
       beliefBadge(b.belief),
-      b.depth === 'deep' && badge('deep', 'deep-dived'),
+      b.dossier && badge('deep', 'deep-dived'),
       D.taste && !b.taste && !b.blocked && badge('', 'not enough known', 'Too little is known about this book to predict a score'),
       b.blocked && badge('blocked', 'blocked · ' + nice(b.blocked)),
       ...gaps.map(g => badge('risk high', 'needs ' + g, 'High risk')),
-      ...riskBadges(b.risks, gaps.length),
       ...b.stale.map(s => badge('stale', 're-verify · ' + s)),
     ].filter(Boolean),
     tips, actions: reviewButton(b.key),
@@ -1194,8 +1176,7 @@ function seriesEntry(s) {
   return {
     isSeries: true, key: 'series:' + s.id, s, vols, est, mid: est ? (est[0] + est[1]) / 2 : -1,
     blocked: stop ? stop.blocked : null, blockedVol: stop || null,
-    risks: [...new Set(vols.flatMap(b => b.risks || []))],
-    depth: vols.some(b => b.depth === 'deep') ? 'deep' : '',
+    dossier: vols.some(b => b.dossier),
     cache: { czTitle: s.name, title: s.nameEn || '', author: first.cache.author || '' },
     media: first.media, genre: first.genre, tags: [...new Set(vols.flatMap(b => b.tags))],
     form: first.form, audience: first.audience, origin: first.origin,
@@ -1247,7 +1228,6 @@ function seriesCard(e) {
       badge('series', 'Series' + (s.volumes ? ' · ' + plural(s.volumes, 'volume') : '')),
       e.blocked && badge('blocked', `blocked · ${nice(e.blocked)} · ${e.blockedVol.cache.czTitle || e.blockedVol.cache.title}`),
       gapped && badge('risk high', 'needs earlier volumes', 'High risk'),
-      ...riskBadges(e.risks, gapped),
     ].filter(Boolean),
     tips,
     body: `${pitchOf(e.media)}${inlineTips(tips)}
@@ -1371,7 +1351,7 @@ function candidateFilter() {
   const q = F('q').value.trim().toLowerCase(), min = +F('minscore').value, tag = F('maptag').value;
   const gen = F('genre').value, theme = F('themetag').value, frm = F('form').value, aud = F('audience').value;
   const org = F('origin').value, kind = F('kind').value;
-  const norisk = F('norisk').checked, deep = F('deeponly').checked, blocked = F('showblocked').checked;
+  const deep = F('deeponly').checked, blocked = F('showblocked').checked;
   const route = (ACCESS.find(([v]) => v === F('access').value) || [])[2] || (() => true);
   return b => {
     if (kind === 'series' ? !b.isSeries : kind === 'single' && b.isSeries) return false;
@@ -1383,8 +1363,7 @@ function candidateFilter() {
     // A book with no origin row is excluded by either value rather than defaulting to
     // 'translation', for the same reason an unfaceted read row is not adult by default.
     if (org && b.origin !== org) return false;
-    if (norisk && ((b.risks || []).length || b.blocked)) return false;
-    if (deep && b.depth !== 'deep') return false;
+    if (deep && !b.dossier) return false;
     if (min && !(b.est && b.est[0] >= min)) return false;
     if (tag && !mapTagged(b.isSeries ? 's:' + b.s.id : 'c:' + b.key, tag)) return false;
     return route(b);
@@ -1496,7 +1475,7 @@ const VIEWS = { candidates, read: readView, rejected: rejectedView, similar: sim
 const canOpen = v => !!VIEWS[v] && v !== 'similar';
 
 const PREF_SELECTS = ['access', 'genre', 'themetag', 'maptag', 'form', 'audience', 'origin', 'kind', 'minscore', 'rfilter', 'rscope', 'sort'];
-const PREF_CHECKS = ['norisk', 'deeponly', 'showblocked'];
+const PREF_CHECKS = ['deeponly', 'showblocked'];
 
 function captureView() {
   const was = { view: state.view === 'similar' && MAP.from ? MAP.from.view : state.view };

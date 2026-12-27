@@ -2,7 +2,7 @@
  "_readme": "Cover URLs and neutral blurbs for everything the viewer app renders. Three namespaces because the tabs are keyed differently: `media` by book-cache.json key, `readMedia` by the r: id in book-reviews.json, `rejectMedia` by a slug of entity+author in book-rejects.jsonl. Fully regenerable: run tools/fetch-media.py. Kept out of book-cache.json so a cover refresh never has to reserialise that hand-formatted file. Blurbs say what the book IS; whether the reader would like it is book-estimates.jsonl's `why` and must not be duplicated here. `coverOL` is an Open Library cover for a row whose `cover` is on obalkyknih.cz, which serves only registered library catalogues; the GitHub Pages copy of the viewer shows it instead, and null means Open Library had none.",
  "schema": 2,
  "_cover": "Open Library cover id resolved by title+author search, rendered as https://covers.openlibrary.org/b/id/<id>-M.jpg. Null with a 'coverNote' means no match - the app draws a typographic placeholder, which is a missing cover and not an error.",
- "fetched": "2026-11-26",
+ "fetched": "2026-12-27",
  "media": {
   "morning-star": {
    "cover": "https://covers.openlibrary.org/b/id/8566174-M.jpg",
@@ -17992,6 +17992,142 @@
    "coverSource": "katalog",
    "isbn": "9788026221487",
    "coverOL": "https://covers.openlibrary.org/b/id/5265915-M.jpg"
+  },
+  "kletba-vitezu": {
+   "blurb": "A general's daughter in a conquering empire buys a slave at auction, and the two grow close while each is bound to a people at odds with the other's.",
+   "pitch": "Kestrel is a general's daughter in an empire that conquered its neighbours. She must soon join the army or marry, and all she wants is her music. Then, almost by accident, she buys Arin at a slave auction. You follow both of them, each loyal to a people the other should hate, and Kestrel wins by thinking rather than fighting. It leaves you asking what victory costs the ones who win.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2027360/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788025338209",
+   "coverOL": "https://covers.openlibrary.org/b/id/10273222-M.jpg"
+  },
+  "legenda": {
+   "blurb": "In a militarised future Los Angeles, a fifteen-year-old army prodigy hunts the wanted boy she believes killed her brother.",
+   "pitch": "The western United States is now the Republic, a state always at war. June is its fifteen-year-old prodigy, raised for the highest ranks; Day is its most wanted criminal, a boy from the slums stealing medicine for his sick little brother. When June's own brother is killed, she sets out to find Day. You see the hunt from both sides, it moves fast, and what drives each of them is love for their family.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/740099/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788074471698",
+   "coverOL": "https://covers.openlibrary.org/b/id/7268930-M.jpg"
+  },
+  "zlodejska-prisaha": {
+   "blurb": "Newly married, Kazi and Jase are ambushed on the way home and separated, each unsure the other is alive, while a usurper takes over the family's town.",
+   "pitch": "Kazi and Jase are riding home newly married, and her biggest worry is whether his family will ever forgive her. Then they are ambushed and torn apart, neither knowing if the other is alive, and someone else holds their town. You follow each of them alone, fighting for the other and for a family that took her in. It is a story about keeping a promise when everything is against you.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2359939/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788075449580",
+   "coverOL": null
+  },
+  "fenomen": {
+   "blurb": "On the run, June and Day join the rebel Patriots, whose price for helping them is the assassination of the Republic's new young leader.",
+   "pitch": "June and Day have reached Las Vegas with nothing but each other, and the only people who can help them are the rebels. The price is steep: they must help kill the Republic's new young leader. June gets close to him and has to decide for herself what kind of man he is. You get a fast story about whom to trust, and whether a hated country is better broken or mended.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/760294/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788074473807",
+   "coverOL": "https://covers.openlibrary.org/b/id/9257778-M.jpg"
+  },
+  "zlodejsky-tanec": {
+   "blurb": "A former street thief, now a soldier of the queen, is sent to a lawless family's stronghold to find a fugitive and ends up chained to its new young leader.",
+   "pitch": "Kazi grew up stealing to stay alive and now serves in the queen's guard. Her mission takes her to Hell's Mouth, a town run by an outlaw family, to look for a hidden fugitive. Jase has just inherited the rule of that family from his father. Then slavers seize them both and chain them together. You follow two people with secrets and firm loyalties learning to trust each other when their duties say they should not.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2746774/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788076613874",
+   "coverOL": null
+  },
+  "cinder": {
+   "blurb": "In a future Beijing struck by plague, a cyborg mechanic despised by her stepmother is drawn into the struggle between the prince and the moon's queen.",
+   "pitch": "Cinderella as a cyborg: in a future Beijing, Cinder is the best mechanic in the city and little more than property to her stepmother. One day the prince brings her a broken android, while a deadly plague spreads and the queen of the moon circles his throne. You will be on Cinder's side from the start. She fixes what others throw away, and has to find out why she is worth more than anyone told her.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/711198/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788025221105",
+   "coverOL": "https://covers.openlibrary.org/b/id/6998634-M.jpg"
+  },
+  "cress": {
+   "blurb": "A young hacker held alone in a satellite tries to escape with the help of Cinder's crew, who need her to stop the moon queen's wedding.",
+   "pitch": "Cress has spent years alone in a satellite, forced to spy on Earth for the queen of the moon, with only her screens and daydreams for company. When she offers her help to Cinder's crew, the rescue goes badly wrong. You get Rapunzel as a hacker, seeing the real world for the first time, and a band of very different people who come to rely on each other as they try to stop a royal wedding.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/887779/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788025229521",
+   "coverOL": "https://covers.openlibrary.org/b/id/10979462-M.jpg"
+  },
+  "kralovna-niceho": {
+   "blurb": "Exiled to the mortal world, Jude returns to Faerie disguised as her twin sister to save her from a murder inquest, and is caught up in her foster father's rebellion and a curse on the crown.",
+   "pitch": "Jude is a queen nobody knows about, exiled to the human world and living on odd jobs for stray faeries. Then her twin sister turns up in trouble and asks Jude to take her place at a royal inquest, which means walking back into the court that threw her out. Her foster father is raising an army, and she has to decide what she owes to family, to the throne and to the man who banished her. A closing volume about what power is worth, and what you would refuse to do to keep it.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2430907/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788075449870",
+   "coverOL": null
+  },
+  "podly-kral": {
+   "blurb": "Five months after putting Cardan on the throne, the mortal Jude secretly rules Faerie through him while the Undersea threatens war and someone close to her prepares to betray her.",
+   "pitch": "Jude has what she schemed for: the High King of Faerie must obey her, and nobody may know it. The bond lasts only a year and a day, the Queen of the Undersea is pressing for the throne, and a warning reaches Jude that someone she trusts has already betrayed her. You watch a mortal girl hold power by wit and nerve alone, and see what holding it does to her. Kirkus thought it better than the first book, with even more intrigue.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2754684/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788076614178",
+   "coverOL": null
+  },
+  "scarlet": {
+   "blurb": "A young Frenchwoman searches for her kidnapped grandmother with the help of a street fighter, while Cinder breaks out of prison.",
+   "pitch": "Scarlet trusts nobody but the grandmother who raised her, and now her grandmother has vanished and the police have given up. The only one with a lead is Wolf, a shy street fighter who may be hiding something. Meanwhile Cinder is breaking out of prison beside a charming, self-satisfied captain. You get Red Riding Hood in a future France, two stories closing in on each other, and a heroine who will not give up on her family.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2458452/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788025225776",
+   "coverOL": "https://covers.openlibrary.org/b/id/5654516-M.jpg"
+  },
+  "zrada-vitezu": {
+   "blurb": "Betrothed to the emperor's heir as the price of Herran's independence, Kestrel spies for the Herrani from inside the court and hides it from Arin.",
+   "pitch": "Kestrel has bought a people's freedom with her own: she is now betrothed to the emperor's heir and lives at a court where every word is weighed. In secret she passes on what she learns, and the one man she would like to tell is the one she has to deceive. You get a clever tangle of spying and lies, with two people at its heart whose intelligence and integrity win you over.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2130206/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788025341261",
+   "coverOL": "https://covers.openlibrary.org/b/id/9507219-M.jpg"
+  },
+  "aurora": {
+   "blurb": "Framed for a massacre and hunted across the galaxy, Squad 312 searches for an ancient weapon that could stop a world-devouring enemy, while Auri struggles to control her powers.",
+   "pitch": "Squad 312 has been framed for a massacre, and now the whole galaxy is after them. Meanwhile something ancient that swallows whole planets is waking, and the only clue to stopping it may lie in the black box of the lost ship where Auri was found. The crew has to steal, bluff and run while she learns to master what is inside her. Readers praise the banter and how the characters grow, and the secrets they keep from each other put their friendship to a real test.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2866995/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788076616042",
+   "coverOL": "https://covers.openlibrary.org/b/id/7425787-M.jpg"
+  },
+  "ukradeny-dedic": {
+   "blurb": "Wren, a runaway child queen living wild in the woods of the human world, is drawn by Prince Oak into a journey north to stop her cruel mother from raising an army with an ancient relic.",
+   "pitch": "Wren was once a child queen, used and hurt by the faeries who claimed her as a daughter. Now she lives wild in the woods beside the human family that no longer knows her, breaking cruel faerie bargains by night. Then Prince Oak, charming and hard to read, asks her to travel north and face the mother she ran from. You get a wounded, watchful heroine, a journey through strange fae country whose magic keeps to its rules, and the steady question of whom she can trust.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/3004074/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788076618244",
+   "coverOL": "https://covers.openlibrary.org/b/id/13122196-M.jpg"
+  },
+  "kruty-princ": {
+   "blurb": "Stolen as a child and raised in Faerie by the general who killed her parents, the mortal girl Jude wants a place at the High Court and becomes a spy in a struggle over the succession.",
+   "pitch": "Jude was seven when a faerie general killed her parents and took her and her sisters to be raised at his court. Ten years on she is a mortal among beings who despise mortals, and instead of running she wants to win a place there. She trains, she spies, and she learns how power works among people who cannot lie but deceive all the time. You get a stubborn heroine with a clear want, a tangled family, and a court where every bargain has a hook in it.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2056548/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788075446664",
+   "coverOL": null
+  },
+  "veznuv-trun": {
+   "blurb": "Prince Oak, held captive in the icy north by Wren, whom he deceived, tries to win back her trust and to prevent a war between her and his family in Elfhame.",
+   "pitch": "Oak has charmed his way through life, and now it has caught up with him: he sits in an icy prison, held by Wren, the girl he deceived. His family is coming to free him, which means war, unless he can talk everyone out of it. For the first time you are inside his head and see how much of the easy prince is an act, and what it costs him. A story of court plots, divided loyalty, and whether trust can be rebuilt after a lie.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/3176797/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788074987311",
+   "coverOL": "https://covers.openlibrary.org/b/id/14594863-M.jpg"
+  },
+  "aurora-povstava": {
+   "blurb": "In 2380 a star cadet is left with a squad of misfits nobody wanted, and a girl he rescued from a ship lost for two centuries turns out to be at the centre of a threat to the galaxy.",
+   "pitch": "Tyler Jones, the best cadet of his year, misses his pick of a crew because he stopped to rescue a girl asleep on a ship lost for two hundred years. He ends up with the squad nobody wanted, and she wakes with powers she cannot explain and people hunting her. Each of the crew tells part of the story in a voice of their own, and the banter is quick. You get misfits learning to trust each other, and the question of what really happened to her lost colony.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2425007/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788076610392",
+   "coverOL": null
+  },
+  "zlodeji-stinu": {
+   "blurb": "Five young criminals are hired to steal a closely guarded treasure from the most powerful sorcerer in the city.",
+   "pitch": "Five young thieves who barely know each other get an offer nobody sane would take: steal a treasure from the most powerful sorcerer in the city, a job that has already beaten the adults. Callan, the con artist among them, has been told all his life that magic turns on whoever uses it. If they succeed, they can leave crime behind for good. You get a fast, clever heist and a crew who learn to work together.",
+   "cover": "https://cache.obalkyknih.cz/file/cover/2970240/preview510",
+   "coverSource": "katalog",
+   "isbn": "9788025363355",
+   "coverOL": "https://covers.openlibrary.org/b/id/14142870-M.jpg"
   }
  },
  "readMedia": {
@@ -19915,6 +20051,58 @@
   "nebeska-intrika-joshua-gilder-anne-lee-gilderova": {
    "cover": null,
    "coverNote": "no cover on Open Library after two passes (2026-11-26)"
+  },
+  "fantom-l-j-smith": {
+   "cover": "https://covers.openlibrary.org/b/id/13210058-M.jpg",
+   "isbn": "3899410289"
+  },
+  "kouzla-rodu-thornu-margaret-rogersonova": {
+   "cover": null,
+   "coverNote": "no cover on Open Library after two passes (2026-12-27)"
+  },
+  "kruta-krasa-rosamund-hodgeova": {
+   "cover": null,
+   "coverNote": "no cover on Open Library after two passes (2026-12-27)"
+  },
+  "krvavy-listek-crystal-smithova": {
+   "cover": null,
+   "coverNote": "no cover on Open Library after two passes (2026-12-27)"
+  },
+  "naprosto-pozoruhodna-vec-hank-green": {
+   "cover": "https://covers.openlibrary.org/b/id/8565416-M.jpg",
+   "isbn": "1524744131"
+  },
+  "pani-pulnoci-clare-cassandra": {
+   "cover": "https://covers.openlibrary.org/b/id/10121449-M.jpg",
+   "isbn": "1534431780"
+  },
+  "prvni-stribrna-kniha-snu-kerstin-gierova": {
+   "cover": null,
+   "coverNote": "no cover on Open Library after two passes (2026-12-27)"
+  },
+  "rise-prokletych-jay-kristoff": {
+   "cover": "https://covers.openlibrary.org/b/id/8390850-M.jpg",
+   "isbn": "0008180016"
+  },
+  "tajemny-andel-l-j-smith": {
+   "cover": "https://covers.openlibrary.org/b/id/13210058-M.jpg",
+   "isbn": "3899410289"
+  },
+  "tajemstvi-domu-thornu-margaret-rogersonova": {
+   "cover": null,
+   "coverNote": "no cover on Open Library after two passes (2026-12-27)"
+  },
+  "tri-srdce-tri-lvi-poul-anderson": {
+   "cover": "https://covers.openlibrary.org/b/id/479500-M.jpg",
+   "isbn": "1441782842"
+  },
+  "vlada-vlku-leigh-bardugo": {
+   "cover": "https://covers.openlibrary.org/b/id/12667417-M.jpg",
+   "isbn": "9781522609728"
+  },
+  "zlodeji-dymu-sally-greenova": {
+   "cover": null,
+   "coverNote": "no cover on Open Library after two passes (2026-12-27)"
   }
  },
  "_null_cover": "null with a coverNote is a SETTLED row, not a gap: the search already ran on the date in the note and Open Library had nothing, so the app draws a typographic placeholder and its Gaps panel does not count it - re-running this script cannot clear it, and reporting it would name a shortfall the reader can do nothing about. Later runs skip it too; --retry-missing searches again. 'names a group, not a book' means the row covers an author or a category, so there is no single cover that would be honest. null with NO coverNote is the real gap: a row nothing has looked up yet.",

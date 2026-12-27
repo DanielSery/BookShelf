@@ -113,27 +113,6 @@ def cover_url(record):
     return src if src and src.startswith("http") else None
 
 
-# --- a stable compact writer, so this file stays diffable and greppable -------
-INLINE_MAX = 150
-
-
-def dump(v, indent=0):
-    pad = " " * indent
-    if isinstance(v, dict):
-        flat = json.dumps(v, ensure_ascii=False, separators=(", ", ": "))
-        if len(flat) <= INLINE_MAX and not any(isinstance(x, (dict, list)) for x in v.values()):
-            return flat
-        inner = ",\n".join("%s  \"%s\": %s" % (pad, k, dump(x, indent + 2)) for k, x in v.items())
-        return "{\n%s\n%s}" % (inner, pad)
-    if isinstance(v, list):
-        flat = json.dumps(v, ensure_ascii=False, separators=(", ", ": "))
-        if len(flat) <= INLINE_MAX:
-            return flat
-        inner = ",\n".join("%s  %s" % (pad, dump(x, indent + 2)) for x in v)
-        return "[\n%s\n%s]" % (inner, pad)
-    return json.dumps(v, ensure_ascii=False)
-
-
 def main():
     today = sys.argv[1] if len(sys.argv) > 1 else None
     if not today or not re.match(r"^\d{4}-\d{2}-\d{2}$", today):
@@ -209,7 +188,7 @@ def main():
             m["isbn"] = isbns[0].get("value")
         linked.append(b["key"])
 
-    io.open(CACHE, "w", encoding="utf-8", newline="\n").write(dump(cache) + "\n")
+    io.open(CACHE, "w", encoding="utf-8", newline="\n").write(json.dumps(cache, ensure_ascii=False, indent=1) + "\n")
     media["fetched"] = today
     io.open(MEDIA, "w", encoding="utf-8", newline="\n").write(
         json.dumps(media, ensure_ascii=False, indent=1) + "\n")

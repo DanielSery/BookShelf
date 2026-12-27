@@ -27,7 +27,7 @@ for _s in (sys.stdout, sys.stderr):
     except AttributeError:
         pass
 
-CACHE, EST, REJ, OUT = "book-cache.json", "book-estimates.jsonl", "book-rejects.jsonl", "book-series.json"
+CACHE, REJ, OUT = "book-cache.json", "book-rejects.jsonl", "book-series.json"
 KINDS = {"series", "universe"}
 
 
