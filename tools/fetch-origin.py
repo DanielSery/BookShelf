@@ -191,8 +191,9 @@ FOREIGN_AUTHORS = {
     "Alan Ereira", "Aldo Leopold", "Betty Friedan", "Brian Keenan", "Charles Darwin", "Christopher Dawson", "Erich Fromm", "Francis Scott Fitzgerald", "Henri Bergson", "Jeho Svatost dalajlama", "Karen Blixen", "Konrad Lorenz", "Paul Schmidt", "Predrag Matvejevič", "Quentin Skinnner", "Roger Scruton", "Stephen Hawking a Roger Penrose", "Steven Runciman", "[Tändzin Gjamccho]", "uspořádal Jan Kumpera",
 }
 
-# A single book written in another language than its author's others: Patočka wrote this one in German.
-FOREIGN_BOOKS = {"evropa-a-doba-poevropska"}
+# Where the rules below go wrong for one book: Patočka wrote this one in German, and the catalogue
+# has a translation statement on the Čtyřlístek volume.
+BY_BOOK = {"evropa-a-doba-poevropska": "foreign", "velke-dobrodruzstvi-ctyrlistku": "cs"}
 
 # Only where the honest value needed something no field in the repo states.
 NOTES = {
@@ -318,12 +319,12 @@ books, unknown = {}, []
 for b in cache["books"]:
     k, a = b["key"], b["author"]
     translated = [s for s in ev.get(k, []) if TRANS.search(s) and not FROM_CS.search(s)]
-    if (b.get("cz") or {}).get("translator"):
+    if k in BY_BOOK:
+        o, src = BY_BOOK[k], "author"
+    elif (b.get("cz") or {}).get("translator"):
         o, src = "foreign", "translator"
     elif translated:
         o, src = "foreign", "statement"
-    elif k in FOREIGN_BOOKS:
-        o, src = "foreign", "author"
     elif aname(a) in CS_N:
         o, src = "cs", "author"
     elif aname(a) in FOREIGN_N:

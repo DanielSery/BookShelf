@@ -31,7 +31,7 @@ properly when the reader wants to be sure.
 1. **Pick.** `python tools/screen.py batches <scratchdir>` writes titles with a print copy in Valašské Meziříčí and
    a library summary that are not on the shelf, read, rejected or screened before. Narrow it with `--genre sf,fantasy`,
    `--cls ideas,testimony-allegory` (classes of `book-triage.jsonl`) or `--match <regex>` over title, author and
-   summary; `--ranked 4` takes the titles the old quick ranking knew and rated well. Say how many titles that is before starting on more than about 600.
+   summary; `--ranked 4` takes the titles the old quick ranking rated well, `--ranked 3-3 --random` a random part of its middling ones. Say how many titles that is before starting on more than about 600.
 2. **Mark.** One agent per batch file, in parallel, each told only: follow `tools/screen-prompt.md`, the input path, the
    output path. About 60 titles a batch. Then `python tools/screen.py merge <outputs>`; send back what it refuses.
    Every screened title keeps its line in `book-screened.jsonl`, also the poor ones.

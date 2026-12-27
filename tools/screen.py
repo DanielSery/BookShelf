@@ -5,8 +5,8 @@ arithmetic from that, so nothing is researched and no estimate is written. Every
 has seen keeps its line in book-screened.jsonl, so it is never sent again, and when the reader's
 reviews move the scores `add` can pick up a book that fell short before.
 
-    python tools/screen.py batches <outdir> [--genre sf,fantasy] [--cls ideas,litfic] [--match REGEX]
-                                            [--ranked 4] [--size 60] [--limit 600]
+    python tools/screen.py batches <outdir> [--genre sf,fantasy] [--cls ideas,litfic] [--not-cls childrens]
+                                            [--match REGEX] [--ranked 4 | 3-3] [--random] [--size 60] [--limit 600]
         -> one agent per batch file, each following tools/screen-prompt.md
     python tools/screen.py merge <files...>          # into book-screened.jsonl
     python tools/screen.py list [--min 65]           # screened books by score, not on the shelf
@@ -18,6 +18,7 @@ import datetime
 import io
 import json
 import os
+import random
 import re
 import sys
 
@@ -38,7 +39,7 @@ RECORD_URL = "https://katalog.mekvalmez.cz/records/"
 GENRE = {"sf", "fantasy", "litfic", "historical", "testimony", "allegory", "thriller", "ideas"}
 FORM = {"novel", "novella", "stories", "nonfiction", "verse"}
 AUDIENCE = {"adult", "ya", "childrens"}
-FACTS = ("en", "series", "n", "volumes", "genre", "form", "audience", "blurb", "pitch", "drop")
+FACTS = ("en", "series", "n", "volumes", "manyAuthors", "genre", "form", "audience", "blurb", "pitch", "drop")
 README = {"_readme": "Every library title an agent has screened, by work key: taste markers `m`, profile `tags` and "
                      "the facts a shelf entry needs. `drop` says why a title is no candidate. Written by "
                      "tools/screen.py merge; its `add` puts the good ones on the shelf.", "schema": 1}
@@ -122,20 +123,21 @@ def batches(a):
     editions = {r["k"]: r["cz"] for r in jsonl(EDITIONS)}
     summaries = {r["k"]: r["a"] for r in jsonl(similarity.SUMMARIES)}
     seen, ranks = {r["id"] for r in jsonl(SCREENED) if not missing(r, markers)}, ai_rank.load_store() if a.ranked else {}
-    want_genre, want_cls = ({x for x in (v or "").split(",") if x} for v in (a.genre, a.cls))
+    want_genre, want_cls, no_cls = ({x for x in (v or "").split(",") if x} for v in (a.genre, a.cls, a.not_cls))
+    low, high = (int(x) for x in (a.ranked.split("-") if "-" in a.ranked else (a.ranked, 5))) if a.ranked else (0, 5)
     rows, left_out = [], {"no Czech print here": 0, "no summary": 0}
     for k, w in works.items():
-        f = facts.get(k, {})
+        f, guess = facts.get(k, {}), ranks.get(k, {}).get("s") or 0
         if (k in seen or w["skip"] or ai_rank.heading_veto(f.get("gf") or []) or decided.has(w["t"], w["a"])
                 or (want_genre and not want_genre & genres_of(f, w["cls"])) or (want_cls and w["cls"] not in want_cls)
-                or (a.ranked and not (ranks.get(k, {}).get("rec") and (ranks[k].get("s") or 0) >= a.ranked))
+                or w["cls"] in no_cls or not low <= guess <= high
                 or (a.match and not re.search(a.match, " ".join([w["t"], w["a"], summaries.get(k, "")]), re.I))):
             continue
         cz = editions.get(k, {})
         if not print_here(cz):
             left_out["no Czech print here"] += 1
             continue
-        if not summaries.get(k) and not a.ranked:
+        if not summaries.get(k) and guess < 4:
             left_out["no summary"] += 1
             continue
         decided.note(w["t"], w["a"])
@@ -143,6 +145,8 @@ def batches(a):
                                  "heading": f.get("gf"), "keywords": f.get("kw"), "year": cz.get("year"),
                                  "publisher": cz.get("publisher"), "summary": summaries.get(k)}))
     rows.sort(key=lambda r: -r[0])
+    if a.random:
+        random.Random(1).shuffle(rows)
     rows = [r for _, r in rows[:a.limit]]
     rows.sort(key=lambda r: flat(r["author"]))
     os.makedirs(a.outdir, exist_ok=True)
@@ -221,15 +225,14 @@ def listing(a):
 
 
 def series_of(doc, r, authors):
-    """The shelf's record of this book's series: by name and a shared author, else by name alone where this
-    volume's number is still free, as every volume of a series can have its own author."""
+    """The shelf's record of this book's series: by name and a shared author, else by name alone where the book or
+    the record is known to be of a series with several authors."""
     names, by = {flat(r["series"])} - {""}, set(surnames(r["author"]))
     named = [s for s in doc["series"].values() if names & {flat(s["name"]), flat(s.get("nameEn"))}]
-    shared = [s for s in named
-              if not s["members"] or any(by & set(surnames(authors.get(m["key"]))) for m in s["members"])]
-    free = [s for s in named if r.get("n") and not (r["n"] == 1 and s.get("read"))
-            and all(m.get("n") != r["n"] for m in s["members"])]
-    return next(iter(shared + free), None)
+    of = {id(s): [x for x in (set(surnames(authors.get(m["key"]))) for m in s["members"]) if x] for s in named}
+    shared = [s for s in named if not s["members"] or any(by & x for x in of[id(s)])]
+    several = [s for s in named if r.get("manyAuthors") or any(not x & y for x in of[id(s)] for y in of[id(s)])]
+    return next(iter(shared + several), None)
 
 
 def cannot_start(doc, r, authors, adding):
@@ -240,7 +243,7 @@ def cannot_start(doc, r, authors, adding):
     if s and (s.get("read") or any(m.get("n") == 1 for m in s["members"])):
         return None
     if any(x.get("series") == r["series"] and x.get("n") == 1
-           and (r.get("n") or set(surnames(x["author"])) & set(surnames(r["author"]))) for x in adding):
+           and (r.get("manyAuthors") or set(surnames(x["author"])) & set(surnames(r["author"]))) for x in adding):
         return None
     return (f"volume {r['n']}" if r.get("n") else f"in the series {r['series']} without a volume number") + ", and volume 1 is not here"
 
@@ -339,7 +342,8 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("batches")
     s.add_argument("outdir"), s.add_argument("--genre"), s.add_argument("--cls"), s.add_argument("--match")
-    s.add_argument("--ranked", type=int, help="only titles the old quick ranking knew and gave this or more; needs no summary")
+    s.add_argument("--not-cls"), s.add_argument("--random", action="store_true", help="a random pick, not the best first")
+    s.add_argument("--ranked", help="only titles the old quick ranking gave this or more, or a range; 4 and 5 need no summary")
     s.add_argument("--size", type=int, default=60), s.add_argument("--limit", type=int, default=600)
     s = sub.add_parser("merge")
     s.add_argument("files", nargs="+")

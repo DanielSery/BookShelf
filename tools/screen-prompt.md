@@ -28,10 +28,11 @@ One JSON object per line, one line for every input id, to the output path you ar
   published for: `adult` · `ya` · `childrens`.
 - `en`: the English title, else the original one; leave it out for a Czech book.
 - `series`, `n`, `volumes`: the series in English, this book's number, how many volumes there are. Only when you are
-  sure; a publisher's line is not a series.
+  sure; a publisher's line is not a series. `manyAuthors`: true when its volumes are by different authors.
 - `blurb`: one neutral English sentence saying what the book is. No praise and no judgement.
 - `drop`: a short reason instead of everything else but `id`, when the title is no candidate: a picture book or a
-  book for small children, a comic, a tie-in, a guide, a textbook, an omnibus of volumes, not in Czech.
+  book for small children, a comic, a tie-in, a guide, a textbook, an omnibus of volumes, not in Czech, or no
+  summary and you do not know the book.
 
 **Blocking markers.** Set one only when the book clearly has it. In doubt use the graded neighbour its `use` text
 names, which lowers the score instead. Do not look anything up to settle it.
