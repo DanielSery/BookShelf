@@ -56,13 +56,18 @@ def flat(s):
     return similarity.norm((s or "").replace("ß", "ss"))
 
 
-def surname(name):
-    """Last word of the name, de-feminised: the catalogue writes Le Guinová, the shelf Le Guin."""
-    n = flat(name).split("-")[-1]
-    for suf in ("ova", "ove", "ovi"):
-        if n.endswith(suf) and len(n) > len(suf) + 2:
-            return n[:-len(suf)]
-    return n
+def surnames(author):
+    """The last name of every author, de-feminised: the catalogue writes Le Guinová, the shelf Le Guin.
+    "Black, Holly" is one person written surname first; "Amie Kaufmanová, Jay Kristoff" is two."""
+    out = []
+    for part in re.split(r"\s+(?:a|and|s|&)\s+|[&;]", author or ""):
+        names = [x for x in part.split(",") if flat(x)]
+        if len(names) == 2 and "-" not in flat(names[0]):
+            names = names[:1]
+        for x in names:
+            n = flat(x).split("-")[-1]
+            out.append(next((n[:-len(e)] for e in ("ova", "ove", "ovi") if n.endswith(e) and len(n) > len(e) + 2), n))
+    return out
 
 
 class Decided:
@@ -78,9 +83,9 @@ class Decided:
             self.note(r["title"], r["author"])
         for r in jsonl(REJECTS):
             if r.get("level") == "author" and r.get("author"):
-                self.authors.add(surname(r["author"]))
+                self.authors.update(surnames(r["author"]))
             elif r.get("level") == "series" and r.get("author"):
-                self.series.add((flat(r["entity"]), surname(r["author"])))
+                self.series.update((flat(r["entity"]), a) for a in surnames(r["author"]))
             elif r.get("level") == "title":
                 self.note(r["entity"], r.get("author"))
                 if r.get("key"):
@@ -89,15 +94,19 @@ class Decided:
     def note(self, title, author):
         for x in {flat(x) for x in [title or "", *re.split(r"[()]", title or "")]} - {""}:
             self.titles.add(x)
-            if author:
-                self.pairs.add((x, surname(author)))
+            self.pairs.update((x, a) for a in surnames(author))
 
     def has(self, title, author):
-        t, a = flat(title), surname(author)
-        if not a:
+        t, names = flat(title), surnames(author)
+        if not names:
             return t in self.titles
-        return (a in self.authors or (t, a) in self.pairs
-                or any(a == sa and len(sn) > 4 and t.startswith(sn) for sn, sa in self.series))
+        return any(a in self.authors or (t, a) in self.pairs
+                   or any(a == sa and len(sn) > 4 and t.startswith(sn) for sn, sa in self.series) for a in names)
+
+
+def print_here(cz):
+    """A print copy of the book itself in Valašské Meziříčí: a retelling or a comic is `edition: adapt`."""
+    return cz.get("state") == "verified" and cz.get("edition") == "print" and not cz.get("library")
 
 
 def genres_of(facts, cls):
@@ -107,11 +116,12 @@ def genres_of(facts, cls):
 
 
 def batches(a):
+    markers, _ = taste.vocabulary()
     decided, works = Decided(), ai_rank.load_works()
     facts = {r["k"]: r for r in jsonl(ai_rank.CATALOG)}
     editions = {r["k"]: r["cz"] for r in jsonl(EDITIONS)}
     summaries = {r["k"]: r["a"] for r in jsonl(similarity.SUMMARIES)}
-    seen, ranks = {r["id"] for r in jsonl(SCREENED)}, ai_rank.load_store() if a.ranked else {}
+    seen, ranks = {r["id"] for r in jsonl(SCREENED) if not missing(r, markers)}, ai_rank.load_store() if a.ranked else {}
     want_genre, want_cls = ({x for x in (v or "").split(",") if x} for v in (a.genre, a.cls))
     rows, left_out = [], {"no Czech print here": 0, "no summary": 0}
     for k, w in works.items():
@@ -122,12 +132,13 @@ def batches(a):
                 or (a.match and not re.search(a.match, " ".join([w["t"], w["a"], summaries.get(k, "")]), re.I))):
             continue
         cz = editions.get(k, {})
-        if cz.get("state") != "verified" or cz.get("library"):
+        if not print_here(cz):
             left_out["no Czech print here"] += 1
             continue
         if not summaries.get(k) and not a.ranked:
             left_out["no summary"] += 1
             continue
+        decided.note(w["t"], w["a"])
         rows.append((w["rank"], {"id": k, "title": w["t"], "author": w["a"], "orig": f.get("orig"), "series": f.get("series"),
                                  "heading": f.get("gf"), "keywords": f.get("kw"), "year": cz.get("year"),
                                  "publisher": cz.get("publisher"), "summary": summaries.get(k)}))
@@ -144,6 +155,13 @@ def batches(a):
     print(f"{len(rows)} titles to screen; left out: " + ", ".join(f"{n} with {why}" for why, n in left_out.items()))
 
 
+def missing(r, markers):
+    """What a shelf entry still needs from the agent; nothing for a dropped or blocked title."""
+    if r.get("drop") or any(markers.get(t, {}).get("kind") == "veto" for t in r.get("m") or {}):
+        return []
+    return (["tags"] if len(r.get("tags") or {}) < similarity.MIN_TAGS else []) + ([] if r.get("blurb") else ["blurb"])
+
+
 def problems(d, markers, tags, works):
     out = []
     if d.get("id") not in works:
@@ -154,7 +172,7 @@ def problems(d, markers, tags, works):
     out += [f"unknown tag {t}" for t in d.get("tags") or {} if t not in tags]
     out += [f"strength {v!r} of {t}" for x in ("m", "tags") for t, v in (d.get(x) or {}).items() if v not in (1, 2, 3)]
     out += [f"{f} {d.get(f)!r}" for f, ok in (("genre", GENRE), ("form", FORM), ("audience", AUDIENCE)) if d.get(f) not in ok]
-    return out
+    return out + [f"no {x}" for x in missing(d, markers)]
 
 
 def save(rows):
@@ -202,18 +220,24 @@ def listing(a):
                   f"{r.get('series') or ''} {r.get('n') or ''} | {', '.join(f'{t} {x:+.0f}' for t, x in p['parts'][:5])}")
 
 
-def series_of(doc, r):
-    names = {flat(r["series"])} - {""}
-    return next((s for s in doc["series"].values() if names & {flat(s["name"]), flat(s.get("nameEn"))}), None)
+def series_of(doc, r, authors):
+    """The shelf's record of this book's series, by name and a shared author."""
+    names, by = {flat(r["series"])} - {""}, set(surnames(r["author"]))
+    return next((s for s in doc["series"].values() if names & {flat(s["name"]), flat(s.get("nameEn"))}
+                 and (not s["members"] or any(by & set(surnames(authors.get(m["key"]))) for m in s["members"]))), None)
 
 
-def reads_from_start(doc, r, adding):
-    """A later volume is only worth adding when the reader can start the series."""
-    if not r.get("series") or (r.get("n") or 1) <= 1:
-        return True
-    s = series_of(doc, r)
-    first = s and (s.get("read") or any(m.get("n") == 1 for m in s["members"]))
-    return bool(first) or any(x.get("series") == r["series"] and x.get("n") == 1 for x in adding)
+def cannot_start(doc, r, authors, adding):
+    """Why the reader could not start this book's series, or None."""
+    if not r.get("series") or r.get("n") and r["n"] <= 1:
+        return None
+    s = series_of(doc, r, authors)
+    if s and (s.get("read") or any(m.get("n") == 1 for m in s["members"])):
+        return None
+    if any(x.get("series") == r["series"] and x.get("n") == 1 and set(surnames(x["author"])) & set(surnames(r["author"]))
+           for x in adding):
+        return None
+    return (f"volume {r['n']}" if r.get("n") else f"in the series {r['series']} without a volume number") + ", and volume 1 is not here"
 
 
 def add(a):
@@ -231,19 +255,29 @@ def add(a):
     doc = json.load(io.open(SERIES, encoding="utf-8"))
     marks, profiles = taste.load_taste(), similarity.load_profiles()
 
-    added = 0
+    authors = {b["key"]: b["author"] for b in cache["books"]}
+
+    def left_out(r):
+        if not print_here(editions.get(r["id"], {})):
+            return "no Czech print here"
+        if missing(r, markers):
+            return "no " + " and no ".join(missing(r, markers)) + "; batches sends it again"
+        return None
+
+    ready, added = [r for r in good if not left_out(r)], 0
     for r in good:
         cz = editions.get(r["id"], {})
-        why = ("the same book as another one here" if decided.has(r["title"], r["author"]) or decided.has(r.get("en"), r["author"]) else
-               "no Czech print here" if cz.get("state") != "verified" or cz.get("library") else
-               f"volume {r.get('n')}, and the series cannot be started" if not reads_from_start(doc, r, good) else
-               "too few tags" if len(r["tags"]) < similarity.MIN_TAGS else "no blurb" if not r.get("blurb") else None)
+        why = left_out(r) or cannot_start(doc, r, authors, ready) or (
+            "already here under another title or spelling"
+            if decided.has(r["title"], r["author"]) or decided.has(r.get("en"), r["author"]) else None)
         if why:
             print(f"  ~ {score[r['id']]} {r['title']}: {why}")
             continue
-        key = flat(r["title"])[:44].strip("-")
-        if key in decided.keys:
-            key = f"{key[:43 - len(surname(r['author']))]}-{surname(r['author'])}"
+        stem = flat(r["title"])[:44].strip("-")
+        by = (surnames(r["author"]) or ["2"])[0]
+        tries = [stem, f"{stem[:43 - len(by)]}-{by}", *(f"{stem[:41]}-{n}" for n in range(2, 99))]
+        key = next(k for k in tries if k not in decided.keys)
+        authors[key] = r["author"]
         decided.keys.add(key)
         for t in filter(None, (r["title"], r.get("en"))):
             decided.note(t, r["author"])
@@ -262,8 +296,8 @@ def add(a):
         profiles["c:" + key] = {"id": "c:" + key, "tags": dict(sorted(r["tags"].items(), key=lambda x: (-x[1], x[0]))),
                                 "vd": tags_vd}
         if r.get("series"):
-            s = series_of(doc, r) or doc["series"].setdefault(
-                flat(r["series"]), {"name": r["series"], "nameEn": r["series"], "kind": "series", "members": [], "read": [],
+            s = series_of(doc, r, authors) or doc["series"].setdefault(
+                next(i for i in [flat(r["series"]), f"{flat(r['series'])}-{by}"] if i not in doc["series"]), {"name": r["series"], "nameEn": r["series"], "kind": "series", "members": [], "read": [],
                                     "rejected": [], "volumes": r.get("volumes"), "note": ""})
             s["members"].append({"key": key, "n": r.get("n")})
             s["members"].sort(key=lambda m: (m["n"] is None, m["n"] or 0))
@@ -275,11 +309,14 @@ def add(a):
     if a.dry:
         return
     doc["series"] = dict(sorted(doc["series"].items()))
-    for path, d in ((similarity.CACHE, cache), (similarity.MEDIA, media), (ORIGIN, origin), (SERIES, doc)):
+    for path, d in ((similarity.MEDIA, media), (ORIGIN, origin), (SERIES, doc)):
         with io.open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
     taste.save_taste(marks)
     similarity.save_profiles(profiles)
+    # Last: a book in the cache counts as added, so a run that failed before this can simply be repeated.
+    with io.open(similarity.CACHE, "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(cache, ensure_ascii=False, indent=1) + "\n")
     with io.open(REJECTS, "a", encoding="utf-8", newline="\n") as f:
         for r, p in vetoed:
             f.write(json.dumps({"entity": r["title"], "key": flat(r["title"])[:44].strip("-"), "level": "title",

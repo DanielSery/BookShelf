@@ -815,6 +815,7 @@ function readDecorate(r, { RM, RF, PT, PW, OR }) {
   // or a missing facet row silently joins the wrong bucket instead of showing as a gap.
   r.audience = f.audience || '';
   r.origin = (OR[r.key] || {}).orig || '';
+  r.plainHay = null;
   r.hay = [r.title, r.author, r.notes, GENRE[f.genre] || f.genre || '', ...tagLabels(r.tags),
            FORM[f.form] || f.form || '', AUDIENCE[f.audience] || f.audience || '',
            ORIGIN[r.origin] || ''].join(' ').toLowerCase();

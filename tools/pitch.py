@@ -61,7 +61,7 @@ def load():
 
 def wanted(est, media, minimum):
     mm = media.get("media", {})
-    return [e for e in est if (e["score"] or 0) >= minimum and not mm.get(e["key"], {}).get("pitch")]
+    return [e for e in est if e["score"] is not None and e["score"] >= minimum and not mm.get(e["key"], {}).get("pitch")]
 
 
 def status(a):
