@@ -625,7 +625,7 @@ document.addEventListener('click', e => {
   const sim = e.target.closest('[data-similar]');
   if (sim) {
     const v = sim.dataset.similar, at = v.indexOf(':');
-    cardClose(() => mapStart(v.slice(0, at), v.slice(at + 1)));
+    mapStart(v.slice(0, at), v.slice(at + 1));
     return;
   }
   const to = e.target.closest('[data-toauthor]');
