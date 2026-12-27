@@ -56,7 +56,9 @@ first time an axis is reworded.
   `communist-era` · `space` · `big-questions` (memoir, biography, popular science, essays,
   faith non-fiction, and every `ideas` book) · `true-story` (memoir, biography or history as a main
   strand, and novels whose own story happened) · `inner-life` (books carried by a character's own
-  thoughts and feelings, told from inside, not by events; fiction or true), which match the similarity profile in `book-profiles.jsonl`
+  thoughts and feelings, told from inside, not by events; fiction or true) · `introspective`
+  (states of mind are the subject; no thrillers or manuals) · `first-person` (told in the first
+  person, memoirs included), which match the similarity profile in `book-profiles.jsonl`
   by the rules in `PROFILE_TAGS` of `tools/deep.py`), `form`,
   `audience`, matched against `book-cache.json`.
   Several genres means one independent run per genre, each with its own target.

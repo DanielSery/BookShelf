@@ -691,6 +691,7 @@ const TAGS = {
   'modern-war': 'modern war', ww2: 'Second World War', holocaust: 'Holocaust',
   'communist-era': 'communist era', space: 'space', exploration: 'world exploration',
   'big-questions': 'big questions', 'true-story': 'true story', 'inner-life': 'inner life',
+  introspective: 'introspective', 'first-person': 'first person',
 };
 // Lifted into `tags` from the similarity profiles rather than authored in book-cache.json,
 // so a book without a profile never carries them. A book gets the tag when one of the
@@ -698,6 +699,8 @@ const TAGS = {
 // Must match PROFILE_TAGS and GENRE_TAGS in tools/deep.py.
 const NOT_MODERN = ['ancient', 'medieval', 'pseudo-medieval', 'early-modern', 'nineteenth-century',
                     'secondary-world', 'space', 'alien-world', 'far-future'];
+// Leaves out what is about psychology without looking inward: thrillers, popular science, manuals.
+const NOT_INTROSPECTIVE = ['thriller', 'popular-science', 'knowledge', 'for-children'];
 const PROFILE_TAGS = {
   ancient: [['ancient']], medieval: [['medieval']], 'medieval-fantasy': [['pseudo-medieval']],
   'modern-war': [['ww1'], ['ww2'], ['war-novel', NOT_MODERN]], ww2: [['ww2']], holocaust: [['holocaust']],
@@ -705,6 +708,8 @@ const PROFILE_TAGS = {
   'big-questions': [['memoir'], ['biography'], ['popular-science'], ['essays'], ['faith-nonfiction']],
   'true-story': [['memoir', [], 2], ['biography', [], 2], ['history-nonfiction', [], 2], ['true-story']],
   'inner-life': [['inner-life']],
+  introspective: [['psychological', NOT_INTROSPECTIVE, 2]],
+  'first-person': [['first-person'], ['memoir', [], 2]],
 };
 const GENRE_TAGS = { ideas: 'big-questions' };
 const allTags = (own, profiled, genre) => [...new Set([...(own || []), ...(profiled || []), GENRE_TAGS[genre]].filter(Boolean))];

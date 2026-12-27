@@ -27,6 +27,7 @@ TAGS = {"exploration"}
 # or its genre is in GENRE_TAGS.
 NOT_MODERN = {"ancient", "medieval", "pseudo-medieval", "early-modern", "nineteenth-century",
               "secondary-world", "space", "alien-world", "far-future"}
+NOT_INTROSPECTIVE = {"thriller", "popular-science", "knowledge", "for-children"}
 PROFILE_TAGS = {
     "ancient": [("ancient", set())], "medieval": [("medieval", set())],
     "medieval-fantasy": [("pseudo-medieval", set())],
@@ -35,6 +36,8 @@ PROFILE_TAGS = {
     "big-questions": [(t, set()) for t in ("memoir", "biography", "popular-science", "essays", "faith-nonfiction")],
     "true-story": [(t, set(), 2) for t in ("memoir", "biography", "history-nonfiction")] + [("true-story", set())],
     "inner-life": [("inner-life", set())],
+    "introspective": [("psychological", NOT_INTROSPECTIVE, 2)],
+    "first-person": [("first-person", set()), ("memoir", set(), 2)],
 }
 GENRE_TAGS = {"ideas": "big-questions"}
 VERDICTS = {"earns", "clear", "costs", "fires", "unknown"}
