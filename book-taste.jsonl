@@ -1,5 +1,5 @@
 {"_readme": "Taste markers per shelf book: marker id -> strength (1 minor, 2 clear, 3 central), in the vocabulary of book-markers.json. Written by tools/taste.py merge from agent output following tools/taste-prompt.md. Ids as in book-profiles.jsonl.", "schema": 1, "_vd": "Digest of the marker ids when the book was marked; an older vd still counts, but `status` reports it because the book never had the chance to use a marker added since."}
-{"id": "c:100-chyb-pri-peci-o-lidi-s-demenci", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:100-chyb-pri-peci-o-lidi-s-demenci", "m": {"nameable-idea": 1, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:101-tipu-jak-vychovat-poslusneho-a-spokojene", "m": {}, "vd": "4fc8010d0215"}
 {"id": "c:13-a-1-2-zivota-kapitana-modreho-medveda", "m": {"childish-register": 1, "padding": 2, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:130-h-z-a-o", "m": {}, "vd": "4fc8010d0215"}
@@ -23,7 +23,7 @@
 {"id": "c:a-zrodi-se-nadace", "m": {"motives-on-page": 2, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:accelerando", "m": {"action-over-motives": 1, "confusing-opening-context": 3, "crude-sex": 2, "nameable-idea": 2, "sex-volume": 1, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:ada-a-ja", "m": {"childish-register": 3, "verse": 3}, "vd": "4fc8010d0215"}
-{"id": "c:adaptace", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:adaptace", "m": {"discovery": 1, "padding": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:afghanske-tazeni", "m": {"bleakness": 1, "interesting-lead": 2, "motives-on-page": 2, "nameable-idea": 2, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:afterland", "m": {"motives-on-page": 2, "rootable-lead": 2, "same-sex-secondary": 1}, "vd": "4fc8010d0215"}
 {"id": "c:agent-to-the-stars", "m": {"momentum": 2, "nameable-idea": 1, "rootable-lead": 1}, "vd": "4fc8010d0215"}
@@ -48,11 +48,11 @@
 {"id": "c:ambasadov", "m": {"coherent-world": 2, "confusing-opening-context": 2, "early-stall": 2, "nameable-idea": 3}, "vd": "4fc8010d0215"}
 {"id": "c:americka-valka", "m": {"bleakness": 2, "interesting-lead": 2, "motives-on-page": 2, "nameable-idea": 2, "unrootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:amerikana", "m": {"infidelity-subplot": 3, "interesting-lead": 2, "motives-on-page": 2, "nameable-idea": 2, "padding": 1, "religion-mocked": 1, "sex-volume": 1}, "vd": "4fc8010d0215"}
-{"id": "c:amira-z-haremu", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:amira-z-haremu", "m": {"infidelity-subplot": 1, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:amsterodam", "m": {"unrootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:amulet", "m": {"childish-register": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:anatem", "m": {"coherent-world": 2, "confusing-opening-context": 2, "discovery": 2, "early-stall": 2, "faith-examined": 1, "nameable-idea": 3, "padding": 2}, "vd": "4fc8010d0215"}
-{"id": "c:anatomie-rodu", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:anatomie-rodu", "m": {"motives-on-page": 2, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:andel", "m": {}, "vd": "4fc8010d0215"}
 {"id": "c:andele-dne-a-noci", "m": {}, "vd": "4fc8010d0215"}
 {"id": "c:andelickar", "m": {"early-stall": 1, "interesting-lead": 2, "padding": 2, "same-sex-secondary": 2, "sex-volume": 1}, "vd": "4fc8010d0215"}
@@ -63,7 +63,7 @@
 {"id": "c:anna-na-krku-a-jine-povidky", "m": {"motives-on-page": 2, "unconnected-collection": 3}, "vd": "4fc8010d0215"}
 {"id": "c:anna-ze-zeleneho-domu", "m": {"childish-register": 2, "interesting-lead": 2, "motives-on-page": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:anomalie", "m": {"nameable-idea": 2, "same-sex-secondary": 2}, "vd": "4fc8010d0215"}
-{"id": "c:antikomunisticke-manifesty", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:antikomunisticke-manifesty", "m": {"coherent-world": 2, "nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:anton-a-jonatan", "m": {"childish-register": 3}, "vd": "4fc8010d0215"}
 {"id": "c:antropolozka-na-marsu", "m": {"nameable-idea": 2, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:apokalypsa-evropy", "m": {"action-over-motives": 2, "low-drive": 2}, "vd": "4fc8010d0215"}
@@ -71,11 +71,11 @@
 {"id": "c:arabie", "m": {"child-feel-lead": 1, "childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:arabska-nocni-mura", "m": {"confusing-opening-context": 1, "passive-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:archimeduv-kodex", "m": {"coherent-world": 2, "nameable-idea": 1}, "vd": "4fc8010d0215"}
-{"id": "c:archiv-ticha", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:archiv-ticha", "m": {"nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:arcizar", "m": {"action-over-motives": 1, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:arena", "m": {"action-over-motives": 1, "childish-register": 1}, "vd": "4fc8010d0215"}
 {"id": "c:areston", "m": {"rootable-lead": 1}, "vd": "4fc8010d0215"}
-{"id": "c:armenska-genocida", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:armenska-genocida", "m": {"bleakness": 2, "coherent-world": 1, "nameable-idea": 1, "padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:armor", "m": {"bleakness": 1, "interesting-lead": 2, "low-drive": 2, "nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:artemis-fowl-a-atlantsky-komplex", "m": {"action-over-motives": 2, "childish-register": 1, "invented-rite": 2}, "vd": "4fc8010d0215"}
 {"id": "c:arthur-a-minimojove", "m": {"child-feel-lead": 2, "childish-register": 3}, "vd": "4fc8010d0215"}
@@ -125,7 +125,7 @@
 {"id": "c:bezbarvy-cukuru-tazaki-a-jeho-leta-putovani", "m": {"bleakness": 1, "interesting-lead": 1, "motives-on-page": 2, "same-sex-secondary": 1, "sex-volume": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:bezcasi", "m": {"differentiated-cast": 1, "invented-rite": 2, "nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:bezecky-klub-na-konci-sveta", "m": {"bleakness": 1, "interesting-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:bezradna", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:bezradna", "m": {"infidelity-subplot": 1, "padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:bezuzdna-blahoslavenstvi-baltazara-b", "m": {"crude-sex": 2, "passive-lead": 2, "sex-volume": 3}, "vd": "4fc8010d0215"}
 {"id": "c:bezvetri", "m": {"childish-register": 3}, "vd": "4fc8010d0215"}
 {"id": "c:biblicke-pribehy-pro-neverici-deti", "m": {"childish-register": 1, "theology-subject": 3}, "vd": "4fc8010d0215"}
@@ -142,7 +142,7 @@
 {"id": "c:blaznovy-zapisky", "m": {"nameable-idea": 2, "passive-lead": 1, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:blokada", "m": {"action-over-motives": 2, "momentum": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:blood-brothers", "m": {"faith-examined": 1, "nameable-idea": 2, "rootable-lead": 1}, "vd": "4fc8010d0215"}
-{"id": "c:bludiste-odrazu", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:bludiste-odrazu", "m": {"flat-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:bohove-s-implantaty", "m": {"theology-subject": 1}, "vd": "4fc8010d0215"}
 {"id": "c:boj-o-ostrov", "m": {"child-feel-lead": 2, "childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:bojove-rozkazy", "m": {"action-over-motives": 1}, "vd": "4fc8010d0215"}
@@ -181,11 +181,11 @@
 {"id": "c:carodejcin-syn", "m": {"childish-register": 1, "invented-rite": 2, "motives-on-page": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:carodejka-z-florencie", "m": {"crude-sex": 2, "padding": 1, "sex-volume": 2}, "vd": "4fc8010d0215"}
 {"id": "c:carojas", "m": {"childish-register": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:carovenik", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:carovenik", "m": {"momentum": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:cary", "m": {"bleakness": 2, "crude-sex": 2, "sex-volume": 2}, "vd": "4fc8010d0215"}
 {"id": "c:cary-cti", "m": {"differentiated-cast": 2, "interesting-lead": 3, "motives-on-page": 3, "nameable-idea": 1, "rootable-lead": 3, "same-sex-secondary": 1}, "vd": "4fc8010d0215"}
 {"id": "c:cas-malin-prezralych", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
-{"id": "c:cas-mezi-nami", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:cas-mezi-nami", "m": {"motives-on-page": 2, "rootable-lead": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:cas-ruze", "m": {"confusing-opening-context": 2, "low-drive": 1, "motives-on-page": 1}, "vd": "4fc8010d0215"}
 {"id": "c:cas-zmen", "m": {"differentiated-cast": 2, "early-stall": 2, "interesting-lead": 3, "motives-on-page": 3, "rootable-lead": 2, "same-sex-secondary": 1}, "vd": "4fc8010d0215"}
 {"id": "c:casodejove", "m": {"childish-register": 2}, "vd": "4fc8010d0215"}
@@ -208,18 +208,18 @@
 {"id": "c:cerveny-trpaslik-lepsi-nez-zivot", "m": {"crude-sex": 1}, "vd": "4fc8010d0215"}
 {"id": "c:cerveny-trpaslik-posledni-clovek", "m": {"low-drive": 1}, "vd": "4fc8010d0215"}
 {"id": "c:cerveny-trpaslik-pozpatku", "m": {"action-over-motives": 1, "padding": 1}, "vd": "4fc8010d0215"}
-{"id": "c:cervnec", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:cervnec", "m": {"motives-on-page": 2}, "vd": "4fc8010d0215"}
 {"id": "c:cesta", "m": {"low-drive": 1}, "vd": "4fc8010d0215"}
-{"id": "c:cesta-ctnosti", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:cesta-ctnosti", "m": {"coherent-world": 1, "interesting-lead": 2, "motives-on-page": 2, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:cesta-do-babylonu", "m": {"discovery": 2, "early-stall": 2, "interesting-lead": 3}, "vd": "4fc8010d0215"}
 {"id": "c:cesta-do-hlubin-noci", "m": {"bleakness": 3, "crude-sex": 1, "passive-lead": 1, "unrootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:cesta-dvou-afrika", "m": {"motives-on-page": 1}, "vd": "4fc8010d0215"}
 {"id": "c:cesta-k-lidstvi", "m": {"faith-examined": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:cesta-kolem-mesice", "m": {"action-over-motives": 2, "discovery": 1, "flat-lead": 1, "low-drive": 2, "padding": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:cesta-kralu", "m": {"coherent-world": 2, "confusing-opening-context": 2, "differentiated-cast": 2, "early-stall": 1, "faith-examined": 2, "interesting-lead": 3, "invented-rite": 1, "motives-on-page": 2, "padding": 1, "rootable-lead": 3}, "vd": "4fc8010d0215"}
-{"id": "c:cesta-na-okraj", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:cesta-na-okraj", "m": {"momentum": 1, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:cesta-nikam", "m": {"bleakness": 2, "motives-on-page": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
-{"id": "c:cesta-pousti", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:cesta-pousti", "m": {"interesting-lead": 1, "motives-on-page": 2, "nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:cesta-vecnou-noci", "m": {"motives-on-page": 2, "padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:cestou-svobody", "m": {"coherent-world": 2, "early-stall": 1, "nameable-idea": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:cestovatelska-krev", "m": {"discovery": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
@@ -240,10 +240,10 @@
 {"id": "c:chrlic", "m": {"childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:chvalozpev-na-leibowitze", "m": {"bleakness": 1, "faith-examined": 3, "nameable-idea": 3, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:chybny-protokol", "m": {"interesting-lead": 3, "momentum": 2, "motives-on-page": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:cihostsky-zazrak", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:cihostsky-zazrak", "m": {"coherent-world": 2, "low-drive": 1}, "vd": "4fc8010d0215"}
 {"id": "c:cina", "m": {"action-over-motives": 2, "padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:cisar-radosti", "m": {"motives-on-page": 2, "padding": 1, "passive-lead": 1, "rootable-lead": 2, "same-sex-secondary": 2}, "vd": "4fc8010d0215"}
-{"id": "c:cisar-v-exilu", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:cisar-v-exilu", "m": {"interesting-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:cisarovy-cepele", "m": {"early-stall": 1, "invented-rite": 1, "nameable-idea": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:cisarstvi-ticha", "m": {"early-stall": 2, "interesting-lead": 2, "padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:cisty", "m": {"action-over-motives": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
@@ -277,7 +277,7 @@
 {"id": "c:daleko-v-srdce", "m": {"infidelity-subplot": 3}, "vd": "4fc8010d0215"}
 {"id": "c:dallas-63", "m": {"differentiated-cast": 2, "interesting-lead": 2, "motives-on-page": 2, "nameable-idea": 2, "padding": 1, "rootable-lead": 3, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:damsky-gambit", "m": {"interesting-lead": 3, "momentum": 2, "motives-on-page": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:dansky-rytir", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:dansky-rytir", "m": {"childish-register": 1, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:dar-tri-kralu", "m": {"nameable-idea": 1, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:darce-the-giver", "m": {"child-feel-lead": 1, "childish-register": 1, "coherent-world": 2, "discovery": 2, "interesting-lead": 1, "motives-on-page": 2, "nameable-idea": 3, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:dark-age", "m": {"action-over-motives": 2, "bleakness": 2, "differentiated-cast": 2, "same-sex-secondary": 2, "sex-volume": 1}, "vd": "4fc8010d0215"}
@@ -299,7 +299,7 @@
 {"id": "c:dedictvi-spionu", "m": {"confusing-opening-context": 1, "nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:dedictvi-ztraty", "m": {"bleakness": 1}, "vd": "4fc8010d0215"}
 {"id": "c:dejiny-italie", "m": {"low-drive": 1, "nameable-idea": 1}, "vd": "4fc8010d0215"}
-{"id": "c:dejiny-ruska-20-stoleti", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:dejiny-ruska-20-stoleti", "m": {"action-over-motives": 1, "nameable-idea": 1, "padding": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:deklarace-smrti", "m": {"childish-register": 1, "passive-lead": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:delirium", "m": {"childish-register": 1, "world-logic-breach": 2}, "vd": "4fc8010d0215"}
 {"id": "c:delta-v", "m": {"action-over-motives": 1, "coherent-world": 1, "momentum": 1}, "vd": "4fc8010d0215"}
@@ -309,7 +309,7 @@
 {"id": "c:demon-copperhead", "m": {"bleakness": 2, "interesting-lead": 2, "nameable-idea": 2, "passive-lead": 1, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:den", "m": {"motives-on-page": 2, "same-sex-secondary": 2}, "vd": "4fc8010d0215"}
 {"id": "c:den-cisaru", "m": {"rootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:den-kdy-evropa-ztichla", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:den-kdy-evropa-ztichla", "m": {"bleakness": 1, "discovery": 1}, "vd": "4fc8010d0215"}
 {"id": "c:den-kdy-padla-noc", "m": {"interesting-lead": 2, "invented-rite": 2, "nameable-idea": 2, "padding": 1, "same-sex-lead": 3}, "vd": "4fc8010d0215"}
 {"id": "c:den-kdy-voskovky-rekly-dost", "m": {"childish-register": 3}, "vd": "4fc8010d0215"}
 {"id": "c:den-nula", "m": {"interesting-lead": 1, "motives-on-page": 2, "nameable-idea": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
@@ -318,7 +318,7 @@
 {"id": "c:denik-dory-grayove", "m": {"childish-register": 2, "interesting-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:denik-jedne-patacky", "m": {"child-feel-lead": 2, "childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:denik-nalezeny-ve-vane", "m": {"bleakness": 1, "low-drive": 2, "nameable-idea": 2, "passive-lead": 3}, "vd": "4fc8010d0215"}
-{"id": "c:desata-sin", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:desata-sin", "m": {"sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:desaty-stupen", "m": {"world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:desive-historky-3", "m": {"childish-register": 3, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:desy-prvni-republiky", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
@@ -326,24 +326,24 @@
 {"id": "c:deti-pulnoci", "m": {"confusing-opening-context": 1, "nameable-idea": 2, "padding": 1, "real-occult": 3, "religion-mocked": 1}, "vd": "4fc8010d0215"}
 {"id": "c:deti-zmaru", "m": {"action-over-motives": 1, "nameable-idea": 2, "sequel-rerun": 1}, "vd": "4fc8010d0215"}
 {"id": "c:devcatko-momo", "m": {"childish-register": 1, "flat-lead": 1, "nameable-idea": 3, "rootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:devet-dni", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:devet-dni", "m": {"motives-on-page": 2, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:devet-noci", "m": {"action-over-motives": 1}, "vd": "4fc8010d0215"}
 {"id": "c:dezerce", "m": {"world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:diagnostika-syndromu-tyraneho-zneuzivaneho-a", "m": {}, "vd": "4fc8010d0215"}
 {"id": "c:diamantovy-vek", "m": {"confusing-opening-context": 1, "interesting-lead": 2, "nameable-idea": 3, "sex-volume": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:diktator", "m": {"coherent-world": 2, "interesting-lead": 2, "low-drive": 1, "nameable-idea": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:dinotopie", "m": {"action-over-motives": 2, "childish-register": 1, "nameable-idea": 1}, "vd": "4fc8010d0215"}
-{"id": "c:diplomatova-zena", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:diplomatova-zena", "m": {"rootable-lead": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:dite-a-prirodni-zakony", "m": {"nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:dite-ktere-zilo-ve-zdi", "m": {"childish-register": 3}, "vd": "4fc8010d0215"}
 {"id": "c:dite-v-pravy-cas", "m": {"bleakness": 2, "low-drive": 1, "nameable-idea": 2, "passive-lead": 2, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:divine-cities", "m": {"coherent-world": 2, "faith-examined": 2, "interesting-lead": 2, "invented-rite": 3, "same-sex-secondary": 2}, "vd": "4fc8010d0215"}
-{"id": "c:divka-bez-minulosti", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:divka-bez-minulosti", "m": {"childish-register": 1, "motives-on-page": 1}, "vd": "4fc8010d0215"}
 {"id": "c:divka-had-trn", "m": {"same-sex-lead": 3}, "vd": "4fc8010d0215"}
 {"id": "c:divka-ktera-upijela-mesic", "m": {"childish-register": 1, "differentiated-cast": 2, "invented-rite": 3, "motives-on-page": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:divka-na-klicek", "m": {"bleakness": 2, "coherent-world": 1, "crude-sex": 2, "differentiated-cast": 2, "nameable-idea": 2, "sex-volume": 2, "unrootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:divka-na-snehu", "m": {"low-drive": 1, "motives-on-page": 2}, "vd": "4fc8010d0215"}
-{"id": "c:divka-na-utesu", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:divka-na-utesu", "m": {"world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:divka-s-pomeranci", "m": {"childish-register": 1, "motives-on-page": 2, "nameable-idea": 2, "padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:divka-v-medvedi-kuzi", "m": {"childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:divka-v-podivne-zemi", "m": {"discovery": 2}, "vd": "4fc8010d0215"}
@@ -384,7 +384,7 @@
 {"id": "c:dorsai", "m": {"flat-lead": 1, "nameable-idea": 1, "unearned-competence": 2}, "vd": "4fc8010d0215"}
 {"id": "c:dosel-nam-cas", "m": {}, "vd": "4fc8010d0215"}
 {"id": "c:dospele-deti-emocne-nezralych-rodicu", "m": {"nameable-idea": 2}, "vd": "4fc8010d0215"}
-{"id": "c:dost-dobre-nenormalni", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:dost-dobre-nenormalni", "m": {"interesting-lead": 1, "nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:dotyk-smrti-a-jine-povidky", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:dozivoti-a-jak-na-to", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:dr-krvemsta-aneb-jak-se-nam-vedlo-po-bombe", "m": {"bleakness": 2}, "vd": "4fc8010d0215"}
@@ -392,7 +392,7 @@
 {"id": "c:draci-cesta", "m": {"coherent-world": 1, "differentiated-cast": 2, "interesting-lead": 2, "low-drive": 1, "motives-on-page": 2, "padding": 1, "unrootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:draci-domov", "m": {"discovery": 1, "infidelity-subplot": 3, "motives-on-page": 2, "same-sex-lead": 3, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:draci-krev", "m": {"infidelity-subplot": 2, "motives-on-page": 2, "same-sex-lead": 3}, "vd": "4fc8010d0215"}
-{"id": "c:draci-mesto", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:draci-mesto", "m": {"momentum": 1, "unrootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:draci-mesto-hobb", "m": {"infidelity-subplot": 3, "motives-on-page": 2, "same-sex-lead": 3}, "vd": "4fc8010d0215"}
 {"id": "c:draci-plamen", "m": {"same-sex-secondary": 2}, "vd": "4fc8010d0215"}
 {"id": "c:draci-strazce", "m": {"discovery": 1, "early-stall": 2, "infidelity-subplot": 2, "motives-on-page": 2, "padding": 2, "same-sex-lead": 3}, "vd": "4fc8010d0215"}
@@ -404,14 +404,14 @@
 {"id": "c:druhy-sesit-smesnych-lasek", "m": {"infidelity-subplot": 2, "nameable-idea": 1, "sex-volume": 2, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:dublinane", "m": {"bleakness": 1, "low-drive": 2, "nameable-idea": 1, "passive-lead": 2, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:dubliners", "m": {"bleakness": 1, "low-drive": 2, "nameable-idea": 1, "passive-lead": 2, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
-{"id": "c:duchove-rodiny-folcroftu", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:duchove-rodiny-folcroftu", "m": {"low-drive": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:duha", "m": {"padding": 2, "same-sex-lead": 3, "sex-volume": 2}, "vd": "4fc8010d0215"}
 {"id": "c:dum-na-pineapple-street", "m": {"infidelity-subplot": 2}, "vd": "4fc8010d0215"}
 {"id": "c:dum-na-utesu", "m": {"early-stall": 1}, "vd": "4fc8010d0215"}
 {"id": "c:dum-polamanych-andelu", "m": {"confusing-opening-context": 1}, "vd": "4fc8010d0215"}
 {"id": "c:dum-v-blankytne-modrem-mori", "m": {"same-sex-lead": 3}, "vd": "4fc8010d0215"}
 {"id": "c:dum-zelenych-prizraku", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
-{"id": "c:duna", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:duna", "m": {"padding": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:duna-frank-herbert", "m": {"coherent-world": 3, "confusing-opening-context": 1, "differentiated-cast": 2, "discovery": 2, "faith-examined": 2, "interesting-lead": 2, "invented-rite": 2, "motives-on-page": 3, "nameable-idea": 3, "same-sex-secondary": 1}, "vd": "4fc8010d0215"}
 {"id": "c:dungeon-crawler-carl", "m": {"crude-sex": 2, "momentum": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:duveruj-zitrku", "m": {"theology-subject": 1}, "vd": "4fc8010d0215"}
@@ -454,7 +454,7 @@
 {"id": "c:epizody-2084", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:epochalni-vylet-pana-broucka-do-xv-stoleti", "m": {"nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:epos-okridleny-ohen", "m": {"child-feel-lead": 2, "childish-register": 3, "sequel-rerun": 3}, "vd": "4fc8010d0215"}
-{"id": "c:erectus", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:erectus", "m": {"flat-lead": 2, "low-drive": 1, "nameable-idea": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:erendira-marquez", "m": {"bleakness": 2, "nameable-idea": 1, "passive-lead": 2, "sex-plot": 3, "sex-volume": 3}, "vd": "4fc8010d0215"}
 {"id": "c:erik-eric", "m": {"passive-lead": 2, "real-occult": 3}, "vd": "4fc8010d0215"}
 {"id": "c:etika-pro-dnesni-svet", "m": {"nameable-idea": 2, "theology-subject": 1}, "vd": "4fc8010d0215"}
@@ -511,7 +511,7 @@
 {"id": "c:girgal", "m": {"action-over-motives": 1, "low-drive": 2}, "vd": "4fc8010d0215"}
 {"id": "c:gita-sotto-l-oceano", "m": {"childish-register": 3}, "vd": "4fc8010d0215"}
 {"id": "c:gradiva", "m": {"nameable-idea": 1, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
-{"id": "c:grandhotel-schwarzenberg", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:grandhotel-schwarzenberg", "m": {"coherent-world": 1}, "vd": "4fc8010d0215"}
 {"id": "c:gregor-a-mesto-pod-mestem", "m": {"child-feel-lead": 1, "childish-register": 2, "momentum": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:grisa-svetlo-a-stiny", "m": {"childish-register": 1, "unearned-competence": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:groteska-aneb-uz-nikdy-sami", "m": {"bleakness": 1, "nameable-idea": 2, "religion-mocked": 1, "sex-volume": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
@@ -554,11 +554,11 @@
 {"id": "c:holka-ktera-zachranila-vanoce", "m": {"childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:holka-od-koni", "m": {"child-feel-lead": 1, "childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:holka-se-silicim-hlasem", "m": {"infidelity-subplot": 1, "interesting-lead": 2, "motives-on-page": 2, "rootable-lead": 3}, "vd": "4fc8010d0215"}
-{"id": "c:holky-z-detroitu", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:holky-z-detroitu", "m": {"nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:hominide", "m": {"faith-examined": 1, "nameable-idea": 2, "same-sex-lead": 3}, "vd": "4fc8010d0215"}
 {"id": "c:honba-za-svetlitem", "m": {"childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:honem-at-uz-jedem", "m": {"childish-register": 3}, "vd": "4fc8010d0215"}
-{"id": "c:honor-among-thieves", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:honor-among-thieves", "m": {"action-over-motives": 1, "interesting-lead": 1, "low-drive": 1, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:honorarni-konzul", "m": {"bleakness": 1, "faith-examined": 2, "infidelity-subplot": 3, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:hora-v-mori", "m": {"low-drive": 1, "nameable-idea": 3}, "vd": "4fc8010d0215"}
 {"id": "c:horecka", "m": {"coherent-world": 2, "interesting-lead": 2, "motives-on-page": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
@@ -583,7 +583,7 @@
 {"id": "c:hubert-hugo", "m": {"childish-register": 2, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:hubitel", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:hudba-krve", "m": {"nameable-idea": 3}, "vd": "4fc8010d0215"}
-{"id": "c:hudba-pro-anvilany", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:hudba-pro-anvilany", "m": {"world-logic-breach": 2}, "vd": "4fc8010d0215"}
 {"id": "c:hukot-casu", "m": {"bleakness": 1, "interesting-lead": 2, "motives-on-page": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:hvezdna-pechota", "m": {"nameable-idea": 3, "padding": 2}, "vd": "4fc8010d0215"}
 {"id": "c:hvezdni-honaci", "m": {"action-over-motives": 2, "world-logic-breach": 2}, "vd": "4fc8010d0215"}
@@ -593,7 +593,7 @@
 {"id": "c:hvezdotreseni", "m": {"action-over-motives": 2, "coherent-world": 2, "flat-lead": 1, "sequel-rerun": 1}, "vd": "4fc8010d0215"}
 {"id": "c:hvezdy-ceske-sci-fi", "m": {"unconnected-collection": 3}, "vd": "4fc8010d0215"}
 {"id": "c:hvezdy-jako-prach", "m": {"world-logic-breach": 2}, "vd": "4fc8010d0215"}
-{"id": "c:hvezdy-nad-berlinem", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:hvezdy-nad-berlinem", "m": {"bleakness": 1, "coherent-world": 2, "motives-on-page": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:hyperion", "m": {"crude-sex": 2, "differentiated-cast": 3, "faith-examined": 2, "nameable-idea": 2, "sex-volume": 2, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:i-dared-to-call-him-father", "m": {"theology-subject": 2}, "vd": "4fc8010d0215"}
 {"id": "c:i-kdyz-pujdu-rokli-sere-smrti", "m": {"low-drive": 1, "nameable-idea": 2, "padding": 2}, "vd": "4fc8010d0215"}
@@ -710,7 +710,7 @@
 {"id": "c:kdo-odejde-uz-se-nevraci", "m": {"faith-examined": 3, "interesting-lead": 2, "motives-on-page": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:kdo-se-boji-nesmi-do-skoly", "m": {"child-feel-lead": 2, "childish-register": 3}, "vd": "4fc8010d0215"}
 {"id": "c:kdo-tanci-s-vodou", "m": {"interesting-lead": 2, "low-drive": 1, "motives-on-page": 2, "nameable-idea": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:kdo-zastavi-dest", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:kdo-zastavi-dest", "m": {"low-drive": 1, "motives-on-page": 1, "nameable-idea": 1, "padding": 2}, "vd": "4fc8010d0215"}
 {"id": "c:kdy-se-vraci-papirovi-draci", "m": {"childish-register": 3}, "vd": "4fc8010d0215"}
 {"id": "c:kdysi-gleitzman", "m": {"bleakness": 1, "child-feel-lead": 2, "childish-register": 1, "nameable-idea": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:kdyz", "m": {"bleakness": 1, "child-feel-lead": 2, "childish-register": 2, "confusing-opening-context": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
@@ -767,14 +767,14 @@
 {"id": "c:konec-axiomu", "m": {"passive-lead": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:konec-civilizace", "m": {"bleakness": 1, "early-stall": 2, "faith-examined": 1, "invented-rite": 1, "nameable-idea": 3, "sex-volume": 2}, "vd": "4fc8010d0215"}
 {"id": "c:konec-detstvi", "m": {"action-over-motives": 2, "bleakness": 1, "nameable-idea": 3, "real-occult": 3}, "vd": "4fc8010d0215"}
-{"id": "c:konec-nekonecna", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:konec-nekonecna", "m": {"low-drive": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:kontakt", "m": {"coherent-world": 2, "faith-examined": 3, "interesting-lead": 2, "nameable-idea": 3, "padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:kontrapunkt", "m": {"confusing-opening-context": 2, "infidelity-subplot": 2, "nameable-idea": 1, "sex-volume": 2}, "vd": "4fc8010d0215"}
 {"id": "c:koruna-otraveneho-stromu", "m": {"crude-sex": 1, "interesting-lead": 1, "sex-volume": 2}, "vd": "4fc8010d0215"}
 {"id": "c:koruna-z-carodreva", "m": {"differentiated-cast": 2, "invented-rite": 3, "motives-on-page": 2, "padding": 2}, "vd": "4fc8010d0215"}
 {"id": "c:koseni-scythe", "m": {"childish-register": 1, "coherent-world": 2, "differentiated-cast": 2, "interesting-lead": 2, "momentum": 2, "motives-on-page": 2, "nameable-idea": 3, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:kosmicke-proudy", "m": {"passive-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:kosmicky-imperativ", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:kosmicky-imperativ", "m": {"nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:kosmonaut-z-cech", "m": {"interesting-lead": 2, "motives-on-page": 2}, "vd": "4fc8010d0215"}
 {"id": "c:kostelik-ktery-se-radoval", "m": {"childish-register": 3, "theology-subject": 2, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:kour", "m": {"low-drive": 1, "nameable-idea": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
@@ -795,7 +795,7 @@
 {"id": "c:kralovna-mrtvol", "m": {"motives-on-page": 1}, "vd": "4fc8010d0215"}
 {"id": "c:kralovna-parize", "m": {"interesting-lead": 1, "unrootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:kralovna-tearlingu", "m": {"invented-rite": 2, "religion-mocked": 1, "world-logic-breach": 2}, "vd": "4fc8010d0215"}
-{"id": "c:kralovnin-klenotnik", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:kralovnin-klenotnik", "m": {"interesting-lead": 2, "low-drive": 1, "rootable-lead": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:kralovny-a-poutnici", "m": {"childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:kralovny-bileho-prstenu", "m": {"childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:kralovska-krev", "m": {"coherent-world": 1, "differentiated-cast": 2, "interesting-lead": 2, "invented-rite": 1, "motives-on-page": 2, "unrootable-lead": 1}, "vd": "4fc8010d0215"}
@@ -842,10 +842,10 @@
 {"id": "c:labyrint-nedokoncenych-setkani", "m": {"childish-register": 2, "same-sex-secondary": 1}, "vd": "4fc8010d0215"}
 {"id": "c:lacrimosa", "m": {}, "vd": "4fc8010d0215"}
 {"id": "c:laila", "m": {"confusing-opening-context": 1}, "vd": "4fc8010d0215"}
-{"id": "c:laska-az-za-hrob", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:laska-az-za-hrob", "m": {"action-over-motives": 1, "low-drive": 1}, "vd": "4fc8010d0215"}
 {"id": "c:laska-dobre-zeny", "m": {"infidelity-subplot": 2, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:laska-prichazi-po-spickach", "m": {"faith-examined": 1, "motives-on-page": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:laska-stesti", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:laska-stesti", "m": {"interesting-lead": 1, "low-drive": 1, "motives-on-page": 1}, "vd": "4fc8010d0215"}
 {"id": "c:lazensky-host", "m": {"bleakness": 1, "interesting-lead": 2, "nameable-idea": 2, "same-sex-secondary": 2, "sex-volume": 1, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:led", "m": {"coherent-world": 3, "discovery": 2, "interesting-lead": 2, "low-drive": 1, "nameable-idea": 3}, "vd": "4fc8010d0215"}
 {"id": "c:ledni-medvidek", "m": {"childish-register": 3}, "vd": "4fc8010d0215"}
@@ -874,8 +874,8 @@
 {"id": "c:lev", "m": {"action-over-motives": 1, "interesting-lead": 1, "motives-on-page": 2, "nameable-idea": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:leva-ruka-bozi", "m": {"bleakness": 1, "religion-mocked": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:leva-ruka-tmy", "m": {"coherent-world": 2, "confusing-opening-context": 1, "discovery": 2, "early-stall": 2, "faith-examined": 2, "interesting-lead": 2, "invented-rite": 2, "motives-on-page": 2, "nameable-idea": 3, "rootable-lead": 2, "same-sex-secondary": 2}, "vd": "4fc8010d0215"}
-{"id": "c:levandulova-zahrada", "m": {}, "vd": "4fc8010d0215"}
-{"id": "c:leviatan", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:levandulova-zahrada", "m": {"low-drive": 1, "passive-lead": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
+{"id": "c:leviatan", "m": {"action-over-motives": 1, "coherent-world": 1, "crude-sex": 2, "flat-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:leviatanova-zhouba", "m": {"differentiated-cast": 2, "discovery": 2, "motives-on-page": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:leviathan-wakes", "m": {"coherent-world": 3, "differentiated-cast": 2, "interesting-lead": 2, "momentum": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:lichozrouti-se-vraceji", "m": {"childish-register": 2}, "vd": "4fc8010d0215"}
@@ -885,14 +885,14 @@
 {"id": "c:life-of-pi", "m": {"discovery": 1, "early-stall": 2, "faith-examined": 3, "interesting-lead": 2, "invented-rite": 1, "nameable-idea": 3}, "vd": "4fc8010d0215"}
 {"id": "c:light-bringer", "m": {"action-over-motives": 1, "differentiated-cast": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:lightfall", "m": {"childish-register": 1, "rootable-lead": 1}, "vd": "4fc8010d0215"}
-{"id": "c:likario", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:likario", "m": {"low-drive": 2}, "vd": "4fc8010d0215"}
 {"id": "c:lili-vetroplaska", "m": {"childish-register": 3}, "vd": "4fc8010d0215"}
 {"id": "c:lincolnova-dalnice", "m": {"differentiated-cast": 3, "interesting-lead": 2, "low-drive": 1, "motives-on-page": 2, "padding": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:lionel-aspo", "m": {"crude-sex": 2, "low-drive": 1, "rootable-lead": 1, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:lisci-gambit", "m": {"confusing-opening-context": 3, "invented-rite": 2, "nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:liska", "m": {"flat-lead": 1, "momentum": 1, "unearned-competence": 2}, "vd": "4fc8010d0215"}
 {"id": "c:liska-bystrouska-sto-let-od-zrodu-legendy", "m": {"childish-register": 1, "low-drive": 1}, "vd": "4fc8010d0215"}
-{"id": "c:listy-davne-kroniky", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:listy-davne-kroniky", "m": {"padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:literatura", "m": {}, "vd": "4fc8010d0215"}
 {"id": "c:literatura-a-politika", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:livesuit", "m": {"bleakness": 2, "nameable-idea": 1}, "vd": "4fc8010d0215"}
@@ -1003,8 +1003,8 @@
 {"id": "c:mezisvet", "m": {"unearned-competence": 1}, "vd": "4fc8010d0215"}
 {"id": "c:mia-a-svetlovladci", "m": {"child-feel-lead": 1, "childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:migrena", "m": {"low-drive": 2}, "vd": "4fc8010d0215"}
-{"id": "c:mihotani", "m": {}, "vd": "4fc8010d0215"}
-{"id": "c:mijamoto-musasi", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:mihotani", "m": {"bleakness": 1, "coherent-world": 2, "low-drive": 2}, "vd": "4fc8010d0215"}
+{"id": "c:mijamoto-musasi", "m": {"interesting-lead": 1, "motives-on-page": 2}, "vd": "4fc8010d0215"}
 {"id": "c:milenci-v-roce-2042", "m": {}, "vd": "4fc8010d0215"}
 {"id": "c:miliony", "m": {"child-feel-lead": 2, "childish-register": 1, "coherent-world": 2, "faith-examined": 2, "motives-on-page": 2, "nameable-idea": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:milosrdenstvi", "m": {"bleakness": 2, "confusing-opening-context": 2, "differentiated-cast": 1, "nameable-idea": 2, "sex-volume": 1}, "vd": "4fc8010d0215"}
@@ -1016,7 +1016,7 @@
 {"id": "c:ministerstvo-pro-budoucnost", "m": {"action-over-motives": 2, "flat-lead": 1, "low-drive": 3, "nameable-idea": 3, "padding": 2}, "vd": "4fc8010d0215"}
 {"id": "c:ministerstvo-strachu", "m": {"interesting-lead": 2, "invented-rite": 1, "motives-on-page": 1}, "vd": "4fc8010d0215"}
 {"id": "c:minule-zivoty", "m": {}, "vd": "4fc8010d0215"}
-{"id": "c:minulost", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:minulost", "m": {"action-over-motives": 2, "flat-lead": 1, "momentum": 1, "unearned-competence": 1}, "vd": "4fc8010d0215"}
 {"id": "c:mio-muj-mio", "m": {"child-feel-lead": 2, "childish-register": 2, "nameable-idea": 1, "unearned-competence": 1}, "vd": "4fc8010d0215"}
 {"id": "c:mirzova-vize", "m": {"low-drive": 1, "world-logic-breach": 2}, "vd": "4fc8010d0215"}
 {"id": "c:mise-na-zemi-2", "m": {"crude-sex": 1, "padding": 2, "unrootable-lead": 3}, "vd": "4fc8010d0215"}
@@ -1057,12 +1057,12 @@
 {"id": "c:moriandr", "m": {"child-feel-lead": 2, "childish-register": 3}, "vd": "4fc8010d0215"}
 {"id": "c:mormonka", "m": {"bleakness": 1, "motives-on-page": 2, "rootable-lead": 2, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:morning-star", "m": {"action-over-motives": 1, "differentiated-cast": 2, "interesting-lead": 2, "momentum": 3, "motives-on-page": 2, "rootable-lead": 3}, "vd": "4fc8010d0215"}
-{"id": "c:morska-modlitba", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:morska-modlitba", "m": {"bleakness": 2, "childish-register": 1, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:morska-panna", "m": {"interesting-lead": 2, "low-drive": 1, "padding": 2}, "vd": "4fc8010d0215"}
 {"id": "c:most-dusi", "m": {"child-feel-lead": 2, "childish-register": 2, "invented-rite": 2, "sequel-rerun": 1}, "vd": "4fc8010d0215"}
 {"id": "c:most-pres-reku-kwai", "m": {"differentiated-cast": 1, "interesting-lead": 2, "motives-on-page": 3, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:mosty-pres-propast-casu", "m": {"confusing-opening-context": 3, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
-{"id": "c:motyl-ktery-zapomnel-letat", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:motyl-ktery-zapomnel-letat", "m": {"low-drive": 1, "motives-on-page": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:moudra-krev", "m": {"bleakness": 2, "faith-examined": 3, "religion-mocked": 1, "unrootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:mozek-v-plamenech", "m": {"coherent-world": 2, "interesting-lead": 2, "momentum": 3}, "vd": "4fc8010d0215"}
 {"id": "c:mozna", "m": {"bleakness": 1, "child-feel-lead": 2, "childish-register": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
@@ -1078,7 +1078,7 @@
 {"id": "c:musicophilia", "m": {"nameable-idea": 2, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:musim-te-zradit", "m": {"coherent-world": 1, "interesting-lead": 2, "momentum": 2, "nameable-idea": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:muz-jmenem-ove", "m": {"interesting-lead": 3, "motives-on-page": 2, "rootable-lead": 3, "same-sex-secondary": 1}, "vd": "4fc8010d0215"}
-{"id": "c:muz-ktery-pozoroval-nebe", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:muz-ktery-pozoroval-nebe", "m": {"flat-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:muz-ktery-rozumel-hadi-reci", "m": {"infidelity-subplot": 1, "invented-rite": 2, "nameable-idea": 1, "religion-mocked": 2, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:muz-ktery-si-pletl-manzelku", "m": {"nameable-idea": 2, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:muz-v-cervenem-kabate", "m": {"infidelity-subplot": 1, "padding": 1, "same-sex-secondary": 1}, "vd": "4fc8010d0215"}
@@ -1090,7 +1090,7 @@
 {"id": "c:my-ostatni-tu-proste-zijem", "m": {"interesting-lead": 2, "nameable-idea": 2, "same-sex-lead": 3}, "vd": "4fc8010d0215"}
 {"id": "c:my-vsichni-neradi", "m": {"differentiated-cast": 1, "invented-rite": 3, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:mycelium", "m": {"confusing-opening-context": 2}, "vd": "4fc8010d0215"}
-{"id": "c:mysi-hlidka", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:mysi-hlidka", "m": {"action-over-motives": 1, "childish-register": 1, "coherent-world": 2, "flat-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:myska-a-medved-a-jejich-cesta-za-poznanim", "m": {"childish-register": 3, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:myslete-na-deti", "m": {"coherent-world": 1, "faith-examined": 2, "infidelity-subplot": 2, "interesting-lead": 2, "motives-on-page": 2, "nameable-idea": 3}, "vd": "4fc8010d0215"}
 {"id": "c:mzik", "m": {"momentum": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
@@ -1124,17 +1124,17 @@
 {"id": "c:nas-clovek-v-havane", "m": {"motives-on-page": 1, "nameable-idea": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:nas-manzel", "m": {"infidelity-subplot": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:nas-neobycejny-vesmir", "m": {"coherent-world": 2, "nameable-idea": 3}, "vd": "4fc8010d0215"}
-{"id": "c:nase-pani-doktorka", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:nase-pani-doktorka", "m": {"motives-on-page": 1}, "vd": "4fc8010d0215"}
 {"id": "c:nasleduj-me-tise", "m": {"same-sex-lead": 3}, "vd": "4fc8010d0215"}
 {"id": "c:naslouchac", "m": {"flat-lead": 1, "low-drive": 2, "padding": 2}, "vd": "4fc8010d0215"}
 {"id": "c:naslouchat-tichu", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:naslouchej-nozi", "m": {"bleakness": 1, "childish-register": 1, "coherent-world": 2, "discovery": 2, "interesting-lead": 2, "momentum": 3, "motives-on-page": 2, "religion-mocked": 1, "rootable-lead": 2, "same-sex-secondary": 1}, "vd": "4fc8010d0215"}
-{"id": "c:nastrahy-minulosti", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:nastrahy-minulosti", "m": {"action-over-motives": 1}, "vd": "4fc8010d0215"}
 {"id": "c:nastroje-smrti", "m": {"real-occult": 3, "same-sex-secondary": 3}, "vd": "4fc8010d0215"}
-{"id": "c:navigatori-duny", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:navigatori-duny", "m": {"action-over-motives": 2, "padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:navola", "m": {"crude-sex": 1, "early-stall": 2, "sex-volume": 2}, "vd": "4fc8010d0215"}
-{"id": "c:navrat-krale-sumavy", "m": {}, "vd": "4fc8010d0215"}
-{"id": "c:navrat-na-ostrov-kamelii", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:navrat-krale-sumavy", "m": {"interesting-lead": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
+{"id": "c:navrat-na-ostrov-kamelii", "m": {"action-over-motives": 1}, "vd": "4fc8010d0215"}
 {"id": "c:navrat-na-panstvi-tyringham", "m": {"padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:navrat-z-nicoty", "m": {"nameable-idea": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:navstevni-barak", "m": {"bleakness": 3, "unrootable-lead": 1}, "vd": "4fc8010d0215"}
@@ -1143,9 +1143,9 @@
 {"id": "c:nebeska-druzina", "m": {"unrootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:nebesky-muz", "m": {"bleakness": 1, "rootable-lead": 2, "theology-subject": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:nebezpecne-krasny", "m": {"flat-lead": 1}, "vd": "4fc8010d0215"}
-{"id": "c:nebezpecny-pacient", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:nebezpecny-pacient", "m": {"momentum": 1}, "vd": "4fc8010d0215"}
 {"id": "c:neboj-se-vzdyt-mas-cesnek", "m": {"child-feel-lead": 2, "childish-register": 3}, "vd": "4fc8010d0215"}
-{"id": "c:nebojte-se-zmen", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:nebojte-se-zmen", "m": {"nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:nebudu-nenavidet", "m": {"bleakness": 1, "interesting-lead": 2, "nameable-idea": 2, "rootable-lead": 3}, "vd": "4fc8010d0215"}
 {"id": "c:neco-uzasneho", "m": {}, "vd": "4fc8010d0215"}
 {"id": "c:neco-vic", "m": {"bleakness": 2, "nameable-idea": 1, "same-sex-lead": 3, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
@@ -1163,7 +1163,7 @@
 {"id": "c:nekonecny-zazrak", "m": {"nameable-idea": 2, "padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:nemame-na-vybranou", "m": {"confusing-opening-context": 2, "interesting-lead": 1, "motives-on-page": 2}, "vd": "4fc8010d0215"}
 {"id": "c:nemrtvi", "m": {}, "vd": "4fc8010d0215"}
-{"id": "c:neni-krve-bez-ohne", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:neni-krve-bez-ohne", "m": {"action-over-motives": 2}, "vd": "4fc8010d0215"}
 {"id": "c:neobycejna-grace", "m": {"motives-on-page": 2}, "vd": "4fc8010d0215"}
 {"id": "c:neocekavane-dychanky", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:neocekavany-roboti-exodus", "m": {"childish-register": 3}, "vd": "4fc8010d0215"}
@@ -1201,12 +1201,12 @@
 {"id": "c:nezna-dostojevskij", "m": {"bleakness": 2, "interesting-lead": 3, "motives-on-page": 3, "nameable-idea": 2, "unrootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:nezname-veledilo-a-jine-prozy", "m": {"nameable-idea": 2, "same-sex-secondary": 1, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:neznicitelna-laska", "m": {"nameable-idea": 2, "same-sex-secondary": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
-{"id": "c:neztrat-mapu-k-memu-srdci", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:neztrat-mapu-k-memu-srdci", "m": {"motives-on-page": 1}, "vd": "4fc8010d0215"}
 {"id": "c:night-flight-wind-sand-stars", "m": {"nameable-idea": 2, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:nikdo-neni-ostrov", "m": {"padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:nikdy", "m": {"infidelity-subplot": 1, "motives-on-page": 2, "nameable-idea": 2, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:nikdy-nedelej-kompromis-aneb-vyjednavej-tak-", "m": {"nameable-idea": 2}, "vd": "4fc8010d0215"}
-{"id": "c:nikdy-nevystoupat-na-vrchol", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:nikdy-nevystoupat-na-vrchol", "m": {"nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:nikola-suhaj-loupeznik", "m": {"nameable-idea": 2, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:nikolas-a-tajemstvi-snozeme", "m": {"childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:nimbus", "m": {"religion-mocked": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
@@ -1259,20 +1259,20 @@
 {"id": "c:obycejny-muz", "m": {"nameable-idea": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:ocean-na-konci-cesty", "m": {"child-feel-lead": 2, "infidelity-subplot": 1, "invented-rite": 2, "nameable-idea": 2, "passive-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:ocelove-srdce", "m": {"childish-register": 1, "interesting-lead": 2, "momentum": 3, "nameable-idea": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:ochrance", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:ochrance", "m": {"action-over-motives": 2, "flat-lead": 1, "momentum": 1, "unearned-competence": 1}, "vd": "4fc8010d0215"}
 {"id": "c:ochutnavac", "m": {"rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:oci-modreho-psa", "m": {"bleakness": 1, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:od-seminka-v-prach", "m": {"low-drive": 1, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
-{"id": "c:odchyleni", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:odchyleni", "m": {"momentum": 1, "motives-on-page": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:oddelene-duse", "m": {"invented-rite": 3, "padding": 2, "world-logic-breach": 2}, "vd": "4fc8010d0215"}
 {"id": "c:odinovo-dite", "m": {"discovery": 1, "faith-examined": 2, "interesting-lead": 2, "invented-rite": 3, "motives-on-page": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:odkaz-oceli", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:odkaz-oceli", "m": {"differentiated-cast": 1}, "vd": "4fc8010d0215"}
 {"id": "c:odkaz-protektoru", "m": {"action-over-motives": 2}, "vd": "4fc8010d0215"}
 {"id": "c:odlesky-ve-zlatem-oku", "m": {"bleakness": 2, "infidelity-subplot": 2, "same-sex-secondary": 2, "unrootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:odlesky-zapadu-slunce-a-jine-povidky", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:odlisni", "m": {"nameable-idea": 1, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:odmaturuj-z-literatury", "m": {}, "vd": "4fc8010d0215"}
-{"id": "c:odpocivej-v-pokoji", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:odpocivej-v-pokoji", "m": {"action-over-motives": 2, "flat-lead": 1, "momentum": 1, "unearned-competence": 1}, "vd": "4fc8010d0215"}
 {"id": "c:odpustila-jsem", "m": {"faith-examined": 2, "interesting-lead": 2, "momentum": 3, "rootable-lead": 3}, "vd": "4fc8010d0215"}
 {"id": "c:odsouzene-mesto", "m": {"differentiated-cast": 2, "interesting-lead": 2, "low-drive": 1, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:odvaha", "m": {"action-over-motives": 1, "faith-examined": 1, "invented-rite": 3, "motives-on-page": 1, "rootable-lead": 2, "unrootable-lead": 1}, "vd": "4fc8010d0215"}
@@ -1280,15 +1280,15 @@
 {"id": "c:odyssey-one", "m": {"action-over-motives": 2}, "vd": "4fc8010d0215"}
 {"id": "c:ofelie-scaleova", "m": {"world-logic-breach": 2}, "vd": "4fc8010d0215"}
 {"id": "c:ofenziva-ceskych-zemi", "m": {"action-over-motives": 2, "flat-lead": 1, "sequel-rerun": 1}, "vd": "4fc8010d0215"}
-{"id": "c:ohen", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:ohen", "m": {"bleakness": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:ohen-nad-hlubinou", "m": {"coherent-world": 3, "confusing-opening-context": 2, "differentiated-cast": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:ohen-probuzeni", "m": {"coherent-world": 2, "early-stall": 1}, "vd": "4fc8010d0215"}
 {"id": "c:ohniboj", "m": {"childish-register": 1, "momentum": 2, "motives-on-page": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:ohniva-pole", "m": {"action-over-motives": 3, "momentum": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:ohnivy-kvet", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:ohnivy-kvet", "m": {"rootable-lead": 1, "same-sex-secondary": 1}, "vd": "4fc8010d0215"}
 {"id": "c:ohnivy-sloup", "m": {"infidelity-subplot": 3, "sex-volume": 2}, "vd": "4fc8010d0215"}
 {"id": "c:ohromni-optimisti", "m": {"same-sex-lead": 3, "sex-volume": 1}, "vd": "4fc8010d0215"}
-{"id": "c:ohrozeni", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:ohrozeni", "m": {"motives-on-page": 1}, "vd": "4fc8010d0215"}
 {"id": "c:okamziky-cechov", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:oko-casu", "m": {"action-over-motives": 1, "discovery": 1}, "vd": "4fc8010d0215"}
 {"id": "c:oko-sveta", "m": {"coherent-world": 2, "confusing-opening-context": 1, "differentiated-cast": 2, "early-stall": 1, "low-drive": 1, "padding": 2, "rootable-lead": 2, "sex-portrayal-contrast": 1}, "vd": "4fc8010d0215"}
@@ -1304,7 +1304,7 @@
 {"id": "c:opravari-casu", "m": {"child-feel-lead": 1, "childish-register": 3, "coherent-world": 1}, "vd": "4fc8010d0215"}
 {"id": "c:opskurno", "m": {"confusing-opening-context": 1, "padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:orcigard", "m": {"low-drive": 1, "rootable-lead": 1}, "vd": "4fc8010d0215"}
-{"id": "c:ordinace-v-divocine", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:ordinace-v-divocine", "m": {"coherent-world": 1}, "vd": "4fc8010d0215"}
 {"id": "c:orel-devate-legie", "m": {"childish-register": 1, "differentiated-cast": 2, "invented-rite": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:organon", "m": {"interesting-lead": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:orlova-korist", "m": {"action-over-motives": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
@@ -1362,14 +1362,14 @@
 {"id": "c:pate-rocni-obdobi", "m": {"bleakness": 2, "coherent-world": 2, "confusing-opening-context": 2, "same-sex-lead": 3, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:pathfinder", "m": {"childish-register": 1, "discovery": 2, "interesting-lead": 1, "padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:patrick-melrose", "m": {"bleakness": 2, "crude-sex": 1, "interesting-lead": 3, "nameable-idea": 1, "sex-volume": 1}, "vd": "4fc8010d0215"}
-{"id": "c:paul-z-duny", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:paul-z-duny", "m": {"nameable-idea": 1, "padding": 1, "unrootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:pavouci-valka", "m": {"differentiated-cast": 2, "invented-rite": 1, "motives-on-page": 2, "nameable-idea": 2, "rootable-lead": 2, "unrootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:peace-child", "m": {"nameable-idea": 2, "theology-subject": 2}, "vd": "4fc8010d0215"}
-{"id": "c:pekelna-dira", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:pekelna-dira", "m": {"confusing-opening-context": 1, "early-stall": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:pekelna-trida-spol", "m": {"child-feel-lead": 2, "childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:pekelne-zvony", "m": {"childish-register": 1}, "vd": "4fc8010d0215"}
 {"id": "c:penize", "m": {"crude-sex": 3, "infidelity-subplot": 2, "sex-volume": 2, "unrootable-lead": 1}, "vd": "4fc8010d0215"}
-{"id": "c:perla-petrohradu", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:perla-petrohradu", "m": {"flat-lead": 1, "infidelity-subplot": 1, "momentum": 2, "motives-on-page": 1, "sex-volume": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:perlicka-na-dne", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:pes-moko-a-jeho-oko", "m": {"childish-register": 3, "verse": 3}, "vd": "4fc8010d0215"}
 {"id": "c:pet-cinanu-obesenych-v-idahu", "m": {"bleakness": 2, "interesting-lead": 2, "rootable-lead": 2, "sex-volume": 1}, "vd": "4fc8010d0215"}
@@ -1381,7 +1381,7 @@
 {"id": "c:pikova-dama-a-jine-povidky", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:pillars-of-the-earth", "m": {"crude-sex": 1, "differentiated-cast": 2, "faith-examined": 2, "infidelity-subplot": 2, "interesting-lead": 2, "motives-on-page": 2, "rootable-lead": 2, "sex-volume": 2}, "vd": "4fc8010d0215"}
 {"id": "c:piranesi", "m": {"coherent-world": 2, "confusing-opening-context": 1, "discovery": 3, "interesting-lead": 3, "invented-rite": 1, "nameable-idea": 2, "rootable-lead": 3}, "vd": "4fc8010d0215"}
-{"id": "c:pirati", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:pirati", "m": {"action-over-motives": 2}, "vd": "4fc8010d0215"}
 {"id": "c:pisecnici-a-bludny-asteroid", "m": {"child-feel-lead": 2, "childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:pisecnici-a-volani-tesakody", "m": {"child-feel-lead": 1, "childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:pisek", "m": {"motives-on-page": 1}, "vd": "4fc8010d0215"}
@@ -1414,12 +1414,12 @@
 {"id": "c:pod-nebesy", "m": {"invented-rite": 2, "low-drive": 1, "sex-volume": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:pod-parou", "m": {"low-drive": 1, "padding": 2, "sequel-rerun": 1}, "vd": "4fc8010d0215"}
 {"id": "c:pod-septajicimi-dvermi", "m": {"same-sex-lead": 3}, "vd": "4fc8010d0215"}
-{"id": "c:pod-znamenim-pulmesice", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:pod-znamenim-pulmesice", "m": {"world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:podhoubi-smrti", "m": {"action-over-motives": 1}, "vd": "4fc8010d0215"}
-{"id": "c:podivne-nebe-nad-vychodnim-berlinem", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:podivne-nebe-nad-vychodnim-berlinem", "m": {"interesting-lead": 1, "low-drive": 1}, "vd": "4fc8010d0215"}
 {"id": "c:podivny-regiment", "m": {"differentiated-cast": 2, "interesting-lead": 2, "nameable-idea": 2, "religion-mocked": 2, "rootable-lead": 2, "same-sex-secondary": 2, "sex-portrayal-contrast": 1}, "vd": "4fc8010d0215"}
 {"id": "c:podivuhodna-roboti-expedice", "m": {"childish-register": 3}, "vd": "4fc8010d0215"}
-{"id": "c:podivuhodny-pribeh-benjamina-buttona", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:podivuhodny-pribeh-benjamina-buttona", "m": {"action-over-motives": 1, "nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:podobenstvi-o-rozsevaci", "m": {"bleakness": 2, "coherent-world": 2, "faith-examined": 2, "interesting-lead": 2, "motives-on-page": 2, "nameable-idea": 2, "rootable-lead": 2, "theology-subject": 1}, "vd": "4fc8010d0215"}
 {"id": "c:podraz", "m": {"low-drive": 1}, "vd": "4fc8010d0215"}
 {"id": "c:podzemi", "m": {"nameable-idea": 2}, "vd": "4fc8010d0215"}
@@ -1443,9 +1443,9 @@
 {"id": "c:polibek-choroby", "m": {"world-logic-breach": 2}, "vd": "4fc8010d0215"}
 {"id": "c:polocas-rozpadu", "m": {"action-over-motives": 1, "momentum": 1}, "vd": "4fc8010d0215"}
 {"id": "c:pomalost-kundera", "m": {"crude-sex": 2, "infidelity-subplot": 3, "nameable-idea": 1, "sex-volume": 3}, "vd": "4fc8010d0215"}
-{"id": "c:pomnenka", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:pomnenka", "m": {"childish-register": 1, "coherent-world": 1}, "vd": "4fc8010d0215"}
 {"id": "c:pomoc-dekuji-pani", "m": {"faith-examined": 3, "theology-subject": 1}, "vd": "4fc8010d0215"}
-{"id": "c:pomsta", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:pomsta", "m": {"action-over-motives": 2, "flat-lead": 1, "momentum": 1, "unearned-competence": 1}, "vd": "4fc8010d0215"}
 {"id": "c:pomsta-mlokum", "m": {"flat-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:popel-a-duse", "m": {}, "vd": "4fc8010d0215"}
 {"id": "c:popel-babylonu", "m": {"action-over-motives": 1, "bleakness": 1, "differentiated-cast": 1, "motives-on-page": 2, "same-sex-secondary": 1}, "vd": "4fc8010d0215"}
@@ -1456,10 +1456,10 @@
 {"id": "c:poselstvi-megalitu", "m": {"world-logic-breach": 3}, "vd": "4fc8010d0215"}
 {"id": "c:poselstvi-prava", "m": {"differentiated-cast": 2, "momentum": 2, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:posledni-bitva", "m": {"child-feel-lead": 2, "childish-register": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
-{"id": "c:posledni-cislo", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:posledni-cislo", "m": {"flat-lead": 2, "nameable-idea": 1, "world-logic-breach": 2}, "vd": "4fc8010d0215"}
 {"id": "c:posledni-civilizace", "m": {"confusing-opening-context": 1, "nameable-idea": 1, "same-sex-secondary": 3, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:posledni-clovek", "m": {"childish-register": 2}, "vd": "4fc8010d0215"}
-{"id": "c:posledni-den", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:posledni-den", "m": {"bleakness": 1, "padding": 1, "sequel-rerun": 1}, "vd": "4fc8010d0215"}
 {"id": "c:posledni-dny-rabbit-hayesove", "m": {"faith-examined": 1, "motives-on-page": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:posledni-follower", "m": {"child-feel-lead": 1, "childish-register": 2, "confusing-opening-context": 1}, "vd": "4fc8010d0215"}
 {"id": "c:posledni-hlidka", "m": {"action-over-motives": 1, "bleakness": 1, "low-drive": 1, "rootable-lead": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
@@ -1468,7 +1468,7 @@
 {"id": "c:posledni-jednorozec", "m": {"childish-register": 1, "invented-rite": 1, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:posledni-kolonie", "m": {"rootable-lead": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:posledni-kontinent", "m": {"padding": 1, "passive-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:posledni-let", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:posledni-let", "m": {"momentum": 2, "motives-on-page": 1, "rootable-lead": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:posledni-medved", "m": {"child-feel-lead": 2, "childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:posledni-pan-prstenu", "m": {"confusing-opening-context": 1, "early-stall": 1, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:posledni-povel", "m": {"confusing-opening-context": 1, "interesting-lead": 2}, "vd": "4fc8010d0215"}
@@ -1507,7 +1507,7 @@
 {"id": "c:pravi-bastardi", "m": {"crude-sex": 1}, "vd": "4fc8010d0215"}
 {"id": "c:pravidla-hry", "m": {"childish-register": 1, "coherent-world": 1, "nameable-idea": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:pravidla-kterymi-se-vase-matka-neridila", "m": {"sex-portrayal-contrast": 1}, "vd": "4fc8010d0215"}
-{"id": "c:pravidla-se-maji-porusovat", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:pravidla-se-maji-porusovat", "m": {"flat-lead": 1, "motives-on-page": 1}, "vd": "4fc8010d0215"}
 {"id": "c:pravidla-valky", "m": {"action-over-motives": 2}, "vd": "4fc8010d0215"}
 {"id": "c:prazdny-trun", "m": {"real-occult": 3, "sequel-rerun": 1}, "vd": "4fc8010d0215"}
 {"id": "c:prebehlik", "m": {"bleakness": 1, "motives-on-page": 2, "nameable-idea": 2, "passive-lead": 1}, "vd": "4fc8010d0215"}
@@ -1516,7 +1516,7 @@
 {"id": "c:predehra-k-nadaci", "m": {"discovery": 2, "flat-lead": 1, "low-drive": 1, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:predtuchy-smyslnosti", "m": {"sex-volume": 3}, "vd": "4fc8010d0215"}
 {"id": "c:predvedte-mrtve", "m": {"coherent-world": 2, "differentiated-cast": 2, "infidelity-subplot": 2, "interesting-lead": 3, "motives-on-page": 3, "unrootable-lead": 1}, "vd": "4fc8010d0215"}
-{"id": "c:prekonavani-traumatu", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:prekonavani-traumatu", "m": {"low-drive": 2, "nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:prekrocit-prah-nadeje", "m": {"faith-examined": 2, "theology-subject": 3}, "vd": "4fc8010d0215"}
 {"id": "c:pres-pisek", "m": {"motives-on-page": 1}, "vd": "4fc8010d0215"}
 {"id": "c:prestupni-stanice", "m": {"faith-examined": 1, "interesting-lead": 2, "low-drive": 1, "nameable-idea": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
@@ -1526,8 +1526,8 @@
 {"id": "c:prevorstvi-u-pomerancovniku", "m": {"invented-rite": 2, "nameable-idea": 2, "padding": 1, "same-sex-lead": 3}, "vd": "4fc8010d0215"}
 {"id": "c:prevoznik", "m": {"discovery": 2, "interesting-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:prevrat", "m": {"crude-sex": 1, "infidelity-subplot": 1, "sex-volume": 1, "unrootable-lead": 1}, "vd": "4fc8010d0215"}
-{"id": "c:prey-immigration-islam-and-the-erosion-of-wo", "m": {}, "vd": "4fc8010d0215"}
-{"id": "c:prezil-jsem-varsavske-ghetto", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:prey-immigration-islam-and-the-erosion-of-wo", "m": {"bleakness": 1, "nameable-idea": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
+{"id": "c:prezil-jsem-varsavske-ghetto", "m": {"bleakness": 1, "child-feel-lead": 2, "coherent-world": 1, "passive-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:prezila-jsem-cinsky-gulag", "m": {"bleakness": 2, "nameable-idea": 1, "passive-lead": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:prezila-jsem-ilibagiza", "m": {"bleakness": 2, "nameable-idea": 2, "rootable-lead": 2, "theology-subject": 2}, "vd": "4fc8010d0215"}
 {"id": "c:prezit", "m": {"bleakness": 1, "early-stall": 1, "faith-examined": 1, "nameable-idea": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
@@ -1553,18 +1553,18 @@
 {"id": "c:prislib-krve", "m": {"confusing-opening-context": 1, "invented-rite": 2, "motives-on-page": 2}, "vd": "4fc8010d0215"}
 {"id": "c:prislib-nadeje", "m": {"flat-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:prisne-milosrdenstvi", "m": {"faith-examined": 3, "interesting-lead": 2, "theology-subject": 1}, "vd": "4fc8010d0215"}
-{"id": "c:pristav-nebezpeci", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:pristav-nebezpeci", "m": {"action-over-motives": 2, "childish-register": 2, "flat-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:priste-bude-vsechno-dobry", "m": {"motives-on-page": 1}, "vd": "4fc8010d0215"}
 {"id": "c:pristi-rok-v-tento-den", "m": {"passive-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:pritelkyne-z-mladi", "m": {"infidelity-subplot": 2, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:priznani-strazkyne", "m": {"childish-register": 1}, "vd": "4fc8010d0215"}
 {"id": "c:probud-monstrum", "m": {"action-over-motives": 1, "bleakness": 2, "childish-register": 1, "differentiated-cast": 3, "interesting-lead": 2, "momentum": 2, "motives-on-page": 3, "nameable-idea": 3, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:proc-cist-fantasy-jak-to-ze-zvirata-v-knizka", "m": {"unconnected-collection": 3}, "vd": "4fc8010d0215"}
-{"id": "c:proc-se-stroje-uci", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:proc-se-stroje-uci", "m": {"coherent-world": 2, "low-drive": 1, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:proc-spime", "m": {"nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:prodam-2-deti", "m": {"nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:profesor-a-silenec", "m": {"interesting-lead": 2, "momentum": 2}, "vd": "4fc8010d0215"}
-{"id": "c:projekt-dum", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:projekt-dum", "m": {"nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:projekt-gilgames", "m": {"nameable-idea": 2, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:projekt-kronos", "m": {"confusing-opening-context": 3, "early-stall": 1}, "vd": "4fc8010d0215"}
 {"id": "c:proklaty-rim", "m": {"rootable-lead": 2}, "vd": "4fc8010d0215"}
@@ -1574,18 +1574,18 @@
 {"id": "c:promente-uzkost-v-nadeji-pomoci-kbt", "m": {}, "vd": "4fc8010d0215"}
 {"id": "c:promeny-kafkovy-prahy", "m": {"unconnected-collection": 3}, "vd": "4fc8010d0215"}
 {"id": "c:promluv-pameti", "m": {"low-drive": 1, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
-{"id": "c:propast-casu", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:propast-casu", "m": {"low-drive": 1, "nameable-idea": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:propleteny-zivot", "m": {"coherent-world": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:propustka-na-svobodu", "m": {"infidelity-subplot": 3, "momentum": 1, "rootable-lead": 1, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:prorok-zahrada-prorokova", "m": {"faith-examined": 1, "nameable-idea": 1, "unconnected-collection": 2, "verse": 2}, "vd": "4fc8010d0215"}
-{"id": "c:prospektivni-bioetika", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:prospektivni-bioetika", "m": {"low-drive": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:protektor", "m": {"nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:protektorat", "m": {"motives-on-page": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:protektorat-pad-do-chaosu", "m": {"same-sex-secondary": 2}, "vd": "4fc8010d0215"}
 {"id": "c:protektorat-rychlostni-zbran", "m": {"discovery": 2, "interesting-lead": 1, "same-sex-secondary": 1}, "vd": "4fc8010d0215"}
 {"id": "c:proti-padu-noci", "m": {"discovery": 3, "flat-lead": 1, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:protiuder", "m": {"action-over-motives": 1, "low-drive": 2, "padding": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:protovy-svety", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:protovy-svety", "m": {"interesting-lead": 2, "low-drive": 1, "nameable-idea": 2, "sequel-rerun": 2}, "vd": "4fc8010d0215"}
 {"id": "c:prozretelnost-ohne", "m": {"invented-rite": 1, "nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:prsten-nibelungu", "m": {"action-over-motives": 1}, "vd": "4fc8010d0215"}
 {"id": "c:prstenec", "m": {"differentiated-cast": 2, "discovery": 3, "sex-volume": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
@@ -1607,7 +1607,7 @@
 {"id": "c:psi-srdce", "m": {"differentiated-cast": 2, "nameable-idea": 3}, "vd": "4fc8010d0215"}
 {"id": "c:psi-vojaci", "m": {"differentiated-cast": 2, "interesting-lead": 2, "motives-on-page": 2, "nameable-idea": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:psi-zima", "m": {"differentiated-cast": 1, "sex-volume": 1}, "vd": "4fc8010d0215"}
-{"id": "c:psychiatricke-minimum", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:psychiatricke-minimum", "m": {"coherent-world": 1}, "vd": "4fc8010d0215"}
 {"id": "c:psychologie-atkinsonove-a-hilgarda", "m": {}, "vd": "4fc8010d0215"}
 {"id": "c:psychologie-reklamy", "m": {}, "vd": "4fc8010d0215"}
 {"id": "c:psychologie-rodiny", "m": {}, "vd": "4fc8010d0215"}
@@ -1621,7 +1621,7 @@
 {"id": "c:pulnocni-linka", "m": {"rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:pulnocni-nebe", "m": {"bleakness": 2, "low-drive": 2}, "vd": "4fc8010d0215"}
 {"id": "c:pulnocni-ruze", "m": {"infidelity-subplot": 2}, "vd": "4fc8010d0215"}
-{"id": "c:purgatorium", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:purgatorium", "m": {"bleakness": 1, "discovery": 2, "momentum": 1}, "vd": "4fc8010d0215"}
 {"id": "c:purpurovy-ibisek", "m": {"bleakness": 2, "faith-examined": 2, "invented-rite": 1, "motives-on-page": 2, "nameable-idea": 2, "passive-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:pusobnost", "m": {"confusing-opening-context": 2, "low-drive": 2, "passive-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:pustina-zvana-mir", "m": {"same-sex-lead": 3}, "vd": "4fc8010d0215"}
@@ -1649,7 +1649,7 @@
 {"id": "c:recursion", "m": {"momentum": 3, "motives-on-page": 2, "nameable-idea": 2, "rootable-lead": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:regaci", "m": {"child-feel-lead": 1, "childish-register": 2, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:regaci-a-neznami-hrdinove-odboje", "m": {"childish-register": 2, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
-{"id": "c:reinkarnace", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:reinkarnace", "m": {"discovery": 1, "low-drive": 1}, "vd": "4fc8010d0215"}
 {"id": "c:rej-stinu", "m": {"unconnected-collection": 3}, "vd": "4fc8010d0215"}
 {"id": "c:reka-zmrtvychvstani", "m": {"crude-sex": 1, "discovery": 1, "sex-volume": 2}, "vd": "4fc8010d0215"}
 {"id": "c:rekrut-244", "m": {"childish-register": 1}, "vd": "4fc8010d0215"}
@@ -1661,7 +1661,7 @@
 {"id": "c:rezave-panny", "m": {"bleakness": 1, "nameable-idea": 1, "passive-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:rijnova-zeme", "m": {"bleakness": 1, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:rikal-jsem-mu-kravata", "m": {"bleakness": 1, "interesting-lead": 2, "motives-on-page": 3, "nameable-idea": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:rikej-tomu-jak-chces", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:rikej-tomu-jak-chces", "m": {"interesting-lead": 2, "motives-on-page": 2, "nameable-idea": 2, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:rim-jsem-ja", "m": {"rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:rimska-cest", "m": {"rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:rimska-krev", "m": {"action-over-motives": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
@@ -1696,7 +1696,7 @@
 {"id": "c:rulantika", "m": {"child-feel-lead": 1, "childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:runy", "m": {"childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:rur", "m": {"nameable-idea": 2}, "vd": "4fc8010d0215"}
-{"id": "c:ruska-konkubina", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:ruska-konkubina", "m": {"interesting-lead": 2, "motives-on-page": 1, "padding": 2, "sex-volume": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:ruze-pro-algernon", "m": {"child-feel-lead": 1, "interesting-lead": 3, "motives-on-page": 3, "nameable-idea": 3, "rootable-lead": 2, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:ruzna-dobrodruzstvi", "m": {"unconnected-collection": 2, "unearned-competence": 2}, "vd": "4fc8010d0215"}
 {"id": "c:rychlost-temnoty", "m": {"faith-examined": 1, "interesting-lead": 3, "low-drive": 1, "nameable-idea": 3, "rootable-lead": 2}, "vd": "4fc8010d0215"}
@@ -1714,14 +1714,14 @@
 {"id": "c:sapiens", "m": {"momentum": 2, "nameable-idea": 3}, "vd": "4fc8010d0215"}
 {"id": "c:sarlotina-pavucinka", "m": {"child-feel-lead": 2, "childish-register": 1, "nameable-idea": 2, "passive-lead": 2, "rootable-lead": 3}, "vd": "4fc8010d0215"}
 {"id": "c:satanarcheolegenialkohrozny-punc-prani", "m": {"childish-register": 2, "real-occult": 3}, "vd": "4fc8010d0215"}
-{"id": "c:sauronova-nevesta", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:sauronova-nevesta", "m": {"unrootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:sberatel-dymek", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:sberatel-ztracenych-veci", "m": {"same-sex-secondary": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:schindleruv-seznam", "m": {"bleakness": 2, "differentiated-cast": 2, "infidelity-subplot": 2, "interesting-lead": 3, "low-drive": 1, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:schismatrix-plus", "m": {"confusing-opening-context": 2, "sex-volume": 1, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:schizofrenicke-evangelium", "m": {"low-drive": 2, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:schuzky-se-zviraty", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
-{"id": "c:scion", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:scion", "m": {"flat-lead": 2, "nameable-idea": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:sedi-bastardi", "m": {"crude-sex": 3, "sex-volume": 2}, "vd": "4fc8010d0215"}
 {"id": "c:sedm-let-v-tibetu", "m": {"discovery": 1, "padding": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:sedmeroev", "m": {"action-over-motives": 2, "bleakness": 1, "coherent-world": 2, "flat-lead": 1, "padding": 2}, "vd": "4fc8010d0215"}
@@ -1770,7 +1770,7 @@
 {"id": "c:sip-a-vitr-dyka-a-more", "m": {"unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:sipka-a-koumes", "m": {"childish-register": 3}, "vd": "4fc8010d0215"}
 {"id": "c:sireny-z-titanu", "m": {"nameable-idea": 2, "passive-lead": 2, "religion-mocked": 3}, "vd": "4fc8010d0215"}
-{"id": "c:sirotcinec", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:sirotcinec", "m": {"interesting-lead": 1, "momentum": 2, "rootable-lead": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:sirotcinec-slecny-peregrinove", "m": {"discovery": 2, "early-stall": 1, "invented-rite": 3}, "vd": "4fc8010d0215"}
 {"id": "c:sirotek-bestie-spionka", "m": {"interesting-lead": 1, "rootable-lead": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:sister-outsider", "m": {"same-sex-secondary": 2, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
@@ -1842,7 +1842,7 @@
 {"id": "c:spad", "m": {"momentum": 1}, "vd": "4fc8010d0215"}
 {"id": "c:spalovac-mrtvol", "m": {"bleakness": 1, "nameable-idea": 3, "unrootable-lead": 3}, "vd": "4fc8010d0215"}
 {"id": "c:spanek-murakami", "m": {"bleakness": 1, "interesting-lead": 2, "motives-on-page": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
-{"id": "c:spici-obri", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:spici-obri", "m": {"action-over-motives": 2, "discovery": 1, "momentum": 1, "nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:spin", "m": {"nameable-idea": 2, "passive-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:spion-ktery-prisel-z-chladu", "m": {"bleakness": 1, "coherent-world": 2, "interesting-lead": 2, "motives-on-page": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:spisy-2", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
@@ -1851,7 +1851,7 @@
 {"id": "c:spodek", "m": {"coherent-world": 1, "motives-on-page": 2, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:spojenci-ceskych-zemi", "m": {"action-over-motives": 1, "flat-lead": 1, "sequel-rerun": 1}, "vd": "4fc8010d0215"}
 {"id": "c:spolecenstvi-ruze", "m": {"same-sex-secondary": 1, "unrootable-lead": 3}, "vd": "4fc8010d0215"}
-{"id": "c:sport-je-bolest", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:sport-je-bolest", "m": {"nameable-idea": 1, "padding": 2}, "vd": "4fc8010d0215"}
 {"id": "c:spravedlnost", "m": {"rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:srdce-smecky", "m": {"bleakness": 1, "childish-register": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:srdce-temnoty", "m": {"bleakness": 2, "nameable-idea": 3, "passive-lead": 1}, "vd": "4fc8010d0215"}
@@ -1878,8 +1878,8 @@
 {"id": "c:stepni-vlk", "m": {"bleakness": 1, "nameable-idea": 2, "passive-lead": 1, "same-sex-secondary": 1, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:stesti-si-te-najde", "m": {"rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:stezka-v-troskach", "m": {"low-drive": 1, "nameable-idea": 1}, "vd": "4fc8010d0215"}
-{"id": "c:stin", "m": {}, "vd": "4fc8010d0215"}
-{"id": "c:stin-legendy", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:stin", "m": {"coherent-world": 1}, "vd": "4fc8010d0215"}
+{"id": "c:stin-legendy", "m": {"coherent-world": 1, "low-drive": 1}, "vd": "4fc8010d0215"}
 {"id": "c:stin-mrtveho", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:stinove-eso", "m": {"confusing-opening-context": 1, "motives-on-page": 2}, "vd": "4fc8010d0215"}
 {"id": "c:stiny-halloweenu", "m": {"unconnected-collection": 3}, "vd": "4fc8010d0215"}
@@ -1903,17 +1903,17 @@
 {"id": "c:strasliva-zavrat", "m": {"nameable-idea": 3, "sex-volume": 1, "unconnected-collection": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:strastiplna-roboti-existence", "m": {"childish-register": 2, "nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:strategicky-management-lidskych-zdroju", "m": {}, "vd": "4fc8010d0215"}
-{"id": "c:stravaganza", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:stravaganza", "m": {"childish-register": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:stravitelna-ekonomie", "m": {"unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:straz-casu", "m": {"nameable-idea": 1, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:strazce-snu", "m": {"motives-on-page": 2, "rootable-lead": 3, "same-sex-secondary": 1, "sex-volume": 1, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:strazcove-varadinu", "m": {"interesting-lead": 1, "motives-on-page": 1, "unearned-competence": 1}, "vd": "4fc8010d0215"}
 {"id": "c:stret-civilizaci", "m": {"nameable-idea": 3}, "vd": "4fc8010d0215"}
 {"id": "c:stret-imperii", "m": {"action-over-motives": 2}, "vd": "4fc8010d0215"}
-{"id": "c:stretnuti", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:stretnuti", "m": {"momentum": 1, "motives-on-page": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:stribrna-maska", "m": {"child-feel-lead": 1, "childish-register": 2, "invented-rite": 3}, "vd": "4fc8010d0215"}
 {"id": "c:stribrna-vetev", "m": {"childish-register": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:stribrny-sen", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:stribrny-sen", "m": {"action-over-motives": 1, "child-feel-lead": 1, "childish-register": 1}, "vd": "4fc8010d0215"}
 {"id": "c:stribrny-trn", "m": {"action-over-motives": 1, "invented-rite": 3, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:stripky-vzpominek", "m": {"padding": 2}, "vd": "4fc8010d0215"}
 {"id": "c:strnaduv-efekt", "m": {"action-over-motives": 1, "rootable-lead": 1}, "vd": "4fc8010d0215"}
@@ -1923,7 +1923,7 @@
 {"id": "c:strom-stul-kniha", "m": {"child-feel-lead": 1, "childish-register": 2, "nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:strucna-historie-casu", "m": {"coherent-world": 3, "nameable-idea": 3}, "vd": "4fc8010d0215"}
 {"id": "c:strucna-historie-temer-vseho", "m": {"coherent-world": 2, "momentum": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
-{"id": "c:strucna-historie-vecneho-zivota", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:strucna-historie-vecneho-zivota", "m": {"low-drive": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:strucne-odpovedi-na-velke-otazky", "m": {"coherent-world": 2, "nameable-idea": 2, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:strucnejsi-historie-casu", "m": {"coherent-world": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:studene-svetlo-hvezd", "m": {"bleakness": 2, "nameable-idea": 1, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
@@ -1944,23 +1944,23 @@
 {"id": "c:svadlena-z-dachau", "m": {"bleakness": 1}, "vd": "4fc8010d0215"}
 {"id": "c:svata-valka-kterou-vedl-saddaj-s-diabolem-o-", "m": {"theology-subject": 3}, "vd": "4fc8010d0215"}
 {"id": "c:svatebni-plan", "m": {}, "vd": "4fc8010d0215"}
-{"id": "c:svaty-demon", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:svaty-demon", "m": {"bleakness": 2, "nameable-idea": 2, "passive-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:svaty-leibowitz-a-vladkyne-divokych-koni", "m": {"faith-examined": 3, "low-drive": 2}, "vd": "4fc8010d0215"}
 {"id": "c:svedectvi-o-zivote-v-kldr", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:svedomi-proti-nasili", "m": {"motives-on-page": 2, "nameable-idea": 3, "rootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:svet-ktery-stvoril-jones", "m": {}, "vd": "4fc8010d0215"}
-{"id": "c:svet-na-konci-casu", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:svet-ktery-stvoril-jones", "m": {"bleakness": 1, "nameable-idea": 2, "sex-volume": 1, "unrootable-lead": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
+{"id": "c:svet-na-konci-casu", "m": {"action-over-motives": 1, "low-drive": 1, "nameable-idea": 1, "world-logic-breach": 2}, "vd": "4fc8010d0215"}
 {"id": "c:svet-uzasny-jako-kapka-jedu", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:svet-v-bouri", "m": {"action-over-motives": 1}, "vd": "4fc8010d0215"}
 {"id": "c:svet-vcerejska", "m": {"interesting-lead": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:svet-ve-stinu-demonu", "m": {"coherent-world": 2, "nameable-idea": 3, "padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:svetelne-kroky", "m": {"confusing-opening-context": 1, "low-drive": 1}, "vd": "4fc8010d0215"}
-{"id": "c:svetla-na-obloze", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:svetla-na-obloze", "m": {"discovery": 2, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:svetlo-po-valce", "m": {"flat-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:svetlo-pulsaru", "m": {"low-drive": 1, "unearned-competence": 2}, "vd": "4fc8010d0215"}
 {"id": "c:svetlonosi", "m": {"bleakness": 1, "childish-register": 1, "interesting-lead": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:svezest-vody", "m": {"motives-on-page": 2, "nameable-idea": 2, "same-sex-lead": 3}, "vd": "4fc8010d0215"}
-{"id": "c:svobodni-bastardi", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:svobodni-bastardi", "m": {"crude-sex": 2, "motives-on-page": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:symbiont", "m": {"bleakness": 1, "coherent-world": 1, "discovery": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:symposion", "m": {"nameable-idea": 3}, "vd": "4fc8010d0215"}
 {"id": "c:syn-draka", "m": {"low-drive": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
@@ -1976,13 +1976,13 @@
 {"id": "c:tajemny-ucen", "m": {"differentiated-cast": 2, "infidelity-subplot": 1, "interesting-lead": 3, "motives-on-page": 3, "padding": 1, "same-sex-secondary": 2}, "vd": "4fc8010d0215"}
 {"id": "c:tajemstvi-divokeho-hvozdu", "m": {"childish-register": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:tajemstvi-havraniho-hradu", "m": {"childish-register": 2}, "vd": "4fc8010d0215"}
-{"id": "c:tajemstvi-hrabenky-anny", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:tajemstvi-hrabenky-anny", "m": {"low-drive": 1, "padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:tajemstvi-hvezd", "m": {"infidelity-subplot": 2}, "vd": "4fc8010d0215"}
 {"id": "c:tajemstvi-karet", "m": {"childish-register": 1, "nameable-idea": 2, "padding": 1}, "vd": "4fc8010d0215"}
-{"id": "c:tajemstvi-konkubiny", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:tajemstvi-konkubiny", "m": {"interesting-lead": 1, "motives-on-page": 1, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:tajemstvi-modrych-tresni", "m": {"childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:tajemstvi-na-kuzi", "m": {"infidelity-subplot": 2, "interesting-lead": 2, "motives-on-page": 2, "nameable-idea": 1, "rootable-lead": 2, "sex-volume": 1}, "vd": "4fc8010d0215"}
-{"id": "c:tajemstvi-wilhelma-storitze", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:tajemstvi-wilhelma-storitze", "m": {"early-stall": 1, "passive-lead": 2, "world-logic-breach": 2}, "vd": "4fc8010d0215"}
 {"id": "c:tajny-agent", "m": {"bleakness": 2, "passive-lead": 1, "unrootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:tajny-zivot-stromu", "m": {"momentum": 1, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:tajuplny-ostrov", "m": {"childish-register": 1, "discovery": 2, "flat-lead": 1, "padding": 1, "unearned-competence": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
@@ -1998,9 +1998,9 @@
 {"id": "c:tanecni-hodiny-pro-starsi-a-pokrocile", "m": {"crude-sex": 1, "low-drive": 1, "sex-volume": 2}, "vd": "4fc8010d0215"}
 {"id": "c:tata-za-vsechny-prachy", "m": {"child-feel-lead": 2, "childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:ted-chiang-pribehy-vaseho-zivota", "m": {"coherent-world": 2, "faith-examined": 2, "invented-rite": 2, "nameable-idea": 3, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
-{"id": "c:ted-je-to-na-nas", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:ted-je-to-na-nas", "m": {"nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:tehdy-jsme-zili-v-letni-zemi", "m": {"bleakness": 2, "faith-examined": 1, "infidelity-subplot": 1, "nameable-idea": 2, "sex-volume": 1}, "vd": "4fc8010d0215"}
-{"id": "c:tehotnej-buddha", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:tehotnej-buddha", "m": {"bleakness": 1, "interesting-lead": 2, "nameable-idea": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:telegraph-avenue", "m": {"infidelity-subplot": 1, "motives-on-page": 2, "same-sex-lead": 3}, "vd": "4fc8010d0215"}
 {"id": "c:temna-sila-na-vzestupu", "m": {"confusing-opening-context": 1, "low-drive": 1}, "vd": "4fc8010d0215"}
 {"id": "c:temna-ukolebavka", "m": {"bleakness": 2, "motives-on-page": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
@@ -2039,7 +2039,7 @@
 {"id": "c:the-praxis", "m": {"interesting-lead": 1, "low-drive": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:the-red-first-light", "m": {"momentum": 2, "nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:the-stepford-wives", "m": {"coherent-world": 1, "momentum": 2, "nameable-idea": 3}, "vd": "4fc8010d0215"}
-{"id": "c:the-strength-of-the-few", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:the-strength-of-the-few", "m": {"coherent-world": 2, "discovery": 2, "interesting-lead": 2, "low-drive": 1, "momentum": 1, "motives-on-page": 2, "nameable-idea": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:the-sudden-appearance-of-hope", "m": {"bleakness": 1, "interesting-lead": 1, "nameable-idea": 2, "padding": 2}, "vd": "4fc8010d0215"}
 {"id": "c:the-sword-of-kaigen", "m": {"bleakness": 2, "differentiated-cast": 2, "early-stall": 1, "interesting-lead": 3, "motives-on-page": 3, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:the-willful-princess-and-the-piebald-prince", "m": {"nameable-idea": 1}, "vd": "4fc8010d0215"}
@@ -2105,7 +2105,7 @@
 {"id": "c:u-ra-no-va", "m": {"world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:ucednik-valky", "m": {"interesting-lead": 3, "momentum": 2, "motives-on-page": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:uchvatitele-risi", "m": {"confusing-opening-context": 2, "early-stall": 2, "same-sex-secondary": 1}, "vd": "4fc8010d0215"}
-{"id": "c:ucytelskej", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:ucytelskej", "m": {"interesting-lead": 1, "nameable-idea": 1, "padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:uder-tornada", "m": {"childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:udoli-nadeje", "m": {"low-drive": 1}, "vd": "4fc8010d0215"}
 {"id": "c:uglies", "m": {"childish-register": 1, "nameable-idea": 2}, "vd": "4fc8010d0215"}
@@ -2118,18 +2118,18 @@
 {"id": "c:upiri-z-morganville", "m": {"world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:uralske-okno", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:urbo-kune", "m": {"padding": 1}, "vd": "4fc8010d0215"}
-{"id": "c:urla", "m": {}, "vd": "4fc8010d0215"}
-{"id": "c:usmev-lorda-ickenhama", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:urla", "m": {"padding": 1}, "vd": "4fc8010d0215"}
+{"id": "c:usmev-lorda-ickenhama", "m": {"action-over-motives": 1, "momentum": 1, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:ustava", "m": {"nameable-idea": 3, "padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:ustrickova-smutna-smrt-a-jine-pribehy", "m": {"childish-register": 1, "unconnected-collection": 2, "verse": 3}, "vd": "4fc8010d0215"}
 {"id": "c:utajeny-les", "m": {"coherent-world": 2, "low-drive": 1, "nameable-idea": 2}, "vd": "4fc8010d0215"}
-{"id": "c:utek-z-arestonu", "m": {}, "vd": "4fc8010d0215"}
-{"id": "c:utek-z-cecny", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:utek-z-arestonu", "m": {"interesting-lead": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
+{"id": "c:utek-z-cecny", "m": {"bleakness": 1, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:utek-z-male-pevnosti-terezin", "m": {"early-stall": 2}, "vd": "4fc8010d0215"}
 {"id": "c:utek-z-planety-alcatraz", "m": {"action-over-motives": 2, "child-feel-lead": 1, "childish-register": 3}, "vd": "4fc8010d0215"}
 {"id": "c:utek-z-tabora-14", "m": {"bleakness": 2, "nameable-idea": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:utek-z-teritoria-smrti", "m": {"world-logic-breach": 2}, "vd": "4fc8010d0215"}
-{"id": "c:utek-ze-sveta", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:utek-ze-sveta", "m": {"early-stall": 1, "low-drive": 1, "motives-on-page": 2}, "vd": "4fc8010d0215"}
 {"id": "c:utekl-jsem-z-osvetimi", "m": {"bleakness": 2, "coherent-world": 2, "interesting-lead": 3, "momentum": 3}, "vd": "4fc8010d0215"}
 {"id": "c:utes-nadeje", "m": {"confusing-opening-context": 2, "early-stall": 1, "padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:utociste", "m": {"rootable-lead": 2}, "vd": "4fc8010d0215"}
@@ -2157,7 +2157,7 @@
 {"id": "c:v-seru-davnych-veku", "m": {"action-over-motives": 1, "childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:v-tajne-sluzbe-koruny-ceske", "m": {"flat-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:v-zajeti-geografie", "m": {"coherent-world": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
-{"id": "c:v-zakulisi-srdce", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:v-zakulisi-srdce", "m": {"low-drive": 2, "padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vabeni-mesice", "m": {"unearned-competence": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vabive-ticho", "m": {"interesting-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:vahadlo-osudu", "m": {"bleakness": 2, "differentiated-cast": 2, "interesting-lead": 3, "motives-on-page": 3, "padding": 1, "rootable-lead": 3}, "vd": "4fc8010d0215"}
@@ -2171,7 +2171,7 @@
 {"id": "c:valka-o-preziti-lidske-rasy", "m": {"unearned-competence": 1}, "vd": "4fc8010d0215"}
 {"id": "c:valka-ruzi", "m": {"motives-on-page": 1}, "vd": "4fc8010d0215"}
 {"id": "c:valka-s-mloky", "m": {"action-over-motives": 1, "early-stall": 1, "nameable-idea": 3}, "vd": "4fc8010d0215"}
-{"id": "c:valka-skoncila-na-hane", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:valka-skoncila-na-hane", "m": {"low-drive": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:valka-svetu", "m": {"bleakness": 1, "nameable-idea": 3, "religion-mocked": 1}, "vd": "4fc8010d0215"}
 {"id": "c:valka-svetu-war-of-the-worlds", "m": {"bleakness": 1, "nameable-idea": 2, "passive-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:valka-vlku", "m": {"real-occult": 3, "sequel-rerun": 1}, "vd": "4fc8010d0215"}
@@ -2202,7 +2202,7 @@
 {"id": "c:vek-supernovy", "m": {"action-over-motives": 1, "flat-lead": 2, "world-logic-breach": 2}, "vd": "4fc8010d0215"}
 {"id": "c:vek-zazraku", "m": {"bleakness": 1, "child-feel-lead": 2, "infidelity-subplot": 2, "low-drive": 1, "world-logic-breach": 2}, "vd": "4fc8010d0215"}
 {"id": "c:velka-boure-v-ceskych-zemich", "m": {"momentum": 1}, "vd": "4fc8010d0215"}
-{"id": "c:velka-laska-malych-rozmeru", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:velka-laska-malych-rozmeru", "m": {"interesting-lead": 1, "motives-on-page": 2}, "vd": "4fc8010d0215"}
 {"id": "c:velke-cisteni-zubu-v-zoo", "m": {"childish-register": 3}, "vd": "4fc8010d0215"}
 {"id": "c:velke-dobrodruzstvi-ctyrlistku", "m": {"childish-register": 3, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:velky-vysvetlovac", "m": {"coherent-world": 2, "nameable-idea": 1}, "vd": "4fc8010d0215"}
@@ -2222,7 +2222,7 @@
 {"id": "c:vezen-casu", "m": {"interesting-lead": 2, "motives-on-page": 2, "nameable-idea": 2, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vezeni-svobody", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:vezenkyne-z-teheranu", "m": {"bleakness": 2, "faith-examined": 1, "rootable-lead": 2, "sex-volume": 1}, "vd": "4fc8010d0215"}
-{"id": "c:vichry-duny", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:vichry-duny", "m": {"bleakness": 1, "padding": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vilda-a-pidipiskove", "m": {"childish-register": 3}, "vd": "4fc8010d0215"}
 {"id": "c:virtualni-divka", "m": {"interesting-lead": 1, "rootable-lead": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:virus-stesti", "m": {"childish-register": 1, "nameable-idea": 2, "passive-lead": 1}, "vd": "4fc8010d0215"}
@@ -2231,11 +2231,11 @@
 {"id": "c:vitek-krupadlo-a-kostizrout", "m": {"childish-register": 2}, "vd": "4fc8010d0215"}
 {"id": "c:vitezstvi-orla", "m": {"action-over-motives": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vitr-ve-vrbach", "m": {"childish-register": 1, "invented-rite": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:viva-la-revulucion", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:viva-la-revulucion", "m": {"nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vize-codyho", "m": {"low-drive": 2, "padding": 2}, "vd": "4fc8010d0215"}
 {"id": "c:vize-tela-a-krve", "m": {"action-over-motives": 2, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:vladana-a-prasopes", "m": {"child-feel-lead": 2, "childish-register": 3}, "vd": "4fc8010d0215"}
-{"id": "c:vladce-arestonu", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:vladce-arestonu", "m": {"world-logic-breach": 2}, "vd": "4fc8010d0215"}
 {"id": "c:vladci-loutek", "m": {"action-over-motives": 2, "momentum": 2, "nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vlci-oko-daniel", "m": {"childish-register": 1, "motives-on-page": 2, "nameable-idea": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:vlci-stesti", "m": {"low-drive": 1, "motives-on-page": 2}, "vd": "4fc8010d0215"}
@@ -2264,11 +2264,11 @@
 {"id": "c:vul-v-chryzantemach-saki", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:vybledla-krajina-s-kopci", "m": {"bleakness": 2, "passive-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vyhled-na-hvezdy", "m": {"childish-register": 1, "differentiated-cast": 2, "discovery": 2, "interesting-lead": 2, "momentum": 2, "nameable-idea": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:vyhled-pres-strechy", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:vyhled-pres-strechy", "m": {"differentiated-cast": 1, "motives-on-page": 2, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:vyhnani-gerty-schnirch", "m": {"bleakness": 2, "coherent-world": 1, "nameable-idea": 2, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vyhnanstvi", "m": {"infidelity-subplot": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:vyhodme-ho-z-kola-ven", "m": {"crude-sex": 1, "differentiated-cast": 2, "interesting-lead": 2, "nameable-idea": 2, "rootable-lead": 3, "same-sex-secondary": 1, "sex-volume": 1}, "vd": "4fc8010d0215"}
-{"id": "c:vyhoreni", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:vyhoreni", "m": {"nameable-idea": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vyjednavac", "m": {"coherent-world": 2, "differentiated-cast": 2, "faith-examined": 2, "interesting-lead": 2, "invented-rite": 1, "nameable-idea": 1, "rootable-lead": 2, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vykolejeny-cas", "m": {"discovery": 3, "early-stall": 2, "infidelity-subplot": 2, "nameable-idea": 2, "passive-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vykopavky", "m": {"differentiated-cast": 1, "motives-on-page": 2, "same-sex-secondary": 1}, "vd": "4fc8010d0215"}
@@ -2282,11 +2282,11 @@
 {"id": "c:vypravec", "m": {"confusing-opening-context": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vypujceny-cas", "m": {"nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vyslanci-do-prazdna", "m": {"confusing-opening-context": 2, "faith-examined": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
-{"id": "c:vyslani", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:vyslani", "m": {"interesting-lead": 1, "momentum": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vyslapana-cara", "m": {"bleakness": 2, "low-drive": 2, "passive-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vysvetlovanky", "m": {"childish-register": 2, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:vysvobozeni", "m": {"interesting-lead": 2, "nameable-idea": 2, "sex-volume": 1}, "vd": "4fc8010d0215"}
-{"id": "c:vytouzene-davnoveke-pahorky", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:vytouzene-davnoveke-pahorky", "m": {"faith-examined": 1, "nameable-idea": 1, "theology-subject": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vyvrhel", "m": {"faith-examined": 1, "interesting-lead": 2, "motives-on-page": 2, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vyznani", "m": {"faith-examined": 3, "interesting-lead": 3, "nameable-idea": 3, "theology-subject": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vzdalena-hvezda", "m": {"bleakness": 2, "padding": 1, "passive-lead": 1}, "vd": "4fc8010d0215"}
@@ -2300,7 +2300,7 @@
 {"id": "c:vzorove-dny", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:vzpominka-na-zemi-3", "m": {"bleakness": 2, "low-drive": 1, "nameable-idea": 3, "passive-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:vzpominka-zvana-rise", "m": {"coherent-world": 2, "interesting-lead": 2, "nameable-idea": 2, "same-sex-secondary": 3}, "vd": "4fc8010d0215"}
-{"id": "c:vzpominky-jednoho-disidenta", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:vzpominky-jednoho-disidenta", "m": {"faith-examined": 1, "nameable-idea": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vzpominky-na-zemi", "m": {"faith-examined": 2, "invented-rite": 2, "motives-on-page": 2, "nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:vzpoura-davu", "m": {"nameable-idea": 3}, "vd": "4fc8010d0215"}
 {"id": "c:warleggan", "m": {"infidelity-subplot": 2, "interesting-lead": 2, "motives-on-page": 2, "sex-volume": 1}, "vd": "4fc8010d0215"}
@@ -2332,7 +2332,7 @@
 {"id": "c:zajeci-kamaradi-hup-a-hop", "m": {"childish-register": 3}, "vd": "4fc8010d0215"}
 {"id": "c:zajimave-casy", "m": {"padding": 1, "passive-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:zakalena", "m": {"confusing-opening-context": 3, "interesting-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:zakazane-ovoce", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:zakazane-ovoce", "m": {"infidelity-subplot": 2, "motives-on-page": 2, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:zaklinacka-lota", "m": {"unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:zakon-genu", "m": {"unconnected-collection": 3}, "vd": "4fc8010d0215"}
 {"id": "c:zakriveny-cas-v-kremzi", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
@@ -2367,7 +2367,7 @@
 {"id": "c:zeme", "m": {"confusing-opening-context": 1}, "vd": "4fc8010d0215"}
 {"id": "c:zeme-tech-druhych", "m": {"nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:zeme-trva", "m": {"bleakness": 1, "coherent-world": 3, "faith-examined": 1, "interesting-lead": 2, "low-drive": 1, "nameable-idea": 3}, "vd": "4fc8010d0215"}
-{"id": "c:zeme-v-troskach", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:zeme-v-troskach", "m": {"bleakness": 1, "discovery": 2, "momentum": 2}, "vd": "4fc8010d0215"}
 {"id": "c:zena-ktera-zacala-zit", "m": {"confusing-opening-context": 1}, "vd": "4fc8010d0215"}
 {"id": "c:zeny-milujici", "m": {"differentiated-cast": 2, "low-drive": 2, "motives-on-page": 3, "nameable-idea": 2, "padding": 1, "same-sex-secondary": 2, "sex-volume": 2}, "vd": "4fc8010d0215"}
 {"id": "c:zert-kundera", "m": {"bleakness": 1, "crude-sex": 1, "differentiated-cast": 2, "faith-examined": 2, "infidelity-subplot": 2, "interesting-lead": 2, "motives-on-page": 2, "nameable-idea": 2, "padding": 1, "sex-volume": 2, "unrootable-lead": 1}, "vd": "4fc8010d0215"}
@@ -2382,7 +2382,7 @@
 {"id": "c:zivot-a-doba-michaela-k", "m": {"bleakness": 2, "nameable-idea": 2, "passive-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:zivot-jak-ho-nezname", "m": {"nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:zivot-je-jinde", "m": {"infidelity-subplot": 2, "motives-on-page": 2, "nameable-idea": 3, "sex-volume": 2, "unrootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:zivot-je-slehane-hruskove-pyre", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:zivot-je-slehane-hruskove-pyre", "m": {"faith-examined": 1, "nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:zivot-je-zmena", "m": {"rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:zivot-k-nevire", "m": {"interesting-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:zivot-za-zivot", "m": {"bleakness": 1, "motives-on-page": 2, "nameable-idea": 3, "padding": 1}, "vd": "4fc8010d0215"}
@@ -2430,8 +2430,8 @@
 {"id": "c:ztracen-v-zemi-mamutu", "m": {"action-over-motives": 1, "low-drive": 1}, "vd": "4fc8010d0215"}
 {"id": "c:ztracena-sestra", "m": {"padding": 1, "sequel-rerun": 1}, "vd": "4fc8010d0215"}
 {"id": "c:ztracena-v-dobre-knize", "m": {"motives-on-page": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:ztracene-cesty-na-uteku-domu", "m": {}, "vd": "4fc8010d0215"}
-{"id": "c:ztracene-sestry", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:ztracene-cesty-na-uteku-domu", "m": {"unconnected-collection": 1}, "vd": "4fc8010d0215"}
+{"id": "c:ztracene-sestry", "m": {"motives-on-page": 2, "sequel-rerun": 2, "unrootable-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:ztracene-svety-2001", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:ztraceni-ptaci", "m": {"bleakness": 1, "interesting-lead": 2, "motives-on-page": 2, "rootable-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:ztraceny-kov", "m": {"differentiated-cast": 2, "faith-examined": 1, "momentum": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
@@ -2439,8 +2439,8 @@
 {"id": "c:ztraceny-rok", "m": {"childish-register": 2, "nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:ztraceny-svet", "m": {"differentiated-cast": 2, "discovery": 3, "momentum": 2}, "vd": "4fc8010d0215"}
 {"id": "c:ztroskotani-christophera-martina", "m": {"bleakness": 3, "infidelity-subplot": 1, "nameable-idea": 2, "unrootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:zverolekar-a-spol", "m": {}, "vd": "4fc8010d0215"}
-{"id": "c:zverolekarem-v-yorkshiru", "m": {}, "vd": "4fc8010d0215"}
+{"id": "c:zverolekar-a-spol", "m": {"rootable-lead": 1, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
+{"id": "c:zverolekarem-v-yorkshiru", "m": {"action-over-motives": 1, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:zvirata-hrdinove", "m": {"childish-register": 1, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
 {"id": "c:zvlastni-smutek-citronoveho-kolace", "m": {"infidelity-subplot": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:zvon", "m": {"differentiated-cast": 2, "faith-examined": 1, "invented-rite": 1, "nameable-idea": 2, "religion-mocked": 1, "rootable-lead": 2, "world-logic-breach": 1}, "vd": "4fc8010d0215"}

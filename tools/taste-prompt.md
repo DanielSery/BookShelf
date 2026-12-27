@@ -44,6 +44,9 @@ input and nothing else:
   `coherent-world`, `nameable-idea`, `momentum`...). Set them only on evidence: your own
   reading of the book or a consistent critical reception. A famous book is not
   automatically all of them.
+- **A textbook, workbook or manual** with no idea, argument or story to judge keeps an
+  empty `m`. That it is dry or made of separate exercises is its form, not evidence, and
+  a mark for it alone would give the book an average score.
 
 ## Ticks (only when asked)
 
