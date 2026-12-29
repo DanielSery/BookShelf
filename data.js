@@ -180,6 +180,8 @@ async function load() {
         taste: { model: tasteModel(markers, taste, profiles, reviews), fit: null } };
   tasteRefresh();
   fillAccess();
+  // Also without a search, so that descriptions can be searched offline later.
+  setTimeout(loadSearch, SEARCH_AFTER);
 }
 
 // The details file of a map id: c:<key>, r:<key>, s:<series> or rs:<series>. A whole series is in one file.
@@ -214,6 +216,8 @@ function loadDetails(file) {
 }
 
 let searchWords = null, searchTold = false;
+// Long enough for the texts of the first cards to come first, on a slow connection too.
+const SEARCH_AFTER = 4000;
 
 /** Adds the words of the descriptions to what the search field looks through. */
 function loadSearch() {
