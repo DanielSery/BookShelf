@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import os
+import socket
 import sys
 import tempfile
 import types
@@ -184,15 +185,18 @@ class Popularity(Folder):
             return {b["key"]: {"miss": "none", "at": "2026-12-30", "q": "1"} if b["key"] == self.fear else
                     holdings.matched([{"id": "mkp.1", "dedupIds": ["mkp.1", "knir.2"]}], codes) | {"q": "1", "later": [2020]} for b in books}, self.unfinished
 
-        for name, value in (("status", lambda: 0), ("library_codes", lambda: ["mkp", "knir", "nkp"]), ("look_up", look_up)):
+        with socket.socket() as free:
+            free.bind(("127.0.0.1", 0))
+            port = free.getsockname()[1]  # not the real one, which a lookup on this computer may hold
+        for name, value in (("LOCK_PORT", port), ("status", lambda: 0), ("load", dict), ("shelf", list),
+                            ("due", lambda *_: ([], [])), ("library_codes", lambda: ["mkp", "knir", "nkp"]), ("look_up", look_up)):
             patch = mock.patch.object(holdings, name, value)
             patch.start()
             self.addCleanup(patch.stop)
 
     def test_each_title_is_asked_for_once_and_keeps_the_whole_entry(self):
-        with mock.patch.object(screen, "lookup_running", lambda: False):
-            for _ in range(2):
-                quiet(screen.popularity, types.SimpleNamespace(minutes=1))
+        for _ in range(2):
+            quiet(screen.popularity, types.SimpleNamespace(minutes=1))
         self.assertEqual(sorted(self.works), sorted(self.asked))
         rows = {r["k"]: r for r in screen.jsonl("book-popularity.jsonl")}
         self.assertEqual(2, rows[self.love]["n"])
@@ -203,36 +207,43 @@ class Popularity(Folder):
 
     def test_a_title_the_portal_did_not_answer_in_full_is_asked_for_again_a_few_times(self):
         self.unfinished = {self.love}
-        with mock.patch.object(screen, "lookup_running", lambda: False):
-            for _ in range(5):
-                quiet(screen.popularity, types.SimpleNamespace(minutes=1))
+        for _ in range(5):
+            quiet(screen.popularity, types.SimpleNamespace(minutes=1))
         self.assertEqual(screen.MAX_TRIES, self.asked.count(self.love))
         self.assertEqual(1, self.asked.count(self.crime))
 
     def test_a_full_answer_ends_the_tries(self):
-        with mock.patch.object(screen, "lookup_running", lambda: False):
-            for self.unfinished in ({self.love}, set(), set()):
-                quiet(screen.popularity, types.SimpleNamespace(minutes=1))
+        for self.unfinished in ({self.love}, set(), set()):
+            quiet(screen.popularity, types.SimpleNamespace(minutes=1))
         self.assertEqual(2, self.asked.count(self.love))
         self.assertNotIn("tries", {r["k"]: r for r in screen.jsonl("book-popularity.jsonl")}[self.love])
 
     def test_asks_only_for_titles_with_a_printed_copy(self):
         write("book-editions.jsonl", {"k": self.love, "cz": PRINT}, {"k": self.crime, "cz": {"state": "none"}})
-        with mock.patch.object(screen, "lookup_running", lambda: False):
-            quiet(screen.popularity, types.SimpleNamespace(minutes=1))
+        quiet(screen.popularity, types.SimpleNamespace(minutes=1))
         self.assertEqual([self.love], self.asked)
 
-    def test_waits_while_github_looks_up(self):
-        answers = [True, False]
-        with mock.patch.object(screen, "lookup_running", lambda: answers.pop(0)), \
-                mock.patch.object(screen.time, "sleep") as sleep:
+    def test_ends_without_a_request_while_another_lookup_runs(self):
+        with holdings.only_lookup(), self.assertRaises(SystemExit) as end:
+            screen.popularity(types.SimpleNamespace(minutes=1))
+        self.assertIn("another lookup is running", str(end.exception.code))
+        self.assertEqual([], self.asked)
+
+    def test_holds_the_lock_while_it_asks(self):
+        def look_up(books, codes):
+            with self.assertRaises(holdings.LookupRunning), holdings.only_lookup():
+                pass
+            self.asked += books
+            return {}, set()
+
+        with mock.patch.object(holdings, "look_up", look_up):
             quiet(screen.popularity, types.SimpleNamespace(minutes=1))
-        sleep.assert_called_once_with(screen.REFRESH_CHECK)
         self.assertEqual(4, len(self.asked))
 
     def test_does_not_start_before_the_first_lookup_is_finished(self):
-        with mock.patch.object(holdings, "status", lambda: 12), self.assertRaises(SystemExit):
-            screen.popularity(types.SimpleNamespace(minutes=1))
+        for name, unfinished in (("status", lambda: 12), ("due", lambda *_: ([], ["a book without years"]))):
+            with self.subTest(name), mock.patch.object(holdings, name, unfinished), self.assertRaises(SystemExit):
+                quiet(screen.popularity, types.SimpleNamespace(minutes=1))
         self.assertEqual([], self.asked)
 
 

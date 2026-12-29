@@ -59,7 +59,9 @@ and novels for teenagers and children (by the genre heading, or by the keywords 
    printed copy gets a row that says so.
 2. **Count the libraries.** `python tools/screen.py popularity --minutes 600` in the background, again until nothing is
    left. It asks for each title once, 30 seconds a request, and keeps the whole answer in `book-popularity.jsonl`. It does
-   not start before every shelf book is in `book-holdings.json` (pull main first), and waits while GitHub runs its own lookup.
+   not start before the lookup of the shelf is finished: on the newest main `python tools/holdings.py status` shows no book
+   without an entry and `python tools/holdings.py due --stale 365` prints 0. Only one lookup may run on this computer, so it
+   ends with a message when another one is going on. The computer must stay on and awake.
 3. **Pick.** `python tools/screen.py batches <scratchdir> --popular 4000 --dry` prints the share of each genre and lists
    the picks with their library counts in `popular.tsv`. Without `--dry` it also writes the batches.
 4. **Mark** as in step 2 above.

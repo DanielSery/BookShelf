@@ -33,7 +33,6 @@ import random
 import re
 import sys
 import time
-import urllib.request
 
 import ai_rank
 import holdings
@@ -77,8 +76,8 @@ _NOT_PROSE = re.compile(r"komiks|manga|leporel|říkad|čtenářské hry|pracovn
 _PROSE = re.compile(r"příběh|román|próz|novel", re.I)
 _SOUND = re.compile(r"audiokni|kompaktní d|mluvené slovo|zvukov", re.I)
 CHILDRENS_NOVEL_PAGES = 150  # shorter ones are mostly picture books and first readers
-WORKFLOW_RUNS = "https://api.github.com/repos/DanielSery/BookShelf/actions/workflows/holdings.yml/runs?per_page=1"
-REFRESH_CHECK = 600
+RETRY_PAUSE = 600
+SHELF_STALE = 365  # days; entries that merely got old do not hold `popularity` up
 MAX_TRIES = 3  # the portal never gives all records of some titles
 _SF = re.compile(r"sci|v[ěe]deckofant|fantastick|robot|kosmick|utopi|dystop", re.I)
 _FANTASY = re.compile(r"fantasy|poh[áa]dk|magi|[čc]arod[ěe]j|draci|dr[áa][čc]|mytolog", re.I)
@@ -196,17 +195,6 @@ def candidates():
     return kept
 
 
-def lookup_running():
-    """Whether GitHub is asking the portal now, as it does each month: both at once would ask twice as often as it wants."""
-    try:
-        with urllib.request.urlopen(urllib.request.Request(WORKFLOW_RUNS, headers=holdings.UA), timeout=30) as r:
-            runs = json.load(r)["workflow_runs"]
-    except (OSError, ValueError, KeyError) as err:
-        print(f"cannot tell whether the lookup on GitHub runs: {err}", flush=True)
-        return True
-    return bool(runs) and runs[0]["status"] != "completed"
-
-
 def save_popularity(rows):
     with io.open(POPULARITY + ".part", "w", encoding="utf-8", newline="\n") as f:
         for r in [POPULARITY_README, *(rows[k] for k in sorted(rows))]:
@@ -231,21 +219,24 @@ def editions_to_find(a):
 
 
 def popularity(a):
-    if holdings.status():
-        sys.exit("The first lookup of the shelf is not finished; pull main when it is, then start this again.")
+    try:
+        with holdings.only_lookup():
+            count_libraries(a)
+    except holdings.LookupRunning as err:
+        sys.exit(f"popularity: {err}")
+
+
+def count_libraries(a):
+    # The years of the shelf's editions are filled in last, and only due() tells that some are missing.
+    if holdings.status() or any(holdings.due(holdings.load(), {b["key"]: b for b in holdings.shelf()}, SHELF_STALE)):
+        sys.exit("The lookup of the shelf is not finished; pull main when it is, then start this again.")
     rows, codes = {r["k"]: r for r in jsonl(POPULARITY)}, holdings.library_codes()
     pool = in_print()
     again = [c for c in pool if 0 < rows.get(c["id"], {}).get("tries", 0) < MAX_TRIES]
     todo = [c for c in pool if c["id"] not in rows] + again
     print(f"{len(todo)} titles to look up, {len(again)} of them again; {len(rows)} known", flush=True)
-    deadline, checked, failed, at = time.monotonic() + a.minutes * 60, None, 0, 0
+    deadline, failed, at = time.monotonic() + a.minutes * 60, 0, 0
     while at < len(todo) and time.monotonic() < deadline:
-        if checked is None or time.monotonic() - checked >= REFRESH_CHECK:
-            if lookup_running():
-                print("waiting for the lookup on GitHub", flush=True)
-                time.sleep(REFRESH_CHECK)
-                continue
-            checked = time.monotonic()
         group = todo[at:at + holdings.BATCH]
         try:
             found, unfinished = holdings.look_up([{"key": c["id"], "titles": [c["title"]], "author": c["author"]} for c in group],
@@ -255,7 +246,7 @@ def popularity(a):
             if failed == 5:
                 raise
             print(f"{err}; trying again later", flush=True)
-            time.sleep(REFRESH_CHECK)
+            time.sleep(RETRY_PAUSE)
             continue
         failed, at = 0, at + len(group)
         entries = {k: {f: v for f, v in rows[k].items() if f not in ("k", "n", "tries")} for k in found if k in rows}
