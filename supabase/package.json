@@ -1,0 +1,10 @@
+{
+  "name": "co-cist-dal-database",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/access.test.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4"
+  }
+}
