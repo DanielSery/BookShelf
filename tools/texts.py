@@ -1,0 +1,464 @@
+"""Czech texts for the shelf, written by agents from the English ones and the library's summaries.
+
+    python tools/texts.py status
+    python tools/texts.py batches <outdir> [--part shelf|series|worlds|read] [--size 60] [--sample N] [--redo]
+        -> one agent per batch file, each following tools/texts-prompt.md
+    python tools/texts.py lint <batch.jsonl> <written.jsonl>   # what an agent runs on its own output
+    python tools/texts.py merge <written files...> [--force]
+    python tools/texts.py titles                               # Czech titles that only lack accents
+    python tools/texts.py check
+    python tools/texts.py proof [N] [--seed S]                 # random books beside their sources
+
+The Czech texts live in texts-cs/, one JSON object per line, sorted. The English data stays where it is:
+the site build lays these files over it. `merge` refuses a text with a problem; `check` looks for the same
+problems in everything merged, and for missing texts and for keys the English data no longer has.
+"""
+import argparse
+import collections
+import functools
+import io
+import json
+import os
+import random
+import re
+import sys
+import unicodedata
+
+from similarity import workkey
+
+for _s in (sys.stdout, sys.stderr):
+    try:
+        _s.reconfigure(encoding="utf-8")
+    except AttributeError:
+        pass
+
+CACHE, MEDIA, SERIES, WORLDS = "book-cache.json", "book-media.json", "book-series.json", "book-worlds.json"
+SUMMARIES, TRIAGE, OUT = "book-annotations.jsonl", "book-triage.jsonl", "texts-cs"
+PARTS = {"shelf": ("key",), "series": ("id",), "worlds": ("world", "path"), "read": ("key",)}
+LIMITS = {"blurb": (40, 330), "pitch": (120, 620), "treasure": (40, 260), "note": (0, 420), "text": (0, 900)}
+ONE_SENTENCE = {"blurb", "treasure"}
+MAY_BE_EMPTY = {"note", "text"}
+COPIED_WORDS = 8
+
+WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)?")
+ENGLISH = {"the", "of", "and", "with", "who", "his", "her", "is", "are", "was", "were", "for", "from", "that",
+           "this", "which", "their", "they", "she", "by", "an", "you", "your", "what", "when", "where", "not",
+           "but", "has", "have", "about", "into", "book", "story"}
+ADDRESS = re.compile(r"\b(?:tě|tebe|tobě|tvůj|tvoje|tvoji|tvého|tvému|tvým|tvou|tvá|tvé|jsi|budeš|vás|vám|vámi|"
+                     r"váš|vaše|vaši|vašeho|vašemu|vaším|vašich|vy|jste|budete)\b", re.I)
+OWNER = re.compile(r"\b(?:čtenář\w* (?:této )?poličky|majitel\w* (?:stránky|poličky)|oblíben\w+ kni\w+ (?:čtenáře|majitele)|"
+                   r"už (?:má|máte|máš) přečten\w*|skóre|bodů|hodnocení)\b", re.I)
+SENTENCE_END = re.compile(r"(?:\w{4,}|\d{4}|[“‘)])[.!?…][“‘)]?\s+[„‚(]?[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ]")
+
+# Czech forms of places, peoples and feasts whose English form shares no beginning with them.
+KNOWN_NAMES = """
+Německo Němec Němka Rakousko Rakušan Uhersko Maďarsko Maďar Švýcarsko Švýcar Švédsko Švéd Španělsko Španěl Řecko Řek Řekyně
+Řím Říman Itálie Ital Francie Francouz Pařížan Anglie Angličan Británie Brit Irsko Skotsko Wales Nizozemsko Nizozemec Holandsko
+Dánsko Dán Norsko Nor Finsko Fin Polsko Polák Rusko Rus Ruska Ukrajina Čína Číňan Číňanka Japonsko Japonec Korea Korejec Indie
+Ind Indián Turecko Turek Egypt Egypťan Sýrie Írán Irák Izrael Izraelec Palestina Žid Židovka Arab Alžírsko Maroko Etiopie
+Jihoafrická Afrika Afričan Afghánistán Pákistán Vietnam Austrálie Australan Kanada Kanaďan Mexiko Mexičan Kuba Chile Brazílie
+Argentina Spojené Amerika Američan Američanka Evropa Evropan Asie Asiat Tichý Atlantik Středomoří Karibik Labe Vltava Dunaj
+Temže Rýn Vídeň Mnichov Kolín Lipsko Drážďany Norimberk Varšava Krakov Moskva Petrohrad Kyjev Benátky Florencie Neapol Janov
+Milán Řezno Brusel Kodaň Ženeva Curych Lisabon Cařihrad Istanbul Jeruzalém Peking Šanghaj Athény Trója Kartágo Osvětim Terezín
+Čech Češka Čechy Česko Československo Morava Moravan Slezsko Slovensko Slovák Praha Brno Vánoce Velikonoce Bůh Bible Kristus
+Ježíš Panna Slunce Země Měsíc Mars Venuše Viking Normandie Bretaň Kornvall Sicílie Sardinie Korsika Kréta Island Grónsko Sibiř
+Achab Cvi Kavkaz Balkán Srbsko Chorvatsko Bosna Rumunsko Bulharsko Albánie Litva Lotyšsko Estonsko Gruzie Arménie Katalánsko
+Flandry Osmanská Sovětský Trojan Peršan Persie Babylon Mongol Tatar Sas Sasko Prusko Bavorsko Halič Pobaltí Skandinávie Seveřan Jižan
+""".split()
+
+
+def rows(path):
+    with io.open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def load(path):
+    with io.open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def plain(s):
+    s = unicodedata.normalize("NFKD", s or "")
+    return "".join(c for c in s if not unicodedata.combining(c)).lower()
+
+
+def accents(s):
+    return sum(1 for c in unicodedata.normalize("NFKD", s) if unicodedata.combining(c))
+
+
+# ---------------------------------------------------------------- sources
+
+def world_texts(world):
+    """{path: English text} of one world; lines and books are named by id, links and arcs by position from 0."""
+    out = {}
+    for group, by_id in (("lines", True), ("books", True), ("links", False), ("arcs", False)):
+        for n, x in enumerate(world.get(group) or []):
+            if x.get("note"):
+                out[f"{group}/{x['id'] if by_id else n}/note"] = x["note"]
+    if (world.get("reading") or {}).get("note"):
+        out["reading/note"] = world["reading"]["note"]
+    return out
+
+
+def summaries(books):
+    """{cache key: the library's summary}, by the record the book is linked to, else by title and author."""
+    by_id = {b.get("cz", {}).get("recordId"): b["key"] for b in books if b.get("cz", {}).get("recordId")}
+    by_work = {}
+    for b in books:
+        by_work.setdefault(workkey(b.get("czTitle") or b["title"], b["author"]), b["key"])
+    linked, matched = {}, {}
+    for r in rows(SUMMARIES):
+        if r.get("id") in by_id:
+            linked[by_id[r["id"]]] = r["a"]
+        if r.get("k") in by_work:
+            matched[by_work[r["k"]]] = r["a"]
+    return {**matched, **linked}
+
+
+@functools.lru_cache(maxsize=1)
+def sources():
+    """{part: {id tuple: {"en": {field: text}, "summary", and what an agent needs to know about it}}}"""
+    books, media = load(CACHE)["books"], load(MEDIA)
+    series, worlds = load(SERIES)["series"], load(WORLDS)["worlds"]
+    accented = {r["key"]: r for r in rows(f"{OUT}/titles.jsonl")} if os.path.exists(f"{OUT}/titles.jsonl") else {}
+    summary, cache = summaries(books), {b["key"]: {**b, **accented.get(b["key"], {})} for b in books}
+    out = {p: {} for p in PARTS}
+
+    def about(b):
+        return {"title": b.get("czTitle") or b["title"], "original": b["title"] if b.get("czTitle") else None,
+                "author": b["author"], "genre": b.get("genre"), "audience": b.get("audience")}
+
+    for key, m in media["media"].items():
+        en = {f: m[f] for f in ("blurb", "pitch", "treasure") if m.get(f)}
+        if key in cache and en:
+            out["shelf"][(key,)] = {**about(cache[key]), "en": en, "summary": summary.get(key)}
+    for sid in sorted(set(series) | set(media["seriesMedia"])):
+        s = series.get(sid, {})
+        en = {"note": s.get("note"), "treasure": media["seriesMedia"].get(sid, {}).get("treasure")}
+        en = {f: t for f, t in en.items() if t}
+        if en:
+            members = [m for m in s.get("members", []) if m["key"] in cache]
+            volumes = [cache[m["key"]] for m in members]
+            out["series"][(sid,)] = {
+                "title": s.get("name"), "original": s.get("nameEn"), "author": volumes[0]["author"] if volumes else None,
+                "volumes": [" / ".join(filter(None, (v.get("czTitle"), v["title"]))) for v in volumes],
+                "numbers": [m.get("n") for m in members], "en": en,
+                "summary": "\n".join(summary[v["key"]] for v in volumes[:4] if v["key"] in summary) or None}
+    for wid, w in worlds.items():
+        titles = [" / ".join(filter(None, (b.get("cz"), b.get("en")))) for b in w["books"]]
+        titles += [" / ".join(filter(None, (x.get("name"), x.get("nameEn")))) for x in w["lines"] + (w.get("arcs") or [])]
+        for path, text in world_texts(w).items():
+            out["worlds"][(wid, path)] = {"title": w["name"], "original": w.get("nameEn"), "author": w["author"],
+                                          "volumes": titles, "en": {"text": text}, "summary": None}
+    for key, m in media["readMedia"].items():
+        if m.get("treasure"):
+            out["read"][(key,)] = {"title": key.replace("-", " "), "en": {"treasure": m["treasure"]}}
+    return out
+
+
+# ---------------------------------------------------------------- problems in one text
+
+SOUNDS = (("zh", "z"), ("sh", "s"), ("ch", "c"), ("kh", "c"), ("ck", "k"), ("ph", "f"), ("th", "t"), ("qu", "kv"),
+          ("x", "ks"), ("w", "v"), ("y", "i"), ("j", "i"), ("c", "k"))
+
+
+def sound(name):
+    s = re.sub(r"[^a-z]", "", plain(name))
+    for a, b in SOUNDS:
+        s = s.replace(a, b)
+    return re.sub(r"(.)\1+", r"\1", s)
+
+
+def related(a, b):
+    """Whether two spellings can be one name: Marek and Marka, Zhivago and Živaga, Sergey and Sergejovi."""
+    a, b = sound(a), sound(b)
+    same = len(os.path.commonprefix((a, b)))
+    return same >= 2 and same >= min(len(a), len(b)) - 2
+
+
+@functools.lru_cache(maxsize=1)
+def common_words():
+    """Words the library's summaries write in lower case, so a capital at the start of a sentence is no name."""
+    seen = collections.Counter(w for r in rows(SUMMARIES) for w in WORD.findall(r.get("a") or "") if w[0].islower())
+    words = {w for w, n in seen.items() if n > 1}
+    # The possessives of common nouns, as vévodova of vévoda, are rare in the summaries themselves.
+    stems = {w[:-1] for w in words if len(w) > 5}
+    return words | {s + e for s in stems for e in ("ův", "ova", "ovo", "ovy", "ově", "ovu", "in", "ina", "iny")}
+
+
+def known_text(item):
+    return " ".join(filter(None, [*item["en"].values(), item.get("summary"), item.get("title"), item.get("original"),
+                                  item.get("author"), *item.get("volumes", [])]))
+
+
+def unknown_names(text, item, common=None):
+    common = common_words() if common is None else common
+    known = {w for w in WORD.findall(known_text(item)) if w[0].isupper()} | set(KNOWN_NAMES)
+    out = []
+    for w in WORD.findall(text):
+        if w[0].isupper() and len(w) > 1 and w.lower() not in common and not any(related(w, k) for k in known):
+            out.append(w)
+    return sorted(set(out))
+
+
+def copied(text, summary):
+    """The first run of COPIED_WORDS words the text shares with the library's summary."""
+    a, b = ([w.lower() for w in WORD.findall(t or "")] for t in (text, summary))
+    runs = {tuple(b[i:i + COPIED_WORDS]) for i in range(len(b) - COPIED_WORDS + 1)}
+    return next((" ".join(a[i:i + COPIED_WORDS]) for i in range(len(a) - COPIED_WORDS + 1)
+                 if tuple(a[i:i + COPIED_WORDS]) in runs), None)
+
+
+def tidy(text):
+    text = re.sub(r"\s+", " ", text).strip().replace("...", "…")
+    return re.sub(r" [-—] |(?<=\w)—(?=\w)", " – ", text)
+
+
+def problems(field, text, item, common=None):
+    """Why a Czech text would be refused, or an empty list."""
+    if not isinstance(text, str):
+        return ["no text"]
+    if not text.strip():
+        return [] if field in MAY_BE_EMPTY else ["empty"]
+    out, (low, high) = [], LIMITS[field]
+    if not low <= len(text) <= high:
+        out.append(f"length {len(text)} outside {low}-{high}")
+    if field in ONE_SENTENCE and SENTENCE_END.search(text):
+        out.append("more than one sentence")
+    if not re.search(r"[.!?…][“‘)]?$", text):
+        out.append("no full stop at the end")
+    # A title in the original language is not English left in.
+    bare = re.sub(r"„[^“]*“", " ", text)
+    for t in sorted(filter(None, [item.get("title"), item.get("original"), *item.get("volumes", [])]), key=len, reverse=True):
+        for name in t.split(" / "):
+            bare = bare.replace(name, " ")
+    english = sorted({w for w in WORD.findall(bare) if w in ENGLISH})
+    if len(english) > 1:
+        out.append(f"English left in: {', '.join(english)}")
+    if len(text) > 90 and accents(bare) * 40 < len(bare):
+        out.append("accents missing")
+    if re.search(r"[\"”«»]", text) or text.count("„") != text.count("“") or text.count("‚") != text.count("‘"):
+        out.append("quotation marks other than „…“ and ‚…‘")
+    if ADDRESS.search(bare):
+        out.append(f"addresses the reader: {ADDRESS.search(bare).group(0)!r}")
+    if OWNER.search(bare):
+        out.append(f"speaks of the owner or of scores: {OWNER.search(bare).group(0)!r}")
+    run = copied(text, item.get("summary"))
+    if run:
+        out.append(f"copied from the summary: {run!r}")
+    names = unknown_names(text, item, common)
+    if names:
+        out.append(f"names in neither source: {', '.join(names)}")
+    return out
+
+
+# ---------------------------------------------------------------- the files
+
+def path_of(part):
+    return f"{OUT}/{part}.jsonl"
+
+
+def written(part):
+    if not os.path.exists(path_of(part)):
+        return {}
+    return {tuple(r[f] for f in PARTS[part]): r for r in rows(path_of(part))}
+
+
+def write(path, records):
+    with io.open(path, "w", encoding="utf-8", newline="\n") as f:
+        for r in records:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+
+def save(part, records):
+    write(path_of(part), [records[k] for k in sorted(records)])
+
+
+def ref(part, ident):
+    return f"{part}:{'|'.join(ident)}"
+
+
+def deref(text):
+    part, _, rest = (text or "").partition(":")
+    return part, tuple(rest.split("|"))
+
+
+def record(part, ident, texts, item):
+    r = {**dict(zip(PARTS[part], ident)), **{f: texts[f] for f in item["en"]}}
+    if part == "shelf":
+        r["src"] = "en+library" if item.get("summary") else "en"
+    return r
+
+
+def line_problems(line, item, common=None):
+    extra = set(line) - {"id"} - set(item["en"])
+    out = [f"{f}: not in the English data" for f in sorted(extra) if line[f]]
+    return out + [f"{f}: {p}" for f in item["en"] for p in problems(f, line.get(f), item, common)]
+
+
+# ---------------------------------------------------------------- commands
+
+def status(_):
+    for part, items in sources().items():
+        have = written(part)
+        print(f"{part}: {sum(1 for i in items if i in have)} of {len(items)} written")
+
+
+def pick(items, n, seed):
+    """n of the items, the genres taking turns."""
+    order = sorted(items)
+    random.Random(seed).shuffle(order)
+    groups = collections.defaultdict(list)
+    for i in order:
+        groups[items[i].get("genre")].append(i)
+    out = []
+    while len(out) < n and any(groups.values()):
+        out += [g.pop() for _, g in sorted(groups.items(), key=lambda x: str(x[0])) if g]
+    return out[:n]
+
+
+def batches(a):
+    items, have = sources()[a.part], {} if a.redo else written(a.part)
+    todo = {i: x for i, x in items.items() if i not in have}
+    order = pick(todo, a.sample, a.seed) if a.sample else sorted(todo)
+    os.makedirs(a.outdir, exist_ok=True)
+    for n in range(0, len(order), a.size):
+        path = f"{a.outdir}/{a.part}_{n // a.size:03d}.jsonl"
+        chunk = order[n:n + a.size]
+        write(path, [{"id": ref(a.part, i), **{k: v for k, v in items[i].items() if v}} for i in chunk])
+        print(path, len(chunk))
+
+
+def lint(a):
+    asked = [r["id"] for r in rows(a.batch)]
+    lines = {r.get("id"): r for r in rows(a.written)}
+    bad = [f"{i}: missing" for i in asked if i not in lines] + [f"{i}: not in the batch" for i in lines if i not in asked]
+    for i in asked:
+        part, ident = deref(i)
+        if i in lines:
+            line = {f: tidy(t) if isinstance(t, str) and f != "id" else t for f, t in lines[i].items()}
+            bad += [f"{i}: {p}" for p in line_problems(line, sources()[part][ident])]
+    print("\n".join(bad) or f"{len(asked)} lines, clean")
+    return bool(bad)
+
+
+def merge(a):
+    have, bad, kept, done = {p: written(p) for p in PARTS}, [], 0, collections.Counter()
+    for path in a.files:
+        for line in rows(path):
+            part, ident = deref(line.get("id"))
+            item = sources().get(part, {}).get(ident)
+            if not item:
+                bad.append(f"{line.get('id')}: not in the English data")
+                continue
+            line = {f: tidy(t) if isinstance(t, str) and f != "id" else t for f, t in line.items()}
+            why = line_problems(line, item)
+            if why:
+                bad += [f"{line['id']}: {p}" for p in why]
+            elif ident in have[part] and not a.force:
+                kept += 1
+            else:
+                have[part][ident] = record(part, ident, line, item)
+                done[part] += 1
+    os.makedirs(OUT, exist_ok=True)
+    for part in done:
+        save(part, have[part])
+    print(f"merged {sum(done.values())} {dict(done)}, kept existing {kept}, problems {len(bad)}")
+    print("\n".join("  ! " + b for b in bad))
+    return bool(bad)
+
+
+def with_accents(title, record_title):
+    """The title with the record's accents, or None when they differ in more than accents."""
+    title, other = (unicodedata.normalize("NFC", t) for t in (title, re.sub(r"[\s/:.;]+$", "", record_title)))
+    if len(title) != len(other) or plain(title) != plain(other) or accents(other) <= accents(title):
+        return None
+    return "".join(o.upper() if t.isupper() else o.lower() for t, o in zip(title, other))
+
+
+def same_author(a, b):
+    """Whether two spellings share a surname: Kiley Reid and Reidová, Kiley."""
+    a, b = ([w for w in WORD.findall(plain(x)) if len(w) > 3] for x in (a, b))
+    return any(x.startswith(y) or y.startswith(x) for x in a for y in b)
+
+
+def accent_fixes(books, records):
+    """[{"key", "czTitle"}] for the books whose title only lacks the accents the library record has."""
+    by_title = collections.defaultdict(list)
+    for r in records:
+        by_title[plain(re.sub(r"[\s/:.;]+$", "", r.get("t") or ""))].append(r)
+    out = []
+    for b in books:
+        title = b.get("czTitle") or b["title"]
+        found = by_title.get(plain(title), [])
+        # A long title is the same book even when the record names a translator or an illustrator.
+        found = [r["t"] for r in found if same_author(r.get("a") or "", b["author"])] or \
+                [r["t"] for r in found if not r.get("a") or len(title.split()) > 2]
+        fixed = {with_accents(title, t) for t in found}
+        if None not in fixed and len(fixed) == 1:
+            out.append({"key": b["key"], "czTitle": fixed.pop()})
+        elif fixed - {None}:
+            print(f"left alone, the records disagree: {title!r} {sorted(set(found))}", file=sys.stderr)
+    return sorted(out, key=lambda r: r["key"])
+
+
+def titles(_):
+    fixes = accent_fixes(load(CACHE)["books"], rows(TRIAGE))
+    os.makedirs(OUT, exist_ok=True)
+    write(f"{OUT}/titles.jsonl", fixes)
+    print(f"{len(fixes)} titles")
+
+
+def check(_):
+    bad, empty = [], 0
+    for part, items in sources().items():
+        have = written(part)
+        bad += [f"{ref(part, i)}: missing" for i in items if i not in have]
+        for ident, r in have.items():
+            name, item = ref(part, ident), items.get(ident)
+            if not item:
+                bad.append(f"{name}: not in the English data")
+                continue
+            texts = {f: t for f, t in r.items() if f not in PARTS[part] and f != "src"}
+            empty += sum(1 for t in texts.values() if not t)
+            bad += [f"{name}: {p}" for p in line_problems(texts, item)]
+    path = f"{OUT}/titles.jsonl"
+    keys = {b["key"] for b in load(CACHE)["books"]}
+    if os.path.exists(path):
+        bad += [f"titles:{r['key']}: no such book" for r in rows(path) if r["key"] not in keys]
+    print("\n".join(bad))
+    print(f"{len(bad)} problems, {empty} notes left empty on purpose")
+    return bool(bad)
+
+
+def proof(a):
+    items, have = sources()["shelf"], written("shelf")
+    for ident in pick({i: x for i, x in items.items() if i in have}, a.n, a.seed):
+        x = items[ident]
+        print(f"## {ident[0]} | {x['title']} | {x['author']} | {x['genre']}\nSUMMARY {x['summary']}")
+        for f, t in x["en"].items():
+            print(f"{f} EN {t}\n{f} CS {have[ident].get(f)}")
+        print()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    for name in ("status", "titles", "check"):
+        sub.add_parser(name)
+    s = sub.add_parser("batches")
+    s.add_argument("outdir"), s.add_argument("--part", choices=PARTS, default="shelf")
+    s.add_argument("--size", type=int, default=60), s.add_argument("--sample", type=int, default=0)
+    s.add_argument("--seed", type=int, default=1), s.add_argument("--redo", action="store_true")
+    s = sub.add_parser("lint")
+    s.add_argument("batch"), s.add_argument("written")
+    s = sub.add_parser("merge")
+    s.add_argument("files", nargs="+"), s.add_argument("--force", action="store_true")
+    s = sub.add_parser("proof")
+    s.add_argument("n", type=int, nargs="?", default=60), s.add_argument("--seed", type=int, default=2)
+    a = ap.parse_args()
+    sys.exit(globals()[a.cmd](a))
+
+
+if __name__ == "__main__":
+    main()
