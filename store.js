@@ -4,7 +4,12 @@
 // plan: { book id: { state, position, due, added_at } }.
 
 const READER_LIBRARY = 'bookshelf.library';
+// Where the browser's library comes from: 'account' for a copy of the account's own, 'fault' for one picked
+// while the account could not load, empty for one picked signed out. A copy is never uploaded: it would bring
+// back a library cleared on another device, or give it to the next reader who signs in here.
+const READER_FROM = 'bookshelf.libraryfrom';
 const READER_NOTES_MAX = 4000, READER_PAGE = 1000;
+const readerKeep = (library, from) => { store(READER_LIBRARY, library || ''); store(READER_FROM, from); };
 const READER_NOBODY = () => ({ user: null, library: recall(READER_LIBRARY) || null, hidden: [], reviews: {}, plan: {} });
 
 const Reader = READER_NOBODY();
@@ -34,6 +39,15 @@ function readerRun(job) {
   const run = readerLast.then(job);
   readerLast = run.catch(() => {});
   return run;
+}
+
+// For saves: one made for a reader must not land in the account of another who signed in meanwhile.
+function readerRunSave(job) {
+  const asked = Reader.user && Reader.user.id;
+  return readerRun(() => {
+    if (asked && Reader.user && Reader.user.id !== asked) throw new Error('Mezitím se přihlásil někdo jiný, nic se neuložilo.');
+    return job();
+  });
 }
 
 function readerError(e) {
@@ -87,20 +101,26 @@ async function readerFetch() {
     // Any other error means the server refused the stored session, so nobody is signed in.
     if (error && error.name === 'AuthRetryableFetchError') throw error;
     user = data.session && data.session.user;
-    if (!user) { readerFault = ''; readerChange(READER_NOBODY()); return; }
+    if (!user) {
+      if (recall(READER_FROM) === 'fault') store(READER_FROM, '');
+      readerFault = '';
+      readerChange(READER_NOBODY());
+      return;
+    }
     const [profile, reviews, plan] = await Promise.all([
       readerClient.from('profiles').select('*').eq('user_id', user.id).maybeSingle(),
       readerRows('reviews', user.id, readerReview), readerRows('plan', user.id, readerPlan),
     ]);
     if (profile.error) throw profile.error;
     const { library, hidden_topics: hidden } = profile.data || {}, about = user.user_metadata || {};
-    const picked = recall(READER_LIBRARY) || null;
+    const picked = recall(READER_LIBRARY) || null, from = recall(READER_FROM);
+    const upload = from === 'fault' ? picked !== (library || null) : !from && !library && !!picked;
     readerFault = '';
-    if (library) store(READER_LIBRARY, library);
+    if (!upload) readerKeep(library, 'account');
     readerChange({ user: { id: user.id, name: about.full_name || about.name || user.email, email: user.email },
-                   library: library || picked, hidden: hidden || [], reviews, plan });
+                   library: upload ? picked : library || null, hidden: hidden || [], reviews, plan });
     // A failure here loses nothing: the browser keeps the choice and the next load tries again.
-    if (!library && picked) await readerProfile({ library: picked }).catch(() => {});
+    if (upload) await readerProfile({ library: picked }).then(() => store(READER_FROM, 'account')).catch(() => {});
   } catch (e) {
     readerFault = 'Účet se nepodařilo načíst. Zkuste to za chvíli znovu.';
     const same = user && Reader.user && user.id === Reader.user.id;
@@ -131,20 +151,21 @@ function readerNeeded() {
   throw Object.assign(new Error('Pro uložení se přihlaste.'), { signIn: true });
 }
 
-/** Saves the library to the account, or only in this browser when nobody is signed in. null clears it. */
-const readerSetLibrary = code => readerRun(async () => {
+/** Saves the library to the account. Signed out it stays in this browser until the first sign-in; when the
+    account could not load, until it does. null clears it. */
+const readerSetLibrary = code => readerRunSave(async () => {
   const library = Reader.user ? (await readerProfile({ library: code || null })).library : code || null;
-  store(READER_LIBRARY, library || '');
+  readerKeep(library, Reader.user ? 'account' : readerFault ? 'fault' : '');
   readerChange({ library });
 });
 
 /** Saves the whole list of hidden topics. */
-const readerSetHidden = ids => readerRun(async () => {
+const readerSetHidden = ids => readerRunSave(async () => {
   readerNeeded();
   readerChange({ hidden: (await readerProfile({ hidden_topics: ids })).hidden_topics });
 });
 
-const readerSave = (part, table, id, row, entry) => readerRun(async () => {
+const readerSave = (part, table, id, row, entry) => readerRunSave(async () => {
   readerNeeded();
   const key = { user_id: Reader.user.id, book_id: id }, rows = readerClient.from(table);
   const saved = await readerAnswer(row ? rows.upsert({ ...key, ...row }, { onConflict: 'user_id,book_id' }).select().single()

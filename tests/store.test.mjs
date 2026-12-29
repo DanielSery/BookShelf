@@ -172,6 +172,64 @@ test('a library already in the account wins over the one in the browser', async 
   assert.equal(client.db.profiles[0].library, 'valmez');
 });
 
+test('a library cleared on one device does not come back from another', async () => {
+  const client = fakeClient(), first = await signedIn(client);
+  await first.page.readerSetLibrary('valmez');
+  const second = await signedIn(client);
+  await first.page.readerSetLibrary(null);
+  await second.page.readerLoad();
+  assert.equal(second.reader().library, null);
+  assert.equal(client.db.profiles[0].library, null);
+});
+
+test('the library of one account is not given to the next one signed in here', async () => {
+  const client = fakeClient(), b = await signedIn(client);
+  await b.page.readerSetLibrary('valmez');
+  client.user = null;
+  await b.page.readerLoad();
+  client.user = JAN;
+  await b.page.readerLoad();
+  assert.equal(b.reader().library, null);
+  assert.ok(!client.db.profiles.some(p => p.user_id === 'jan'));
+});
+
+// A browser whose signed-in reader has valmez in the account and picked roznov while it could not load.
+async function pickedInFault(client) {
+  client.db.profiles.push({ user_id: 'eva', library: 'valmez', hidden_topics: [] });
+  const b = browser();
+  Object.assign(client, { user: EVA, error: { message: 'TypeError: Failed to fetch', code: '' } });
+  await assert.rejects(b.page.readerConnect(Promise.resolve(client)));
+  await b.page.readerSetLibrary('roznov');
+  client.error = null;
+  return b;
+}
+
+test('a library picked while the account could not load is saved once it loads', async () => {
+  const client = fakeClient(), b = await pickedInFault(client);
+  await b.page.readerLoad();
+  assert.equal(b.reader().library, 'roznov');
+  assert.equal(client.db.profiles[0].library, 'roznov');
+});
+
+test('after a sign-out, a library picked in a fault no longer replaces the one in an account', async () => {
+  const client = fakeClient(), b = await pickedInFault(client);
+  client.user = null;
+  await b.page.readerLoad();
+  client.user = EVA;
+  await b.page.readerLoad();
+  assert.equal(b.reader().library, 'valmez');
+  assert.equal(client.db.profiles[0].library, 'valmez');
+});
+
+test('a save made for one reader does not land in the account of another', async () => {
+  const client = fakeClient(), b = await signedIn(client);
+  client.user = JAN;
+  const loading = b.page.readerLoad(), saving = b.page.readerSaveReview('c:duna', REVIEW);
+  await assert.rejects(saving, /přihlásil někdo jiný/);
+  await loading;
+  assert.deepEqual(client.db.reviews, []);
+});
+
 test('signing out leaves only the library, and the next reader gets their own data', async () => {
   const client = fakeClient(), b = await signedIn(client);
   await b.page.readerSetLibrary('valmez');
