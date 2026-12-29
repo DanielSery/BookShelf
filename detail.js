@@ -1,0 +1,1 @@
+const detailOpen = hash => false;

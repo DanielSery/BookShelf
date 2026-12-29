@@ -1,0 +1,157 @@
+const SORTS = {
+  candidates: [['mid','By prediction'],['high','By best case'],['low','By safest floor'],
+               ['title','By title'],['author','By author']],
+  read:       [['score','By score'],['title','By title'],['author','By author']],
+};
+
+function sortBy(rows, key) {
+  const k = {
+    mid: b => -b.mid, high: b => -(b.est ? b.est[1] : -1), low: b => -(b.est ? b.est[0] : -1),
+    // Candidates nest title and author under .cache, read rows carry them flat.
+    title: b => ((b.cache ? b.cache.czTitle || b.cache.title : b.title) || '').toLowerCase(),
+    author: b => ((b.cache && b.cache.author) || b.author || '').toLowerCase(),
+    score: r => -r.score,
+  }[key];
+  return rows.slice().sort((a, b) => { const x = k(a), y = k(b); return x < y ? -1 : x > y ? 1 : 0; });
+}
+
+const EMPTY = '<div class="empty">No matches</div>';
+const grid = cards => `<div class="grid">${cards.join('')}</div>`;
+
+// Laying out all 800+ cards froze a phone for seconds on every tab switch, so the long lists
+// draw a first batch and the rest as the reader scrolls near the end.
+const LIST_STEP = 40;
+let listRest = [];
+
+function longGrid(cards) {
+  listRest = cards.slice(LIST_STEP);
+  return `<div class="grid" id="longgrid">${cards.slice(0, LIST_STEP).join('')}</div>`;
+}
+
+function growList(y = scrollY) {
+  const g = F('longgrid');
+  while (g && listRest.length && g.getBoundingClientRect().bottom + scrollY < y + 3 * innerHeight) {
+    const t = document.createElement('template');
+    t.innerHTML = listRest.splice(0, LIST_STEP).join('');
+    const cards = [...t.content.children];
+    g.append(t.content);
+    markClips(cards);
+    cardsDrawn(g);
+  }
+}
+addEventListener('scroll', () => growList(), { passive: true });
+addEventListener('resize', () => growList());
+
+const setCount = text => { F('count').textContent = text; };
+
+function candidates() {
+  const rows = sortBy(groupSeries(D.books.filter(b => !pageReview(b))).filter(candidateFilter()), F('sort').value);
+  setCount(plural(rows.length, 'book'));
+  if (!rows.length) return EMPTY;
+  return longGrid(rows.map(b => b.isSeries ? seriesCard(b) : candidateCard(b)));
+}
+
+const readEntryCard = r => r.isSeries ? readSeriesCard(r) : readCard(r);
+
+function readView() {
+  const kept = groupReadSeries(D.read.rows.concat(D.books.filter(pageReview).map(pageReadRow))).filter(readFilter());
+  // Put down for lack of interest, not disliked (reader, 2026-10-29): kept apart from the
+  // scored books so they never sit among the low scores.
+  const unfinished = sortBy(kept.filter(r => r.score == null), 'title');
+  const rows = sortBy(kept.filter(r => r.score != null), F('sort').value);
+  const sliced = state.terms.length || ['form', 'audience', 'origin'].some(id => F(id).value);
+  setCount(plural(kept.length, 'book') +
+    (sliced && rows.length ? ` · mean ${band(rows.reduce((s, r) => s + r.score, 0) / rows.length)}` : ''));
+  if (!kept.length) return EMPTY;
+  return grid(rows.map(readEntryCard)) + (unfinished.length
+    ? `<h2 class="grouphead">Not finished<span>${unfinished.length}</span></h2>${grid(unfinished.map(readEntryCard))}` : '');
+}
+
+function setView(v, want = {}) {
+  state.view = v;
+  history.replaceState(null, '', '#' + v);
+  document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.view === v)));
+  document.querySelectorAll('#filters [data-for]').forEach(el => {
+    el.hidden = !el.dataset.for.split(' ').includes(v);
+  });
+  // The similar list has no sort, so it leaves the select as the last list tab set it.
+  if (SORTS[v]) {
+    const sel = F('sort'), keep = want.sort ?? sel.value;
+    sel.innerHTML = SORTS[v].map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
+    // Explicit, not the browser's option 0: sortBy() looks the key up, so '' would crash.
+    sel.value = SORTS[v].some(([k]) => k === keep) ? keep : SORTS[v][0][0];
+  }
+  fillFacets(v === 'read' ? 'read' : 'candidates', want);
+  render();
+  saveView();
+}
+
+const VIEWS = { candidates, read: readView, similar: similarView };
+// The similar list starts from a card, so a reload or a link cannot land on it.
+const canOpen = v => !!VIEWS[v] && v !== 'similar';
+
+const PREF_SELECTS = ['access', 'form', 'audience', 'origin', 'kind', 'minscore', 'sort'];
+const PREF_CHECKS = ['deeponly', 'showblocked'];
+
+function captureView() {
+  const was = { view: state.view === 'similar' && MAP.from ? MAP.from.view : state.view, terms: state.terms };
+  PREF_SELECTS.forEach(id => { was[id] = F(id).value; });
+  PREF_CHECKS.forEach(id => { was[id] = F(id).checked; });
+  return was;
+}
+
+// Views saved before 2026-12-27 hold one genre, one theme and one tag instead of `terms`.
+const savedTerms = was => (Array.isArray(was.terms) ? was.terms
+  : [was.genre && ['g:' + was.genre], was.themetag && ['t:' + was.themetag], was.maptag && ['p:' + was.maptag]].filter(Boolean))
+  .map(any => [].concat(any).filter(t => typeof t === 'string' && termLabel(t))).filter(any => any.length);
+
+function restoreView(was) {
+  state.terms = savedTerms(was);
+  PREF_SELECTS.forEach(id => {
+    if ([...F(id).options].some(o => o.value === was[id])) F(id).value = was[id];
+  });
+  PREF_CHECKS.forEach(id => { if (typeof was[id] === 'boolean') F(id).checked = was[id]; });
+  setView(canOpen(was.view) ? was.view : 'candidates', was);
+}
+
+const saveView = () => store('bookshelf.view', JSON.stringify(captureView()));
+const savedView = () => { try { return JSON.parse(recall('bookshelf.view')) || {}; } catch { return {}; } };
+
+const cardsDrawn = el => document.dispatchEvent(new CustomEvent('cards-drawn', { detail: el }));
+
+function render() {
+  renderNotices();
+  renderTerms();
+  const bar = F('simbar');
+  bar.innerHTML = state.view === 'similar' ? mapBar() : '';
+  bar.style.setProperty('--headh', document.querySelector('header.top').offsetHeight + 'px');
+  const y = scrollY;
+  listRest = [];
+  F('view').innerHTML = VIEWS[state.view]();
+  markClips([F('view')]);
+  growList(y);
+  if (scrollY !== y) scrollTo(0, y);
+  markMore();
+  cardsDrawn(F('view'));
+}
+
+function markClips(roots = [document]) {
+  const clips = roots.flatMap(r => [...r.querySelectorAll('.why.clip')])
+    .filter(p => p.nextElementSibling && p.nextElementSibling.hasAttribute('data-more'));
+  // Every height before any toggle: a toggle between two reads forces a layout per card.
+  const long = clips.map(p => p.scrollHeight > p.clientHeight + 1);
+  clips.forEach((p, i) => { p.nextElementSibling.hidden = !long[i]; });
+}
+
+// The folded filters still narrow the list, so their summary says how many are set.
+function markMore() {
+  const set = box => [...box.querySelectorAll('select, input')]
+    .filter(el => !el.closest('[hidden]') && (el.type === 'checkbox' ? el.checked : el.value && el.value !== '0')).length;
+  const on = set(F('more')), all = set(F('fsheet')) + (F('terms').hidden ? 0 : state.terms.flat().length);
+  const summary = F('more').querySelector('summary');
+  summary.textContent = on ? `More · ${on}` : 'More';
+  summary.classList.toggle('set', on > 0);
+  F('fcount').textContent = all || '';
+  F('fbtn').classList.toggle('set', all > 0);
+  F('fsshow').textContent = 'Show ' + F('count').textContent.split(' · ')[0];
+}

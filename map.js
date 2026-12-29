@@ -599,6 +599,7 @@ function mapSheetRender(fresh = false) {
     nb.scrollLeft = Math.max(0, sel.offsetLeft + sel.closest('.wblock').offsetLeft - nb.clientWidth / 3);
   }
   markClips();
+  cardsDrawn(el);
 }
 
 document.addEventListener('click', e => {
