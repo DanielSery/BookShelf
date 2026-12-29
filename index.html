@@ -509,7 +509,7 @@
   @media (max-width: 640px) {
     header.top { flex-wrap: nowrap; gap: 6px; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); }
     .tabs {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0;
       padding: 4px max(8px, env(safe-area-inset-right, 0px)) calc(4px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
       background: var(--surface); border-top: 1px solid var(--hairline); box-shadow: 0 -8px 20px -14px rgba(40,25,10,0.4);
     }
@@ -645,7 +645,7 @@
 <div class="authorsheet rvsheet" id="reviewsheet" hidden></div>
 <div class="install" id="install" role="region" aria-label="Install the app" hidden></div>
 
-<script src="map.js"></script>
+<script src="map.js?v=2"></script>
 <script src="estimate.js"></script>
 <script src="review.js"></script>
 <script>
