@@ -15,6 +15,8 @@ reviews move the scores `add` can pick up a book that fell short before.
 
 For any reader, without the owner's taste (no blocks, no floor, the most widely held first):
 
+    python tools/screen.py editions <file>             # candidates without a row in book-editions.jsonl, to be found
+                                                       # by `python tools/fetch-editions.py works <file>`
     python tools/screen.py popularity [--minutes 600]  # libraries per title, into book-popularity.jsonl; resumable
     python tools/screen.py batches <outdir> --popular 4000 [--dry]
         -> <outdir>/popular.tsv with every pick, and the batch files of those not marked yet
@@ -212,11 +214,27 @@ def save_popularity(rows):
     os.replace(POPULARITY + ".part", POPULARITY)
 
 
+def in_print(no_heading=None):
+    """The candidates with a print copy on record; `add` can put no others on the shelf."""
+    found = candidates(no_heading)
+    unknown = sum(not c["cz"] for c in found)
+    if unknown:
+        print(f"{unknown} candidates left out that have no row in {EDITIONS}; `editions` lists them")
+    return [c for c in found if c["cz"]]
+
+
+def editions_to_find(a):
+    keys = [c["id"] for c in candidates() if not c["cz"]]
+    with io.open(a.file, "w", encoding="utf-8", newline="\n") as f:
+        f.writelines(k + "\n" for k in keys)
+    print(f"{a.file}: {len(keys)} candidates without a row in {EDITIONS}")
+
+
 def popularity(a):
     if holdings.status():
         sys.exit("The first lookup of the shelf is not finished; pull main when it is, then start this again.")
     rows, codes = {r["k"]: r for r in jsonl(POPULARITY)}, holdings.library_codes()
-    pool = candidates()
+    pool = in_print()
     again = [c for c in pool if 0 < rows.get(c["id"], {}).get("tries", 0) < MAX_TRIES]
     todo = [c for c in pool if c["id"] not in rows] + again
     print(f"{len(todo)} titles to look up, {len(again)} of them again; {len(rows)} known", flush=True)
@@ -282,7 +300,7 @@ def popular_batches(a):
     held = {k: r["n"] for k, r in known.items() if r.get("n")}
     by_genre = {g: [] for g in POPULAR}
     waiting, unsure, no_heading = 0, 0, []
-    for c in candidates(no_heading):
+    for c in in_print(no_heading):
         waiting += c["id"] not in known
         unsure += "tries" in known.get(c["id"], {})
         if c["id"] in held:
@@ -296,18 +314,17 @@ def popular_batches(a):
         got = cs[:share[g]]
         picks += got
         print(f"{g:10} {len(cs):6} {len(got):6}  " + (f"{held[got[0]['id']]} to {held[got[-1]['id']]}" if got else "-"))
-    state = lambda c: "marked" if c["marked"] else "to mark" if c["cz"] else "no print edition on record"
     path = f"{a.outdir}/popular.tsv"
     with io.open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("genre\tlibraries\tid\ttitle\tauthor\tstate\n")
         for c in picks:
-            f.write("\t".join([c["genre"], str(held[c["id"]]), c["id"], c["title"], c["author"], state(c)]) + "\n")
+            f.write("\t".join([c["genre"], str(held[c["id"]]), c["id"], c["title"], c["author"],
+                               "marked" if c["marked"] else "to mark"]) + "\n")
     todo = [batch_line(c["id"], c["title"], c["author"], c["facts"], c["cz"], c["summary"])
-            for c in picks if state(c) == "to mark"]
+            for c in picks if not c["marked"]]
     if not a.dry:
         write_batches(todo, a.outdir, a.size)
-    print(f"{path}: {len(picks)} picked, {sum(c['marked'] for c in picks)} of them marked already, {len(todo)} to mark, "
-          f"{sum(state(c).startswith('no') for c in picks)} without a print edition in {EDITIONS}")
+    print(f"{path}: {len(picks)} picked, {sum(c['marked'] for c in picks)} of them marked already, {len(todo)} to mark")
     if waiting:
         print(f"{waiting} candidates not looked up yet, so this is not the final pick")
     if unsure:
@@ -553,6 +570,8 @@ def main():
     s.add_argument("--size", type=int, default=60), s.add_argument("--limit", type=int, default=600)
     s.add_argument("--popular", type=int, metavar="N", help="the N most widely held for any reader; ignores the other filters")
     s.add_argument("--dry", action="store_true", help="only the counts, and with --popular the list of picks")
+    s = sub.add_parser("editions")
+    s.add_argument("file")
     s = sub.add_parser("popularity")
     s.add_argument("--minutes", type=float, default=600)
     s = sub.add_parser("merge")
@@ -564,7 +583,7 @@ def main():
     s.add_argument("--all", action="store_true", help="every marked title without a drop reason: no blocks, no floor")
     s.add_argument("--picked", metavar="TSV", help="only the titles of a popular.tsv")
     a = ap.parse_args()
-    {"batches": batches, "popularity": popularity, "merge": merge, "list": listing, "add": add}[a.cmd](a)
+    {"batches": batches, "editions": editions_to_find, "popularity": popularity, "merge": merge, "list": listing, "add": add}[a.cmd](a)
 
 
 if __name__ == "__main__":

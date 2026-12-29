@@ -130,17 +130,22 @@ class Candidates(Folder):
         self.assertEqual({self.crime, self.fear}, self.ids())
 
 
+    def test_those_without_an_edition_row_are_listed_for_the_lookup(self):
+        quiet(screen.editions_to_find, types.SimpleNamespace(file="keys.txt"))
+        self.assertEqual([self.fear], Path("keys.txt").read_text(encoding="utf-8").split())
+
+
 class PopularBatches(Folder):
     def run_it(self, **more):
         return quiet(screen.batches, types.SimpleNamespace(**{"popular": 4, "outdir": "out", "size": 60, "dry": False, **more}))
 
-    def test_marked_ones_and_ones_without_an_edition_are_picked_but_not_sent_to_an_agent(self):
+    def test_marked_ones_are_picked_but_not_sent_and_ones_without_an_edition_are_left_out(self):
         write("book-screened.jsonl", self.screened(self.crime, {"momentum": 1}))
         write("book-popularity.jsonl", {"k": self.crime, "n": 50}, {"k": self.love, "n": 9}, {"k": self.fear, "n": 7},
               {"k": self.laugh, "miss": "none"})
-        self.run_it()
+        self.assertIn("1 candidates left out that have no row", self.run_it())
         picks = [l.split("\t") for l in Path("out/popular.tsv").read_text(encoding="utf-8").splitlines()[1:]]
-        self.assertEqual({self.crime: "marked", self.fear: "no print edition on record", self.love: "to mark"},
+        self.assertEqual({self.crime: "marked", self.love: "to mark"},
                          {p[2]: p[5] for p in picks})
         sent = [json.loads(l)["id"] for l in Path("out/screen_000.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual([self.love], sent)
@@ -154,7 +159,7 @@ class PopularBatches(Folder):
 
     def test_dry_writes_the_list_only(self):
         write("book-popularity.jsonl", {"k": self.love, "n": 9})
-        self.assertIn("3 candidates not looked up yet", self.run_it(dry=True))
+        self.assertIn("2 candidates not looked up yet", self.run_it(dry=True))
         self.assertEqual(["popular.tsv"], os.listdir("out"))
 
 
@@ -162,6 +167,7 @@ class Popularity(Folder):
     def setUp(self):
         super().setUp()
         self.asked, self.unfinished = [], set()
+        write("book-editions.jsonl", *({"k": k, "cz": PRINT} for k in self.works))
 
         def look_up(books, codes):
             self.asked += [b["key"] for b in books]
@@ -197,6 +203,12 @@ class Popularity(Folder):
                 quiet(screen.popularity, types.SimpleNamespace(minutes=1))
         self.assertEqual(2, self.asked.count(self.love))
         self.assertNotIn("tries", {r["k"]: r for r in screen.jsonl("book-popularity.jsonl")}[self.love])
+
+    def test_asks_only_for_titles_with_a_printed_copy(self):
+        write("book-editions.jsonl", {"k": self.love, "cz": PRINT}, {"k": self.crime, "cz": {"state": "none"}})
+        with mock.patch.object(screen, "lookup_running", lambda: False):
+            quiet(screen.popularity, types.SimpleNamespace(minutes=1))
+        self.assertEqual([self.love], self.asked)
 
     def test_waits_while_github_looks_up(self):
         answers = [True, False]

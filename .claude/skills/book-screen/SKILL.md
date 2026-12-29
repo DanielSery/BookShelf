@@ -53,17 +53,20 @@ The steps above pick for the owner: a floor of 65, and blocked titles are reject
 whatever the owner's taste says, in detective stories, thrillers, romance, humour, family and women's novels, horror,
 and novels for teenagers and children:
 
-1. **Count the libraries.** `python tools/screen.py popularity --minutes 600` in the background, again until nothing is
+1. **Find the printed editions.** `python tools/screen.py editions <scratchdir>/keys.txt`, then
+   `python tools/fetch-editions.py works <scratchdir>/keys.txt`: about half an hour for 5,000 titles, and a stopped run
+   goes on where it was. Repeat both until no candidate is without a row in `book-editions.jsonl`; a title without a
+   printed copy gets a row that says so.
+2. **Count the libraries.** `python tools/screen.py popularity --minutes 600` in the background, again until nothing is
    left. It asks for each title once, 30 seconds a request, and keeps the whole answer in `book-popularity.jsonl`. It does
    not start before every shelf book is in `book-holdings.json` (pull main first), and waits while GitHub runs its own lookup.
-2. **Pick.** `python tools/screen.py batches <scratchdir> --popular 4000 --dry` prints the share of each genre and lists
-   the picks with their library counts in `popular.tsv`. Without `--dry` it also writes the batches. A pick without a
-   print edition in `book-editions.jsonl` is listed but not sent to an agent, as it could not be added.
-3. **Mark** as in step 2 above.
-4. **Add.** `python tools/screen.py add --all --picked <scratchdir>/popular.tsv`, first with `--dry`. Without `--picked`
+3. **Pick.** `python tools/screen.py batches <scratchdir> --popular 4000 --dry` prints the share of each genre and lists
+   the picks with their library counts in `popular.tsv`. Without `--dry` it also writes the batches.
+4. **Mark** as in step 2 above.
+5. **Add.** `python tools/screen.py add --all --picked <scratchdir>/popular.tsv`, first with `--dry`. Without `--picked`
    it takes every marked title, also those the owner's floor left out. Only a `drop` reason keeps a title off; blocking
    markers are stored with the book, for the readers who hide that topic.
-5. Covers, map and check as in steps 4 and 5 above.
+6. Covers, map and check as in steps 4 and 5 above.
 
 **Shelf books without a score** ("not enough known" on the page): `python tools/taste.py batches <scratchdir> --thin`
 writes them out, to be marked again with `tools/taste-prompt.md` and `python tools/taste.py merge <outputs>`.

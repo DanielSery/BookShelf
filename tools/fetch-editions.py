@@ -20,6 +20,7 @@ That script kept only the longest `Anotace` per work and threw the rest away. Th
 one keeps every edition, classifies it, and picks the route.
 
     python tools/fetch-editions.py <scratchdir> [--out book-editions.jsonl]
+    python tools/fetch-editions.py works <file of work keys>   # only adds rows, from both libraries; resumable
 
 `<scratchdir>` holds the original pull files, whose `q` field is replayed so the
 join with `book-triage.jsonl` and `book-annotations.jsonl` cannot drift. ~253
@@ -31,8 +32,9 @@ the year, and the named translator. A genuine judgement is *which* of two comple
 translations a reader should prefer; those go to `alts` as facts, and the agent
 still owns that call. What is gone is the fetching, not the choosing.
 """
-import json, io, os, re, sys, time, collections
+import json, io, os, re, sys, time, collections, http.client, importlib
 import urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import triage as T
@@ -42,6 +44,7 @@ BASE = "https://katalog.mekvalmez.cz/api/search"
 SLICES = ("full.jsonl", "cat.jsonl", "pov.jsonl", "proza.jsonl", "cz.jsonl",
           "sweep.jsonl", "sw2.jsonl")
 MAX_EDS = 8
+SAVE_EVERY = 30
 
 # Audio and adaptation tells that live in the responsibility statement rather than in
 # the publisher name. Tympanum prints nothing, but Argo and Albatros both issue audio
@@ -288,12 +291,146 @@ def fill(out, minscore=4):
     print(f"\nresolved {added} of {len(todo)} | works now {len(have)}\n-> {out}")
 
 
+class NoAnswer(Exception):
+    """The catalogue did not answer, which says nothing about the book."""
+
+
+def answer(path, params=None, base=BASE.removesuffix("/api/search")):
+    """One answer of a library's catalogue after the usual pause, None for a record it does not have."""
+    url = base + path + ("?" + urllib.parse.urlencode(params, quote_via=urllib.parse.quote) if params else "")
+    for wait in (5, 20, None):
+        time.sleep(0.25)
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=45) as r:
+                return json.load(r)
+        except (OSError, ValueError, http.client.HTTPException) as err:
+            if getattr(err, "code", None) == 404:
+                return None
+            if wait is None:
+                raise NoAnswer(f"{url}: {err}") from err
+        time.sleep(wait)
+
+
+def second_library():
+    SL = importlib.import_module("second-library")
+    # Its own api() turns a failed answer into None, which route_for() reads as "no copy".
+    SL.api = lambda path, params=None, base=SL.BASE: answer(path, params, base)
+    return SL
+
+
+def edition(SL, rec):
+    """A record as resolve() takes it. Language and carrier are in the MARC fields, which classify() does not see."""
+    rs, pub = (rec.get("responsibilityStatement") or {}).get("text") or "", (rec.get("publishers") or [{}])[0].get("text") or ""
+    row = SL.compact(rec)
+    kind = classify(rec.get("name") or "", pub, rs, rec.get("fond"))
+    if kind == "print" and not SL.is_print(row):
+        kind = "foreign" if row.get("media") in (None, "n") else "audio" if row["media"] == "s" else "ebook"
+    return {"id": rec["id"], "pub": imprint(pub), "y": (rec.get("publicationStartYear") or {}).get("value"),
+            "tr": translator(rs), "kind": kind, "row": row}
+
+
+def by_ids(SL, ids, base):
+    recs = [answer(f"/api/records/{i}", base=base) for i in ids]
+    return [edition(SL, r) for r in recs if r and not r.get("deleted")]
+
+
+def by_title(SL, title, author, base):
+    # Diacritics must go, as in fill().
+    q = re.sub(r"[^a-z0-9 ]+", " ", T.strip(title))[:70].strip()
+    d = answer("/api/search", {"q": q, "pageSize": 100, "pageNumber": 1}, base)
+    if d is None:
+        raise NoAnswer(f"{base}: the search is gone")
+    same = lambda r: (norm(r["t"] or "")[:48] == norm(title)[:48]
+                      and (not T.surname(author) or T.surname(SL.author_of(r)) == T.surname(author)))
+    return [e for e in (edition(SL, r) for r in (d.get("result") or {}).get("content") or [] if r.get("id")) if same(e["row"])]
+
+
+def find(SL, title, author, primary_ids, second_ids):
+    """The row of one work: the primary's print copy, else one that can be borrowed in Rožnov, else what the primary has.
+    The records known by id come first; a work gets a row without a print copy only after a title search in both."""
+    primary_base = BASE.removesuffix("/api/search")
+    is_print = lambda eds: [e for e in eds if e["kind"] == "print"]
+    lent = lambda eds: SL.route_for([e["row"] for e in is_print(eds)])
+    eds = by_ids(SL, primary_ids, primary_base)
+    searched = not is_print(eds) and bool(primary_ids or not second_ids)
+    if searched:
+        eds += by_title(SL, title, author, primary_base)
+    if not is_print(eds):
+        route = lent(by_ids(SL, second_ids, SL.BASE)) if second_ids else None
+        if not route and not searched:
+            eds += by_title(SL, title, author, primary_base)
+        if not is_print(eds):
+            route = route or lent(by_title(SL, title, author, SL.BASE))
+            if route:
+                return {"cz": {k: v for k, v in route.items() if k != "branches"}}
+    eds = list({e["id"]: e for e in eds}.values())
+    route = resolve(eds)
+    others = alts(eds, route)
+    return {"cz": route, **({"alts": others} if others else {})}
+
+
+def add_rows(out, rows):
+    """Put new rows between the old ones, which stay as they are to the byte."""
+    with io.open(out, encoding="utf-8", newline="") as f:
+        lines = list(f)  # not splitlines(), which also breaks at rarer characters inside a row
+    nl = "\r\n" if lines[0].endswith("\r\n") else "\n"
+    keyed = [(json.loads(l)["k"], l) for l in lines[1:]]
+    known = {k for k, _ in keyed}
+    keyed += [(k, json.dumps({"k": k, **r}, ensure_ascii=False) + nl) for k, r in rows.items() if k not in known]
+    keyed.sort(key=lambda x: x[0])
+    with io.open(out + ".part", "w", encoding="utf-8", newline="") as f:
+        f.write(lines[0] + "".join(l for _, l in keyed))
+    os.replace(out + ".part", out)
+
+
+def works(path, out):
+    """Resolve the works whose keys the file lists, one a line, in both libraries' catalogues."""
+    import ai_rank as A
+    SL = second_library()
+    rows = lambda p: [r for r in (json.loads(l) for l in io.open(p, encoding="utf-8") if l.strip()) if "_readme" not in r]
+    known, titles = {r["k"] for r in rows(out)}, A.load_works()
+    primary, second = collections.defaultdict(list), collections.defaultdict(list)
+    for r in rows(SL.TRIAGE):
+        k = workkey(r["t"], r["a"])
+        primary[k] += [r["primary"]] if r.get("primary") else []
+        second[k] += [r["knir"]] if r.get("knir") else []
+    for r in rows(SL.ANNOT):
+        if r.get("id"):
+            (second if r.get("lib") == SL.LIBRARY else primary)[r["k"]].append(r["id"])
+    keys = [k for k in dict.fromkeys(io.open(path, encoding="utf-8").read().split()) if k in titles]
+    todo = [k for k in keys if k not in known]
+    print(f"{len(keys)} works, {len(todo)} without a row", flush=True)
+
+    def one(k):
+        try:
+            return find(SL, titles[k]["t"], titles[k]["a"], list(dict.fromkeys(primary[k])), list(dict.fromkeys(second[k])))
+        except NoAnswer as err:
+            print(f"  ! {k}: {err}", flush=True)
+            return None
+
+    failed, stat = 0, collections.Counter()
+    with ThreadPoolExecutor(3) as ex:
+        for n in range(0, len(todo), SAVE_EVERY):
+            group = todo[n:n + SAVE_EVERY]
+            found = {k: r for k, r in zip(group, ex.map(one, group)) if r}
+            add_rows(out, found)
+            failed += len(group) - len(found)
+            stat.update((r["cz"]["edition"] or "nothing") + (" in Rožnov" if r["cz"].get("library") else "")
+                        for r in found.values())
+            print(f"  {n + len(group)}/{len(todo)}  {dict(stat)}", flush=True)
+            if not found:
+                sys.exit("the catalogues do not answer; start it again later")
+    print(f"{sum(stat.values())} rows added; {failed} works not answered for, which the next run asks for again")
+
+
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     o = sys.argv[sys.argv.index("--out") + 1] if "--out" in sys.argv else "book-editions.jsonl"
     if a and a[0] == "fill":
         fill(o)
+    elif len(a) > 1 and a[0] == "works":
+        works(a[1], o)
     elif a:
         main(a[0], o)
     else:
-        sys.exit("usage: python tools/fetch-editions.py <scratchdir>|fill [--out FILE]")
+        sys.exit("usage: python tools/fetch-editions.py <scratchdir>|fill|works <file of work keys> [--out FILE]")
