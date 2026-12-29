@@ -1,0 +1,22 @@
+.acpanel {
+  width: min(360px, calc(100vw - 32px)); max-height: calc(100vh - 92px); margin: 68px 24px auto auto; padding: 16px 20px 20px;
+  overflow-y: auto; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); color: var(--ink);
+}
+.acpanel:focus { outline: none; }
+.acpanel::backdrop { background: var(--backdrop); }
+.achead { display: flex; align-items: center; justify-content: space-between; }
+.achead h2 { margin: 0; font: 700 23px/1.2 var(--slab); }
+.acbody p { margin: 8px 0 0; }
+.acbody .acname { font-weight: 700; font-size: 18px; overflow-wrap: anywhere; }
+.acbody .acmail { margin-top: 0; font-size: 15px; color: var(--ink-2); overflow-wrap: anywhere; }
+.acbody .acmsg { color: var(--status-critical); }
+.acbody .rvbtn { margin-top: 16px; }
+.acbody .acgoogle { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; }
+
+@media (max-width: 640px) {
+  .acpanel {
+    width: 100%; max-width: none; max-height: 85vh; margin: auto 0 0; border-width: 1px 0 0; border-radius: 0;
+    padding: 12px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+  .acbody .rvbtn { width: 100%; }
+}
