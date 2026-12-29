@@ -92,9 +92,9 @@ class Passes(unittest.TestCase):
         # Arrange
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(sm, "PROFILES", str(Path(tmp) / "profiles.jsonl")):
             # Act
-            sm.save_profiles({"c:a": {"id": "c:a", "tags": {**BASE, "classic": 3}, "vd": "x"}})
+            sm.save_profiles({"c:a": {"id": "c:a", "tags": {**BASE, "since-renamed": 1, "classic": 3}, "vd": "x"}})
             # Assert
-            self.assertEqual(sm.load_profiles(), {"c:a": {"id": "c:a", "tags": BASE, "vd": "x"}})
+            self.assertEqual(sm.load_profiles(), {"c:a": {"id": "c:a", "tags": {**BASE, "since-renamed": 1}, "vd": "x"}})
 
     def test_an_agent_never_sees_the_readers_notes(self):
         # Act / Assert
