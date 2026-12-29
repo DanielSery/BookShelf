@@ -183,7 +183,10 @@ def merge_ticks(a):
 
 
 def design(markers, profiles, taste, reviews):
-    """Scored books as rows: blind markers (what screening sees) and reviewed markers (what training sees)."""
+    """Scored books as rows: blind markers (what screening sees) and reviewed markers (what training sees).
+
+    Also the ticks on the reader's other books, such as the unfinished ones.
+    """
     graded = [m for m in markers.values() if m["kind"] == "graded"]
     tags = sorted({t for p in profiles.values() for t in p["tags"]} - similarity.UNSCORED)
     cols = [m["id"] for m in graded] + ["tag:" + t for t in tags]
@@ -200,6 +203,9 @@ def design(markers, profiles, taste, reviews):
             x[len(graded) + j] = tagw.get(t, 0) / 3
         return x
 
+    def ticked(rv):
+        return {side: {cols.index(t) for t in rv.get(side, []) if t in cols} for side in ("helped", "hurt")}
+
     scored = [(r["id"], r["score"]) for r in similarity.readlog.rows()]
     rows = []
     for k, y in scored:
@@ -212,17 +218,19 @@ def design(markers, profiles, taste, reviews):
         if any(markers[t]["kind"] == "veto" for t in seen):
             continue
         tagw = profiles.get(k, {}).get("tags", {})
-        rows.append({"id": k, "y": float(y), "blind": row(blind, tagw), "seen": row(seen, tagw),
-                     **{side: {cols.index(t) for t in rv.get(side, []) if t in cols} for side in ("helped", "hurt")}})
-    return cols, prior, is_tag, rows
+        rows.append({"id": k, "y": float(y), "blind": row(blind, tagw), "seen": row(seen, tagw), **ticked(rv)})
+    fitted = {r["id"] for r in rows}
+    others = [ticked(rv) for k, rv in reviews.items() if k not in fitted and not rv.get("withdrawn")]
+    return cols, prior, is_tag, rows, others
 
 
-def solve(rows, prior, lam, relax):
+def solve(rows, others, prior, lam, relax):
     """Ridge toward the priors.
 
     A marker the reader has ticked on n books is pulled toward its prior 1 + relax*n times
     more weakly: he has said it matters, so his scores may move it further. One only ever ticked
-    as hurting never adds points, and one only ever ticked as helping never takes any.
+    as hurting never adds points, and one only ever ticked as helping never takes any; for this
+    the ticks on the books outside the fit (others) count too.
     """
     X = np.array([r["seen"] for r in rows])
     y = np.array([r["y"] for r in rows])
@@ -231,6 +239,7 @@ def solve(rows, prior, lam, relax):
     for r in rows:
         for c in r["helped"] | r["hurt"]:
             n[c] += 1
+    for r in rows + others:
         up[list(r["helped"])] = down[list(r["hurt"])] = 1
     side = np.r_[0.0, up - down]
     pinned = np.zeros(len(side), bool)
@@ -246,7 +255,7 @@ def solve(rows, prior, lam, relax):
 def fit(a):
     markers, _ = vocabulary()
     profiles = similarity.load_profiles()
-    cols, prior, is_tag, rows = design(markers, profiles, load_taste(), load_reviews()["reviews"])
+    cols, prior, is_tag, rows, others = design(markers, profiles, load_taste(), load_reviews()["reviews"])
     y = np.array([r["y"] for r in rows])
     print(f"{len(rows)} scored read books with markers (vetoed ones left out); "
           f"guess-the-mean {np.mean(np.abs(y - y.mean())):.1f}")
@@ -254,12 +263,12 @@ def fit(a):
     def loo(lam, relax):
         err = []
         for i, r in enumerate(rows):
-            theta = solve([t for j, t in enumerate(rows) if j != i], prior, lam, relax)
+            theta = solve([t for j, t in enumerate(rows) if j != i], others, prior, lam, relax)
             err.append(abs(theta[0] + r["blind"] @ theta[1:] - r["y"]))
         return float(np.mean(err))
 
     lam_of = lambda lt, lg: np.where(is_tag, lg, lt)
-    theta0 = solve(rows, prior, lam_of(1e9, 1e9), 0)
+    theta0 = solve(rows, others, prior, lam_of(1e9, 1e9), 0)
     print(f"priors only, baseline fitted: {np.mean(np.abs(theta0[0] + np.array([r['blind'] for r in rows]) @ prior - y)):.1f}")
     best = None
     for lt in a.lam_taste:
@@ -270,7 +279,7 @@ def fit(a):
                     best = (e, lt, lg, relax)
                 print(f"lam_taste={lt:<4} lam_tags={lg:<4} relax={relax:<3} LOO {e:.1f}")
     e, lt, lg, relax = best
-    theta = solve(rows, prior, lam_of(lt, lg), relax)
+    theta = solve(rows, others, prior, lam_of(lt, lg), relax)
     print(f"\nbest LOO {e:.1f} at lam_taste={lt} lam_tags={lg} relax={relax}; baseline {theta[0]:.1f}")
     moved = sorted(((theta[i + 1] - prior[i], cols[i], prior[i], theta[i + 1]) for i in range(len(cols)) if not is_tag[i]),
                    key=lambda x: -abs(x[0]))
@@ -281,8 +290,8 @@ def fit(a):
 def predictor():
     """A function (markers, profile tags) -> {"score", "veto", "parts"}, the page's tasteEstimate()."""
     markers, _ = vocabulary()
-    cols, prior, is_tag, rows = design(markers, similarity.load_profiles(), load_taste(), load_reviews()["reviews"])
-    theta = solve(rows, prior, np.where(is_tag, LAM_TAGS, LAM), RELAX) if rows else np.zeros(len(cols) + 1)
+    cols, prior, is_tag, rows, others = design(markers, similarity.load_profiles(), load_taste(), load_reviews()["reviews"])
+    theta = solve(rows, others, prior, np.where(is_tag, LAM_TAGS, LAM), RELAX) if rows else np.zeros(len(cols) + 1)
     weight = dict(zip(cols, theta[1:]))
 
     def predict(m, tags):

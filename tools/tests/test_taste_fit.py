@@ -40,6 +40,7 @@ def made_up(seed):
     ticks = lambda i: dict(zip(("helped", "hurt"), [[t] for t in r.sample(graded[i], min(2, len(graded[i])))]))
     reviews = {i: {"helped": [], "hurt": [], **ticks(i), "added": some(["m1", "m2"], 1), "removed": ["m5"]}
                for i in r.sample(ids[:40], 15)}
+    reviews.update({i: {**ticks(i), "withdrawn": n < 5} for n, i in enumerate(ids[40:50])})
     return {"markers": markers, "taste": marks, "tags": {i: some(tags, r.randint(0, 9)) for i in ids}, "reviews": reviews,
             "scored": [{"id": i, "score": r.choice([92, 75, 60, 50, 30, None])} for i in ids[:40]]}
 

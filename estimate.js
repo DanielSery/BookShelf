@@ -63,18 +63,19 @@ function tasteFit(model, scored) {
   const cols = [...graded.map(m => m.id), ...tagIds.map(t => 'tag:' + t)];
   const P = cols.length + 1;
   const prior = [0, ...graded.map(m => m.prior), ...tagIds.map(() => 0)];
-  const ticked = new Array(P).fill(0), helped = new Set(), hurt = new Set();
+  const ticked = new Array(P).fill(0);
   rows.forEach(r => {
     const rv = model.reviews[r.id] || {};
-    (rv.helped || []).forEach(t => helped.add(t));
-    (rv.hurt || []).forEach(t => hurt.add(t));
     new Set([...(rv.helped || []), ...(rv.hurt || [])]).forEach(t => {
       const c = cols.indexOf(t);
       if (c >= 0) ticked[c + 1]++;
     });
   });
   // A marker the reader only ever ticked as hurting must not add points, nor the other way round: without
-  // this, a tick on a book rated against it would, as ticks weaken the pull.
+  // this, a tick on a book rated against it would, as ticks weaken the pull. Ticks on a book the fit leaves out,
+  // such as an unfinished one, count here too.
+  const said = Object.values(model.reviews).filter(rv => !rv.withdrawn);
+  const helped = new Set(said.flatMap(rv => rv.helped || [])), hurt = new Set(said.flatMap(rv => rv.hurt || []));
   const side = [0, ...cols.map(t => helped.has(t) - hurt.has(t))];
   const lam = [0, ...graded.map(() => TASTE_LAM), ...tagIds.map(() => TASTE_LAM_TAGS)]
     .map((l, i) => l / (1 + TASTE_RELAX * ticked[i]));

@@ -38,6 +38,8 @@ test('a marker the reader ticked only one way never counts the other way', () =>
   assert.ok(Math.abs(weight(92, { 'c:0': { hurt: ['it'] } })) < 1e-3);
   assert.ok(Math.abs(weight(30, { 'c:0': { helped: ['it'] } })) < 1e-3);
   assert.ok(weight(92, { 'c:0': { hurt: ['it'] }, 'c:1': { helped: ['it'] } }) > 1);
+  assert.ok(Math.abs(weight(92, { 'c:unfinished': { score: null, hurt: ['it'] } })) < 1e-3);
+  assert.ok(weight(92, { 'c:unfinished': { score: null, hurt: ['it'], withdrawn: true } }) > 1);
 });
 
 test('no estimate before five rated books, but a blocked book is blocked at once', () => {
