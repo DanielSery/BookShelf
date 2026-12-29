@@ -75,11 +75,13 @@ function accountBody() {
       ${accountClient ? '<button type="button" class="rvbtn" data-account="out">Odhlásit se</button>' : ''}`;
   }
   return `<p>S účtem Google si uložíte přečtené knihy, jejich hodnocení a co chcete číst dál. Najdete je pak na každém zařízení, kde se přihlásíte.</p>${msg}
-    <button type="button" class="rvbtn acgoogle" data-account="in">${ACCOUNT_GOOGLE}Přihlásit se přes Google</button>`;
+    <button type="button" class="rvbtn acgoogle" data-account="in">${ACCOUNT_GOOGLE}Přihlásit se přes Google</button>
+    <p class="acprivacy"><a href="soukromi.html">Co o vás uložíme a jak to smažete</a></p>`;
 }
 
 function accountDraw() {
   const panel = F('accountpanel'), had = panel.contains(document.activeElement);
+  myDataStep('');
   panel.querySelector('.acbody').innerHTML = accountBody();
   F('accountmore').hidden = accountLoading || !Reader.user;
   if (had && !panel.contains(document.activeElement)) panel.focus();
@@ -101,12 +103,161 @@ async function accountAct(act) {
   });
 }
 
+const MY_DATA_WORD = 'SMAZAT';
+const MY_DATA_PRIVACY = '<p class="acprivacy"><a href="soukromi.html">Jak s údaji zacházíme</a></p>';
+let myDataAt = '';
+
+// Waits for the saves under way, and stops when another tab has signed in someone else meanwhile.
+const myDataRun = job => readerRunSave(async () => {
+  readerNeeded();
+  const { data } = await readerClient.auth.getSession(), user = data.session && data.session.user;
+  if (!user || user.id !== Reader.user.id) throw new Error('Přihlášení se mezitím změnilo. Načtěte stránku znovu.');
+  return job(user);
+});
+
+/** Everything the account holds, as the database returns it. */
+const myDataExport = () => myDataRun(async user => {
+  const whole = row => row;
+  try {
+    const [profile, reviews, plan] = await Promise.all([
+      readerClient.from('profiles').select('*').eq('user_id', user.id).maybeSingle(),
+      readerRows('reviews', user.id, whole), readerRows('plan', user.id, whole),
+    ]);
+    if (profile.error) throw profile.error;
+    return {
+      exported_at: new Date().toISOString(),
+      account: { id: user.id, email: user.email, created_at: user.created_at, user_metadata: user.user_metadata },
+      profile: profile.data, reviews: Object.values(reviews), plan: Object.values(plan),
+    };
+  } catch (e) {
+    throw new Error('Údaje se nepodařilo stáhnout. Zkuste to znovu.', { cause: e });
+  }
+});
+
+async function myDataDelete() {
+  await myDataRun(async () => {
+    const { error } = await readerClient.rpc('delete_account');
+    if (!error) return;
+    if (['42501', 'PGRST301', 'PGRST303'].includes(error.code)) throw new Error('Přihlášení vypršelo, nic se nesmazalo. Přihlaste se znovu.');
+    if (error.code) throw new Error(`Server smazání odmítl (${error.code}), nic se nesmazalo.`);
+    // Without an answer the account may be gone already; deleting it again does no harm.
+    throw new Error('Server neodpověděl, smazání se nepodařilo potvrdit. Zkuste to znovu.');
+  });
+  readerKeep(null, '');
+  store(ACCOUNT_BACK, '');
+  accountMsg = 'Účet i všechno, co v něm bylo, je smazané.';
+  // Its error only says that the server no longer knows the reader; the browser is signed out first.
+  await readerClient.auth.signOut({ scope: 'local' });
+}
+
+function myDataSave(data) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: `moje-data-${rvToday()}.json` });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+function myDataBody() {
+  const title = '<h3 id="mydatatitle">Moje data</h3>', msg = '<p class="acmsg" role="status"></p>';
+  const load = '<button type="button" class="rvbtn" data-mydata="export">Stáhnout moje data</button>';
+  const back = '<button type="button" class="rvbtn" data-mydata="">Zrušit</button>';
+  if (myDataAt === 'delete') {
+    return `${title}<p>Smaže se váš účet a s ním knihovna, hodnocení, poznámky, plán i skrytá témata. Vrátit to nejde.</p>
+      <p>Jestli si je chcete nechat, nejdřív si je stáhněte.</p>${load}
+      <form><label for="mydataword">Pro potvrzení napište ${MY_DATA_WORD}</label>
+        <input id="mydataword" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <div class="acrow"><button class="rvbtn danger">Smazat účet</button>${back}</div></form>${msg}`;
+  }
+  if (myDataAt === 'revoke') {
+    return `${title}<p>Odvoláním souhlasu se smažou všechna vaše skrytá témata.</p>
+      <div class="acrow"><button type="button" class="rvbtn danger" data-mydata="revoked">Odvolat a smazat</button>${back}</div>${msg}`;
+  }
+  return `${title}${load}
+    ${topicsAgreed() ? '<button type="button" class="rvbtn" data-mydata="revoke">Odvolat souhlas se skrytými tématy</button>' : ''}
+    <button type="button" class="rvbtn danger" data-mydata="delete">Smazat účet</button>${msg}${MY_DATA_PRIVACY}`;
+}
+
+function myDataStep(step) {
+  myDataAt = step;
+  F('mydata').innerHTML = myDataBody();
+}
+
+async function myDataAct(act) {
+  const box = F('mydata'), say = text => { const el = box.querySelector('.acmsg'); if (el) el.textContent = text; };
+  if (['', 'delete', 'revoke'].includes(act)) {
+    const from = myDataAt;
+    myDataStep(act);
+    return box.querySelector(act === 'delete' ? '#mydataword' : act ? '[data-mydata=""]' : `[data-mydata="${from}"]`).focus();
+  }
+  if (act === 'deleted' && F('mydataword').value.trim().toUpperCase() !== MY_DATA_WORD) {
+    say(`Napište slovo ${MY_DATA_WORD}, jinak se nic nesmaže.`);
+    return F('mydataword').focus();
+  }
+  const controls = [...box.querySelectorAll('button, input')], had = document.activeElement;
+  controls.forEach(el => { el.disabled = true; });
+  say(act === 'export' ? 'Údaje se stahují…' : 'Maže se…');
+  try {
+    if (act === 'export') { myDataSave(await myDataExport()); say('Údaje jsou stažené.'); }
+    if (act === 'deleted') await myDataDelete();
+    if (act === 'revoked') { await topicsRevoke(); myDataStep(''); F('accountpanel').focus(); }
+  } catch (e) {
+    say(e.message);
+  } finally {
+    controls.forEach(el => { el.disabled = false; });
+    if (box.contains(had)) had.focus();
+  }
+}
+
+function myDataStart() {
+  myDataStep('');
+  readerOn(() => { if (!myDataAt) myDataStep(''); });
+  F('mydata').addEventListener('click', e => {
+    const b = e.target.closest('[data-mydata]');
+    if (b) myDataAct(b.dataset.mydata);
+  });
+  F('mydata').addEventListener('submit', e => { e.preventDefault(); myDataAct('deleted'); });
+}
+
+// The consent is kept among the hidden topics. Every save of the list must keep this entry, and the score skips it.
+const TOPICS_CONSENT = 'consent:';
+const topicsAgreed = () => Reader.hidden.some(t => t.startsWith(TOPICS_CONSENT));
+let topicsAsking = null;
+
+const topicsAsk = () => topicsAsking ||= new Promise(resolve => {
+  document.body.insertAdjacentHTML('beforeend', `<dialog class="acpanel" id="topicsconsent" aria-labelledby="topicstitle" tabindex="-1" autofocus>
+    <form method="dialog"><h2 id="topicstitle">Uložit skrytá témata?</h2>
+      <p>Souhlasím, aby se k mému účtu ukládala témata, která skryji, i když mohou naznačit něco o mé víře, zdraví nebo sexuální orientaci.</p>
+      <p class="acsmall">Souhlas můžete kdykoli odvolat v části Moje data. Skrytá témata se tím smažou. <a href="soukromi.html" target="_blank">Jak s údaji zacházíme</a></p>
+      <div class="acrow"><button class="rvbtn primary" value="souhlas">Souhlasím</button><button class="rvbtn" value="">Nesouhlasím</button></div>
+    </form></dialog>`);
+  const dialog = F('topicsconsent');
+  dialog.addEventListener('close', () => { topicsAsking = null; dialog.remove(); resolve(dialog.returnValue === 'souhlas'); });
+  dialog.showModal();
+});
+
+/** True when the reader agreed that hidden topics are stored; asks first if they have not yet. */
+async function topicsConsent() {
+  readerNeeded();
+  if (topicsAgreed()) return true;
+  const reader = Reader.user.id;
+  if (!await topicsAsk()) return false;
+  if (!Reader.user || Reader.user.id !== reader) throw new Error('Mezitím se přihlásil někdo jiný, nic se neuložilo.');
+  if (!topicsAgreed()) await readerSetHidden([...Reader.hidden, TOPICS_CONSENT + rvToday()]);
+  return true;
+}
+
+/** Takes the consent back, which clears the hidden topics too. */
+const topicsRevoke = () => readerSetHidden([]);
+
 function accountStart() {
   // #accountmore is for the settings other files add to a signed-in account; a redraw leaves it alone.
   document.body.insertAdjacentHTML('beforeend', `<dialog class="acpanel" id="accountpanel" aria-labelledby="actitle" tabindex="-1">
     <div class="achead"><h2 id="actitle">Můj účet</h2>
       <button type="button" class="rvclose" data-account="close" aria-label="${TERM.close}">${RV_ICON.x}</button></div>
-    <div class="acbody"></div><div id="accountmore" hidden></div></dialog>`);
+    <div class="acbody"></div><div id="accountmore" hidden><section class="acmore" id="mydata" aria-labelledby="mydatatitle"></section></div></dialog>`);
+  myDataStart();
   F('account').setAttribute('aria-haspopup', 'dialog');
   F('account').onclick = accountShow;
   F('accountpanel').addEventListener('click', e => {
@@ -116,7 +267,7 @@ function accountStart() {
   });
   F('accountpanel').addEventListener('close', () => { accountMsg = ''; });
   // On window, ahead of the review sheet's own handler: Escape must not close the sheet under the panel.
-  addEventListener('keydown', e => { if (e.key === 'Escape' && F('accountpanel').open) e.stopImmediatePropagation(); }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.acpanel[open]')) e.stopImmediatePropagation(); }, true);
   document.addEventListener('reader-signin', () => {
     accountMsg = 'Pro uložení se přihlaste.';
     accountShow();

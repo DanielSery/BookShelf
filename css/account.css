@@ -20,3 +20,33 @@
   }
   .acbody .rvbtn { width: 100%; }
 }
+
+.acmore { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.acmore h3 { margin: 0; font: 700 19px/1.2 var(--slab); }
+.acmore p, .acmore label, #topicsconsent p { display: block; margin: 8px 0 0; }
+.acmore .rvbtn { display: block; margin-top: 12px; }
+.acmore .rvbtn.danger { border-color: var(--control); padding: 0 18px; }
+.acmore form { margin-top: 16px; }
+.acmore label { font-weight: 600; }
+.acmore input { width: 100%; height: 44px; margin-top: 4px; padding: 0 12px; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); }
+.acmore .acmsg:empty { display: none; }
+.acrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.acrow .rvbtn { margin-top: 0; }
+.acbody .acprivacy, .acprivacy, .acsmall { font-size: 15px; color: var(--ink-2); }
+#topicsconsent { margin: auto; }
+#topicsconsent h2 { margin: 0; font: 700 23px/1.2 var(--slab); }
+
+.privacy { max-width: 760px; margin: 0 auto; }
+.privacy h3 { margin: 32px 0 8px; font: 700 23px/1.2 var(--slab); }
+.privacy p, .privacy ul { margin: 0 0 12px; }
+.privacy ul { padding-left: 22px; }
+.privacy li { margin-bottom: 6px; }
+.privacy .preparing { padding: 12px 16px; border-left: 4px solid var(--yellow); background: var(--surface); }
+.privacy h2 { margin: 0 0 16px; font: 700 32px/1.2 var(--slab); }
+.privacyback { align-self: center; font-weight: 600; }
+
+@media (max-width: 640px) {
+  .acmore .rvbtn { width: 100%; }
+  .acrow .rvbtn { width: auto; flex: 1; }
+  #topicsconsent { margin: auto 0 0; }
+}

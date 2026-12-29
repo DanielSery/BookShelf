@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soukromí – Co číst dál</title>
+<meta name="description" content="Jaké osobní údaje Co číst dál ukládá, proč, kde a jak si je stáhnete nebo smažete.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1d26" media="(prefers-color-scheme: dark)">
+<script>
+  try { const t = localStorage.getItem('bookshelf.theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/account.css">
+</head>
+<body>
+<header class="top">
+  <h1><svg class="mark" width="34" height="30" viewBox="5 7 40 35" aria-hidden="true"><path class="s1" d="M6 8h10v32H6z"/><path class="s2" d="M18 12h9v28h-9z"/><path class="s3" d="m34.5 40-6.2-29.3 8.8-1.9 6.2 29.3z"/></svg>Co číst dál</h1>
+  <span class="spacer"></span>
+  <a class="privacyback" href="./">Zpět na knihy</a>
+</header>
+
+<main class="privacy">
+  <h2>Soukromí a osobní údaje</h2>
+  <p class="preparing" id="preparing">Účty zatím připravujeme a přihlásit se ještě nejde. Co tu píšeme o účtu, začne platit, až je otevřeme.</p>
+
+  <p>Knihy si můžete prohlížet bez účtu. Účet potřebujete, jen když si chcete ukládat přečtené knihy, hodnocení a plán. Na stránce není žádná reklama a návštěvníky nijak nesledujeme ani neměříme.</p>
+
+  <h3>Kdo za stránku odpovídá</h3>
+  <p>Stránka je soukromý projekt zdarma. Správcem osobních údajů je Daniel Sery. Se vším, co se týká vašich údajů, pište na <a href="mailto:daniel.sery@ideastatica.com">daniel.sery@ideastatica.com</a>.</p>
+
+  <h3>Co ukládáme, když máte účet</h3>
+  <ul>
+    <li><b>Údaje z účtu Google:</b> jméno, e-mailovou adresu, odkaz na profilový obrázek a číslo, podle kterého Google váš účet pozná. Vaše heslo ani nic dalšího z účtu Google nedostaneme. Údaje z Googlu používáme jen k přihlášení a k tomu, abyste v okně účtu viděli, kdo je přihlášený.</li>
+    <li><b>Údaje o přihlášení:</b> kdy jste se přihlásili, IP adresu a typ prohlížeče.</li>
+    <li><b>Knihovnu,</b> kterou jste si vybrali.</li>
+    <li><b>Přečtené knihy,</b> jejich hodnocení, vaše poznámky a důvody, proč se vám líbily nebo nelíbily.</li>
+    <li><b>Plán čtení</b> a termíny, které si v něm nastavíte.</li>
+    <li><b>Skrytá témata,</b> tedy o čem číst nechcete, a den, kdy jste s jejich uložením souhlasili.</li>
+  </ul>
+  <p>Do poznámek raději nepište citlivé věci o sobě ani o jiných lidech.</p>
+
+  <h3>Proč a na jakém základě</h3>
+  <ul>
+    <li><b>Účet, knihovna, hodnocení, poznámky a plán:</b> bez nich vám účet nemůže sloužit. Právním základem je plnění smlouvy, tedy služby, o kterou jste si přihlášením řekli (čl. 6 odst. 1 písm. b GDPR).</li>
+    <li><b>Skrytá témata:</b> mohou naznačit něco o vaší víře, zdraví nebo sexuální orientaci. Uložíme je jen s vaším výslovným souhlasem (čl. 6 odst. 1 písm. a a čl. 9 odst. 2 písm. a GDPR). Zeptáme se před uložením prvního z nich. Souhlas můžete kdykoli odvolat v okně účtu v části Moje data a skrytá témata se tím smažou. Co se stalo před odvoláním, zůstává v souladu se zákonem.</li>
+    <li><b>Údaje o přihlášení a záznamy o návštěvách:</b> chrání stránku a účty před zneužitím, což je náš oprávněný zájem (čl. 6 odst. 1 písm. f GDPR).</li>
+  </ul>
+  <p>Údaje nám dávat nemusíte. Bez přihlášení jen nemůžete ukládat do účtu, bez souhlasu se skrytými tématy jen nemůžete ukládat témata. Z vašich hodnocení počítáme odhad, které knihy se vám budou líbit. Slouží jen k tipům na čtení a nic jiného o vás nerozhoduje.</p>
+
+  <h3>Kde údaje jsou a kdo se k nim dostane</h3>
+  <ul>
+    <li><b>Supabase</b> pro nás provozuje databázi s účty. Data leží na serverech v Irsku, tedy v Evropské unii. Firma sídlí mimo Unii, a pokud údaje předá do Singapuru nebo USA, chrání je standardní smluvní doložky schválené Evropskou komisí.</li>
+    <li><b>GitHub Pages</b> posílá stránku do vašeho prohlížeče. GitHub si při každé návštěvě kvůli bezpečnosti zaznamená vaši IP adresu, i když účet nemáte. Je to firma z USA zapojená do Rámce EU–USA pro ochranu osobních údajů. Více v <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">zásadách GitHubu</a> (anglicky).</li>
+    <li><b>Google</b> ověří, kdo jste, když se přihlašujete. Dozví se, že se přihlašujete sem, ale vaše hodnocení ani plán mu neposíláme. Více v <a href="https://policies.google.com/privacy?hl=cs">zásadách Googlu</a>.</li>
+    <li><b>Obálky knih</b> si váš prohlížeč stahuje ze serverů obalkyknih.cz a openlibrary.org. Ty přitom uvidí vaši IP adresu a kterou obálku chcete. Open Library sídlí v USA.</li>
+  </ul>
+  <p>Ostatní čtenáři vaše údaje nevidí. K databázi se dostane správce stránky, jen když je potřeba něco opravit nebo vyřídit vaši žádost. Údaje neprodáváme a nikomu dalšímu je nedáváme.</p>
+
+  <h3>Co zůstává ve vašem prohlížeči</h3>
+  <p>Prohlížeč si pamatuje vybranou knihovnu, vzhled, naposledy zobrazené knihy a filtry, a když se přihlásíte, také přihlášení. Kopii stránky a seznamu knih si nechává, aby fungovala i bez internetu. Je to jen k tomu, aby stránka fungovala. Všechno smažete v nastavení prohlížeče.</p>
+
+  <h3>Jak dlouho</h3>
+  <p>Údaje v účtu máme, dokud je nebo celý účet nesmažete. Smazání platí hned a vrátit ho nejde. Provozní záznamy Supabase, ve kterých může být vaše IP adresa, se mažou nejpozději do týdne. Jak dlouho drží své záznamy GitHub, určuje on sám.</p>
+
+  <h3>Vaše práva</h3>
+  <p>V okně účtu, v části <b>Moje data</b>, si sami:</p>
+  <ul>
+    <li>stáhnete všechno, co jste si uložili, v jednom souboru,</li>
+    <li>smažete celý účet,</li>
+    <li>odvoláte souhlas se skrytými tématy.</li>
+  </ul>
+  <p>Máte také právo vědět, co o vás máme, nechat to opravit nebo smazat, omezit, jak údaje používáme, přenést je jinam a vznést námitku proti tomu, co děláme z oprávněného zájmu. Stačí napsat na adresu nahoře, odpovíme do měsíce. Když vám naše odpověď nebude stačit, můžete si stěžovat u <a href="https://uoou.gov.cz/">Úřadu pro ochranu osobních údajů</a>.</p>
+
+  <h3>Děti</h3>
+  <p>Souhlas s uložením skrytých témat může dát sám jen ten, komu už bylo 15 let. Kdo je mladší, potřebuje souhlas rodiče.</p>
+
+  <p>Tento text platí od 29. prosince 2026. Když ho změníme, najdete tu nové znění i datum.</p>
+</main>
+
+<script src="data.js"></script>
+<script src="config.js"></script>
+<script>
+  document.getElementById('preparing').hidden = ACCOUNTS;
+</script>
+</body>
+</html>
