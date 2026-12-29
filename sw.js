@@ -9,7 +9,7 @@ const MANIFEST = /\/data\/manifest\.json$/;
 const OLD_DATA = /\/book-(?!reviews\.)[\w-]+\.jsonl?$/;
 
 self.addEventListener('install', e => e.waitUntil(takePage().then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(dropLoosePages().then(() => self.clients.claim())));
+self.addEventListener('activate', e => e.waitUntil(dropLoosePages().then(() => self.clients.claim()).then(adoptTabs)));
 
 // A set is a cache of its own with every page file under `path?v=hash`, and index.html, whose list of the files
 // makes the version. The entry CURRENT in CACHE names the set in use and changes only once a new set is whole.
@@ -20,6 +20,12 @@ const HOME = new URL('./', self.location).pathname;
 const FILE_LIST = /<script type="application\/json" id="page-files">(.*?)<\/script>/s;
 // How long an opening page waits for a new set before it opens from the last one.
 const PATIENCE_MS = 3000;
+// Ends a request that hangs, and leaves a slow one time to finish.
+const REQUEST_LIMIT_MS = 60000;
+const ask = path => fetch(path, { cache: 'no-cache', signal: AbortSignal.timeout(REQUEST_LIMIT_MS) });
+// Held shared while a set is filled and exclusive while old ones are deleted, as a worker that is being installed
+// fills one beside the active worker.
+const LOCK = 'page-sets';
 
 async function hashOf(res) {
   const digest = await crypto.subtle.digest('SHA-256', await res.clone().arrayBuffer());
@@ -42,8 +48,10 @@ async function inAnySet(req) {
 
 // The published index.html, and with it the set it names. Rejects when a file is missing or is not the one the
 // list means; what has arrived stays, so the next try goes on from there.
-async function takePage() {
-  const index = await fetch('./', { cache: 'no-cache' });
+const takePage = () => navigator.locks.request(LOCK, { mode: 'shared' }, fillSet);
+
+async function fillSet() {
+  const index = await ask('./');
   if (!index.ok) throw new Error(`index.html: ${index.status}`);
   const name = SET + await hashOf(index);
   if (name === await currentSet()) return;
@@ -54,7 +62,7 @@ async function takePage() {
     if (await set.match(key)) return;
     let res = await inAnySet(key);
     if (!res) {
-      res = await fetch(key, { cache: 'no-cache' });
+      res = await ask(key);
       if (!res.ok || await hashOf(res) !== hash) throw new Error(`${path} is not of this version`);
     }
     await set.put(key, res);
@@ -63,16 +71,49 @@ async function takePage() {
   await (await caches.open(CACHE)).put(CURRENT, new Response(name));
 }
 
+// Tabs that open together share one try. A later one starts its own, as the first may hang on a lost connection.
 let taking = null;
-const takePageOnce = () => taking ||= takePage().finally(() => { taking = null; });
+function takePageOnce() {
+  if (!taking) {
+    const mine = taking = takePage();
+    const forget = () => { if (taking === mine) taking = null; };
+    mine.then(forget, forget);
+    setTimeout(forget, PATIENCE_MS);
+  }
+  return taking;
+}
 
 // Each set also holds an entry per tab opened from it, so that a tab gets its later files from the same set
 // however often the page is published meanwhile.
 const tabEntry = id => 'tab?id=' + id;
+// A full disk must not stop the page from opening.
+const keepTab = (set, id) => set.put(tabEntry(id), new Response()).catch(() => {});
+
+async function setOfTab(id) {
+  for (const name of await pageSets()) {
+    if (await (await caches.open(name)).match(tabEntry(id))) return name;
+  }
+}
+
+// A tab that was loaded from the network, as on a first visit, most likely has the version that was then stored.
+async function adoptTabs() {
+  const name = await currentSet();
+  if (!name) return;
+  const set = await caches.open(name);
+  for (const { id } of await self.clients.matchAll()) {
+    if (!await setOfTab(id)) await keepTab(set, id);
+  }
+}
 
 async function dropOldSets(opening) {
   // Resolves when the new page has replaced the one that was in its tab.
   await self.clients.get(opening);
+  await adoptTabs();
+  // While a set is being filled nothing is deleted; the next page that opens does it.
+  await navigator.locks.request(LOCK, { ifAvailable: true }, lock => lock && deleteUnused(opening));
+}
+
+async function deleteUnused(opening) {
   const current = await currentSet();
   for (const name of await pageSets()) {
     const set = await caches.open(name);
@@ -102,16 +143,13 @@ async function openPage(e, pathname) {
   const name = await currentSet(), set = name && await caches.open(name);
   const page = set && await set.match(pathname === HOME ? INDEX : pathname, { ignoreSearch: true });
   if (!page) return fetch(e.request, { cache: 'no-cache' });
-  if (e.resultingClientId) await set.put(tabEntry(e.resultingClientId), new Response());
+  if (e.resultingClientId) await keepTab(set, e.resultingClientId);
   return page;
 }
 
 async function pageFile(e, { searchParams }) {
   if (searchParams.has('v')) return await inAnySet(e.request) || fetch(e.request);
-  let name = await currentSet();
-  for (const other of await pageSets()) {
-    if (await (await caches.open(other)).match(tabEntry(e.clientId))) name = other;
-  }
+  const name = await setOfTab(e.clientId) || await currentSet();
   return name && await (await caches.open(name)).match(e.request, { ignoreSearch: true }) || fetch(e.request);
 }
 

@@ -18,10 +18,25 @@ function build(version) {
   return Object.fromEntries([['', index], ...Object.entries(files)].map(([f, text]) => [AT + f, text]));
 }
 
+// Enough of navigator.locks for sw.js: many shared holders, or one exclusive holder that does not wait.
+function lockManager() {
+  let shared = 0, exclusive = null;
+  return { request: async (_, { mode }, work) => {
+    if (mode !== 'shared') {
+      if (shared || exclusive) return work(null);
+      exclusive = work({});
+      try { return await exclusive; } finally { exclusive = null; }
+    }
+    while (exclusive) await exclusive.catch(() => {});
+    shared++;
+    try { return await work({}); } finally { shared--; }
+  } };
+}
+
 // A browser with one service worker. site is {url: content}: a url that is missing fails as it does offline,
 // one that is 'slow' never answers. The address counts without its query, as on GitHub Pages.
 function browser(site) {
-  const stores = new Map(), tabs = new Set(), asked = [];
+  const stores = new Map(), tabs = new Set(), asked = [], disk = { full: false };
   let on, tabCount = 0;
   const full = req => new URL(req.url || req, AT).href, bare = url => url.split('?')[0];
   const opened = kept => ({
@@ -29,7 +44,11 @@ function browser(site) {
       const url = full(req);
       return (ignoreSearch ? [...kept].find(([u]) => bare(u) === bare(url))?.[1] : kept.get(url))?.clone();
     },
-    put: async (req, res) => { const body = await res.arrayBuffer(); kept.set(full(req), new Response(body)); },
+    put: async (req, res) => {
+      const body = await res.arrayBuffer();
+      if (disk.full) throw new Error('QuotaExceededError');
+      kept.set(full(req), new Response(body));
+    },
     keys: async () => [...kept.keys()].map(url => ({ url })),
     delete: async req => kept.delete(full(req)),
   });
@@ -57,11 +76,11 @@ function browser(site) {
   const start = () => {
     on = {};
     vm.runInContext(code, vm.createContext({
-      URL, Response, caches, fetch, crypto: webcrypto, TextDecoder,
+      URL, Response, caches, fetch, crypto: webcrypto, AbortSignal, navigator: { locks: lockManager() },
       setTimeout: f => wait(f, 5),
       self: {
         location: new URL(AT + 'sw.js'), addEventListener: (name, f) => { on[name] = f; }, skipWaiting() {},
-        clients: { claim() {}, get: async id => tabs.has(id) ? { id } : undefined },
+        clients: { claim() {}, matchAll: async () => [...tabs].map(id => ({ id })), get: async id => tabs.has(id) ? { id } : undefined },
       },
     }));
   };
@@ -71,9 +90,12 @@ function browser(site) {
     await settled();
     return body;
   };
+  const lazy = id => () => get(AT + LAZY, { clientId: id });
   start();
   return {
-    stores, asked, start, get,
+    stores, asked, disk, start, get,
+    /** A tab that was loaded without the worker. */
+    visit: () => { const id = 'tab' + ++tabCount; tabs.add(id); return { id, lazy: lazy(id) }; },
     json: async url => { const body = await get(url); return body && JSON.parse(body); },
     install: async () => { await (await send('install')).settled(); await (await send('activate')).settled(); },
     close: tab => tabs.delete(tab.id),
@@ -88,7 +110,7 @@ function browser(site) {
       const texts = [];
       for (const [, link] of html.matchAll(/"([^"]+\?v=\w+)"/g)) texts.push(await get(AT + link, { clientId: id }).catch(() => link + ' failed'));
       const versions = new Set([html.match(/(\w+)\|/)[1], ...texts.filter(t => t !== 'always').map(t => t.split(' ')[1])]);
-      return { id, versions: [...versions], lazy: () => get(AT + LAZY, { clientId: id }) };
+      return { id, versions: [...versions], lazy: lazy(id) };
     },
   };
 }
@@ -163,6 +185,44 @@ test('a server that does not answer holds the page up only for a while', async (
   publish(site, 'v2');
   site[AT + 'map.js'] = 'slow';
   assert.deepEqual((await b.open()).versions, ['v1']);
+});
+
+test('a reload after a connection that hung gets the new version', async () => {
+  const site = build('v1'), b = browser(site);
+  await b.install();
+  publish(site, 'v2');
+  site[AT + 'map.js'] = 'slow';
+  await b.open();
+  publish(site, 'v2');
+  assert.deepEqual((await b.open()).versions, ['v2']);
+});
+
+test('a set that is still being filled is not deleted', async () => {
+  const site = build('v1'), b = browser(site);
+  await b.install();
+  publish(site, 'v2');
+  site[AT + 'map.js'] = 'slow';
+  await b.open();
+  publish(site, 'v1');
+  await b.open();
+  assert.equal([...b.stores.keys()].filter(name => name.startsWith('page-')).length, 2);
+});
+
+test('the page opens when the browser has no room to store anything', async () => {
+  const site = build('v1'), b = browser(site);
+  await b.install();
+  b.disk.full = true;
+  assert.deepEqual((await b.open()).versions, ['v1']);
+  publish(site, 'v2');
+  assert.deepEqual((await b.open()).versions, ['v1']);
+});
+
+test('a first visit, loaded before the worker was there, keeps its version too', async () => {
+  const site = build('v1'), b = browser(site), first = b.visit();
+  await b.install();
+  publish(site, 'v2');
+  const next = await b.open();
+  assert.deepEqual([await first.lazy(), await next.lazy()], [LAZY + ' v1', LAZY + ' v2']);
 });
 
 test('publishing an earlier version again brings it back', async () => {
