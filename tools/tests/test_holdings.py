@@ -164,21 +164,20 @@ class LookUp(unittest.TestCase):
         with mock.patch.object(h, "search_batch", return_value=[]):
             self.assertEqual(h.look_up([book("Host", "Karel Dvořák")], CODES, get)[0]["k"]["miss"], "unsure")
 
-    def test_the_first_search_is_for_czech_editions_and_the_second_only_for_a_book_with_a_czech_title(self):
+    def test_a_foreign_edition_is_not_the_czech_book(self):
         # Arrange
-        asked = []
+        stranger = book("Cizinec", "Albert Camus", "L'étranger") | {"original": "L'Étranger"}
+        in_english = book("Men without women", "Ernest Hemingway") | {"original": "Men Without Women"}
+        cases = [("none", stranger, record("L'étranger", "Albert Camus, 1913-1960")),
+                 (None, stranger, record("Cizinec", "Albert Camus, 1913-1960")),
+                 (None, in_english, record("Men without women", "Ernest Hemingway, 1899-1961"))]
+        for miss, wanted, found in cases:
+            with self.subTest(found=found["title"]):
+                # Act: nothing in Czech, then the search in any language
+                entry = self.look_up([], [found], books=[wanted])["k"]
 
-        def get(path, params):
-            asked.append([value for name, value in params if name == "filter[]" and "language" in value])
-            return json.dumps({"resultCount": 0, "records": [], "status": "OK"})
-
-        # Act
-        h.look_up([book("Cizinec", "Albert Camus") | {"translated": True}], CODES, get)
-        h.look_up([book("Alone on a Mountaintop", "Jack Kerouac") | {"translated": False}], CODES, get)
-
-        # Assert
-        self.assertEqual(asked, [['language:"Czech"'], ['~language:"Czech"', '~language:"Slovak"'],
-                                 ['language:"Czech"'], []])
+                # Assert
+                self.assertEqual(entry.get("miss"), miss)
 
     def test_a_refused_search_is_split_and_spares_the_other_books(self):
         # Arrange

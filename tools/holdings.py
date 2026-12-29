@@ -53,8 +53,7 @@ SEARCH_MAX = 100   # the most records the interface returns for one search
 REFRESH_IDS = 100  # editions in one refresh request; 98 were answered in full
 PRINTED = ("filter[]", 'record_format_facet_mv:"0/BOOKS/"')
 # The records do not show their language, but a search can be limited to one.
-CZECH = [("filter[]", 'language:"Czech"')]
-CZECH_OR_SLOVAK = [("filter[]", '~language:"Czech"'), ("filter[]", '~language:"Slovak"')]
+CZECH = ("filter[]", 'language:"Czech"')
 FIELDS = ("id", "title", "authors", "formats", "dedupIds")
 
 
@@ -242,7 +241,7 @@ def shelf() -> list[dict]:
     """The books to look up, those verified in one of the two home libraries first."""
     books = json.loads(CACHE.read_text(encoding="utf-8"))["books"]
     books.sort(key=lambda b: (b.get("cz") or {}).get("state") != "verified")
-    return [{"key": b["key"], "author": b.get("author") or "", "translated": bool(b.get("czTitle")),
+    return [{"key": b["key"], "author": b.get("author") or "", "original": b["title"],
              "titles": [b.get("czTitle") or b["title"], *b.get("czTitleAliases", [])]} for b in books]
 
 
@@ -269,7 +268,7 @@ def search_batch(books: list[dict], get=fetch) -> list[dict]:
 
     One request, unless the books have more records than one answer holds.
     """
-    search = [*batch_query(books), PRINTED, *CZECH, ("limit", str(SEARCH_MAX)), *fields(FIELDS)]
+    search = [*batch_query(books), PRINTED, CZECH, ("limit", str(SEARCH_MAX)), *fields(FIELDS)]
     try:
         found, count = records("/api/v1/search", search, get)
     except Refused:
@@ -287,15 +286,21 @@ def search_batch(books: list[dict], get=fetch) -> list[dict]:
 
 
 def search_title(book: dict, get=fetch) -> tuple[list[dict], bool]:
-    """The printed records with every word of the title, however the author is spelled; and whether that is all.
-
-    A book without a Czech title may be on the shelf in another language, so any will do for it.
-    """
+    """The printed records with every word of the title, however the author is spelled; and whether that is all."""
     titles = " OR ".join("(" + " AND ".join(re.sub(r"[^\w\s]", " ", t).split()) + ")" for t in book["titles"])
     found, count = records("/api/v1/search", [
-        ("lookfor", titles), ("type", "Title"), PRINTED, *(CZECH_OR_SLOVAK if book.get("translated") else []),
-        ("limit", str(SEARCH_MAX)), *fields(FIELDS)], get)
+        ("lookfor", titles), ("type", "Title"), PRINTED, ("limit", str(SEARCH_MAX)), *fields(FIELDS)], get)
     return found, count <= len(found)
+
+
+def in_any_language(book: dict) -> dict:
+    """The book without its original title, so that a foreign edition does not pass for the Czech one.
+
+    For the second search, which has no language: the portal has the wrong one for some Czech editions.
+    A book that has no other title is on the shelf in the original.
+    """
+    czech = [t for t in book["titles"] if norm(t) != norm(book.get("original", ""))]
+    return book | {"titles": czech or book["titles"]}
 
 
 def portal_answers(get=fetch) -> bool:
@@ -316,8 +321,8 @@ def look_up(books: list[dict], codes: list[str], get=fetch) -> tuple[dict[str, d
         found, complete = [r for r in together if judge(book, r)], True
         if not any(judge(book, r) == "sure" for r in found):
             try:
-                more, complete = search_title(book, get)
-                found += [r for r in more if judge(book, r)]
+                more, complete = search_title(in_any_language(book), get)
+                found += [r for r in more if judge(in_any_language(book), r)]
             except Refused as err:
                 print(f"  {book['key']}: {err}", file=sys.stderr, flush=True)
                 refused.add(book["key"])
