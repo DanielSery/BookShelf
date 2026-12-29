@@ -509,7 +509,8 @@ class Site(unittest.TestCase):
                           "h": [h.bitset({"nkp", "mkp"}, CODES), h.bitset({"knir", "mkp"}, CODES)]},
                 "jina": {"r": ["mkp.3"], "h": [h.bitset({"mkp"}, CODES)], "at": "2026-12-01"},
                 "jen-e-kniha": {"r": [], "h": [], "e": "palmknihy.5", "at": "2026-12-02"},
-                "nejista": {"miss": "unsure", "e": "palmknihy.6", "at": "2026-11-01"}}, self.root / "book-holdings.json")
+                "nejista": {"miss": "unsure", "e": "palmknihy.6", "at": "2026-11-01"},
+                "zadna": {"miss": "none", "at": "2026-11-01"}}, self.root / "book-holdings.json")
 
         # Act
         part.build(self.root / "out", self.root)
@@ -523,6 +524,7 @@ class Site(unittest.TestCase):
         self.assertEqual(self.read("where/" + bs.chunk("kniha"))["kniha"],
                          [{"r": "nkp.1", "l": [0, 3]}, {"r": "knir.2", "l": [0, 2]}])
         self.assertEqual(self.read("libraries")["at"], "2026-12-01")
+        self.assertEqual(self.read("libraries")["missed"], ["nejista", "zadna"])
         self.assertEqual([lib["code"] for lib in self.read("libraries")["libraries"]], CODES)
 
     def test_years_and_home_records_follow_their_edition_and_unknown_ones_are_left_out(self):

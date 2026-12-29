@@ -1,6 +1,6 @@
 // What the chosen library holds, from the files tools/site_parts/holdings.py publishes.
 // ready: they are loaded; fault: they did not load; code: the library they are for; mine: its entry in libraries.json.
-const LIBRARY_NONE = { mine: null, at: null, all: [], held: new Set(), popular: {}, ebooks: {} };
+const LIBRARY_NONE = { mine: null, at: null, all: [], held: new Set(), popular: {}, ebooks: {}, missed: null };
 const Library = { ready: false, fault: false, code: null, ...LIBRARY_NONE };
 
 const ACCESS_BOX = { mine: 'getmine', loan: 'getloan', ebook: 'getebook' };
@@ -25,7 +25,7 @@ async function libraryLoad() {
     const [doc, ebooks, popular, keys] = await Promise.all([file('libraries.json', { libraries: [] }), file('ebooks.json', {}),
       code ? file('popular.json', {}) : {}, code ? file(`held/${code}.json`, []) : []]);
     const mine = doc.libraries.find(l => l.code === code) || null;
-    got = { ...LIBRARY_NONE, at: doc.at, all: doc.libraries, ebooks, ...(mine && { mine, held: new Set(keys), popular }) };
+    got = { ...LIBRARY_NONE, at: doc.at, all: doc.libraries, ebooks, missed: doc.missed ? new Set(doc.missed) : null, ...(mine && { mine, held: new Set(keys), popular }) };
   } catch (e) { console.error(e); }
   if (turn !== libraryTurn) return;
   Object.assign(Library, got || LIBRARY_NONE, { ready: !!got, fault: !got });
@@ -51,16 +51,26 @@ const libraryWaiting = () => !!Reader.library && !Library.ready && !Library.faul
 /** Whether the chosen library holds a shelf book in print: true, false, or null when that is unknown. */
 const held = key => Library.held.has(key) || (Object.hasOwn(Library.popular, key) ? false : null);
 
+// Not the same as looked up without a sure match. Data without `missed` cannot tell the two apart.
+const isPending = key => !!Library.missed && ![Library.popular, Library.ebooks].some(o => Object.hasOwn(o, key)) && !Library.missed.has(key);
+
+/** How many shelf books are not looked up yet, or 0 when that is too few to speak of. */
+function shelfPending() {
+  const n = D && Library.mine ? D.books.filter(b => isPending(b.key)).length : 0;
+  return D && n > D.books.length * 0.05 ? n : 0;
+}
+
 /** The ways to get a shelf book or a series; `volumes` says how many volumes of a series each way gives. */
 function accessOf(b) {
   if (b.isSeries) {
     const vols = b.vols.map(accessOf), volumes = {};
     for (const way of Object.keys(ACCESS_BOX)) volumes[way] = vols.filter(v => v[way]).length;
     return { mine: volumes.mine > 0, loan: !volumes.mine && volumes.loan > 0, ebook: volumes.ebook > 0, volumes,
-      unsure: !volumes.mine && !volumes.loan && vols.some(v => v.unsure) };
+      unsure: !volumes.mine && !volumes.loan && vols.some(v => v.unsure),
+      pending: !volumes.mine && !volumes.loan && vols.some(v => v.pending) };
   }
   const has = held(b.key), loan = has === false && Library.popular[b.key] > 0, ebook = Object.hasOwn(Library.ebooks, b.key);
-  return { mine: has === true, loan, ebook, unsure: has === null || (!has && !loan && !ebook) };
+  return { mine: has === true, loan, ebook, unsure: has === null || (!has && !loan && !ebook), pending: isPending(b.key) };
 }
 
 function accessOn() {
@@ -71,16 +81,15 @@ function accessOn() {
 
 /** The test of the availability filter. With nothing chosen every book passes. */
 function accessRoute() {
-  const on = accessOn(), ways = Object.keys(on).filter(way => on[way]), unsure = unsureShown && (on.mine || on.loan);
-  return b => { if (!ways.length) return true; const a = accessOf(b); return ways.some(way => a[way]) || (unsure && a.unsure); };
+  const on = accessOn(), ways = Object.keys(on).filter(way => on[way]);
+  // While much of the shelf is not looked up yet, a list without those books would look half empty.
+  const more = !(on.mine || on.loan) ? null : unsureShown ? 'unsure' : shelfPending() ? 'pending' : null;
+  return b => { if (!ways.length) return true; const a = accessOf(b); return ways.some(way => a[way]) || (!!more && a[more]); };
 }
-
-// While much of the shelf is not looked up yet, a list without its unknown books would look half empty.
-const unsureFirst = () => !!D && !!Library.mine && D.books.filter(b => held(b.key) === null).length > D.books.length / 5;
 
 // Without a library its two choices have nothing to show, so they stay off.
 function accessSync() {
-  unsureShown = unsureFirst();
+  unsureShown = false;
   if (noLibrary()) F(ACCESS_BOX.mine).checked = F(ACCESS_BOX.loan).checked = false;
 }
 
@@ -208,7 +217,7 @@ function infoButton(b) {
 const PICK_BUTTON = text => `<button type="button" class="libbtn" data-library aria-haspopup="dialog">${text}</button>`;
 
 function libraryDraw() {
-  const box = F('mylibrary'), had = box.contains(document.activeElement);
+  const pending = shelfPending(), box = F('mylibrary'), had = box.contains(document.activeElement);
   box.hidden = false;
   if (noLibrary() && Library.fault) {
     box.innerHTML = `<div class="libline"><p role="status">Nepodařilo se načíst, které e-knihy knihovny půjčují. Filtr e-knih proto teď nefunguje.</p>
@@ -223,7 +232,8 @@ function libraryDraw() {
     box.innerHTML = '<div class="libline"><p role="status">Zjišťujeme, co má vaše knihovna…</p></div>';
   } else {
     box.innerHTML = `<div class="libline"><p><span class="libmy">Moje knihovna</span> <b class="libname">${esc(Library.mine.name)}</b></p>
-      ${PICK_BUTTON('Změnit')}${Library.at ? `<p class="libat">Co knihovna má, víme ke dni ${esc(day(Library.at))}.</p>` : ''}</div>`;
+      ${PICK_BUTTON('Změnit')}${Library.at ? `<p class="libat">Co knihovna má, víme ke dni ${esc(day(Library.at))}.${
+      pending ? ` Zatím jsme prošli ${num(D.books.length - pending)} z ${num(D.books.length)} knih.` : ''}</p>` : ''}</div>`;
   }
   if (had) box.querySelector('button')?.focus({ preventScroll: true });
 }
@@ -310,7 +320,7 @@ document.addEventListener('click', e => {
   }
 });
 // These run before the listener of the filter bar, which draws the list.
-for (const id of Object.values(ACCESS_BOX)) F(id).addEventListener('input', () => { unsureShown = unsureFirst(); });
+for (const id of Object.values(ACCESS_BOX)) F(id).addEventListener('input', () => { unsureShown = false; });
 for (const way of ['mine', 'loan']) {
   F(ACCESS_BOX[way]).addEventListener('input', e => {
     if (!noLibrary()) return;

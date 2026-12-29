@@ -148,6 +148,8 @@ function restoreView(was) {
   });
   PREF_CHECKS.forEach(id => { if (typeof was[id] === 'boolean') F(id).checked = was[id]; });
   accessSync();
+  // The line of the library counts the books, which may have loaded after it.
+  if (Library.ready) libraryDraw();
   setView(canOpen(was.view) ? was.view : 'candidates', was);
 }
 

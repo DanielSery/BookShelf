@@ -156,7 +156,6 @@ test('books we know no way to get are counted under the list, and shown on reque
 test('a book lent as an e-book is still counted when nobody knows who has it in print', async () => {
   const { solaris, ...popular } = HOLDINGS['popular.json'];
   const p = await page('mkvalmez', { ...HOLDINGS, 'popular.json': popular });
-  p.run('unsureShown = false');
   assert.match(p.run('unsureCount(D.books.filter(b => !accessRoute()(b)))'), /<b>3<\/b>/);
   p.run('unsureShown = true');
   assert.deepEqual(p.pass(), ['fahrenheit', 'solaris', 'nikde', 'neznama', 'dil1']);
@@ -165,21 +164,41 @@ test('a book lent as an e-book is still counted when nobody knows who has it in 
   assert.match(p.run('unsureCount(D.books.filter(b => !accessRoute()(b)))'), /<b>2<\/b>/);
 });
 
-test('while much of the shelf is not looked up, unknown books stand below the held ones without asking', async () => {
-  const p = await page('mkvalmez', { ...HOLDINGS, 'popular.json': { fahrenheit: 3, dil1: 2, volano: 0 } });
-  assert.deepEqual(p.pass(), ['fahrenheit', 'solaris', 'nikde', 'neznama', 'dil1', 'dil2']);
-  const rows = p.run('accessGroups(D.books.filter(accessRoute()))');
-  assert.deepEqual([...rows].map(b => b.head ? b.head.match(/>([^<]+)</)[1] : b.key),
-    ['fahrenheit', 'dil1', 'Nevíme, zda je vaše knihovna má', 'solaris', 'nikde', 'neznama', 'dil2']);
-  assert.equal(p.run('unsureCount([])') + p.run('unsureNote()'), '');
+test('books not looked up yet stand below the held ones while they are more than a few', async () => {
+  const cases = [['15 %', 15, 0, true, true], ['96 %', 96, 0, true, false], ['all, 8 % without a match', 92, 8, true, false], ['older data', 15, 0, false, false]];
+  for (const [name, matched, missed, field, grouped] of cases) {
+    // Arrange: k0 is held, the other matched ones are in other libraries, the last ones are not looked up
+    const p = await page('mkvalmez');
+    p.run(`D.books = [...Array(100).keys()].map(n => book('k' + n)); Library.held = new Set(['k0']); Library.ebooks = {};
+      Library.popular = Object.fromEntries([...Array(${matched}).keys()].map(n => ['k' + n, 1]));
+      Library.missed = ${field} ? new Set([...Array(${missed}).keys()].map(n => 'k' + (${matched} + n))) : null; accessSync(); libraryDraw()`);
+    const line = () => p.element('mylibrary').innerHTML.replace(/\s/g, ' ');
+
+    // Act
+    const rows = [...p.run('accessGroups(D.books.filter(accessRoute()))')], hint = p.run('unsureCount(D.books.filter(b => !accessRoute()(b)))');
+
+    // Assert
+    assert.equal(rows[0].key, 'k0', name);
+    assert.equal(rows.length, grouped ? 2 + 100 - matched : 1, name);
+    assert.equal(/Zatím jsme prošli 15 z 100 knih/.test(line()), grouped, name);
+    assert.equal(hint.includes('data-unsure-show'), !grouped, name);
+    if (grouped) assert.match(rows[1].head, /Nevíme, zda je vaše knihovna má/);
+    assert.equal(p.run("D.books.filter(b => accessOf(b).mine).length"), 1, name);
+  }
+});
+
+test('a book looked up without a sure match is only in the hint, also while the shelf is incomplete', async () => {
+  const p = await page('mkvalmez', { ...HOLDINGS, 'libraries.json': { ...LIBRARIES, missed: ['dil1'] }, 'popular.json': { fahrenheit: 3, nikde: 0, dil2: 1 }, 'held/mkvalmez.json': ['fahrenheit'] });
+  assert.deepEqual(p.pass(), ['fahrenheit', 'neznama']);
+  assert.match(p.run('unsureCount(D.books.filter(b => !accessRoute()(b)))'), /<b>4<\/b>/);
+  assert.match(p.run('accessLabels(D.byBook.dil1)'), />Nevíme</);
   p.tick('getebook');
   assert.deepEqual(p.pass(), ['solaris', 'volano']);
-  assert.equal((await page('mkvalmez')).run('unsureShown'), false);
 });
 
 test('the similar list speaks of unknown books only when the choice leaves some out', async () => {
   const p = await page('mkvalmez', { ...HOLDINGS, 'popular.json': { fahrenheit: 3, volano: 0, dil1: 2, dil2: 1 } });
-  p.run("D.books = D.books.filter(b => !['nikde', 'neznama'].includes(b.key)); unsureShown = false");
+  p.run("D.books = D.books.filter(b => !['nikde', 'neznama'].includes(b.key))");
   assert.match(p.run('unsureNote()'), /data-unsure-show/);
   p.tick('getmine', 'getebook');
   assert.equal(p.run('unsureNote()'), '');

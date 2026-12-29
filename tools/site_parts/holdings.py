@@ -1,6 +1,7 @@
 """The libraries and which books each holds, from the two files tools/holdings.py keeps.
 
-    data/libraries.json     {"at": oldest date of a matched book, "libraries": [...]}
+    data/libraries.json     {"at": oldest date of a matched book, "libraries": [...],
+                            "missed": [key of a book looked up without a sure match, ...]}
     data/held/<code>.json   [book key, ...] that this library holds in any edition
     data/ebooks.json        {book key: record id of the e-book libraries lend through Palmknihy}
     data/popular.json       {book key: number of libraries that hold it in print}; a key that is not here is unknown
@@ -41,7 +42,8 @@ def build(out: Path, root: Path = ROOT) -> None:
         popular[key] = len(anywhere)
         where[chunk(key)][key] = editions
 
-    files = {"libraries": {"at": min((e["at"] for e in matched.values()), default=None), "libraries": libraries},
+    files = {"libraries": {"at": min((e["at"] for e in matched.values()), default=None), "libraries": libraries,
+                           "missed": [key for key, entry in entries.items() if "miss" in entry]},
              "ebooks": {key: entry["e"] for key, entry in entries.items() if "e" in entry},
              "popular": popular}
     files |= {f"held/{code}": keys for code, keys in held.items()}
