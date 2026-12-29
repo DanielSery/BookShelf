@@ -1,15 +1,16 @@
 // The no-agent estimate: a baseline plus each taste marker's effect, fitted from the read books'
-// scores and pulled toward the rulebook priors in book-markers.json. A port of solve() in
+// scores and pulled toward the priors in book-markers.json, most of them 0. A port of solve() in
 // tools/taste.py; the constants below must match its chosen settings. Names are
 // taste-prefixed because every top-level declaration shares one scope with index.html.
 
-const TASTE_LAM = 10, TASTE_LAM_TAGS = 50, TASTE_RELAX = 1;
+const TASTE_LAM = 10, TASTE_LAM_TAGS = 12.5, TASTE_RELAX = 1;
 const TASTE_SHAPE = [0.33, 0.67, 1];
 const TASTE_MIN_EVIDENCE = 2;
 
 // taste and tags: {id: {marker or tag: strength 1-3}}; a book nobody has marked is missing from taste.
-function tasteModel(markers, taste, tags, reviewsDoc) {
-  return { markers, byId: Object.fromEntries(markers.map(m => [m.id, m])), taste, tags, reviews: reviewsDoc.reviews || {} };
+// groups: {tag: group}, for the points of each tag group.
+function tasteModel(markers, taste, tags, reviewsDoc, groups = {}) {
+  return { groups, markers, byId: Object.fromEntries(markers.map(m => [m.id, m])), taste, tags, reviews: reviewsDoc.reviews || {} };
 }
 
 // What training sees: screening's markers, corrected by the reader's review.
@@ -78,19 +79,8 @@ function tasteFit(model, scored) {
     A.reduce((s, a) => s + a[i] * a[j], 0)));
   const Aty = Float64Array.from({ length: P }, (_, i) => A.reduce((s, a, k) => s + a[i] * rows[k].score, 0));
 
-  // Each weight stays on its prior's side of zero: a weight that crosses is pinned at 0 and the
-  // rest refitted, so a marker the rulebook calls a plus can fade but never turn into a minus.
-  const lock = prior.map(Math.sign);
-  const pinned = new Array(P).fill(false);
-  let theta = null;
-  for (let it = 0; it < P; it++) {
-    const M = AtA.map((r, i) => { const c = Float64Array.from(r); c[i] += pinned[i] ? 1e9 : lam[i]; return c; });
-    const v = Float64Array.from(Aty, (x, i) => x + (pinned[i] ? 0 : lam[i] * prior[i]));
-    theta = tasteSolve(M, v);
-    let more = false;
-    for (let i = 0; i < P; i++) if (!pinned[i] && lock[i] * theta[i] < 0) { pinned[i] = more = true; }
-    if (!more) break;
-  }
+  const theta = tasteSolve(AtA.map((r, i) => { const c = Float64Array.from(r); c[i] += lam[i]; return c; }),
+    Aty.map((x, i) => x + lam[i] * prior[i]));
   const w = {}, wt = {};
   cols.forEach((c, i) => { if (c.startsWith('tag:')) wt[c.slice(4)] = theta[i + 1]; else w[c] = theta[i + 1]; });
   return { base: theta[0], w, wt, n: rows.length, ticked: Object.fromEntries(cols.map((c, i) => [c, ticked[i + 1]])) };
@@ -106,8 +96,13 @@ function tasteEstimate(model, fit, id) {
   const all = Object.entries(m).filter(([t]) => fit.w[t] != null)
     .map(([t, s]) => ({ id: t, label: model.byId[t].label, s, points: fit.w[t] * tasteValue(model, t, s) }));
   const parts = all.filter(p => Math.abs(p.points) >= 0.5).sort((a, b) => Math.abs(b.points) - Math.abs(a.points));
-  const tagPoints = Object.entries(model.tags[id] || {})
-    .reduce((s, [t, x]) => s + (fit.wt[t] || 0) * x / 3, 0);
+  let tagPoints = 0;
+  const groups = {};
+  Object.entries(model.tags[id] || {}).forEach(([t, x]) => {
+    const points = (fit.wt[t] || 0) * x / 3, group = model.groups[t] || '';
+    tagPoints += points;
+    groups[group] = (groups[group] || 0) + points;
+  });
   const raw = fit.base + all.reduce((s, p) => s + p.points, 0) + tagPoints;
-  return { points: Math.max(0, Math.min(100, Math.round(raw))), parts, tagPoints, base: fit.base };
+  return { points: Math.max(0, Math.min(100, Math.round(raw))), parts, tagPoints, groups, base: fit.base };
 }

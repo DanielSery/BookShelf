@@ -49,8 +49,8 @@ GROUP_W = {"Audience": 1.5, "Setting": 1.0, "Kind": 1.2, "Theme": 0.8, "Tone": 0
            "Sensitive": 0, "Lists": 0}
 NOT_SIMILAR = ("series", "unreliable-narrator")
 SPOILER = ("unreliable-narrator", "child-death")
-# Kept out of the reader's scores, on the page and in tools/taste.py, until the way of estimating is chosen
-# again: otherwise the scores move with every rated book that gets one of them.
+# Kept out of the reader's scores, on the page and in tools/taste.py: on the ratings of the owner and of 1,500
+# other readers they made no estimate better, and a sensitive topic must never be the reason of a score.
 UNSCORED = frozenset("""
     third-person unreliable-narrator unusual-narrator
     male-lead villain-lead couple-lead siblings-lead detective-lead doctor-lead spy-lead

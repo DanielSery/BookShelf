@@ -1,0 +1,89 @@
+"""python -m unittest discover -s tools/tests"""
+import json
+import random
+import shutil
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import similarity as sm  # noqa: E402
+import taste  # noqa: E402
+
+PAGE = """
+const fs = require('fs'), vm = require('vm');
+const page = vm.createContext({ given: JSON.parse(fs.readFileSync(0, 'utf8')) });
+vm.runInContext(fs.readFileSync('estimate.js', 'utf8'), page);
+console.log(vm.runInContext(`(() => {
+  const model = tasteModel(given.markers, given.taste, given.tags, { reviews: given.reviews });
+  const fit = tasteFit(model, given.scored);
+  return JSON.stringify(Object.fromEntries(Object.keys(given.tags).map(id => [id, tasteEstimate(model, fit, id)])));
+})()`, page));
+"""
+
+
+def made_up(seed):
+    """Markers, tags and reviews of 90 books, 40 of them scored, by a reader who does not exist."""
+    r = random.Random(seed)
+    markers = [{"id": f"m{n}", "label": f"M{n}", "kind": "graded", "prior": (2, 0, -2, 0)[n % 4], **({"shape": [0.2, 0.5, 1]} if n == 3 else {})}
+               for n in range(12)] + [{"id": "never", "label": "Never", "kind": "veto"}]
+    tags = [t for t in sm.vocabulary()[0] if t not in sm.UNSCORED][:40]
+    some = lambda names, k: {t: r.randint(1, 3) for t in r.sample(names, k)}
+    ids = [f"c:{n:02d}" for n in range(90)]
+    marks = {i: some([m["id"] for m in markers[:-1]], r.randint(0, 5)) for i in ids}
+    for i in r.sample(ids, 6):
+        marks[i]["never"] = 2
+    reviews = {i: {"helped": r.sample(list(marks[i]), min(1, len(marks[i]))), "hurt": [], "added": some(["m1", "m2"], 1), "removed": ["m5"]}
+               for i in r.sample(ids[:40], 15)}
+    return {"markers": markers, "taste": marks, "tags": {i: some(tags, r.randint(0, 9)) for i in ids}, "reviews": reviews,
+            "scored": [{"id": i, "score": r.choice([92, 75, 60, 50, 30, None])} for i in ids[:40]]}
+
+
+def tool_scores(given):
+    with mock.patch.object(taste, "vocabulary", lambda: ({m["id"]: m for m in given["markers"]}, "")), \
+            mock.patch.object(taste, "load_taste", lambda: {i: {"m": m} for i, m in given["taste"].items()}), \
+            mock.patch.object(taste, "load_reviews", lambda: {"reviews": given["reviews"]}), \
+            mock.patch.object(sm.readlog, "rows", lambda: given["scored"]), \
+            mock.patch.object(sm, "load_profiles", lambda: {i: {"tags": t} for i, t in given["tags"].items()}):
+        predict = taste.predictor()
+    return {i: predict(given["taste"][i], given["tags"][i]) for i in given["tags"]}
+
+
+class Fit(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("node"), "needs node")
+    def test_the_page_and_the_tool_give_the_same_estimate(self):
+        for seed in range(3):
+            # Arrange
+            given = made_up(seed)
+            # Act
+            ran = subprocess.run(["node", "-e", PAGE], input=json.dumps(given), capture_output=True, text=True, cwd=ROOT, encoding="utf-8")
+            self.assertEqual(ran.returncode, 0, ran.stderr)
+            page, tool = json.loads(ran.stdout), tool_scores(given)
+            # Assert
+            self.assertGreater(len({t["score"] for t in tool.values()}), 10)
+            for i, t in tool.items():
+                with self.subTest(seed=seed, book=i):
+                    p = page[i] or {}
+                    self.assertEqual((p.get("points"), p.get("veto")), (t["score"], t["veto"]))
+                    self.assertEqual({x["id"] for x in p.get("parts", [])}, {x[0] for x in t["parts"]})
+
+    def test_the_settings_are_the_same(self):
+        # Act
+        page = (ROOT / "estimate.js").read_text(encoding="utf-8")
+        # Assert
+        self.assertIn(f"TASTE_LAM = {taste.LAM}, TASTE_LAM_TAGS = {taste.LAM_TAGS}, TASTE_RELAX = {taste.RELAX};", page)
+        self.assertIn(f"TASTE_MIN_EVIDENCE = {taste.MIN_EVIDENCE};", page)
+
+    def test_a_sensitive_topic_never_counts(self):
+        # Act
+        sensitive = {t for t, (_, _, group) in sm.vocabulary()[0].items() if group == "Sensitive"}
+        # Assert
+        self.assertTrue(sensitive)
+        self.assertLessEqual(sensitive, sm.UNSCORED)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -169,7 +169,7 @@ async function load() {
   // sim and worlds stay null until mapReady() loads them.
   D = { profileTags: profileTagInfo(list.tags, profiles), profiles, books, byBook, readCtx, sim: null, worlds: null,
         series, seriesOf, seriesMedia: {}, seriesDoc,
-        taste: { model: tasteModel(markers, taste, scoredTags(list.tags, profiles), reviews), fit: null } };
+        taste: { model: { ...tasteModel(markers, taste, scoredTags(list.tags, profiles), reviews), groups: tagGroups(list.tags) }, fit: null } };
   readFill(D.taste.model.reviews);
   fillAccess();
   // Also without a search, so that descriptions can be searched offline later.
@@ -238,6 +238,8 @@ function scoredTags(tags, profiles) {
   return Object.fromEntries(Object.entries(profiles).map(([id, w]) =>
     [id, Object.fromEntries(Object.entries(w).filter(([t]) => !left.has(t)))]));
 }
+
+const tagGroups = tags => Object.fromEntries(tags.map(([id, , group]) => [id, group]));
 
 // {tag: {label, group, n}} for every profile tag some book has. One that means the same as a theme is left to the theme.
 function profileTagInfo(tags, profiles) {

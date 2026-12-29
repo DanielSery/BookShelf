@@ -1,7 +1,7 @@
 """Taste markers: the per-book input of the no-agent estimate.
 
 A book's markers say what in it moves the reader's score (book-markers.json holds the
-vocabulary and each marker's prior effect). Screening sets them once per book; after that
+vocabulary and each marker's prior effect, mostly 0). Screening sets them once per book; after that
 the estimate is arithmetic: baseline plus each marker's effect, with the effects fitted
 from the reader's reviews and pulled toward their priors. estimate.js does the same sum on
 the page; `scores` prints it here.
@@ -38,7 +38,7 @@ for _s in (sys.stdout, sys.stderr):
 MARKERS, TASTE = "book-markers.json", "book-taste.jsonl"
 DEFAULT_SHAPE = [0.33, 0.67, 1.0]
 # Must match TASTE_LAM, TASTE_LAM_TAGS, TASTE_RELAX and TASTE_MIN_EVIDENCE in estimate.js.
-LAM, LAM_TAGS, RELAX, MIN_EVIDENCE = 10, 50, 1, 2
+LAM, LAM_TAGS, RELAX, MIN_EVIDENCE = 10, 12.5, 1, 2
 
 
 def vocabulary():
@@ -219,7 +219,7 @@ def design(markers, profiles, taste, reviews):
 
 
 def solve(rows, prior, lam, relax):
-    """Ridge toward the priors, each marker kept on its prior's side of zero.
+    """Ridge toward the priors.
 
     A marker the reader has ticked on n books is pulled toward its prior 1 + relax*n times
     more weakly: he has said it matters, so his scores may move it further.
@@ -231,18 +231,8 @@ def solve(rows, prior, lam, relax):
     for r in rows:
         for c in r["ticked"]:
             n[c] += 1
-    base = np.r_[0.0, lam / (1 + relax * n)]
-    lock = np.r_[0.0, np.sign(prior)]
-    pinned = np.zeros(len(base), bool)
-    for _ in range(len(base)):
-        L = np.diag(np.where(pinned, 1e9, base))
-        target = np.where(pinned, 0.0, np.r_[0.0, prior])
-        theta = np.linalg.solve(A.T @ A + L, A.T @ y + L @ target)
-        wrong = (lock * theta < 0) & ~pinned
-        if not wrong.any():
-            break
-        pinned |= wrong
-    return theta
+    pull = np.r_[0.0, lam / (1 + relax * n)]
+    return np.linalg.solve(A.T @ A + np.diag(pull), A.T @ y + pull * np.r_[0.0, prior])
 
 
 def fit(a):
@@ -354,7 +344,7 @@ def main():
     s.add_argument("files", nargs="+")
     s = sub.add_parser("fit")
     s.add_argument("--lam-taste", type=float, nargs="+", default=[2, 5, 10])
-    s.add_argument("--lam-tags", type=float, nargs="+", default=[50])
+    s.add_argument("--lam-tags", type=float, nargs="+", default=[LAM_TAGS])
     s.add_argument("--relax", type=float, nargs="+", default=[0, 1, 3])
     s = sub.add_parser("scores")
     s.add_argument("--genre"), s.add_argument("--form"), s.add_argument("--audience")
