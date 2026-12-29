@@ -230,6 +230,18 @@ test('a save made for one reader does not land in the account of another', async
   assert.deepEqual(client.db.reviews, []);
 });
 
+test('a library picked by one reader does not reach the account of another that failed to load', async () => {
+  const client = fakeClient(), b = await signedIn(client);
+  client.db.profiles.push({ user_id: 'jan', library: 'valmez', hidden_topics: [] });
+  Object.assign(client, { user: JAN, error: { message: 'TypeError: Failed to fetch', code: '' } });
+  const loading = b.page.readerLoad(), saving = b.page.readerSetLibrary('roznov');
+  await Promise.all([assert.rejects(loading), assert.rejects(saving, /nepodařilo načíst/)]);
+  client.error = null;
+  await b.page.readerLoad();
+  assert.equal(b.reader().library, 'valmez');
+  assert.equal(client.db.profiles.find(p => p.user_id === 'jan').library, 'valmez');
+});
+
 test('signing out leaves only the library, and the next reader gets their own data', async () => {
   const client = fakeClient(), b = await signedIn(client);
   await b.page.readerSetLibrary('valmez');

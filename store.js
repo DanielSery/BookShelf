@@ -46,6 +46,8 @@ function readerRunSave(job) {
   const asked = Reader.user && Reader.user.id;
   return readerRun(() => {
     if (asked && Reader.user && Reader.user.id !== asked) throw new Error('Mezitím se přihlásil někdo jiný, nic se neuložilo.');
+    // A failed load keeps its own reader, so this fault belongs to another one.
+    if (asked && !Reader.user && readerFault) throw new Error(readerFault);
     return job();
   });
 }
