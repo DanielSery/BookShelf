@@ -12,6 +12,14 @@ reviews move the scores `add` can pick up a book that fell short before.
     python tools/screen.py list [--min 65]           # screened books by score, not on the shelf
     python tools/screen.py add [<id> ...] [--min 65] [--dry]
         -> puts the books at --min or more on the shelf, and the blocked ones into book-rejects.jsonl
+
+For any reader, without the owner's taste (no blocks, no floor, the most widely held first):
+
+    python tools/screen.py popularity [--minutes 600]  # libraries per title, into book-popularity.jsonl; resumable
+    python tools/screen.py batches <outdir> --popular 4000 [--dry]
+        -> <outdir>/popular.tsv with every pick, and the batch files of those not marked yet
+    python tools/screen.py add --all [--picked <outdir>/popular.tsv] [--dry]
+        -> every marked title without a `drop` reason, or only the picked ones
 """
 import argparse
 import datetime
@@ -21,8 +29,11 @@ import os
 import random
 import re
 import sys
+import time
+import urllib.request
 
 import ai_rank
+import holdings
 import readlog
 import similarity
 import taste
@@ -35,14 +46,32 @@ for _s in (sys.stdout, sys.stderr):
 
 SCREENED, REJECTS, EDITIONS, ORIGIN, SERIES = ("book-screened.jsonl", "book-rejects.jsonl", "book-editions.jsonl",
                                                "book-origin.json", "book-series.json")
-RECORD_URL = "https://katalog.mekvalmez.cz/records/"
-GENRE = {"sf", "fantasy", "litfic", "historical", "testimony", "allegory", "thriller", "ideas"}
+POPULARITY = "book-popularity.jsonl"
+RECORD_URL = {None: "https://katalog.mekvalmez.cz/records/", "roznov": "https://katalog.knir.cz/records/"}
+GENRE = {"sf", "fantasy", "litfic", "historical", "testimony", "allegory", "thriller", "ideas",
+         "detective", "romance", "humor", "horror", "family"}
 FORM = {"novel", "novella", "stories", "nonfiction", "verse"}
 AUDIENCE = {"adult", "ya", "childrens"}
 FACTS = ("en", "series", "n", "volumes", "manyAuthors", "genre", "form", "audience", "blurb", "pitch", "drop")
 README = {"_readme": "Every library title an agent has screened, by work key: taste markers `m`, profile `tags` and "
                      "the facts a shelf entry needs. `drop` says why a title is no candidate. Written by "
                      "tools/screen.py merge; its `add` puts the good ones on the shelf.", "schema": 1}
+POPULARITY_README = {
+    "_readme": "How many libraries hold a title that is not on the shelf, by work key: `n`, beside the whole entry of "
+               "the lookup in the shape of book-holdings.json (`r`, `h`, `e`, `q`, `at`, or `miss`). Written by "
+               "tools/screen.py popularity, which asks for each title once.", "schema": 1}
+# By the librarian's genre heading; the first that fits counts, so a detective story for children is a children's book.
+POPULAR = {g: re.compile(rx, re.I) for g, rx in (
+    ("childrens", r"pro děti"), ("ya", r"pro mládež|young adult|dívčí"), ("detective", r"detektiv|krimin"),
+    ("horror", r"horor"), ("thriller", r"thriller|špion"), ("humor", r"humoris|satiric"),
+    ("romance", r"milostn|erotick"), ("family", r"pro ženy|rodinn"))}
+_NOT_PROSE = re.compile(r"komiks|manga|leporel|říkad|čtenářské hry|pracovní|obráz|obrazov|omalov|hádank|poezie|první čtení"
+                        r"|příručk|kuchař|učebnic", re.I)
+_PROSE = re.compile(r"příběh|román|próz|novel", re.I)
+_SOUND = re.compile(r"audiokni|kompaktní d|mluvené slovo|zvukov", re.I)
+CHILDRENS_NOVEL_PAGES = 150  # shorter ones are mostly picture books and first readers
+WORKFLOW_RUNS = "https://api.github.com/repos/DanielSery/BookShelf/actions/workflows/holdings.yml/runs?per_page=1"
+REFRESH_CHECK = 600
 _SF = re.compile(r"sci|v[ěe]deckofant|fantastick|robot|kosmick|utopi|dystop", re.I)
 _FANTASY = re.compile(r"fantasy|poh[áa]dk|magi|[čc]arod[ěe]j|draci|dr[áa][čc]|mytolog", re.I)
 
@@ -72,9 +101,10 @@ def surnames(author):
 
 
 class Decided:
-    """What is on the shelf, read or rejected, matched on title and author; `Czech (Original)` counts as both."""
+    """What is on the shelf, read or rejected, matched on title and author; `Czech (Original)` counts as both.
+    With `any_reader`, a reject by the owner's taste does not count."""
 
-    def __init__(self):
+    def __init__(self, any_reader=False):
         self.keys, self.pairs, self.titles, self.authors, self.series = set(), set(), set(), set(), set()
         for b in similarity.cache_books():
             self.keys.add(b["key"])
@@ -83,6 +113,8 @@ class Decided:
         for r in readlog.rows(withdrawn=True):
             self.note(r["title"], r["author"])
         for r in jsonl(REJECTS):
+            if any_reader and (r.get("filter") or "").startswith("axis:"):
+                continue
             if r.get("level") == "author" and r.get("author"):
                 self.authors.update(surnames(r["author"]))
             elif r.get("level") == "series" and r.get("author"):
@@ -106,8 +138,8 @@ class Decided:
 
 
 def print_here(cz):
-    """A print copy of the book itself in Valašské Meziříčí: a retelling or a comic is `edition: adapt`."""
-    return cz.get("state") == "verified" and cz.get("edition") == "print" and not cz.get("library")
+    """A print copy of the book itself in Valašské Meziříčí or Rožnov: a retelling or a comic is `edition: adapt`."""
+    return cz.get("state") == "verified" and cz.get("edition") == "print" and cz.get("library") in RECORD_URL
 
 
 def genres_of(facts, cls):
@@ -116,7 +148,159 @@ def genres_of(facts, cls):
     return out or ({"sf", "fantasy"} if cls == "sf-fantasy" else set())
 
 
+def popular_genre(facts):
+    """The genre a widely read title counts to, or None when its heading fits none of them."""
+    headings = " ".join(facts.get("gf") or [])
+    if _NOT_PROSE.search(" ".join([headings, *map(str, facts.get("kw") or [])])):
+        return None
+    genre = next((g for g, rx in POPULAR.items() if rx.search(headings)), None)
+    if genre == "childrens" and not (_PROSE.search(headings) and (facts.get("pages") or 0) >= CHILDRENS_NOVEL_PAGES):
+        return None
+    return genre
+
+
+def candidates():
+    """Titles in the popular genres that are not on the shelf, read or dropped, whatever the owner's taste says of them.
+    Of a title under two keys the marked one stays, else the one with a print copy on record."""
+    markers, _ = taste.vocabulary()
+    decided, works = Decided(any_reader=True), ai_rank.load_works()
+    facts = {r["k"]: r for r in jsonl(ai_rank.CATALOG)}
+    editions = {r["k"]: r["cz"] for r in jsonl(EDITIONS)}
+    summaries = {r["k"]: r["a"] for r in jsonl(similarity.SUMMARIES)}
+    screened = {r["id"]: r for r in jsonl(SCREENED)}
+    out = []
+    for k, w in works.items():
+        f, r, cz = facts.get(k, {}), screened.get(k), editions.get(k)
+        genre = popular_genre(f)
+        if (not genre or (r or {}).get("drop") or not (r or summaries.get(k)) or (cz and not print_here(cz))
+                or (not cz and (w["cls"].startswith("edition-") or _SOUND.search(" ".join(f["gf"]))))):
+            continue
+        out.append({"id": k, "genre": genre, "title": w["t"], "author": w["a"], "cz": cz, "facts": f,
+                    "summary": summaries.get(k), "marked": bool(r and not missing(r, markers))})
+    out.sort(key=lambda c: (not c["marked"], not c["cz"], c["id"]))
+    kept = []
+    for c in out:
+        if not decided.has(c["title"], c["author"]):
+            decided.note(c["title"], c["author"])
+            kept.append(c)
+    return kept
+
+
+def lookup_running():
+    """Whether GitHub is asking the portal now, as it does each month: both at once would ask twice as often as it wants."""
+    try:
+        with urllib.request.urlopen(urllib.request.Request(WORKFLOW_RUNS, headers=holdings.UA), timeout=30) as r:
+            runs = json.load(r)["workflow_runs"]
+    except (OSError, ValueError, KeyError) as err:
+        print(f"cannot tell whether the lookup on GitHub runs: {err}", flush=True)
+        return True
+    return bool(runs) and runs[0]["status"] != "completed"
+
+
+def save_popularity(rows):
+    with io.open(POPULARITY + ".part", "w", encoding="utf-8", newline="\n") as f:
+        for r in [POPULARITY_README, *(rows[k] for k in sorted(rows))]:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    os.replace(POPULARITY + ".part", POPULARITY)
+
+
+def popularity(a):
+    if holdings.status():
+        sys.exit("The first lookup of the shelf is not finished; pull main when it is, then start this again.")
+    rows, codes = {r["k"]: r for r in jsonl(POPULARITY)}, holdings.library_codes()
+    todo = [c for c in candidates() if c["id"] not in rows]
+    print(f"{len(todo)} titles to look up, {len(rows)} known", flush=True)
+    deadline, checked, failed, at = time.monotonic() + a.minutes * 60, None, 0, 0
+    while at < len(todo) and time.monotonic() < deadline:
+        if checked is None or time.monotonic() - checked >= REFRESH_CHECK:
+            if lookup_running():
+                print("waiting for the lookup on GitHub", flush=True)
+                time.sleep(REFRESH_CHECK)
+                continue
+            checked = time.monotonic()
+        group = todo[at:at + holdings.BATCH]
+        try:
+            found, _ = holdings.look_up([{"key": c["id"], "titles": [c["title"]], "author": c["author"]} for c in group],
+                                        codes)
+        except holdings.LookupFailed as err:
+            failed += 1
+            if failed == 5:
+                raise
+            print(f"{err}; trying again later", flush=True)
+            time.sleep(REFRESH_CHECK)
+            continue
+        failed, at = 0, at + len(group)
+        for k, entry in found.items():
+            rows[k] = {"k": k, **({"n": len(holdings.held_by(entry, codes))} if "h" in entry else {}), **entry}
+        save_popularity(rows)
+        print(f"{at}/{len(todo)} looked up", flush=True)
+
+
+def shares(n, have):
+    """n places split evenly between the genres; what a small genre cannot fill goes to the others."""
+    out = dict.fromkeys(have, 0)
+    while n > 0 and (free := [g for g in have if out[g] < have[g]]):
+        each = max(1, n // len(free))
+        for g in free:
+            more = min(each, have[g] - out[g], n)
+            out[g] += more
+            n -= more
+    return out
+
+
+def batch_line(k, title, author, facts, cz, summary):
+    return {"id": k, "title": title, "author": author, "orig": facts.get("orig"), "series": facts.get("series"),
+            "heading": facts.get("gf"), "keywords": facts.get("kw"), "year": cz.get("year"),
+            "publisher": cz.get("publisher"), "summary": summary}
+
+
+def write_batches(rows, outdir, size):
+    rows.sort(key=lambda r: flat(r["author"]))
+    for n in range(0, len(rows), size):
+        path = f"{outdir}/screen_{n // size:03d}.jsonl"
+        with io.open(path, "w", encoding="utf-8", newline="\n") as f:
+            for r in rows[n:n + size]:
+                f.write(json.dumps({x: v for x, v in r.items() if v}, ensure_ascii=False) + "\n")
+        print(path, min(size, len(rows) - n))
+
+
+def popular_batches(a):
+    held = {r["k"]: r["n"] for r in jsonl(POPULARITY) if r.get("n")}
+    asked = {r["k"] for r in jsonl(POPULARITY)}
+    by_genre = {g: [] for g in POPULAR}
+    waiting = 0
+    for c in candidates():
+        waiting += c["id"] not in asked
+        if c["id"] in held:
+            by_genre[c["genre"]].append(c)
+    share = shares(a.popular, {g: len(cs) for g, cs in by_genre.items()})
+    os.makedirs(a.outdir, exist_ok=True)
+    picks = []
+    print(f"{'genre':10} {'held':>6} {'picked':>6}  libraries")
+    for g, cs in by_genre.items():
+        cs.sort(key=lambda c: (-held[c["id"]], c["id"]))
+        got = cs[:share[g]]
+        picks += got
+        print(f"{g:10} {len(cs):6} {len(got):6}  " + (f"{held[got[0]['id']]} to {held[got[-1]['id']]}" if got else "-"))
+    state = lambda c: "marked" if c["marked"] else "to mark" if c["cz"] else "no print edition on record"
+    path = f"{a.outdir}/popular.tsv"
+    with io.open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("genre\tlibraries\tid\ttitle\tauthor\tstate\n")
+        for c in picks:
+            f.write("\t".join([c["genre"], str(held[c["id"]]), c["id"], c["title"], c["author"], state(c)]) + "\n")
+    todo = [batch_line(c["id"], c["title"], c["author"], c["facts"], c["cz"], c["summary"])
+            for c in picks if state(c) == "to mark"]
+    if not a.dry:
+        write_batches(todo, a.outdir, a.size)
+    print(f"{path}: {len(picks)} picked, {sum(c['marked'] for c in picks)} of them marked already, {len(todo)} to mark, "
+          f"{sum(state(c).startswith('no') for c in picks)} without a print edition in {EDITIONS}")
+    if waiting:
+        print(f"{waiting} candidates not looked up yet, so this is not the final pick")
+
+
 def batches(a):
+    if a.popular:
+        return popular_batches(a)
     markers, _ = taste.vocabulary()
     decided, works = Decided(), ai_rank.load_works()
     facts = {r["k"]: r for r in jsonl(ai_rank.CATALOG)}
@@ -141,27 +325,20 @@ def batches(a):
             left_out["no summary"] += 1
             continue
         decided.note(w["t"], w["a"])
-        rows.append((w["rank"], {"id": k, "title": w["t"], "author": w["a"], "orig": f.get("orig"), "series": f.get("series"),
-                                 "heading": f.get("gf"), "keywords": f.get("kw"), "year": cz.get("year"),
-                                 "publisher": cz.get("publisher"), "summary": summaries.get(k)}))
+        rows.append((w["rank"], batch_line(k, w["t"], w["a"], f, cz, summaries.get(k))))
     rows.sort(key=lambda r: -r[0])
     if a.random:
         random.Random(1).shuffle(rows)
     rows = [r for _, r in rows[:a.limit]]
-    rows.sort(key=lambda r: flat(r["author"]))
     os.makedirs(a.outdir, exist_ok=True)
-    for n in range(0, len(rows), a.size):
-        path = f"{a.outdir}/screen_{n // a.size:03d}.jsonl"
-        with io.open(path, "w", encoding="utf-8", newline="\n") as f:
-            for r in rows[n:n + a.size]:
-                f.write(json.dumps({x: v for x, v in r.items() if v}, ensure_ascii=False) + "\n")
-        print(path, min(a.size, len(rows) - n))
+    if not a.dry:
+        write_batches(rows, a.outdir, a.size)
     print(f"{len(rows)} titles to screen; left out: " + ", ".join(f"{n} with {why}" for why, n in left_out.items()))
 
 
 def missing(r, markers):
-    """What a shelf entry still needs from the agent; nothing for a dropped or blocked title."""
-    if r.get("drop") or any(markers.get(t, {}).get("kind") == "veto" for t in r.get("m") or {}):
+    """What a shelf entry still needs from the agent; nothing for a dropped title."""
+    if r.get("drop"):
         return []
     return (["tags"] if len(r.get("tags") or {}) < similarity.MIN_TAGS else []) + ([] if r.get("blurb") else ["blurb"])
 
@@ -249,12 +426,15 @@ def cannot_start(doc, r, authors, adding):
 
 
 def add(a):
-    decided, today = Decided(), datetime.date.today().isoformat()
+    decided, today = Decided(any_reader=a.all), datetime.date.today().isoformat()
     editions = {r["k"]: r["cz"] for r in jsonl(EDITIONS)}
-    rows = [(r, p) for r, p in open_rows(decided) if not a.ids or r["id"] in a.ids]
-    good = [r for r, p in rows if not p["veto"] and p["score"] is not None and p["score"] >= a.min]
-    vetoed = [(r, p) for r, p in rows if p["veto"]]
-    score = {r["id"]: p["score"] for r, p in rows}
+    ids = set(a.ids)
+    if a.picked:
+        ids.update(l.split("\t")[2] for l in io.open(a.picked, encoding="utf-8").read().splitlines()[1:])
+    rows = [(r, p) for r, p in open_rows(decided) if not (a.ids or a.picked) or r["id"] in ids]
+    good = [r for r, p in rows if a.all or not p["veto"] and p["score"] is not None and p["score"] >= a.min]
+    vetoed = [] if a.all else [(r, p) for r, p in rows if p["veto"]]
+    score = {r["id"]: p["veto"] or ("-" if p["score"] is None else p["score"]) for r, p in rows}
     markers, vd = taste.vocabulary()
     _, tags_vd = similarity.vocabulary()
     cache = json.load(io.open(similarity.CACHE, encoding="utf-8"))
@@ -275,7 +455,7 @@ def add(a):
     ready, added = [r for r in good if not left_out(r)], 0
     for r in good:
         cz = editions.get(r["id"], {})
-        why = left_out(r) or cannot_start(doc, r, authors, ready) or (
+        why = left_out(r) or (None if a.all else cannot_start(doc, r, authors, ready)) or (
             "already here under another title or spelling"
             if decided.has(r["title"], r["author"]) or decided.has(r.get("en"), r["author"]) else None)
         if why:
@@ -293,7 +473,7 @@ def add(a):
         cache["books"].append({
             "key": key, "title": title, "author": r["author"],
             "cz": {**{f: v for f, v in cz.items() if v not in (None, "")}, "checked": today,
-                   "recordUrl": RECORD_URL + cz["recordId"], "recordChecked": today, "publisherSource": "katalog"},
+                   "recordUrl": RECORD_URL[cz.get("library")] + cz["recordId"], "recordChecked": today, "publisherSource": "katalog"},
             "enAudio": {"state": "unchecked"},
             "genre": r["genre"], "form": r["form"], "audience": r["audience"], "audienceSource": "hand",
             **({"czTitle": r["title"]} if r["title"] != title else {}), **({"series": r["series"]} if r.get("series") else {})})
@@ -345,14 +525,20 @@ def main():
     s.add_argument("--not-cls"), s.add_argument("--random", action="store_true", help="a random pick, not the best first")
     s.add_argument("--ranked", help="only titles the old quick ranking gave this or more, or a range; 4 and 5 need no summary")
     s.add_argument("--size", type=int, default=60), s.add_argument("--limit", type=int, default=600)
+    s.add_argument("--popular", type=int, metavar="N", help="the N most widely held for any reader; ignores the other filters")
+    s.add_argument("--dry", action="store_true", help="only the counts, and with --popular the list of picks")
+    s = sub.add_parser("popularity")
+    s.add_argument("--minutes", type=float, default=600)
     s = sub.add_parser("merge")
     s.add_argument("files", nargs="+")
     s = sub.add_parser("list")
     s.add_argument("--min", type=int, default=65)
     s = sub.add_parser("add")
     s.add_argument("ids", nargs="*"), s.add_argument("--min", type=int, default=65), s.add_argument("--dry", action="store_true")
+    s.add_argument("--all", action="store_true", help="every marked title without a drop reason: no blocks, no floor")
+    s.add_argument("--picked", metavar="TSV", help="only the titles of a popular.tsv")
     a = ap.parse_args()
-    {"batches": batches, "merge": merge, "list": listing, "add": add}[a.cmd](a)
+    {"batches": batches, "popularity": popularity, "merge": merge, "list": listing, "add": add}[a.cmd](a)
 
 
 if __name__ == "__main__":
