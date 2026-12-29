@@ -1,13 +1,14 @@
 """Book shelf, with a Claude session behind it.
 
-Serves index.html and the book-*.json(l) files, and drives the /book-screen,
+Serves the site that tools/build_site.py assembles in _site/, and drives the /book-screen,
 /book-deep and /book-suggest skills through the Claude Agent SDK. The page
 never writes data: it sends prompts, the skills write files, a PostToolUse hook
-tells the page which file moved, and the page reloads it.
+tells the page which file moved, and the page reloads it. A request that comes
+after a source file changed waits for a new build (--no-rebuild turns that off).
 
 Runs on the Claude subscription via the CLI's stored login. Loopback only.
 
-    python serve.py [--port 8777]
+    python serve.py [--port 8777] [--no-rebuild]
 """
 from __future__ import annotations
 
@@ -16,6 +17,7 @@ import asyncio
 import contextlib
 import json
 import os
+import subprocess
 import sys
 import time
 import uuid
@@ -45,6 +47,7 @@ from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
 
 REPO = Path(__file__).resolve().parent
+SITE = REPO / "_site"
 # Resolved, because TEMP on Windows is the 8.3 short form (DANIEL~2) while a
 # resolved candidate path is the long one — an unresolved prefix never matches.
 SCRATCH = (Path(os.environ.get("TEMP", "/tmp")) / "book-shelf-scratch").resolve()
@@ -522,6 +525,59 @@ class Revalidate(BaseHTTPMiddleware):
         return response
 
 
+class Site:
+    """Keeps _site/ up to date with the repository."""
+
+    def __init__(self) -> None:
+        self.rebuild = True
+        self.built_from: dict[str, tuple[int, int]] | None = None
+        self.lock = asyncio.Lock()
+
+    @staticmethod
+    def sources() -> dict[str, tuple[int, int]]:
+        """Every file of the repository, since a module in tools/site_parts may read any."""
+        found, folders = {}, [str(REPO)]
+        while folders:
+            with os.scandir(folders.pop()) as entries:
+                for e in entries:
+                    if e.is_dir(follow_symlinks=False):
+                        if not e.name.startswith((".", "_")) and e.name != "node_modules":
+                            folders.append(e.path)
+                    else:
+                        # A tool may replace or delete the file between the listing and this.
+                        with contextlib.suppress(FileNotFoundError):
+                            stat = e.stat()
+                            found[e.path] = (stat.st_mtime_ns, stat.st_size)
+        return found
+
+    def build(self) -> bool:
+        # Taken first, so that a file written during the build causes another one.
+        self.built_from = self.sources()
+        # A process of its own, so that edits to the build's modules count too.
+        done = subprocess.run(
+            [sys.executable, str(REPO / "tools" / "build_site.py"), "--out", str(SITE)],
+            stdout=subprocess.DEVNULL)
+        return done.returncode == 0
+
+    async def refresh(self) -> None:
+        if not self.rebuild:
+            return
+        async with self.lock:
+            if self.sources() != self.built_from and not await asyncio.to_thread(self.build):
+                print("the site was not rebuilt; still serving the last good build",
+                      file=sys.stderr)
+
+
+SITE_BUILD = Site()
+
+
+class Rebuild(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        if not request.url.path.startswith("/api/"):
+            await SITE_BUILD.refresh()
+        return await call_next(request)
+
+
 ALLOWED_ORIGINS: set[str] = set()
 
 
@@ -551,9 +607,9 @@ app = Starlette(
         Route("/api/reading", get_reading),
         Route("/api/reading/{slug}", put_reading, methods=["PUT"]),
         Route("/api/reading/{slug}", delete_reading, methods=["DELETE"]),
-        Mount("/", app=StaticFiles(directory=str(REPO), html=True)),
+        Mount("/", app=StaticFiles(directory=str(SITE), html=True, check_dir=False)),
     ],
-    middleware=[Middleware(LocalOnly), Middleware(Revalidate)],
+    middleware=[Middleware(LocalOnly), Middleware(Revalidate), Middleware(Rebuild)],
     lifespan=lifespan,
 )
 
@@ -561,7 +617,13 @@ app = Starlette(
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8777)
+    ap.add_argument("--no-rebuild", action="store_true",
+                    help="build the site at the start only, not when a source file changes")
     args = ap.parse_args()
+
+    if not SITE_BUILD.build():
+        sys.exit("The site could not be built, so there is nothing to serve.")
+    SITE_BUILD.rebuild = not args.no_rebuild
 
     for host in ("localhost", "127.0.0.1"):
         ALLOWED_ORIGINS.add(f"http://{host}:{args.port}")

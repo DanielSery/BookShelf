@@ -1,5 +1,6 @@
 __pycache__/
 .web-session.json
+_site/
 
 # Scratch and personal strays that must never reach history
 resume*.pdf
