@@ -729,7 +729,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Artur a zlaté lano",
-   "series": "Brownstone's Mythical Collection (book 1)",
+   "series": "Brownstone's Mythical Collection #1",
    "flags": [
     "First book in the 'Brownstone's Mythical Collection' series; a 56-page illustrated picture book that received a starred Kirkus review, recommended age roughly 5-9."
    ]
@@ -756,7 +756,7 @@
    "genre": "fantasy",
    "form": "novel",
    "czTitle": "Atlasova šestka",
-   "series": "The Atlas (book 1 of a trilogy)",
+   "series": "The Atlas #1",
    "flags": [
     "Book 1 of a trilogy (The Atlas Six, The Atlas Paradox, The Atlas Complex)."
    ],
@@ -1177,7 +1177,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Bludiště odrazů",
-   "series": "Labyrinth trilogy (book 1)",
+   "series": "Hlubina #1",
    "flags": [
     "First book of Lukyanenko's Labyrinth trilogy."
    ]
@@ -1527,7 +1527,7 @@
    "form": "nonfiction",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Carmen - Skutecny zivot Hany Hegerove"
+   "czTitle": "Carmen – Skutečný život Hany Hegerové"
   },
   {
    "key": "cary",
@@ -1665,7 +1665,6 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Cesta nikam",
-   "series": "war dilogy (2 volumes)",
    "flags": [
     "First part of a war-era dilogy; a second volume exists.",
     "One reader review (Databaze knih) found the opening 90 pages hard to connect with and called it schematic; most other reviews found the same material gripping -- reception is not unanimous on the opening."
@@ -3226,7 +3225,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Dvě místa na slunci",
-   "series": "Wayfarers (book 2)",
+   "series": "Wayfarers #2",
    "flags": [
     "Second book of the Wayfarers/Poutnici series; characters from the first book do not otherwise appear.",
     "Hugo Award nominee."
@@ -3367,7 +3366,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Erectus trilogy, book 1",
+   "series": "Erectus #1",
    "flags": [
     "Became a trilogy; the third volume, Le dernier hiver, was received more coolly than the first two.",
     "A graphic novel adaptation of the first book also exists.",
@@ -3920,8 +3919,8 @@
    },
    "genre": "historical",
    "form": "novel",
-   "czTitle": "Hannibal",
-   "series": "Hannibal",
+   "czTitle": "Hannibal: Válečná mračna",
+   "series": "Hannibal #3",
    "flags": [
     "Three Vysehrad volumes are catalogued under the bare title Hannibal: 2021 is Hannibal: Enemy of Rome, 2023 is Hannibal: Fields of Blood, and this 2024 record is Hannibal: Clouds of War.",
     "A novella, The Patrol, sits between Enemy of Rome and Fields of Blood and has no Czech edition in this catalogue.",
@@ -4039,14 +4038,14 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Historie Duny",
-   "series": "Legends of Dune, book 2",
+   "series": "Historie Duny #2",
    "flags": [
     "The catalogue also holds another print edition (Baronet 2024) and an audio edition (OneHotBook 2025).",
     "Second book of a prequel trilogy to the original Dune."
    ],
    "prereq": [
     {
-     "ref": "Historie Duny: Sluzebnicky dzihad",
+     "ref": "Historie Duny: Služebnický džihád",
      "kind": "rejected",
      "need": "hard",
      "inherits": false,
@@ -4165,7 +4164,7 @@
    "genre": "fantasy",
    "form": "novel",
    "czTitle": "Hnev",
-   "series": "Verni a padli (The Faithful and the Fallen)",
+   "series": "Věrní a padlí",
    "flags": [
     "Fourth and last of the Czech sequence Moc, Odvaha, Zkaza, Hnev (Host, all translated by Pavel Cernovsky); it resolves the cliff-hanger that ends Zkaza.",
     "Cosmology uses Hebrew-derived names for an invented pantheon (Elyon, Asroth, Ben-Elim, Kadoshim); no source describes a real-world occult ritual enacted in a scene.",
@@ -4458,7 +4457,7 @@
    "genre": "historical",
    "form": "novel",
    "czTitle": "Inkvizitor",
-   "series": "The Grail Quest, #2",
+   "series": "The Grail Quest #2",
    "flags": [
     "Second book of the Grail Quest trilogy (Harlequin / Vagabond / Heretic); Heretic (Czech: Kacirka) was not in this catalogue batch.",
     "An earlier Czech edition exists, Oldag 2004 (ISBN 80-86508-57-9), same title."
@@ -4725,7 +4724,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Jak Hitler ukradl růžového králíčka",
-   "series": "Out of the Hitler Time trilogy, #1",
+   "series": "Out of the Hitler Time #1",
    "flags": [
     "First of a trilogy (Out of the Hitler Time); the two sequels are not part of this task."
    ]
@@ -4842,7 +4841,7 @@
    ],
    "prereq": [
     {
-     "ref": "Jak uloupit Draci mec",
+     "ref": "Jak uloupit dračí meč",
      "kind": "rejected",
      "need": "hard",
      "note": "Earlier volume of this same series, rejected on axis:occult. Same series, same mechanism."
@@ -5344,7 +5343,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Kázání ohně",
-   "series": "The Fire Sermon trilogy (book 1)",
+   "series": "Kázání ohně #1",
    "flags": [
     "First book of a trilogy translated into more than 20 languages.",
     "Received a starred Booklist review."
@@ -5659,18 +5658,18 @@
   },
   {
    "key": "kniha-noveho-slunce",
-   "title": "The Book of the New Sun",
+   "title": "The Shadow of the Torturer",
    "author": "Gene Wolfe",
    "cz": {
     "state": "verified",
-    "publisher": "Dobrovský s.r.o",
-    "year": 2024,
+    "publisher": "Dobrovský s.r.o.",
+    "year": 2022,
     "translator": "Pavel Bakič",
-    "recordId": "3f9bbf7f-6dd3-4cf9-bfd0-94c0676af4c4",
+    "recordId": "43c1ab49-bbb4-4855-a025-8ad4c94f6225",
     "edition": "print",
-    "checked": "2026-08-27",
-    "recordUrl": "https://katalog.mekvalmez.cz/records/3f9bbf7f-6dd3-4cf9-bfd0-94c0676af4c4",
-    "recordChecked": "2026-08-27",
+    "checked": "2026-12-29",
+    "recordUrl": "https://katalog.mekvalmez.cz/records/43c1ab49-bbb4-4855-a025-8ad4c94f6225",
+    "recordChecked": "2026-12-29",
     "publisherSource": "katalog"
    },
    "enAudio": {
@@ -5678,10 +5677,10 @@
    },
    "genre": "sf",
    "form": "novel",
-   "czTitle": "Kniha Nového Slunce",
-   "series": "Book of the New Sun",
+   "czTitle": "Kniha Nového Slunce: Mučitelův stín",
+   "series": "Kniha Nového Slunce #1",
    "flags": [
-    "The catalogue also holds other print editions of the same translation: Dobrovský 2023 and 2022, Pavel Bakič."
+    "First of four; the library also holds Smiřitelův spár, Liktorův meč and Autarchova citadela."
    ],
    "audience": "adult",
    "audienceSource": "default"
@@ -5792,7 +5791,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Kralove hrichu (book 2)",
+   "series": "Kolaborant #2",
    "flags": [
     "Second book in the 'Kralove hrichu' series; the first book, 'Kolaborant', establishes the protagonist as a defector who had served an alien occupation.",
     "Retail listings are inconsistent on release status; some show it as upcoming, others as already available."
@@ -5833,7 +5832,7 @@
   },
   {
    "key": "koseni-scythe",
-   "title": "Scythe",
+   "title": "Gleanings",
    "czTitle": "Kosení",
    "author": "Neal Shusterman",
    "cz": {
@@ -5853,9 +5852,21 @@
    },
    "provenance": "Exhaustive genre screen 2026-08-26.",
    "genre": "sf",
-   "form": "novel",
+   "form": "stories",
    "audience": "ya",
-   "audienceSource": "katalog"
+   "audienceSource": "katalog",
+   "series": "Smrtka",
+   "flags": [
+    "Stories from the world of Scythe (Gleanings, 2022), some with co-authors; the novel Scythe is Smrtka, a separate book here."
+   ],
+   "prereq": [
+    {
+     "ref": "smrtka",
+     "kind": "candidate",
+     "need": "hard",
+     "note": "The stories assume the trilogy Smrtka, Nimbus, Zvon."
+    }
+   ]
   },
   {
    "key": "kosmonaut-z-cech",
@@ -6015,7 +6026,7 @@
    "genre": "fantasy",
    "form": "novel",
    "czTitle": "Kralovska krev",
-   "series": "Mince a dyka (The Dagger and the Coin)",
+   "series": "Mince a dýka",
    "flags": [
     "Part of the five-book cycle Mince a dyka (The Dagger and the Coin). All five are held in Czech print in this catalogue: Draci cesta (Laser 2015, record 6b5a4039-e010-4928-a8b6-4edef62d9d0c), Kralovska krev (Laser 2016), Tyranuv zakon (Euromedia 2018), Vdovin dum (Euromedia 2019), Pavouci valka (Euromedia Group 2019). All translated by Daniela Orlando.",
     "The spider goddess and her priesthood are an invented religion with an invented power (truth heard only in the spoken voice); no rite drawn from real-world occultism was found in the sources. The reader profile's Depiction test - a ritual enacted on the page fails even in an invented setting - could be read as catching the priests' devotions; recorded here for a human call rather than treated as a veto.",
@@ -6135,7 +6146,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Krev křišťálového květu",
-   "series": "Kvet z kristalu (Czech branding)",
+   "series": "Květ z křišťálu",
    "flags": [
     "Series branding in Czech is 'Kvet z kristalu'; a limited edition print also exists.",
     "56 reader reviews average 4.0/5 on Knihy Dobrovsky; reviewers split on whether the two leads are compelling or exhausting."
@@ -6247,7 +6258,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Krysy apokalypsy",
-   "series": "Krysy apokalypsy, book 1",
+   "series": "Krysy apokalypsy #1",
    "flags": [
     "First book of a completed trilogy (Před bouří, Oko bouře, Bouřný úsvit)."
    ]
@@ -7033,7 +7044,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Mapa Jinozemí Emily Wildové",
-   "series": "Emily Wilde, book 2",
+   "series": "Emily Wilde #2",
    "flags": [
     "Second book in the Emily Wilde series."
    ],
@@ -7832,7 +7843,7 @@
    "genre": "fantasy",
    "form": "novel",
    "czTitle": "Moc",
-   "series": "Verni a padli (The Faithful and the Fallen)",
+   "series": "Věrní a padlí",
    "flags": [
     "Opens the four-book Czech sequence Moc, Odvaha, Zkaza, Hnev (Host, all translated by Pavel Cernovsky).",
     "Cosmology uses Hebrew-derived names for an invented pantheon (Elyon, Asroth, Ben-Elim, Kadoshim). No source found describes a real-world occult ritual enacted in a scene, so the occult question is inferred rather than settled.",
@@ -8271,7 +8282,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "My všichni neřádi",
-   "series": "All of Us Villains, book 1",
+   "series": "All of Us Villains #1",
    "flags": [
     "First book of a duology."
    ]
@@ -8509,7 +8520,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Nádraží Perdido",
-   "series": "Bas-Lag (loosely connected)",
+   "series": "Bas-Lag",
    "flags": [
     "Task line flagged a 'sex' signal; sources describe an early intimate domestic scene between the human protagonist and his insectoid (Khepri) partner, but no scene specifically focused on sexual content turned up within the source budget - treat sexual-content as a real unresolved risk rather than cleared."
    ]
@@ -9907,7 +9918,7 @@
    "genre": "fantasy",
    "form": "novel",
    "czTitle": "Odvaha",
-   "series": "Verni a padli (The Faithful and the Fallen)",
+   "series": "Věrní a padlí",
    "flags": [
     "Second of the four-book Czech sequence Moc, Odvaha, Zkaza, Hnev (Host, all translated by Pavel Cernovsky); Moc comes first.",
     "Reader content-warning sources place sexual violence from this volume onward: off page, with the character's processing of it on page.",
@@ -10653,7 +10664,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Patrick Melrose",
-   "series": "Patrick Melrose, first three of five novels",
+   "series": "Patrick Melrose",
    "flags": [
     "Czech edition is an omnibus collecting the first three of five Patrick Melrose novels (Never Mind, Bad News, Some Hope); the later two (Mother's Milk, At Last) are not included. The series is also published as five separate standalone novels."
    ]
@@ -10679,7 +10690,7 @@
    "genre": "fantasy",
    "form": "novel",
    "czTitle": "Pavouci valka",
-   "series": "Mince a dyka (The Dagger and the Coin)",
+   "series": "Mince a dýka",
    "flags": [
     "Part of the five-book cycle Mince a dyka (The Dagger and the Coin). All five are held in Czech print in this catalogue: Draci cesta (Laser 2015, record 6b5a4039-e010-4928-a8b6-4edef62d9d0c), Kralovska krev (Laser 2016), Tyranuv zakon (Euromedia 2018), Vdovin dum (Euromedia 2019), Pavouci valka (Euromedia Group 2019). All translated by Daniela Orlando.",
     "The spider goddess and her priesthood are an invented religion with an invented power (truth heard only in the spoken voice); no rite drawn from real-world occultism was found in the sources. The reader profile's Depiction test - a ritual enacted on the page fails even in an invented setting - could be read as catching the priests' devotions; recorded here for a human call rather than treated as a veto.",
@@ -11953,11 +11964,11 @@
     "publisher": "Argo",
     "year": 2007,
     "translator": "František Fröhlich",
-    "recordId": "883af550-05b5-4019-8ddd-9711d1156489",
+    "recordId": "73f425a5-da75-4506-be33-ad2a1fdb865e",
     "edition": "print",
-    "checked": "2026-08-27",
-    "recordUrl": "https://katalog.mekvalmez.cz/records/883af550-05b5-4019-8ddd-9711d1156489",
-    "recordChecked": "2026-08-27",
+    "checked": "2026-12-29",
+    "recordUrl": "https://katalog.mekvalmez.cz/records/73f425a5-da75-4506-be33-ad2a1fdb865e",
+    "recordChecked": "2026-12-29",
     "publisherSource": "katalog"
    },
    "enAudio": {
@@ -11967,8 +11978,8 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Prevítem snadno a rychle",
-   "series": "Little Sod trilogy (book 2)",
+   "czTitle": "Prevítem snadno a rychle: Prevítovy první krůčky",
+   "series": "Prevít #2",
    "flags": [
     "Second book of Simon Brett's 'Little Sod' trilogy (baby-diary satire); the first and third books may have separate Czech editions worth checking.",
     "Another print edition exists: Argo 2006, same translator.",
@@ -13685,7 +13696,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Síla meče",
-   "series": "Courtney (Burning Shore sequence)",
+   "series": "Courtney",
    "flags": [
     "Book 5 of the wider Courtney saga / 2nd of the Burning Shore sequence - a sequel.",
     "Critical reception is notably split (strong opening vs. melodramatic soap-opera middle per multiple reader reviews)."
@@ -13836,7 +13847,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Šíp a vítr, dýka a moře",
-   "series": "Opowieści z meekhańskiego pogranicza, book 2",
+   "series": "Příběhy z meekhánského pohraničí #2",
    "flags": [
     "Second book in a series that began as two linked short-story collections before expanding into full novels."
    ],
@@ -13874,7 +13885,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Sirotčinec slečny Peregrinové pro podivné děti",
-   "series": "Miss Peregrine's Peculiar Children (book 1)",
+   "series": "Sirotčinec slečny Peregrinové #1",
    "flags": [
     "The catalogue files volumes two to six under the bare series title Sirotcinec slecny Peregrinove with the volume in MARC 245 $n/$p, so they collapse into one work row with this book and are covered by this entry.",
     "tools/fetch-editions.py had routed this key to Jota 2023 Muzeum divu, a companion guidebook to the series rather than a novel, because it prefers the newest print edition of the collapsed row. Repointed by hand to the Jota 2012 first-volume print.",
@@ -14560,7 +14571,7 @@
    "genre": "litfic",
    "form": "stories",
    "czTitle": "Spisy 2 : Skřivánek na niti : povídky",
-   "series": "Spisy (Mladá fronta, 2014-)",
+   "series": "Spisy",
    "flags": [
     "The volume reprints the stories Hrabal himself arranged into Perlicka na dne, Pabitele, Inzerat na dum, ve kterem uz nechci bydlet and Morytaty a legendy, so it overlaps heavily with those titles as separate books.",
     "Reviewers note the Mlada fronta series reuses titles that already denote different contents in Hrabal's bibliography, so 'Skrivanek na niti' here is not the same object as the earlier work of that name.",
@@ -14998,7 +15009,7 @@
    "genre": "historical",
    "form": "novel",
    "czTitle": "Stret imperii",
-   "series": "Clash of Empires",
+   "series": "Střet impérií #2",
    "flags": [
     "Two Vysehrad records share the Czech title Stret imperii: 2019 is Clash of Empires and this 2020 record is The Falling Sword; a third, undated record with the same title also exists (fd19783e-064f-424c-aea7-345964447371).",
     "Opening structure not sourced."
@@ -15433,7 +15444,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Septimus Heap, book 5",
+   "series": "Septimus Heap #5",
    "flags": [
     "Fifth book in the Septimus Heap series."
    ],
@@ -16060,14 +16071,16 @@
    "author": "Alexandre Dumas",
    "cz": {
     "state": "verified",
-    "checked": "2026-08-26",
     "publisher": "Papyrus",
-    "libraryEAudio": true,
-    "recordId": "a718b6d1-7f7a-44d4-a9f4-155ece277862",
-    "recordUrl": "https://katalog.mekvalmez.cz/records/a718b6d1-7f7a-44d4-a9f4-155ece277862",
-    "recordChecked": "2026-08-26",
+    "year": 1995,
+    "recordId": "019ad28c-4e6f-4ea1-aeb0-bc34e9592e0a",
+    "edition": "print",
+    "checked": "2026-12-29",
+    "recordUrl": "https://katalog.mekvalmez.cz/records/019ad28c-4e6f-4ea1-aeb0-bc34e9592e0a",
+    "recordChecked": "2026-12-29",
     "publisherSource": "katalog",
-    "year": 1996
+    "libraryEAudio": true,
+    "translator": "Miroslav Brož"
    },
    "enAudio": {
     "state": "verified",
@@ -16097,7 +16110,10 @@
    "genre": "historical",
    "form": "novel",
    "audience": "adult",
-   "audienceSource": "default"
+   "audienceSource": "default",
+   "flags": [
+    "The Papyrus edition is in two volumes: I. díl (1995) is linked, the library also holds II. díl (1996)."
+   ]
   },
   {
    "key": "ticha-planeta",
@@ -16616,7 +16632,7 @@
    "genre": "fantasy",
    "form": "novel",
    "czTitle": "Tyranuv zakon",
-   "series": "Mince a dyka (The Dagger and the Coin)",
+   "series": "Mince a dýka",
    "flags": [
     "Part of the five-book cycle Mince a dyka (The Dagger and the Coin). All five are held in Czech print in this catalogue: Draci cesta (Laser 2015, record 6b5a4039-e010-4928-a8b6-4edef62d9d0c), Kralovska krev (Laser 2016), Tyranuv zakon (Euromedia 2018), Vdovin dum (Euromedia 2019), Pavouci valka (Euromedia Group 2019). All translated by Daniela Orlando.",
     "The spider goddess and her priesthood are an invented religion with an invented power (truth heard only in the spoken voice); no rite drawn from real-world occultism was found in the sources. The reader profile's Depiction test - a ritual enacted on the page fails even in an invented setting - could be read as catching the priests' devotions; recorded here for a human call rather than treated as a veto.",
@@ -16772,12 +16788,12 @@
    "cz": {
     "state": "verified",
     "publisher": "Epocha",
-    "year": 2021,
-    "recordId": "bcfd4944-8830-4986-baab-5c064e27c557",
+    "year": 2020,
+    "recordId": "60dc4833-24b6-4595-83b2-e1018429b56b",
     "edition": "print",
-    "checked": "2026-08-27",
-    "recordUrl": "https://katalog.mekvalmez.cz/records/bcfd4944-8830-4986-baab-5c064e27c557",
-    "recordChecked": "2026-08-27",
+    "checked": "2026-12-29",
+    "recordUrl": "https://katalog.mekvalmez.cz/records/60dc4833-24b6-4595-83b2-e1018429b56b",
+    "recordChecked": "2026-12-29",
     "publisherSource": "katalog"
    },
    "enAudio": {
@@ -16788,8 +16804,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "flags": [
-    "Detective/noir framing per multiple Czech reviews; not a whodunit, more action-driven problem-solving.",
-    "The catalogue also holds another print edition (Epocha 2020)."
+    "Detective/noir framing per multiple Czech reviews; not a whodunit, more action-driven problem-solving."
    ]
   },
   {
@@ -17133,7 +17148,7 @@
    "genre": "fantasy",
    "form": "novel",
    "czTitle": "Vdovin dum",
-   "series": "Mince a dyka (The Dagger and the Coin)",
+   "series": "Mince a dýka",
    "flags": [
     "Part of the five-book cycle Mince a dyka (The Dagger and the Coin). All five are held in Czech print in this catalogue: Draci cesta (Laser 2015, record 6b5a4039-e010-4928-a8b6-4edef62d9d0c), Kralovska krev (Laser 2016), Tyranuv zakon (Euromedia 2018), Vdovin dum (Euromedia 2019), Pavouci valka (Euromedia Group 2019). All translated by Daniela Orlando.",
     "The spider goddess and her priesthood are an invented religion with an invented power (truth heard only in the spoken voice); no rite drawn from real-world occultism was found in the sources. The reader profile's Depiction test - a ritual enacted on the page fails even in an invented setting - could be read as catching the priests' devotions; recorded here for a human call rather than treated as a veto.",
@@ -18096,7 +18111,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Z Mitfordu do staré vlasti",
-   "series": "Mitford Years (book 11)",
+   "series": "Mitford Years #11",
    "flags": [
     "Eleventh book in the Mitford Years series.",
     "The Czech catalog credits the author under the feminized form 'Jan Karonová.'"
@@ -18688,7 +18703,7 @@
    "genre": "fantasy",
    "form": "novel",
    "czTitle": "Zkaza",
-   "series": "Verni a padli (The Faithful and the Fallen)",
+   "series": "Věrní a padlí",
    "flags": [
     "Third of the four-book Czech sequence Moc, Odvaha, Zkaza, Hnev (Host, all translated by Pavel Cernovsky); Moc and Odvaha come first.",
     "Ends on a cliff-hanger resolved only in Hnev (Host 2026).",
@@ -19066,7 +19081,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Ztracena v dobré knize",
-   "series": "Thursday Next, #2",
+   "series": "Thursday Next #2",
    "flags": [
     "Second in the Thursday Next series; presumes events and the husband's status from book one, The Eyre Affair."
    ],
@@ -19817,7 +19832,7 @@
    ],
    "prereq": [
     {
-     "ref": "(Vek prizraku, not on the shelf)",
+     "ref": "(Věk přízraků, not on the shelf)",
      "kind": "absent",
      "need": "soft",
      "note": "Loose continuation; reviewers say it works as a standalone."
@@ -20276,7 +20291,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Ostrov zasvěcení",
-   "series": "Sedmy smysl",
+   "series": "Sedmý smysl",
    "flags": [
     "Series of 10 volumes; this batch also covers volumes 5, 6 and 7 (Pruvodce ztracenych, Otrocka krasa, Zlodejicek z patych hradeb).",
     "Reviewers repeatedly call the series 'the Czech Harry Potter,' though the tone is described as more adventurous and less dark, with several separate fantastical worlds (human wizards, dragons, unicorns).",
@@ -20935,7 +20950,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Výprava za diamantovým mečem",
-   "series": "Neoficiální hráčovo dobrodružství (Computer Press)"
+   "series": "Neoficiální hráčovo dobrodružství"
   },
   {
    "key": "vypujceny-cas",
@@ -21061,13 +21076,13 @@
    "cz": {
     "state": "verified",
     "publisher": "Argo",
-    "year": 2023,
-    "translator": "Michal Zahálka",
-    "recordId": "c889914f-600a-449c-98da-08bb74722db8",
+    "year": 2021,
+    "translator": "Danuše Navrátilová",
+    "recordId": "d0283a95-e6d0-4f6b-a703-454119bb7317",
     "edition": "print",
-    "checked": "2026-08-28",
-    "recordUrl": "https://katalog.mekvalmez.cz/records/c889914f-600a-449c-98da-08bb74722db8",
-    "recordChecked": "2026-09-01",
+    "checked": "2026-12-29",
+    "recordUrl": "https://katalog.mekvalmez.cz/records/d0283a95-e6d0-4f6b-a703-454119bb7317",
+    "recordChecked": "2026-12-29",
     "publisherSource": "katalog"
    },
    "enAudio": {
@@ -21077,11 +21092,10 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Země těch druhých",
-   "series": "Z cyklu: Země těch druhých",
+   "czTitle": "Země těch druhých: Válka, válka, válka",
+   "series": "Země těch druhých #1",
    "flags": [
-    "First volume of a trilogy; several reviewers note it ends without resolution.",
-    "The catalogue also holds another print edition: Argo 2021, Danuse Navratilova."
+    "First volume of a trilogy; several reviewers note it ends without resolution."
    ]
   },
   {
@@ -21141,7 +21155,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Zloděj",
-   "series": "Black Dagger Brotherhood #16 (Bratrstvo černé dýky)",
+   "series": "Bratrstvo černé dýky #16",
    "flags": [
     "Book 16 of a long-running series; no earlier volume is in this batch or in books-read.md.",
     "In-universe cosmology (Scribe Virgin/Omega) is invented for the series, not drawn from real-world occult practice."
@@ -21533,18 +21547,18 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Kroniky Nezmapovaných království",
-   "series": "The Unmapped Chronicles",
+   "czTitle": "Kroniky Nezmapovaných království: Dvojčata a kapradí",
+   "series": "Kroniky Nezmapovaných království #2",
    "flags": [
     "This is book 2 of the Unmapped Chronicles, not book 1 ('Kaspar a pulnocove' / Casper Tock and the Everdark Wings, not in this batch).",
     "The catalogue also lists an earlier print edition (Euromedia Group 2023, same translator)."
    ],
    "prereq": [
     {
-     "ref": "(Kroniky Nezmapovaných království #1-2, not on the shelf)",
+     "ref": "(Kroniky Nezmapovaných království #1, not on the shelf)",
      "kind": "absent",
      "need": "hard",
-     "note": "Earlier volume of this series, not held in Czech print or not screened yet (audit 2026-10-29)."
+     "note": "Kašpar a půlnocové (Pikola 2023), the first volume."
     }
    ]
   },
@@ -21614,13 +21628,13 @@
    "cz": {
     "state": "verified",
     "publisher": "Euromedia Group",
-    "year": 2024,
-    "translator": "Jakub Marek",
-    "recordId": "019f4635-a5a8-742e-b68d-6057dbb8e599",
+    "year": 2021,
+    "translator": "Robert Čapek",
+    "recordId": "ac29541d-0b2c-4c45-acf1-c208c713686f",
     "edition": "print",
-    "checked": "2026-08-28",
-    "recordUrl": "https://katalog.mekvalmez.cz/records/019f4635-a5a8-742e-b68d-6057dbb8e599",
-    "recordChecked": "2026-09-01",
+    "checked": "2026-12-29",
+    "recordUrl": "https://katalog.mekvalmez.cz/records/ac29541d-0b2c-4c45-acf1-c208c713686f",
+    "recordChecked": "2026-12-29",
     "publisherSource": "katalog"
    },
    "enAudio": {
@@ -21630,10 +21644,9 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Odyssey one",
-   "series": "Odyssey One",
+   "czTitle": "Odyssey One: Do temnoty",
+   "series": "Odyssey One #1",
    "flags": [
-    "Czech title matches the series name rather than a specific English book title; the catalogue holds three separate Czech print editions/translations of this record (2021, 2023, 2024).",
     "Opens a long-running franchise (16+ books); later installments are criticized by some readers for pacing and editing quality."
    ]
   },
@@ -21660,7 +21673,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Otrocká krása",
-   "series": "Sedmy smysl",
+   "series": "Sedmý smysl",
    "flags": [
     "Book 6 of 10 in the Sedmy smysl series; this batch also covers volumes 1, 5 and 7 (Ostrov zasveceni, Pruvodce ztracenych, Zlodejicek z patych hradeb)."
    ]
@@ -21813,7 +21826,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Průvodce ztracených",
-   "series": "Sedmy smysl",
+   "series": "Sedmý smysl",
    "flags": [
     "Book 5 of 10 in the Sedmy smysl series; this batch also covers volumes 1, 6 and 7 (Ostrov zasveceni, Otrocka krasa, Zlodejicek z patych hradeb).",
     "Task line carries a signals:occult hit on the annotation; the soul/body-separation plot and harpy-taught school on 'the border of life and death' are the likely source and are worth a direct check on a future full pass."
@@ -21890,8 +21903,8 @@
   },
   {
    "key": "stitch",
-   "title": "Lilo & Stitch Comic Series",
-   "author": "Disney",
+   "title": "Lilo & Stitch: 'Ohana",
+   "author": "Greg Pak",
    "cz": {
     "state": "verified",
     "publisher": "Alicanto",
@@ -21911,10 +21924,10 @@
    "form": "stories",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Stitch",
-   "series": "Disney",
+   "czTitle": "Stitch: Velká komiksová jízda",
+   "series": "Stitch",
    "flags": [
-    "Publisher listing (Alicanto/Albatros, 2025 in the source found, catalogue lists 2026) recommends the book for ages 6+; 72-page comic format."
+    "Comics, art Giulia Giacomino; the second Czech volume, after Stitch: Velké komiksové dobrodružství (Alicanto 2025), which neither library holds."
    ]
   },
   {
@@ -21983,7 +21996,7 @@
   },
   {
    "key": "zacatek-nove-ery",
-   "title": "Tochter einer neuen Zeit",
+   "title": "Zeitenwende",
    "author": "Carmen Korn",
    "cz": {
     "state": "verified",
@@ -22004,10 +22017,18 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Zacatek nove ery",
-   "series": "Astra / Jahrhundert-Trilogie",
+   "czTitle": "Začátek nové éry",
+   "series": "Sága jednoho století #3",
    "flags": [
-    "Book 1 of the Jahrhundert-Trilogie (Century Trilogy); Czech edition titled to match a series label ('Astra') rather than the German original title."
+    "Third and last book of the Jahrhundert-Trilogie; Dcery nové doby and Konec starých časů come first."
+   ],
+   "prereq": [
+    {
+     "ref": "(Sága jednoho století #1-2, not on the shelf)",
+     "kind": "absent",
+     "need": "hard",
+     "note": "Dcery nové doby and Konec starých časů; the library holds the second."
+    }
    ]
   },
   {
@@ -22033,7 +22054,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Zlodějíček z pátých hradeb",
-   "series": "Sedmy smysl",
+   "series": "Sedmý smysl",
    "flags": [
     "Book 7 of 10 in the Sedmy smysl series; this batch also covers volumes 1, 5 and 6 (Ostrov zasveceni, Pruvodce ztracenych, Otrocka krasa).",
     "By this volume some Czech reviewers note the series leans more on the characters' romantic relationships as they grow up, which some readers found less compelling than the earlier adventure-focused volumes."
@@ -22065,7 +22086,6 @@
    "czTitle": "Atlasův komplex",
    "series": "The Atlas",
    "flags": [
-    "IMPORTANT: the annotation supplied on this task line (about a jockey named Benedikt Juliard) does not match this book at all - it appears to be a data error in the catalogue record. I independently verified the title, translator, publisher and ISBN against Czech booksellers and confirmed this is 'The Atlas Complex', book 3 of Olivie Blake's Atlas trilogy.",
     "Third and final book of the trilogy; book 2 ('atlasuv-paradox' / The Atlas Paradox) also in this batch."
    ]
   },
@@ -23115,7 +23135,7 @@
   },
   {
    "key": "maxmilian",
-   "title": "Maxmilian",
+   "title": "Maxmilián: Deklarace závislosti",
    "author": "Jan Drnek",
    "cz": {
     "state": "verified",
@@ -23135,11 +23155,12 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Maxmilian trilogy",
+   "series": "Maxmilián #3",
    "flags": [
     "Third book of the Maxmilian trilogy, following Namornik and Valka na zkousku.",
     "The catalogue holds two separate print listings of this same 2020 Nase vojsko edition."
-   ]
+   ],
+   "czTitle": "Maxmilián: Deklarace závislosti"
   },
   {
    "key": "mazel",
@@ -23586,13 +23607,13 @@
    ],
    "prereq": [
     {
-     "ref": "Posledni kralovstvi",
+     "ref": "Poslední království",
      "kind": "rejected",
      "need": "hard",
      "note": "Volume 1 of this same series, rejected on axis:occult - a sword-consecration blood sacrifice narrated as it happens. The sequence is one continuous first-person narration, so no later volume is reachable without it."
     },
     {
-     "ref": "Bledy jezdec",
+     "ref": "Bledý jezdec",
      "kind": "rejected",
      "need": "hard",
      "note": "Volume 2, rejected on axis:occult - a seer performing a divination on the page."
@@ -23783,8 +23804,8 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Propast času",
-   "series": "Propast času",
+   "czTitle": "Propast času: Impérium",
+   "series": "Propast času #3",
    "flags": [
     "Third and closing book of the Propast casu trilogy; the catalogue also holds earlier print editions of the series (Knizni klub 2015, 2016)."
    ]
@@ -24299,8 +24320,8 @@
   },
   {
    "key": "star-wars",
-   "title": "Star Wars",
-   "author": "Alex Segura (scénář)",
+   "title": "Star Wars: Skywalker Strikes",
+   "author": "Jason Aaron",
    "cz": {
     "state": "verified",
     "publisher": "Alicanto",
@@ -24320,11 +24341,11 @@
    "form": "novella",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Disney",
+   "series": "Star Wars",
    "flags": [
-    "The catalogue also holds another print edition (Alicanto 2025, translator Pavel Klimeš).",
-    "Han Solo's story thread is written as an investigation, but it is one of three parallel character vignettes, not the book's main structure."
-   ]
+    "Comics: Skywalker Strikes, From the Journals of Old Ben Kenobi and Showdown on the Smuggler's Moon in one volume (Alicanto 2025, transl. Milan Pohl). The library has further volumes under the same bare title."
+   ],
+   "czTitle": "Star Wars: Skywalker útočí"
   },
   {
    "key": "stin-legendy",
@@ -24869,13 +24890,13 @@
    ],
    "prereq": [
     {
-     "ref": "Posledni kralovstvi",
+     "ref": "Poslední království",
      "kind": "rejected",
      "need": "hard",
      "note": "Volume 1 of this same series, rejected on axis:occult - a sword-consecration blood sacrifice narrated as it happens. The sequence is one continuous first-person narration, so no later volume is reachable without it."
     },
     {
-     "ref": "Bledy jezdec",
+     "ref": "Bledý jezdec",
      "kind": "rejected",
      "need": "hard",
      "note": "Volume 2, rejected on axis:occult - a seer performing a divination on the page."
@@ -24940,13 +24961,13 @@
    ],
    "prereq": [
     {
-     "ref": "Posledni kralovstvi",
+     "ref": "Poslední království",
      "kind": "rejected",
      "need": "hard",
      "note": "Volume 1 of this same series, rejected on axis:occult - a sword-consecration blood sacrifice narrated as it happens. The sequence is one continuous first-person narration, so no later volume is reachable without it."
     },
     {
-     "ref": "Bledy jezdec",
+     "ref": "Bledý jezdec",
      "kind": "rejected",
      "need": "hard",
      "note": "Volume 2, rejected on axis:occult - a seer performing a divination on the page."
@@ -24983,13 +25004,13 @@
    ],
    "prereq": [
     {
-     "ref": "Posledni kralovstvi",
+     "ref": "Poslední království",
      "kind": "rejected",
      "need": "hard",
      "note": "Volume 1 of this same series, rejected on axis:occult - a sword-consecration blood sacrifice narrated as it happens. The sequence is one continuous first-person narration, so no later volume is reachable without it."
     },
     {
-     "ref": "Bledy jezdec",
+     "ref": "Bledý jezdec",
      "kind": "rejected",
      "need": "hard",
      "note": "Volume 2, rejected on axis:occult - a seer performing a divination on the page."
@@ -25026,13 +25047,13 @@
    ],
    "prereq": [
     {
-     "ref": "Posledni kralovstvi",
+     "ref": "Poslední království",
      "kind": "rejected",
      "need": "hard",
      "note": "Volume 1 of this same series, rejected on axis:occult - a sword-consecration blood sacrifice narrated as it happens. The sequence is one continuous first-person narration, so no later volume is reachable without it."
     },
     {
-     "ref": "Bledy jezdec",
+     "ref": "Bledý jezdec",
      "kind": "rejected",
      "need": "hard",
      "note": "Volume 2, rejected on axis:occult - a seer performing a divination on the page."
@@ -25106,13 +25127,13 @@
    ],
    "prereq": [
     {
-     "ref": "Posledni kralovstvi",
+     "ref": "Poslední království",
      "kind": "rejected",
      "need": "hard",
      "note": "Volume 1 of this same series, rejected on axis:occult - a sword-consecration blood sacrifice narrated as it happens. The sequence is one continuous first-person narration, so no later volume is reachable without it."
     },
     {
-     "ref": "Bledy jezdec",
+     "ref": "Bledý jezdec",
      "kind": "rejected",
      "need": "hard",
      "note": "Volume 2, rejected on axis:occult - a seer performing a divination on the page."
@@ -25202,13 +25223,13 @@
    ],
    "prereq": [
     {
-     "ref": "Posledni kralovstvi",
+     "ref": "Poslední království",
      "kind": "rejected",
      "need": "hard",
      "note": "Volume 1 of this same series, rejected on axis:occult - a sword-consecration blood sacrifice narrated as it happens. The sequence is one continuous first-person narration, so no later volume is reachable without it."
     },
     {
-     "ref": "Bledy jezdec",
+     "ref": "Bledý jezdec",
      "kind": "rejected",
      "need": "hard",
      "note": "Volume 2, rejected on axis:occult - a seer performing a divination on the page."
@@ -25245,13 +25266,13 @@
    ],
    "prereq": [
     {
-     "ref": "Posledni kralovstvi",
+     "ref": "Poslední království",
      "kind": "rejected",
      "need": "hard",
      "note": "Volume 1 of this same series, rejected on axis:occult - a sword-consecration blood sacrifice narrated as it happens. The sequence is one continuous first-person narration, so no later volume is reachable without it."
     },
     {
-     "ref": "Bledy jezdec",
+     "ref": "Bledý jezdec",
      "kind": "rejected",
      "need": "hard",
      "note": "Volume 2, rejected on axis:occult - a seer performing a divination on the page."
@@ -27954,7 +27975,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Sesterstvo: Bara, Misa, Ela",
+   "series": "Sesterstvo: Bára, Míša, Ela",
    "flags": [
     "Fifth volume of the series; the cast and the magic cat are established in the earlier books.",
     "Albatros 2022, roughly 144 pages, marketed from age 10.",
@@ -28946,7 +28967,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Vitezstvi orla",
-   "series": "Orli rise (Eagles of the Empire)",
+   "series": "Orli říše",
    "flags": [
     "Second book of the Eagles of the Empire series; it opens immediately after the events of Under the Eagle and assumes both leads are already known.",
     "The series runs to more than twenty volumes.",
@@ -30026,7 +30047,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Ledni medvidek",
-   "series": "Little Polar Bear (Lars)",
+   "series": "Little Polar Bear",
    "flags": [
     "Picture book, author-illustrated; roughly the sixth Lars title, originally published in German as Kleiner Eisbaer, lass mich nicht allein! and in English as Little Polar Bear and the Husky Pup / Lars and the Husky Pup.",
     "English editions name the pup Floe; the Czech annotation names him Nanuk, so the Czech text renames him.",
@@ -30073,18 +30094,14 @@
    "author": "Tim Probert",
    "cz": {
     "state": "verified",
-    "library": "roznov",
     "publisher": "Albatros",
-    "year": 2025,
+    "year": 2024,
     "translator": "Lukáš Novák",
-    "recordId": "a1ab02d4-6119-4d22-ba03-7390eaba581f",
+    "recordId": "0f785fb6-58fe-4024-810b-049d98e50338",
     "edition": "print",
-    "branches": [
-     "Rožnov"
-    ],
-    "checked": "2026-10-25",
-    "recordUrl": "https://katalog.knir.cz/records/a1ab02d4-6119-4d22-ba03-7390eaba581f",
-    "recordChecked": "2026-10-25",
+    "checked": "2026-12-29",
+    "recordUrl": "https://katalog.mekvalmez.cz/records/0f785fb6-58fe-4024-810b-049d98e50338",
+    "recordChecked": "2026-12-29",
     "publisherSource": "katalog"
    },
    "enAudio": {
@@ -30094,13 +30111,12 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Lightfall",
-   "series": "Lightfall",
+   "czTitle": "Lightfall: Ve stínu Kesta",
+   "series": "Lightfall #2",
    "flags": [
     "Graphic novel, not prose - about 250 pages of comics, illustrated by the author.",
     "Second volume of the Lightfall series; the preceding book is Lightfall: The Girl & the Galdurian (2020) and a third volume exists.",
-    "The catalogue signal flagged 'detective'; nothing in the book is investigation-shaped, it is a quest.",
-    "Czech route is unchecked - Albatros 2024 imprint only, no verified record id."
+    "The catalogue signal flagged 'detective'; nothing in the book is investigation-shaped, it is a quest."
    ]
   },
   {
@@ -30323,7 +30339,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Minecraft",
-   "series": "Minecraft (official novels)",
+   "series": "Minecraft",
    "flags": [
     "The catalogue title is only 'Minecraft'; the annotation matches Minecraft: The Shipwreck by C. B. Lee, an official tie-in novel (2020), Czech edition Alpress 2022.",
     "Told in alternating viewpoints across the three protagonists; sources differ on whether the leads are middle-graders or teenagers, so treat it as upper middle grade to young YA.",
@@ -31021,7 +31037,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Pomněnka",
-   "series": "Pomněnka (Vergissmeinnicht)",
+   "series": "Pomněnka",
    "flags": [
     "Second volume of the series; the first Czech volume is Pomněnka: Co za světla není vidět (CooBoo 2022) and a third, opening on a star gate, was announced for November 2025.",
     "Cannot be read without the first volume - the hidden world, the powers and the two leads' relationship are all established there.",
@@ -32251,7 +32267,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Akademie jednorožců",
-   "series": "Unicorn Academy (Netflix tie-in)",
+   "series": "Akademie jednorožců",
    "flags": [
     "A Netflix tie-in companion line, separate from the original numbered Unicorn Academy series by Julie Sykes and Linda Chapman; followed by Under the Fairy Moon.",
     "English edition: Random House Stepping Stone book, 153 pp., reading age 6-9; some retailers credit the byline to Random House rather than to Sykes."
@@ -32556,7 +32572,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Harry Potter",
-   "series": "Harry Potter (Slovart film companions)",
+   "series": "Harry Potter",
    "flags": [
     "The catalogue record is titled only 'Harry Potter' within the Slovart series, so which companion volume it is cannot be settled from the record: the 2015 Slovart volume translated by Michael Talian is Bestiar Harryho Pottera (206 pp), and Slovart 2016 also issued Magicka mista z filmu and Panoptikum postav in the same series.",
     "Czech route is Slovart 2016, trans. Michael Talian; the catalogue also holds a Slovart 2015 printing.",
@@ -32908,7 +32924,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Nejkrásnější",
-   "series": "Měsíční kroniky (The Lunar Chronicles)",
+   "series": "Měsíční kroniky",
    "flags": [
     "Published as Lunar Chronicles #3.5, between Cress and Winter, although the Czech annotation presents it as preceding the series.",
     "The Czech catalogue also holds Winter, the series finale (Egmont Publishing 2016).",
@@ -33082,17 +33098,18 @@
   },
   {
    "key": "septajici-les",
-   "title": "Flüsterwald",
+   "title": "Flüsterwald: Durch das Portal der Zeit",
    "author": "Andreas Suchanek",
    "cz": {
     "state": "verified",
-    "publisher": "Dobrovský s.r.o",
-    "year": 2024,
+    "publisher": "Dobrovský s.r.o.",
+    "year": 2023,
     "translator": "Markéta Bartoš Tautrmanová",
-    "recordId": "59bd2e55-fb49-4f08-9bd4-626d6e322cee",
-    "checked": "2026-09-01",
-    "recordUrl": "https://katalog.mekvalmez.cz/records/59bd2e55-fb49-4f08-9bd4-626d6e322cee",
-    "recordChecked": "2026-09-01",
+    "recordId": "d37697f6-0ef9-4beb-a5dd-2a34ce152a95",
+    "edition": "print",
+    "checked": "2026-12-29",
+    "recordUrl": "https://katalog.mekvalmez.cz/records/d37697f6-0ef9-4beb-a5dd-2a34ce152a95",
+    "recordChecked": "2026-12-29",
     "publisherSource": "katalog"
    },
    "enAudio": {
@@ -33102,11 +33119,10 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Šeptající les",
-   "series": "Šeptající les (Flüsterwald, Staffel I)",
+   "czTitle": "Šeptající les: Portál času",
+   "series": "Šeptající les #3",
    "flags": [
-    "German original Flüsterwald (Ueberreuter, from 2020), illustrated by Timo Grubing; Book 1 is 256 pp., rated ages 9+.",
-    "The Czech catalogue also holds earlier print editions: Dobrovsky 2023 and 2022, translator's name spelled variously (Marketa Bartos Tautrmanova / Tautmanova / Marketa Trautmanova).",
+    "Follows straight on from volume 2, Pohřešovaný profesor.",
     "The series runs to twelve volumes plus short stories; this title is the third of the first season."
    ]
   },
@@ -33250,7 +33266,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Měsíční kroniky (The Lunar Chronicles)",
+   "series": "Měsíční kroniky",
    "flags": [
     "Series finale (Lunar Chronicles #4), 823 pages in English; it continues the plot of Cinder, Scarlet and Cress and assumes them.",
     "The Czech catalogue also holds Nejkrasnejsi (Fairest), the villain's backstory book, published between Cress and this one.",
@@ -35986,7 +36002,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Dobrodružství báječných kamarádů",
-   "series": "Rowley Jefferson (Awesome Friendly Kid)",
+   "series": "Rowley Jefferson",
    "flags": [
     "Original: 'Rowley Jefferson's Awesome Friendly Adventure' (Aug 2020), 224 pp, interest age 7+, a spin-off strand of Diary of a Wimpy Kid; the first Rowley book is 'Diary of an Awesome Friendly Kid'.",
     "The villain is the White Warlock, not the White Witch; the Czech annotation's 'Čarodějnice' appears to be a translation slip.",
@@ -37008,7 +37024,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Lili Větropluška",
-   "series": "Lili Větropluška (Liliane Susewind)",
+   "series": "Lili Větropluška",
    "flags": [
     "Translation of the German 'Liliane Susewind' series by Tanya Stewner; the Czech run begins with 'Se slony se nemluví!' (2016) and continues to at least eleven volumes under the Pikola imprint, translated by Alena Bezděková, illustrated by Eva Schöffmann-Davidov.",
     "A parallel strand for younger readers (large type, colour illustrations, from age 6) exists alongside the 8+ books, which is why source counts of the series differ.",
@@ -37059,7 +37075,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Lovci strašidel na ledové stopě",
-   "series": "Lovci strašidel (Gespensterjäger)",
+   "series": "Lovci strašidel",
    "flags": [
     "Original 'Gespensterjäger auf eisiger Spur' (1993), first of the Ghosthunters quartet; Czech edition Thovt 2010, 129 pp, ISBN 978-80-86969-90-9, illustrated by the author.",
     "Filmed as 'Gespensterjäger - Auf eisiger Spur' (2015).",
@@ -37985,18 +38001,14 @@
    "author": "Lynette Noni",
    "cz": {
     "state": "verified",
-    "library": "roznov",
     "publisher": "Fragment",
     "year": 2024,
     "translator": "Pavla Kubešová",
-    "recordId": "9addd9c2-c135-40eb-9da6-b00847670517",
+    "recordId": "52bfe524-ec15-470e-a7ed-58ee3349c103",
     "edition": "print",
-    "branches": [
-     "Střítež nad Bečvou"
-    ],
-    "checked": "2026-10-25",
-    "recordUrl": "https://katalog.knir.cz/records/9addd9c2-c135-40eb-9da6-b00847670517",
-    "recordChecked": "2026-10-25",
+    "checked": "2026-12-29",
+    "recordUrl": "https://katalog.mekvalmez.cz/records/52bfe524-ec15-470e-a7ed-58ee3349c103",
+    "recordChecked": "2026-12-29",
     "publisherSource": "katalog"
    },
    "enAudio": {
@@ -38006,10 +38018,9 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Ranhojička",
-   "series": "The Prison Healer",
+   "czTitle": "Ranhojička: Zlatá klec",
+   "series": "Ranhojička #2",
    "flags": [
-    "Czech route unverified: cz.state is 'unchecked', so the publisher (Fragment) and year (2024) are known but the catalogue record was not confirmed. Copied as given, not checked.",
     "This is The Gilded Cage, the second of the three Prison Healer books; it picks up about six weeks after The Prison Healer and assumes its escape, its trials and its reveals rather than re-establishing them, so it should not be read first. It ends on a cliffhanger into The Blood Traitor.",
     "English original 2021, HMH, 448 pages, YA.",
     "Content notes from reviewers: low profanity, moderate non-gory violence, drug use and a recovering addict character; the romance is slow-building rather than explicit."
@@ -38019,7 +38030,7 @@
      "ref": "(Ranhojička #1, not on the shelf)",
      "kind": "absent",
      "need": "hard",
-     "note": "Earlier volume of this series, not held in Czech print or not screened yet (audit 2026-10-29)."
+     "note": "Královna rebelů, the first volume; the library holds it, it is not screened yet."
     }
    ]
   },
@@ -38136,7 +38147,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Simpsonovi",
-   "series": "Simpsonovi (Crew)",
+   "series": "Simpsonovi",
    "flags": [
     "Czech route unverified: cz.state is \"unchecked\", so publisher (Crew, Praha) and year (2014) are known but the catalogue record was not confirmed; the raw catalogue string carries the imprint inside the publisher field.",
     "Comics, not prose - the record most likely corresponds to the Crew 2014 volume Simpsonovi: Čarodějnický speciál (128 pages); Crew also publishes Simpsonovi: Příběhy ze záhrobí in the same horror line, so which volume the record denotes was not established.",
@@ -38221,7 +38232,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Sovička a jednorožec",
-   "series": "Příběhy z Vrbového hájku (Willow Tree Wood)",
+   "series": "Příběhy z Vrbového hájku",
    "flags": [
     "Czech route unverified: cz.state is \"unchecked\", so publisher (Fragment) and year (2022) are known but the catalogue record was not confirmed.",
     "Last of a four-part series; reading order is Lištička a víla, Srneček a drak, Veverka a mořská panna, Sovička a jednorožec.",
@@ -38267,13 +38278,19 @@
   },
   {
    "key": "srdce-z-kameni",
-   "title": "Minecraft: Srdce z kamení",
+   "title": "Minecraft: Srdce z kamení, část 1",
    "author": "Andrew Clemson",
    "cz": {
-    "state": "unchecked",
-    "publisher": "Crew s.r.o",
-    "year": "2025",
-    "checked": "2026-09-02"
+    "state": "verified",
+    "publisher": "Crew",
+    "year": 2025,
+    "translator": "Filip Škába",
+    "recordId": "c2ff8a7f-04dd-4ced-8f4b-607ecddfea21",
+    "edition": "print",
+    "checked": "2026-12-29",
+    "recordUrl": "https://katalog.mekvalmez.cz/records/c2ff8a7f-04dd-4ced-8f4b-607ecddfea21",
+    "recordChecked": "2026-12-29",
+    "publisherSource": "katalog"
    },
    "enAudio": {
     "state": "unchecked"
@@ -38285,9 +38302,8 @@
    "czTitle": "Srdce z kamení",
    "series": "Minecraft",
    "flags": [
-    "Czech route unverified: cz.state is 'unchecked', so the publisher (Crew) and year (2025) are known but the catalogue record was not confirmed. Copied as given, not checked.",
+    "A licensed Minecraft tie-in; part 2 was published in 2026.",
     "This is a comic: script Andrew Clemson, art Jeremy Lawson, lettering Taylor Esposito, Czech translation Filip Skaba; 88 pages (a library record says 83), full colour, Crew Kids line, February 2025.",
-    "A licensed Minecraft tie-in, catalogued as volume 1, so further volumes are implied; no confirmation of a second was found.",
     "form is recorded as 'novel' because the schema has no value for comics. The English original title was not established."
    ]
   },
@@ -39045,7 +39061,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Bitva o české země",
-   "series": "České země (edice Brokilon alternativa)",
+   "series": "České země",
    "flags": [
     "Volume five of a six-book series (Brokilon 2022); preceded by Nad českými zeměmi slunce nezapadá (2016), Ofenziva českých zemí (2017), V tajné službě Koruny české (2019) and Spojenci českých zemí (2020).",
     "Depends on the preceding volumes for the war situation and the cast, though the annotation re-states the flooded-world premise.",
@@ -39082,7 +39098,7 @@
   },
   {
    "key": "centralni-imperium-omega",
-   "title": "Centralni imperium: Omega",
+   "title": "Centrální impérium: Omega – Expanzní sektor",
    "author": "Jan Kotouč",
    "cz": {
     "state": "verified",
@@ -39102,8 +39118,8 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Centrální impérium: Omega",
-   "series": "Centrální impérium: Omega",
+   "czTitle": "Centrální impérium: Omega – Expanzní sektor",
+   "series": "Centrální impérium: Omega #2",
    "flags": [
     "The catalogue record carries the series name as the title; this is the second volume of the two-book Centrální impérium: Omega prequel duology (Brokilon 2024), listed elsewhere as Expanzní sektor.",
     "Continues directly from Komanda Omega - the unit, the betrayal and the lead are established there and assumed here.",
@@ -39136,7 +39152,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Cesta věčnou nocí",
-   "series": "Nebe (Under the Never Sky)",
+   "series": "Nebe",
    "flags": [
     "Second part of the trilogy: Pod nekonecnou oblohou, Cesta vecnou noci, Do poklidne modri; the catalogue annotation names the following volume as Do neklidne modri, which is the same book as Do poklidne modri.",
     "Catalogued as publikace pro mladez / americke romany.",
@@ -39326,7 +39342,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Do poklidné modři",
-   "series": "Nebe (Under the Never Sky)",
+   "series": "Nebe",
    "flags": [
     "Third and final part of the trilogy: Pod nekonecnou oblohou, Cesta vecnou noci, Do poklidne modri; it follows on directly and is not an entry point.",
     "Catalogued as publikace pro mladez / americke romany / vedecko-fantasticke romany.",
@@ -39700,8 +39716,8 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Kepler62",
-   "series": "Kepler62",
+   "czTitle": "Kepler62: Tajemství",
+   "series": "Kepler62 #6",
    "flags": [
     "The sixth and closing volume of the Kepler62 series (original Kepler62 - Hemmeligheten / Salaisuus), Czech title Tajemstvi, published by Host; the catalogue records it under the bare series name Kepler62.",
     "The premise, the crew and the narrator are established in the earlier volumes (Pozvanka, Odpocitavani, Prukopnici and the following two) and assumed here; the series should be read in order.",
@@ -39713,7 +39729,7 @@
   {
    "key": "kepler62-sorland",
    "title": "Kepler62: The Invitation",
-   "author": "Timo Parvela, Bjorn Sorland",
+   "author": "Timo Parvela, Bjørn Sortland",
    "cz": {
     "state": "verified",
     "publisher": "Host",
@@ -39733,8 +39749,8 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Kepler62",
-   "series": "Kepler62",
+   "czTitle": "Kepler62: Pozvánka",
+   "series": "Kepler62 #1",
    "flags": [
     "First of six volumes in the Finnish-Norwegian Kepler62 series; each volume ends on a cliffhanger.",
     "Original book 1 title The Invitation / Kutsu; illustrated throughout by Pasi Pitkanen.",
@@ -39745,7 +39761,7 @@
   {
    "key": "kepler62-sortland",
    "title": "Kepler62: The Virus",
-   "author": "Timo Parvela, Björn Sortland",
+   "author": "Timo Parvela, Bjørn Sortland",
    "cz": {
     "state": "verified",
     "publisher": "Host",
@@ -39765,8 +39781,8 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Kepler62",
-   "series": "Kepler62",
+   "czTitle": "Kepler62: Virus",
+   "series": "Kepler62 #5",
    "flags": [
     "Fifth of the six parts published in Czech by Host: Pozvanka, Odpocitavani, Cesta, Prukopnici, Virus, Tajemstvi. Original Finnish title Kepler62 - Kirja 5: Virus.",
     "Illustrated throughout by Pasi Pitkanen; publisher guidance from age nine.",
@@ -39796,7 +39812,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Centrální impérium: Omega",
+   "series": "Centrální impérium: Omega #1",
    "flags": [
     "Volume one of the two-book Centrální impérium: Omega prequel duology (Brokilon 2024, 303 s.); the second volume is listed as Expanzní sektor.",
     "A prequel to the main Centrální impérium series (Hranice impéria, Císař v exilu, Obránci civilizace, Odkaz Protektorů) and readable without it; Hila Ebanová later appears there as empress.",
@@ -40124,7 +40140,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Pevnost (Epocha)",
+   "series": "Pevnost",
    "flags": [
     "Epocha 2018, edice Pevnost; catalogue headings thrillery (romany) and vedecko-fantasticke romany.",
     "Author died in March 2018; no reviews or reader ratings of this title were located.",
@@ -40215,7 +40231,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Nad českými zeměmi slunce nezapadá",
-   "series": "České země (edice Brokilon alternativa)",
+   "series": "České země",
    "flags": [
     "Volume one of a six-book series (Brokilon 2016, 317 s., cover by Tomáš Flak); Ofenziva českých zemí 2017, V tajné službě Koruny české 2019, Spojenci českých zemí 2020, Bitva o české země 2022 follow.",
     "A second print edition appeared in 2022 (Brokilon, ISBN 978-80-7456-523-6); an audiobook and an ebook also exist.",
@@ -40412,7 +40428,7 @@
    "form": "novella",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "William & Meriwether (Labyrint komiks)",
+   "series": "William a Meriwether",
    "flags": [
     "Second part of the Czech comics trilogy about William and Meriwether: Podivuhodna roboti expedice (2016), Neocekavany roboti exodus (2019), Strastiplna roboti existence (2023).",
     "Ninety-six page softcover comics album; catalogue heading komiksy / publikace pro mladez.",
@@ -40654,7 +40670,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Ofenziva českých zemí",
-   "series": "České země (edice Brokilon alternativa)",
+   "series": "České země",
    "flags": [
     "Volume two of a six-book series (Brokilon 2017), following Nad českými zeměmi slunce nezapadá (2016); V tajné službě Koruny české 2019, Spojenci českých zemí 2020 and Bitva o české země 2022 come after.",
     "Marketed as the sequel to the earlier bestseller and depends on it for the setting, though the annotation re-states the premise.",
@@ -40742,7 +40758,7 @@
    "form": "stories",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Pevnost (Epocha)",
+   "series": "Pevnost",
    "flags": [
     "Epocha 2009, edice Pevnost sv. 46, 248 pages; five linked stories - Narodila ses jako vrah, Nesmrtelnost, nic vic, Vrazda na piskovisti, Dovolena mise, Jako spiknuti - and the set is sometimes described as a novel.",
     "The text dates from the first half of the 1990s; a few samizdat copies appeared in 1995.",
@@ -41253,7 +41269,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Spojenci českých zemí",
-   "series": "České země (edice Brokilon alternativa)",
+   "series": "České země",
    "flags": [
     "Volume four of a six-book series (Brokilon 2020); preceded by Nad českými zeměmi slunce nezapadá (2016), Ofenziva českých zemí (2017) and V tajné službě Koruny české (2019), followed by Bitva o české země (2022).",
     "Depends on the preceding volumes for the war situation, though the annotation re-states the flooded-world premise.",
@@ -41284,7 +41300,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Sten",
-   "series": "The Sten Adventures (Trifid)",
+   "series": "Sten",
    "flags": [
     "Czech omnibus, Triton 2023; original title Battlecry, collecting the opening books of the eight-novel Sten Adventures (Sten 1982, The Wolf Worlds 1984).",
     "The series ran 1982-1993 with later additions by Cole; the Emperor's benevolence is reexamined in later books.",
@@ -41526,7 +41542,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Města (Fantastická Epocha)",
+   "series": "Města",
    "flags": [
     "Third part of the Mesta trilogy: Mesto v oblacich (2020), Zeme v troskach (2021), Svet v bouri (2022).",
     "Reviewers state it opens by returning to characters from the previous book and advise against reading it on its own, in contrast to Zeme v troskach.",
@@ -41654,7 +41670,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Temny les",
-   "series": "Vzpominka na Zemi (Remembrance of Earth's Past)",
+   "series": "Vzpomínka na Zemi",
    "flags": [
     "Published in Czech as Liou Cch'-sin; English editions use Liu Cixin. Czech translation by Ales Drobek for Host.",
     "Continues Problem tri teles - read that first; the trilogy closes with Death's End, not covered here.",
@@ -41865,7 +41881,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "V tajné službě Koruny české",
-   "series": "České země (edice Brokilon alternativa)",
+   "series": "České země",
    "flags": [
     "Volume three of a six-book series (Brokilon 2019); preceded by Nad českými zeměmi slunce nezapadá (2016) and Ofenziva českých zemí (2017), followed by Spojenci českých zemí (2020) and Bitva o české země (2022).",
     "Espionage and sabotage plot - investigation-shaped material, but not a whodunnit; noted rather than treated as the detective filter.",
@@ -42189,7 +42205,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Města (Fantastická Epocha)",
+   "series": "Města",
    "flags": [
     "Second part of the Mesta trilogy: Mesto v oblacich (2020), Zeme v troskach (2021), Svet v bouri (2022); reviewers say this one can be read on its own, unlike the third.",
     "Czech original; audiobook from Audioteka/Epocha read by Martin Preiss."
@@ -42353,7 +42369,7 @@
    "form": "novella",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "William & Meriwether (Labyrint komiks)",
+   "series": "William a Meriwether",
    "flags": [
     "Third and final part of the Czech comics trilogy about William and Meriwether: Podivuhodna roboti expedice (2016), Neocekavany roboti exodus (2019), Strastiplna roboti existence (2023).",
     "Ninety-six page softcover comics album; the catalogue heading is publikace pro deti / sci-fi komiksy, and the theme is recorded as dystopie.",
@@ -43291,7 +43307,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Vetřelci",
-   "series": "Alien (licensed fiction)",
+   "series": "Vetřelec",
    "flags": [
     "Aliens: Bug Hunt (Titan Books 2017), eighteen stories of which fifteen are original, and explicitly non-canon.",
     "Contributors include Dan Abnett, Christopher Golden, Tim Lebbon, Brian Keene, Rachel Caine and Mike Resnick.",
@@ -44247,8 +44263,8 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Dobrodružství Minecraftu",
-   "series": "Minecraft Adventures",
+   "czTitle": "Dobrodružství Minecraftu: Den Plížilů",
+   "series": "Dobrodružství Minecraftu #3",
    "flags": [
     "Third Czech volume of the series; Povstání Herobrina is the fourth. English series order runs Herobrine Rises, The Portal, Day of the Creepers, Here Be Dragons and onward.",
     "S.D. Stuart is a pen name of Steve DeWinter; the books are unofficial fan fiction, not licensed by Mojang, and volumes are around eighty pages.",
@@ -45518,7 +45534,7 @@
   },
   {
    "key": "mijamoto-musasi",
-   "title": "Mijamoto Musasi",
+   "title": "Mijamoto Musaši: Příběh psaný mečem",
    "author": "Jakub Zeman",
    "cz": {
     "state": "verified",
@@ -45542,11 +45558,10 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Mijamoto Musaši",
-   "series": "Mijamoto Musasi",
+   "czTitle": "Mijamoto Musaši: Příběh psaný mečem",
+   "series": "Musaši #1",
    "flags": [
-    "The Czech route on this record is unverified - cz.state is 'unchecked' with no recordId, so Epocha 2024 is asserted from the publisher record only.",
-    "The catalogue annotation on this record describes the continuation (after the duel with Sasaki Kojiro), while the year given is 2024; the 2024 Epocha title is 'Mijamoto Musasi: Pribeh psany mecem' (232 pages, illustrated by Jiri Straka), and a review site reports 'Mijamoto Musasi: Dva mece' (Epocha 2026). The record may conflate the two.",
+    "First of two; Dva meče (Epocha 2026) continues after the duel with Sasaki Kojiro.",
     "A Czech audiobook of the 2024 book exists; it was named one of the ten best books of Svet knihy Praha 2025.",
     "The author teaches swordsmanship in his own dojo and received an honorary award from the Japanese ambassador in 2025."
    ]
@@ -46300,9 +46315,8 @@
    "audienceSource": "default",
    "series": "Poslední Follower",
    "flags": [
+    "First of two parts; the second was published in 2022.",
     "This is a comics album (catalogue heading: sci-fi komiksy), not prose; script by Viktor Asimov and Martin Petro, art by Juraj Nasticky.",
-    "Slovak original, Czech translation by Lenka Vanousova; continues from Posledni Follower 1 (Formulator 2021), which collects a prologue and five episodes plus a bonus.",
-    "The catalogue also holds another print edition: Formulator 2022, Lenka Vanousova.",
     "Expl0ited, Duklock and Moon are fictionalised versions of real Slovak and Czech YouTubers, which is the marketing hook."
    ]
   },
@@ -46360,8 +46374,8 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Povstání Herobrina",
-   "series": "Minecraft Adventures",
+   "czTitle": "Povstání Herobrina: Pozor, draci!",
+   "series": "Dobrodružství Minecraftu #4",
    "flags": [
     "Fourth Czech volume of the series, after Dobrodružství Minecraftu; it continues the same three children and the same pursuit.",
     "The Czech title translates the English Herobrine Rises, which is the series' first volume, but the annotation matches the fourth English episode, Here Be Dragons - the identification rests on the plot, not the title.",
@@ -48186,8 +48200,8 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Cestovní kancelář Jinosvěty",
-   "series": "Strangeworlds Travel Agency",
+   "czTitle": "Cestovní kancelář Jinosvěty: Na hraně oceánu",
+   "series": "Cestovní kancelář Jinosvěty #2",
    "flags": [
     "Second book in the Strangeworlds Travel Agency series; the opener is not in this task."
    ],
@@ -48441,16 +48455,16 @@
    ],
    "prereq": [
     {
-     "ref": "Jak uloupit Draci mec",
+     "ref": "Jak uloupit dračí meč",
      "kind": "rejected",
      "need": "hard",
      "note": "Volume 9, rejected on axis:occult; the last volumes are one continuous arc."
     },
     {
-     "ref": "Jak uchvatit Draci klenot (How to Betray a Dragon's Hero)",
-     "kind": "rejected",
+     "ref": "jak-uchvatit-draci-klenot",
+     "kind": "candidate",
      "need": "hard",
-     "note": "Volume 10 (the reject row carries volume 11's English title), rejected on axis:occult."
+     "note": "Volume 10; the last volumes are one continuous arc."
     }
    ]
   },
@@ -48930,14 +48944,14 @@
    "author": "Jarosław Grzędowicz",
    "cz": {
     "state": "verified",
-    "publisher": "Praha : Triton, 2013",
-    "year": 2013,
+    "publisher": "Triton",
+    "year": 2007,
     "translator": "Robert Pilch",
-    "recordId": "7ec670a6-12d0-4417-b61b-76f53b515621",
+    "recordId": "f0e71f25-c262-41ba-861c-2459b6f4c484",
     "edition": "print",
-    "checked": "2026-08-26",
-    "recordUrl": "https://katalog.mekvalmez.cz/records/7ec670a6-12d0-4417-b61b-76f53b515621",
-    "recordChecked": "2026-10-24",
+    "checked": "2026-12-29",
+    "recordUrl": "https://katalog.mekvalmez.cz/records/f0e71f25-c262-41ba-861c-2459b6f4c484",
+    "recordChecked": "2026-12-29",
     "publisherSource": "katalog"
    },
    "enAudio": {
@@ -48949,7 +48963,7 @@
    "audienceSource": "default",
    "czTitle": "Pán ledové zahrady",
    "flags": [
-    "The catalogue also holds three other print editions of this volume (Triton 2011, 2008, 2007)."
+    "The library holds all four volumes (Triton 2007, 2008, 2011, 2013)."
    ],
    "tags": [
     "exploration"
@@ -49274,10 +49288,9 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Trpytny dvur",
-   "series": "The Glittering Court",
+   "czTitle": "Třpytný dvůr: Půlnoční klenot",
+   "series": "Třpytný dvůr #2",
    "flags": [
-    "Catalogue also holds another print edition: Domino 2016, same translator Jan Netolička.",
     "Book 2 of the Glittering Court trilogy, but each volume is self-standing with a different narrator - not a dependent sequel."
    ],
    "prereq": [
@@ -49546,7 +49559,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Zmije a vlk",
-   "series": "Temne dedictvi (Dark Inheritance)",
+   "series": "Temné dědictví",
    "flags": [
     "Book 1 of a romantasy trilogy (Dark Inheritance); book 2 (zli-a-zatraceni) is a direct continuation and also in this batch."
    ]
@@ -49992,7 +50005,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Odinovo dítě",
-   "series": "Ravneringene / The Raven Rings #1",
+   "series": "Havraní kruhy #1",
    "flags": [
     "First of a trilogy (Odinsbarn 2013; Czech Odinovo dite, trans. Jitka Jindriskova, Host 2016; the next Czech book is Sila, 2017).",
     "Norse-flavoured naming (Odin as the name for people from the human world, Ym, raven rings) is world lore; no worship of Odin was found in sources. If the reader judges the resemblance too close it would be a Source veto rather than a grade. Not established beyond publisher copy and reviews.",
@@ -50055,7 +50068,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Oko světa",
-   "series": "Kolo času (The Wheel of Time)",
+   "series": "Kolo času",
    "flags": [
     "Opening: the prologue is an unexplained action scene (shape two); chapter one then starts concretely in the village. Read a premise summary first.",
     "First of a long series (Wheel of Time); later volumes (The Great Hunt onward) exist in Czech print but holdings were not checked.",
@@ -50113,7 +50126,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Píseň krve",
-   "series": "Stín krkavce (Raven's Shadow)",
+   "series": "Stín krkavce",
    "flags": [
     "First of the Raven's Shadow trilogy: Tower Lord and Queen of Fire follow; Czech holdings of those not checked.",
     "Elitist Book Reviews: 'several references and a single scene with some detail' for sex; recommended 16+.",
@@ -50219,7 +50232,7 @@
   },
   {
    "key": "sila",
-   "title": "Sila (Raven Rings, later volume)",
+   "title": "Evna (The Might)",
    "author": "Siri Pettersen",
    "cz": {
     "state": "verified",
@@ -50240,18 +50253,18 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Síla",
-   "series": "Ravneringene / The Raven Rings (Czech listing #2; may be #3)",
+   "series": "Havraní kruhy #3",
    "flags": [
-    "Czech blurb matches the English blurb of the final book (The Might) but Goodreads files Sila as #2 and reviewers call it Rata (The Rot): which book this is was not settled. Either way Odinovo dite must be read first.",
+    "Third and last book, Evna (The Might); the library record numbers it 3.",
     "Czech translation by Jitka Jindriskova, Host 2017.",
     "Reviewers note a third viewpoint among the Nabyrn."
    ],
    "prereq": [
     {
-     "ref": "(Havraní prsteny #2, not on the shelf)",
+     "ref": "(Havraní kruhy #2, not on the shelf)",
      "kind": "absent",
      "need": "hard",
-     "note": "Earlier volume of this series, not held in Czech print or not screened yet (audit 2026-10-29)."
+     "note": "Hniloba (The Rot), the second volume."
     }
    ]
   },
@@ -50433,7 +50446,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Atomové šelmy",
-   "series": "Atomove selmy (six-part series)",
+   "series": "Atomové šelmy",
    "flags": [
     "The key is the series name; the annotation (Hrbitov, Serif, Novicka) matches the third of six parts, Hrbitov, but the fourth book, Pustina, may share it. Several catalogue records exist (alts).",
     "The first book is Zakladna (2025); earlier books must be read first.",
@@ -50557,7 +50570,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Dobrodruzstvi kapitana Bathoryho",
+   "series": "Dobrodružství kapitána Báthoryho #5",
    "flags": [
     "Fifth of the Dobrodruzstvi kapitana Bathoryho series; Brana Irkally and Dablova pevnost are rejected on occult at the same pass.",
     "Reviewers put the lead on the page for a small share of the book.",
@@ -50565,10 +50578,10 @@
    ],
    "prereq": [
     {
-     "ref": "Pro hrst dukatu",
-     "kind": "rejected",
-     "need": "soft",
-     "note": "Assumed volume 2, rejected on axis:detective; how far the adventures depend on each other is unverified."
+     "ref": "(Dobrodružství kapitána Báthoryho #2-3, not on the shelf)",
+     "kind": "absent",
+     "need": "hard",
+     "note": "Brána Irkally and Ďáblova pevnost."
     }
    ]
   },
@@ -50700,7 +50713,7 @@
   },
   {
    "key": "strazcove-varadinu",
-   "title": "Strazcove Varadinu",
+   "title": "Strážcové Varadínu",
    "author": "Juraj Červenák",
    "cz": {
     "state": "verified",
@@ -50720,7 +50733,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Dobrodruzstvi kapitana Bathoryho",
+   "series": "Dobrodružství kapitána Báthoryho #1",
    "flags": [
     "Dobrodruzstvi kapitana Bathoryho, pentalogy; this is the opener and ends on a cliffhanger. Later volumes (Brana Irkally, Diablova pevnost) are said to push the fantasy harder.",
     "Opening not sourced beyond the premise: the son vanishes early and Bathory must first save himself; plot-line count at the end of chapter one was not established.",
@@ -50780,7 +50793,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Dobrodruzstvi kapitana Bathoryho",
+   "series": "Dobrodružství kapitána Báthoryho #4",
    "flags": [
     "Fourth of the Dobrodruzstvi kapitana Bathoryho series (Strazcove Varadinu, Brana Irkally, Dablova pevnost, Zelezny pulmesic, Hradba zapadu).",
     "Brana Irkally and Dablova pevnost are rejected on occult at the same pass; reviewers call this volume's magic minimal.",
@@ -50788,10 +50801,10 @@
    ],
    "prereq": [
     {
-     "ref": "Pro hrst dukatu",
-     "kind": "rejected",
-     "need": "soft",
-     "note": "Assumed volume 2, rejected on axis:detective; how far the adventures depend on each other is unverified."
+     "ref": "(Dobrodružství kapitána Báthoryho #2-3, not on the shelf)",
+     "kind": "absent",
+     "need": "hard",
+     "note": "Brána Irkally and Ďáblova pevnost."
     }
    ]
   },
@@ -51176,7 +51189,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Císařství ticha",
-   "series": "Sun Eater (Pojidac slunce)",
+   "series": "Pojídač slunce",
    "flags": [
     "First of a continuing series (Sun Eater); the narrator's later fall is known from the framing.",
     "Reviewers disagree on the opening: some find it slow, one finds it swift and sympathetic.",
@@ -53494,7 +53507,7 @@
   },
   {
    "key": "draci-usvit",
-   "title": "Dragonflight",
+   "title": "Dragonsdawn",
    "author": "Anne McCaffrey",
    "cz": {
     "state": "verified",
@@ -53514,15 +53527,14 @@
    "enAudio": {
     "state": "unchecked"
    },
-   "genre": "fantasy",
+   "genre": "sf",
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Dračí úsvit",
    "series": "Pern",
    "flags": [
-    "First of the Pern books; Baronet 2001 Czech print.",
-    "Mating-flight scene is criticised by many reviewers on consent grounds."
+    "Dragonsdawn (1988): the ninth Pern book published, the first in story order; it can be read without the others."
    ]
   },
   {
@@ -54325,17 +54337,17 @@
     "state": "verified",
     "library": "roznov",
     "publisher": "XYZ",
-    "year": 2016,
+    "year": 2015,
     "translator": "Jana Rečková",
-    "recordId": "edb960ce-f8cf-4cef-8fda-08db1a3e1605",
+    "recordId": "5067c727-559b-44ba-a23b-627d6595925f",
     "edition": "print",
     "branches": [
      "Rožnov",
      "Valašská Bystřice"
     ],
-    "checked": "2026-10-25",
-    "recordUrl": "https://katalog.knir.cz/records/edb960ce-f8cf-4cef-8fda-08db1a3e1605",
-    "recordChecked": "2026-10-25",
+    "checked": "2026-12-29",
+    "recordUrl": "https://katalog.knir.cz/records/5067c727-559b-44ba-a23b-627d6595925f",
+    "recordChecked": "2026-12-29",
     "publisherSource": "katalog"
    },
    "enAudio": {
@@ -60989,7 +61001,7 @@
    "form": "nonfiction",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Nebesky muz",
+   "czTitle": "Nebeský muž",
    "flags": [
     "Written with Paul Hattaway.",
     "Authenticity of the miracle accounts (74-day fast, prison escape) is publicly disputed, with co-author and supporters defending it.",
@@ -61416,7 +61428,7 @@
    "form": "nonfiction",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Prezit",
+   "czTitle": "Přežít",
    "flags": [
     "Chapters also follow the families searching and the plane's passengers before the crash.",
     "No Czech print edition held; read in English."
@@ -61586,7 +61598,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Scion #1 (series status disputed)",
+   "series": "Scion #1",
    "flags": [
     "Goodreads lists it as Scion #1, but series status is disputed and one reviewer says it reads like a prologue. Published 1 September 2026; about 240 pages."
    ],
@@ -62306,7 +62318,7 @@
    "form": "nonfiction",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Utociste",
+   "czTitle": "Útočiště",
    "flags": [
     "Written with John and Elizabeth Sherrill, about 25 years after events.",
     "A young-reader abridgement exists; this is the full original.",
@@ -62986,7 +62998,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Královské spiknutí",
-   "series": "Riyria Revelations #1-2 (omnibus)",
+   "series": "Riyria Revelations #1-2",
    "flags": [
     "Omnibus of The Crown Conspiracy and Avempartha, books 1 and 2 of Riyria Revelations.",
     "Neither library holds a Czech print edition."
@@ -63561,7 +63573,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Chanuřina Pýcha",
-   "series": "Chanur (volume 1)",
+   "series": "Chanur #1",
    "tags": [
     "exploration"
    ],
@@ -63597,7 +63609,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Ďábli",
-   "series": "Dabli (volume 1)",
+   "series": "Ďábli #1",
    "flags": [
     "Czech edition: Dabli (2025), not held by either library - https://www.databazeknih.cz/prehled-knihy/dabli-571162",
     "Occult status unexamined: sorcerer, vampire, werewolf and elf among the team.",
@@ -63993,7 +64005,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Rudý Mars",
-   "series": "Mars (volume 1)",
+   "series": "Mars #1",
    "flags": [
     "Czech edition: Rudy Mars (1999), not held by either library - https://www.databazeknih.cz/prehled-knihy/mars-rudy-mars-19516",
     "Series opener; the reader reads series whole. Reviewer reports the opening chapter confusing."
@@ -64159,7 +64171,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Trocha zlé krve",
-   "series": "Vek silenstvi (volume 1)",
+   "series": "Věk šílenství #1",
    "flags": [
     "Czech edition: Trocha zle krve (2020), not held by either library - https://www.databazeknih.cz/prehled-knihy/trocha-zle-krve-445153",
     "Series opener; sits in a world and cast inherited from an earlier trilogy.",
@@ -64193,7 +64205,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Útes naděje",
-   "series": "Pozvedani II (volume 1)",
+   "series": "Pozvedání II #1",
    "flags": [
     "Czech edition: Utes nadeje (2003), not held by either library - https://www.databazeknih.cz/prehled-knihy/pozvedani-ii-utes-nadeje-25296",
     "Series opener of a trilogy that is not self-contained; loosely linked to earlier Uplift books."
@@ -64226,7 +64238,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Zrada",
-   "series": "Cyteen (volume 1)",
+   "series": "Cyteen #1",
    "flags": [
     "Czech edition: Zrada (year not given), not held by either library - https://www.databazeknih.cz/prehled-knihy/cyteen-zrada-21743",
     "Czech edition splits Cyteen; this is the first part, and the reader reads series whole. Occult status unexamined (C-low exit). Detective signal: the murder is early and the killer known, not a whodunnit."
@@ -64259,7 +64271,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Anihilace",
-   "series": "Jizni Zona (volume 1)",
+   "series": "Jižní Zóna #1",
    "tags": [
     "exploration"
    ],
@@ -64295,7 +64307,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Cáry cti",
-   "series": "Cordelia Naismith (volume 1)",
+   "series": "Cordelia Naismith #1",
    "flags": [
     "Czech edition: Cary cti (year not given), not held by either library - https://www.databazeknih.cz/prehled-knihy/cordelia-naismith-cary-cti-21832",
     "Content: Vorrutyer orders and then attempts a rape that does not happen; torture; Aral's ex-lover is male (backstory). Several reviews give it a content warning.",
@@ -64358,7 +64370,7 @@
     "recordId": "ffb4c4e6-5da6-4467-9a6c-218ecd99f4a4",
     "edition": "print",
     "branches": [
-     "Roznov"
+     "Rožnov"
     ],
     "checked": "2026-11-03",
     "recordUrl": "https://katalog.knir.cz/records/ffb4c4e6-5da6-4467-9a6c-218ecd99f4a4",
@@ -64393,7 +64405,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Hominidé",
-   "series": "Neandrtalska odchylka (volume 1)",
+   "series": "Neandrtálská odchylka #1",
    "tags": [
     "exploration"
    ],
@@ -64468,7 +64480,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Kantos Hyperionu (volume 1)",
+   "series": "Kantos Hyperionu #1",
    "flags": [
     "Czech edition: Hyperion (1996), not held by either library - https://www.databazeknih.cz/prehled-knihy/kantos-hyperionu-hyperion-hyperion-1157; the library holds only the 2024 Lindeni edition as a library e-loan.",
     "Series opener ends on a cliffhanger; the reader reads series whole. Structure is a frame tale with separate stories."
@@ -64524,8 +64536,8 @@
     "recordId": "58373351-a13e-40da-8b14-90728247be47",
     "edition": "print",
     "branches": [
-     "Roznov",
-     "Valasska Bystrice"
+     "Rožnov",
+     "Valašská Bystřice"
     ],
     "checked": "2026-11-03",
     "recordUrl": "https://katalog.knir.cz/records/58373351-a13e-40da-8b14-90728247be47",
@@ -64635,7 +64647,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Nespasitelní",
-   "series": "Manifest bludu (volume 1)",
+   "series": "Manifest bludu #1",
    "flags": [
     "Czech edition: Nespasitelni (FANTOM Print, 2020), held only as a library e-loan - https://www.databazeknih.cz/prehled-knihy/manifest-bludu-nespasitelni-440180",
     "Series opener of Manifest bludu; reviewers describe a morally repulsive cast with no heroes."
@@ -64722,7 +64734,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Řeka zmrtvýchvstání",
-   "series": "Svet Reky (volume 1)",
+   "series": "Svět Řeky #1",
    "tags": [
     "exploration"
    ],
@@ -64790,7 +64802,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Setkání s Rámou",
-   "series": "Ráma (volume 1)",
+   "series": "Ráma #1",
    "tags": [
     "exploration"
    ],
@@ -64839,7 +64851,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Smrtící Luna",
-   "series": "Snova krev (volume 1)",
+   "series": "Snová krev #1",
    "flags": [
     "Czech edition held only at the Roznov library (print, Host 2021, Roman Tilcer).",
     "Occult doubt for human review: gatherers kill people ritually to take dream-magic; graded as heavy rather than ruled as staged human sacrifice. Murder-conspiracy plot is a mild detective flag.",
@@ -64925,7 +64937,7 @@
     "recordId": "43d606b0-cab6-42f2-9ade-e336463ffed9",
     "edition": "print",
     "branches": [
-     "Roznov"
+     "Rožnov"
     ],
     "checked": "2026-11-03",
     "recordUrl": "https://katalog.knir.cz/records/43d606b0-cab6-42f2-9ade-e336463ffed9",
@@ -65059,7 +65071,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Liščí gambit",
-   "series": "Masinerie rise (volume 1)",
+   "series": "Mašinérie říše #1",
    "flags": [
     "Czech edition: Lisci gambit (2019), not held by either library - https://www.databazeknih.cz/prehled-knihy/masinerie-rise-lisci-gambit-410807",
     "Opening should be read with the premise looked up first.",
@@ -65138,7 +65150,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Přežívá nejsmutnější",
-   "series": "MaddAddam (volume 1)",
+   "series": "MaddAddam #1",
    "flags": [
     "First volume of MaddAddam; the series is read whole, and the sequels (The Year of the Flood, MaddAddam) continue the story and are not examined here.",
     "Czech print held at both libraries (Mlada fronta 2005)."
@@ -65191,7 +65203,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Z kostí a inkoustu",
-   "series": "Velka knihovna (volume 1)",
+   "series": "Velká knihovna #1",
    "flags": [
     "Czech edition: Z kosti a inkoustu (2017), not held by either library - https://www.databazeknih.cz/prehled-knihy/velka-knihovna-z-kosti-a-inkoustu-353182",
     "First volume of The Great Library series (next: Paper and Fire); series read whole."
@@ -65536,7 +65548,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Draci strazce",
+   "czTitle": "Dračí strážce",
    "series": "Rain Wild Chronicles 1",
    "flags": [
     "Czech edition: Draci strazce, series Kroniky Destne divociny (Fragment, Pendragon line, 2018, transl. Jan Kozak).",
@@ -65655,7 +65667,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Lod osudu",
+   "czTitle": "Loď osudu",
    "series": "Liveship Traders 3",
    "flags": [
     "Czech edition: Lod osudu, series Zive lode (Fantom Print 2013).",
@@ -65698,7 +65710,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Magicka lod",
+   "czTitle": "Magická loď",
    "series": "Liveship Traders 1",
    "flags": [
     "Czech edition: Magicka lod, series Zive lode (Fantom Print, Ostrava 2012, transl. Jan Kozak).",
@@ -65734,7 +65746,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Silena lod",
+   "czTitle": "Šílená loď",
    "series": "Liveship Traders 2",
    "flags": [
     "Czech edition: Silena lod, series Zive lode (Fantom Print 2012).",
@@ -67610,15 +67622,8 @@
    "title": "The Crane Wife",
    "author": "Patrick Ness",
    "cz": {
-    "state": "eloan",
-    "publisher": "Lindeni",
-    "year": 2019,
-    "recordId": "019298c8-5316-7ecf-b8d7-8c560bcfb645",
-    "edition": "eloan",
-    "checked": "2026-11-09",
-    "recordUrl": "https://katalog.mekvalmez.cz/records/019298c8-5316-7ecf-b8d7-8c560bcfb645",
-    "recordChecked": "2026-11-09",
-    "publisherSource": "katalog"
+    "state": "none",
+    "checked": "2026-12-29"
    },
    "enAudio": {
     "state": "unchecked"
@@ -67627,12 +67632,24 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "czTitle": "Noc zeriava",
+   "czTitle": "Jeřábí žena",
    "flags": [
+    "Czech edition: Jeřábí žena (Kniha Zlín 2019), not held by either library. Both offer only the Slovak e-book Noc žeriava (Lindeni 2019).",
     "Retelling of the Japanese folktale of the crane wife; magical realism.",
     "Plot summaries show no same-sex lead and no affair inside a marriage (George is divorced); sexual content volume not established.",
     "Reviews are mixed: praised prose, but the artist is thinly drawn and the book is seen as overloaded."
-   ]
+   ],
+   "czEdition": {
+    "title": "Jeřábí žena",
+    "year": 2019,
+    "source": "https://www.databazeknih.cz/prehled-knihy/jerabi-zena-404800",
+    "checked": "2026-12-29"
+   },
+   "enText": {
+    "level": "moderate",
+    "why": "Contemporary prose carried by dialogue, with short mythical interludes in a more poetic register; no invented vocabulary.",
+    "checked": "2026-12-29"
+   }
   },
   {
    "key": "nova-zprava-o-treti-planete",
@@ -67812,7 +67829,6 @@
    "audienceSource": "default",
    "czTitle": "Pokání",
    "flags": [
-    "The catalogue annotation attached to this record describes an unrelated work (Glasgow musicians in 1965 and a murder fifty years later); Pokani is Atonement (2001), translated by Marie Valkova.",
     "The catalogue also holds an audio edition (Tembr 2021).",
     "Part one has an investigation-shaped strand but the book is not a mystery."
    ]
@@ -70393,7 +70409,7 @@
    },
    "prereq": [
     {
-     "ref": "(Usvit / Dawn, Xenogenesis #1, not on the shelf)",
+     "ref": "(Úsvit / Dawn, Xenogenesis #1, not on the shelf)",
      "kind": "absent",
      "need": "hard",
      "note": "Held by neither library (checked 2026-11-10); the opening presumes its premise."
@@ -78067,32 +78083,6 @@
    "audience": "adult",
    "audienceSource": "hand",
    "czTitle": "Poslední zelené údolí"
-  },
-  {
-   "key": "protektorat-keef",
-   "title": "Velocity Weapon",
-   "author": "Megan O'Keefová",
-   "cz": {
-    "state": "verified",
-    "publisher": "Host",
-    "year": 2023,
-    "translator": "Aleš Drobek",
-    "recordId": "a45105c7-bd17-4b12-8c61-e8314b4de82f",
-    "edition": "print",
-    "checked": "2026-12-27",
-    "recordUrl": "https://katalog.mekvalmez.cz/records/a45105c7-bd17-4b12-8c61-e8314b4de82f",
-    "recordChecked": "2026-12-27",
-    "publisherSource": "katalog"
-   },
-   "enAudio": {
-    "state": "unchecked"
-   },
-   "genre": "sf",
-   "form": "novel",
-   "audience": "adult",
-   "audienceSource": "hand",
-   "czTitle": "Protektorát",
-   "series": "The Protectorate"
   },
   {
    "key": "trinact-mesicu",
@@ -111245,13 +111235,13 @@
    "cz": {
     "state": "verified",
     "publisher": "Jota",
-    "year": 2023,
+    "year": 2020,
     "translator": "Bronislava Grygová",
-    "recordId": "d01a7175-e723-4554-afc9-78549a568da5",
+    "recordId": "a7fed5c8-652a-4cfe-bba8-efa64bbb7f09",
     "edition": "print",
-    "checked": "2026-12-27",
-    "recordUrl": "https://katalog.mekvalmez.cz/records/d01a7175-e723-4554-afc9-78549a568da5",
-    "recordChecked": "2026-12-27",
+    "checked": "2026-12-29",
+    "recordUrl": "https://katalog.mekvalmez.cz/records/a7fed5c8-652a-4cfe-bba8-efa64bbb7f09",
+    "recordChecked": "2026-12-29",
     "publisherSource": "katalog"
    },
    "enAudio": {
@@ -111261,8 +111251,8 @@
    "form": "novel",
    "audience": "ya",
    "audienceSource": "hand",
-   "czTitle": "Sirotčinec slečny Peregrinové",
-   "series": "Miss Peregrine's Peculiar Children"
+   "czTitle": "Sirotčinec slečny Peregrinové: Ptačí sněm",
+   "series": "Sirotčinec slečny Peregrinové #5"
   },
   {
    "key": "solo",

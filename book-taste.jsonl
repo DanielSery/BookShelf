@@ -658,7 +658,7 @@
 {"id": "c:draci-mesto-hobb", "m": {"infidelity-subplot": 3, "motives-on-page": 2, "same-sex-lead": 3}, "vd": "4fc8010d0215"}
 {"id": "c:draci-plamen", "m": {"same-sex-secondary": 2}, "vd": "4fc8010d0215"}
 {"id": "c:draci-strazce", "m": {"discovery": 1, "early-stall": 2, "infidelity-subplot": 2, "motives-on-page": 2, "padding": 2, "same-sex-lead": 3}, "vd": "4fc8010d0215"}
-{"id": "c:draci-usvit", "m": {"coherent-world": 1, "discovery": 2, "interesting-lead": 2, "sex-volume": 1}, "vd": "4fc8010d0215"}
+{"id": "c:draci-usvit", "m": {"coherent-world": 1, "discovery": 2}, "vd": "4fc8010d0215"}
 {"id": "c:draci-vejce", "m": {"action-over-motives": 1, "coherent-world": 3, "flat-lead": 2, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:drahy-nepritel", "m": {"sex-volume": 2}, "vd": "4fc8010d0215"}
 {"id": "c:drahy-zivot", "m": {"infidelity-subplot": 1, "unconnected-collection": 2}, "vd": "4fc8010d0215"}
@@ -1297,7 +1297,7 @@
 {"id": "c:korist-crichton", "m": {"discovery": 1, "momentum": 2, "nameable-idea": 2, "rootable-lead": 1, "world-logic-breach": 1}, "vd": "4fc8010d0215"}
 {"id": "c:koruna-otraveneho-stromu", "m": {"crude-sex": 1, "interesting-lead": 1, "sex-volume": 2}, "vd": "4fc8010d0215"}
 {"id": "c:koruna-z-carodreva", "m": {"differentiated-cast": 2, "invented-rite": 3, "motives-on-page": 2, "padding": 2}, "vd": "4fc8010d0215"}
-{"id": "c:koseni-scythe", "m": {"childish-register": 1, "coherent-world": 2, "differentiated-cast": 2, "interesting-lead": 2, "momentum": 2, "motives-on-page": 2, "nameable-idea": 3, "rootable-lead": 2}, "vd": "4fc8010d0215"}
+{"id": "c:koseni-scythe", "m": {"nameable-idea": 2, "unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:kosmicke-proudy", "m": {"passive-lead": 2}, "vd": "4fc8010d0215"}
 {"id": "c:kosmicky-imperativ", "m": {"nameable-idea": 1}, "vd": "4fc8010d0215"}
 {"id": "c:kosmonaut-z-cech", "m": {"interesting-lead": 2, "motives-on-page": 2}, "vd": "4fc8010d0215"}
@@ -2661,7 +2661,6 @@
 {"id": "c:protagoras", "m": {"differentiated-cast": 2, "momentum": 1, "nameable-idea": 2, "same-sex-secondary": 1}, "vd": "4fc8010d0215"}
 {"id": "c:protektor", "m": {"coherent-world": 2, "discovery": 2, "flat-lead": 1, "nameable-idea": 2}, "vd": "4fc8010d0215"}
 {"id": "c:protektorat", "m": {"motives-on-page": 1, "rootable-lead": 2}, "vd": "4fc8010d0215"}
-{"id": "c:protektorat-keef", "m": {"coherent-world": 1, "discovery": 2, "interesting-lead": 2, "low-drive": 1, "momentum": 1, "motives-on-page": 1, "rootable-lead": 2, "same-sex-secondary": 1}, "vd": "4fc8010d0215"}
 {"id": "c:protektorat-pad-do-chaosu", "m": {"same-sex-secondary": 2}, "vd": "4fc8010d0215"}
 {"id": "c:protektorat-rychlostni-zbran", "m": {"discovery": 2, "interesting-lead": 1, "same-sex-secondary": 1}, "vd": "4fc8010d0215"}
 {"id": "c:proti-padu-noci", "m": {"discovery": 3, "flat-lead": 1, "nameable-idea": 2}, "vd": "4fc8010d0215"}
@@ -3124,7 +3123,7 @@
 {"id": "c:stanice-11", "m": {"infidelity-subplot": 1, "low-drive": 1, "nameable-idea": 2, "same-sex-secondary": 1}, "vd": "4fc8010d0215"}
 {"id": "c:stanice-damasek", "m": {"coherent-world": 2, "momentum": 1, "motives-on-page": 1, "rootable-lead": 1, "sex-volume": 1}, "vd": "4fc8010d0215"}
 {"id": "c:stanice-pell", "m": {"confusing-opening-context": 2, "early-stall": 1}, "vd": "4fc8010d0215"}
-{"id": "c:star-wars", "m": {"unconnected-collection": 2}, "vd": "4fc8010d0215"}
+{"id": "c:star-wars", "m": {"unconnected-collection": 1}, "vd": "4fc8010d0215"}
 {"id": "c:star-wars-thrawn-ascendence", "m": {"coherent-world": 1, "flat-lead": 1}, "vd": "4fc8010d0215"}
 {"id": "c:stara-krev", "m": {"bleakness": 1, "discovery": 1, "interesting-lead": 3, "invented-rite": 2, "motives-on-page": 3, "padding": 2, "rootable-lead": 2, "same-sex-secondary": 1}, "vd": "4fc8010d0215"}
 {"id": "c:stare-povesti-ceske", "m": {"real-occult": 3, "unconnected-collection": 1}, "vd": "4fc8010d0215"}

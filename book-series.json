@@ -446,14 +446,10 @@
    "note": ""
   },
   "arc-of-a-scythe": {
-   "name": "Kosení",
+   "name": "Smrtka",
    "nameEn": "Arc of a Scythe",
    "kind": "series",
    "members": [
-    {
-     "key": "koseni-scythe",
-     "n": 1
-    },
     {
      "key": "smrtka",
      "n": 1
@@ -465,12 +461,16 @@
     {
      "key": "zvon",
      "n": 3
+    },
+    {
+     "key": "koseni-scythe",
+     "n": 3.5
     }
    ],
    "read": [],
    "rejected": [],
    "volumes": 3,
-   "note": "koseni-scythe and smrtka are two editions of Scythe"
+   "note": "Kosení (Gleanings) is a collection of stories from the same world, to be read after the trilogy"
   },
   "arcane-ascension": {
    "name": "Arcane Ascension",
@@ -1002,7 +1002,7 @@
    "read": [],
    "rejected": [],
    "volumes": 4,
-   "note": "Czech edition holds the four volumes as an omnibus"
+   "note": "Published in Czech in four volumes; this is the first, Mučitelův stín"
   },
   "books-of-babel": {
    "name": "Books of Babel",
@@ -1024,7 +1024,7 @@
    "note": "Not held in Czech by either library (checked 2026-11-10): The Hod King and The Fall of Babel."
   },
   "borderlands-of-meekhan": {
-   "name": "Příběhy z meekhanského pomezí",
+   "name": "Příběhy z meekhánského pohraničí",
    "nameEn": "Tales of the Meekhan Borderlands",
    "kind": "series",
    "members": [
@@ -1312,19 +1312,17 @@
     },
     {
      "key": "zelezny-pulmesic",
-     "n": 3
+     "n": 4
     },
     {
      "key": "hradba-zapadu",
-     "n": 4
+     "n": 5
     }
    ],
    "read": [],
-   "rejected": [
-    "Pro hrst dukatu"
-   ],
-   "volumes": null,
-   "note": "Pro hrst dukatu assumed n2; order by year"
+   "rejected": [],
+   "volumes": 5,
+   "note": "Brána Irkally and Ďáblova pevnost, volumes 2 and 3, are not on the shelf"
   },
   "captives-war": {
    "name": "The Captive's War",
@@ -1532,18 +1530,18 @@
    "kind": "series",
    "members": [
     {
-     "key": "centralni-imperium-omega",
+     "key": "komanda-omega",
      "n": 1
     },
     {
-     "key": "komanda-omega",
+     "key": "centralni-imperium-omega",
      "n": 2
     }
    ],
    "read": [],
    "rejected": [],
-   "volumes": null,
-   "note": "Order inferred"
+   "volumes": 2,
+   "note": "Komanda Omega comes first, Expanzní sektor second"
   },
   "century-trilogy": {
    "name": "Století",
@@ -1711,18 +1709,18 @@
    "kind": "series",
    "members": [
     {
-     "key": "lusy",
-     "n": 2
+     "key": "pani-komisarka",
+     "n": 1
     },
     {
-     "key": "pani-komisarka",
+     "key": "lusy",
      "n": 3
     }
    ],
    "read": [],
    "rejected": [],
    "volumes": 3,
-   "note": "Jan Cimbura is book 1, not on shelf"
+   "note": "Osmačtyřicátníci, book 2, is not on the shelf"
   },
   "chronicle-of-the-unhewn-throne": {
    "name": "Kronika nevytesaného trůnu",
@@ -1855,14 +1853,10 @@
    "note": ""
   },
   "clash-of-empires": {
-   "name": "Clash of Empires",
+   "name": "Střet impérií",
    "nameEn": "Clash of Empires",
    "kind": "series",
    "members": [
-    {
-     "key": "hannibal",
-     "n": 1
-    },
     {
      "key": "stret-imperii",
      "n": 2
@@ -1871,7 +1865,7 @@
    "read": [],
    "rejected": [],
    "volumes": 2,
-   "note": "Order uncertain; Hannibal story across both"
+   "note": "Second of two; set in the Second Macedonian War, from 198 BC"
   },
   "cloverleigh-farms": {
    "name": "Cloverleigh Farms",
@@ -2093,7 +2087,7 @@
    "note": "The Czech edition splits the single novel Cyteen into three volumes"
   },
   "dagger-and-coin": {
-   "name": "Mince a dyka",
+   "name": "Mince a dýka",
    "nameEn": "The Dagger and the Coin",
    "kind": "series",
    "members": [
@@ -3317,7 +3311,7 @@
     "Abaddonova brána (Abaddon's Gate)"
    ],
    "volumes": 9,
-   "note": "Memory's Legion is a 2022 story collection, not a main novel; Abaddon's Gate (n3) rejected 2026-11-09 on filter 7, so the nine-novel run cannot be read whole"
+   "note": "Nine main novels; Memory's Legion is a 2022 story collection, not one of them. Abaddon's Gate, the third, is not on the shelf"
   },
   "expert-system": {
    "name": "Expert System",
@@ -3642,13 +3636,13 @@
    "members": [
     {
      "key": "septajici-les",
-     "n": 1
+     "n": 3
     }
    ],
    "read": [],
    "rejected": [],
    "volumes": null,
-   "note": "Staffel I; first book"
+   "note": "Third volume of the first season; the first is Dobrodružství začíná"
   },
   "folk-of-the-air": {
    "name": "Folk of the Air",
@@ -4327,6 +4321,21 @@
    "volumes": null,
    "note": ""
   },
+  "hannibal": {
+   "name": "Hannibal",
+   "nameEn": "Hannibal",
+   "kind": "series",
+   "members": [
+    {
+     "key": "hannibal",
+     "n": 3
+    }
+   ],
+   "read": [],
+   "rejected": [],
+   "volumes": 3,
+   "note": ""
+  },
   "hardacre": {
    "name": "Hardacre",
    "nameEn": "Hardacre",
@@ -4623,8 +4632,7 @@
    ],
    "read": [],
    "rejected": [
-    "Jak uloupit Draci mec",
-    "Jak uchvatit Draci klenot (How to Betray a Dragon's Hero)"
+    "Jak uloupit dračí meč"
    ],
    "volumes": 12,
    "note": ""
@@ -5028,13 +5036,13 @@
    "note": "First volume The Peripheral not on this shelf batch"
   },
   "jahrhundert-trilogie": {
-   "name": "Trilogie století",
+   "name": "Sága jednoho století",
    "nameEn": "Jahrhundert-Trilogie",
    "kind": "series",
    "members": [
     {
      "key": "zacatek-nove-ery",
-     "n": 1
+     "n": 3
     }
    ],
    "read": [],
@@ -5241,17 +5249,17 @@
      "n": 1
     },
     {
-     "key": "kepler62-parvela",
-     "n": 1
+     "key": "kepler62-sortland",
+     "n": 5
     },
     {
-     "key": "kepler62-sortland",
-     "n": 2
+     "key": "kepler62-parvela",
+     "n": 6
     }
    ],
    "read": [],
    "rejected": [],
-   "volumes": null,
+   "volumes": 6,
    "note": ""
   },
   "killers-of-a-certain-age": {
@@ -5739,12 +5747,12 @@
    "members": [
     {
      "key": "lightfall",
-     "n": 1
+     "n": 2
     }
    ],
    "read": [],
    "rejected": [],
-   "volumes": 3,
+   "volumes": 4,
    "note": ""
   },
   "liliane-susewind": {
@@ -6383,13 +6391,13 @@
    "note": ""
   },
   "maxmilian": {
-   "name": "Maxmilian",
+   "name": "Maxmilián",
    "nameEn": "Maxmilian trilogy",
    "kind": "series",
    "members": [
     {
      "key": "maxmilian",
-     "n": 1
+     "n": 3
     }
    ],
    "read": [],
@@ -6503,7 +6511,7 @@
     "Metro 2033"
    ],
    "volumes": 3,
-   "note": "Metro 2033 is rejected"
+   "note": "Metro 2033 is the first volume; it is not on the shelf"
   },
   "michael-dahls-really-scary-stories": {
    "name": "Děsivé historky",
@@ -6542,17 +6550,17 @@
    "members": [
     {
      "key": "dobrodruzstvi-minecraftu",
-     "n": 1
+     "n": 3
     },
     {
      "key": "povstani-herobrina",
-     "n": 2
+     "n": 4
     }
    ],
    "read": [],
    "rejected": [],
    "volumes": null,
-   "note": "order by Czech title, unverified"
+   "note": ""
   },
   "minecraft-novels": {
    "name": "Minecraft",
@@ -7429,13 +7437,13 @@
    "members": [
     {
      "key": "draci-usvit",
-     "n": 1
+     "n": null
     }
    ],
    "read": [],
    "rejected": [],
    "volumes": null,
-   "note": ""
+   "note": "Dračí úsvit was published ninth but comes first in the story"
   },
   "pet": {
    "name": "Mazel",
@@ -7755,12 +7763,12 @@
    "members": [
     {
      "key": "propast-casu",
-     "n": 1
+     "n": 3
     }
    ],
    "read": [],
    "rejected": [],
-   "volumes": null,
+   "volumes": 3,
    "note": ""
   },
   "protectorate": {
@@ -7984,7 +7992,7 @@
    "note": ""
   },
   "raven-rings": {
-   "name": "Havraní prsteny",
+   "name": "Havraní kruhy",
    "nameEn": "The Raven Rings",
    "kind": "series",
    "members": [
@@ -8942,22 +8950,22 @@
      "n": 1
     },
     {
-     "key": "otrocka-krasa",
-     "n": 2
+     "key": "pruvodce-ztracenych",
+     "n": 5
     },
     {
-     "key": "pruvodce-ztracenych",
-     "n": 3
+     "key": "otrocka-krasa",
+     "n": 6
     },
     {
      "key": "zlodejicek-z-patych-hradeb",
-     "n": 4
+     "n": 7
     }
    ],
    "read": [],
    "rejected": [],
    "volumes": null,
-   "note": "Order by publication year"
+   "note": "Volumes 1, 5, 6 and 7 are on the shelf"
   },
   "shadow-game": {
    "name": "Stínová hra",
@@ -10973,21 +10981,6 @@
    "volumes": 3,
    "note": ""
   },
-  "the-protectorate": {
-   "name": "The Protectorate",
-   "nameEn": "The Protectorate",
-   "kind": "series",
-   "members": [
-    {
-     "key": "protektorat-keef",
-     "n": 1
-    }
-   ],
-   "read": [],
-   "rejected": [],
-   "volumes": 3,
-   "note": ""
-  },
   "the-red": {
    "name": "The Red",
    "nameEn": "The Red",
@@ -11667,13 +11660,13 @@
    "members": [
     {
      "key": "cena-za-krale",
-     "n": 1
+     "n": 2
     }
    ],
    "read": [],
    "rejected": [],
    "volumes": 3,
-   "note": "Volume number unverified"
+   "note": "Cena za krále is book 2; Dítě moru precedes it"
   },
   "tomorrow": {
    "name": "Tomorrow",
@@ -11919,13 +11912,13 @@
    "members": [
     {
      "key": "kroniky-nezmapovanych-kralovstvi",
-     "n": 3
+     "n": 2
     }
    ],
    "read": [],
    "rejected": [],
    "volumes": 3,
-   "note": "Jungledrop is book 3; Rumblestar and Whisperwood precede it"
+   "note": "Jungledrop is book 2; Kašpar a půlnocové (Rumblestar) precedes it"
   },
   "unofficial-gamers-adventure": {
    "name": "Neoficiální hráčovo dobrodružství",
@@ -11978,7 +11971,7 @@
    "read": [],
    "rejected": [],
    "volumes": 3,
-   "note": "Second Uplift trilogy; the first trilogy opens with Sluneční poutník, rejected on axis:detective"
+   "note": "Second Uplift trilogy; the first opens with Sluneční poutník, which is not on the shelf"
   },
   "vagrant-trilogy": {
    "name": "The Vagrant",
@@ -12364,21 +12357,21 @@
    "note": ""
   },
   "whiteout": {
-   "name": "Whiteout",
+   "name": "Bílá tma",
    "nameEn": "Whiteout",
    "kind": "series",
    "members": [
-    {
-     "key": "temna-zima",
-     "n": 1
-    },
     {
      "key": "vanice-maxwell",
      "n": 1
     },
     {
+     "key": "temna-zima",
+     "n": 2
+    },
+    {
      "key": "mrazeni",
-     "n": null
+     "n": 3
     }
    ],
    "read": [],
