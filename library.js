@@ -161,12 +161,13 @@ async function loadWhere(name) {
   fillLate(name);
 }
 
-/** The record of the first edition the chosen library holds. Null when it holds none, or its file is not loaded. */
-function borrowRecord(key) {
+/** The first edition the chosen library holds. Undefined when it holds none, or its file is not loaded. */
+function borrowEdition(key) {
   const at = Library.all.indexOf(Library.mine), editions = (WHERE.get(whereFile(key)) || {})[key] || [];
-  const edition = at < 0 ? null : editions.find(e => e.l.includes(at));
-  return edition ? edition.r : null;
+  return at < 0 ? undefined : editions.find(e => e.l.includes(at));
 }
+
+const borrowRecord = key => borrowEdition(key)?.r ?? null;
 
 function borrowLink(b) {
   if (!held(b.key)) return '';
@@ -179,13 +180,17 @@ function borrowLink(b) {
 // The two catalogues whose editions book-cache.json describes, by their codes at Knihovny.cz.
 const EDITION_OF = { valmez: 'mkvalmez', roznov: 'knir' };
 
-/** draw(year and translator) of the edition the borrow link opens. Nothing when they are known only for another edition. */
+/** draw(year and translator) of the edition the borrow link opens, or its year alone when we know no more of it. */
 function withEdition(b, draw) {
   if (!held(b.key)) return '';
   return lateFile(whereFile(b.key), () => late('c:' + b.key, () => {
     const known = b.cz.recordUrl && `${EDITION_OF[b.cz.library || 'valmez']}.${b.cz.recordUrl.split('/').pop()}`;
-    const words = [b.cz.year, b.cz.translator && 'přel. ' + b.cz.translator].filter(Boolean).join(', ');
-    return words && known === borrowRecord(b.key) ? draw(words) : '';
+    const edition = borrowEdition(b.key);
+    if (!edition) return '';
+    // Knihovny.cz merges the records of one edition, so its record can stand for the one we know.
+    const same = !!known && [edition.r, ...(edition.m || [])].includes(known);
+    const words = [(same && b.cz.year) || edition.y, same && b.cz.translator && 'přel. ' + b.cz.translator].filter(Boolean).join(', ');
+    return words && draw(words);
   }));
 }
 

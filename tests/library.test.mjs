@@ -217,6 +217,25 @@ test('the edition is named only when the borrow link opens it', async () => {
   assert.equal(p.run('infoButton(D.byBook.fahrenheit)'), '');
 });
 
+test('the edition follows the borrow link: ours when merged into its record, else its year alone', async () => {
+  const p = await page('mkvalmez'), key = 'fahrenheit', shown = () => p.run(`infoButton(D.byBook.${key})`).match(/<b>Vydání<\/b> ([^<]*)/)?.[1];
+  await p.run(`loadWhere(whereFile('${key}'))`);
+  p.run(`DETAILS.ready.add(detailsFile('c:${key}'))`);
+  p.run(`Object.assign(D.byBook.${key}.cz, { year: 2015, translator: 'Jarmila Emmerová', recordUrl: 'https://x/records/38ea-1' })`);
+  p.run(`globalThis.editions = WHERE.get(whereFile('${key}')).${key}`);
+  assert.equal(shown(), undefined);
+  p.run("editions[0].y = 1957; editions[1].y = 2015; editions[1].m = ['knir.5', 'mkvalmez.38ea-1']; editions[2].y = 2001");
+  assert.equal(shown(), '2015, přel. Jarmila Emmerová');
+  assert.equal(p.run(`borrowRecord('${key}')`), 'vkta.70412');
+  p.run("editions[1].m = ['knir.5']; editions[1].y = 2009");
+  assert.equal(shown(), '2009');
+  p.run("editions[1].l = [1, 2]");
+  await p.run("readerSetLibrary('knir')");
+  await p.settle();
+  assert.equal(p.run(`borrowRecord('${key}')`), 'knir.9');
+  assert.equal(shown(), '2001');
+});
+
 test('holdings that did not load leave every book in the list as unknown', async () => {
   const p = await page('mkvalmez', { 'libraries.json': LIBRARIES });
   assert.equal(p.run('Library.ready'), true);
