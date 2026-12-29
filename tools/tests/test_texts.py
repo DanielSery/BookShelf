@@ -72,7 +72,7 @@ class Names(unittest.TestCase):
         for name in ("David", "Daniel", "Richard", "Laura", "Magda", "Martin", "Norbert"):
             with self.subTest(name):
                 self.assertFalse(texts.known_form(name))
-                self.assertEqual([name], texts.unknown_names(f"Potká ho {name}.", {**ITEM, "summary": None, "en": {}}, COMMON, NAMES))
+                self.assertEqual([name], texts.unknown_names(f"Potká ho {name}.", {"en": {}}, COMMON, NAMES))
 
     def test_word_that_opens_a_sentence(self):
         self.assertEqual([], texts.unknown_names("Naordinuje mu moře.", ITEM, COMMON, NAMES))
