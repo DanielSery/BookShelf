@@ -59,10 +59,11 @@ class Tags(unittest.TestCase):
     def test_rules(self):
         kinds = {"hugo": "prize", "s1": "school", "s2": "school", "s3": "school"}
         for expected, on, age in [(["prize-winner"], ["hugo"], {"year": 1800}), ([], ["s1", "s2"], None), ([], ["s1"], {"year": 2010}),
-                                  (["classic"], ["s1"], {"year": 1900}), (["classic", "school-reading"], ["s1", "s2", "s3"], {"year": 1900}),
+                                  (["classic"], ["s1"], {"year": 1965}), ([], ["s1"], {"year": 1966}),
+                                  (["classic", "school-reading"], ["s1", "s2", "s3"], {"year": 1900}),
                                   (["prize-winner", "school-reading"], ["hugo", "s1", "s2", "s3"], None)]:
             with self.subTest(on=on, age=age):
-                self.assertEqual(bl.tags_of([{"list": x} for x in on], kinds, age), expected)
+                self.assertEqual(bl.tags_of([{"list": x} for x in on], kinds, age, 2026), expected)
 
 
 class Magnesia(unittest.TestCase):
@@ -86,7 +87,7 @@ class RealLists(unittest.TestCase):
         self.assertGreaterEqual(list(lists.values()).count("school"), 10)
         for i, b in doc["books"].items():
             self.assertTrue(all(p["list"] in lists and p["source"].startswith("https://") for p in b["on"]), i)
-            self.assertEqual(b["tags"], bl.tags_of(b["on"], lists, doc["ages"].get(i)), i)
+            self.assertEqual(b["tags"], bl.tags_of(b["on"], lists, doc["ages"].get(i), doc["year"]), i)
 
 
 if __name__ == "__main__":

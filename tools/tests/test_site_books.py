@@ -179,6 +179,20 @@ class SeriesSize(unittest.TestCase):
                 self.assertEqual(sb.series_size(s), expected)
 
 
+class VolumeCount(unittest.TestCase):
+    def test_counts_whole_volumes_only(self):
+        for expected, s in [
+            (3, series("X", [("a", 1), ("b", 2), ("c", 3), ("d", 3.5)], volumes=3)),
+            (3, series("X", [("a", 1), ("b", 1.5)], volumes=3)),
+            (3, series("X", [("a", 1), ("b", 1.5), ("c", 2), ("d", 3), ("e", 3.5)])),
+            (4, series("X", [("a", 4)])),
+            (4, series("X", [("a", 1), ("b", None)], read=["X #2-3"])),
+            (3, series("X", [("a", 1), ("b", None)], read=["Another (X #2)", "X #3"], volumes=3)),
+        ]:
+            with self.subTest(s=s):
+                self.assertEqual(sb.volume_count(s), expected)
+
+
 class Details(unittest.TestCase):
     def test_a_series_is_in_one_file_and_other_books_in_the_file_of_their_key(self):
         # Act

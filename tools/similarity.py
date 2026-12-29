@@ -169,6 +169,8 @@ def load_profiles():
 
 
 def save_profiles(profiles):
+    """Without the tags of group Lists, whoever gives them."""
+    allowed = given_by_agents(vocabulary()[0])
     head = {
         "_readme": "What each shelf book IS, in the controlled vocabulary of tools/similarity-prompt.md: "
                    "weight 3 defining, 2 clearly present, 1 minor. Written by tools/similarity.py merge "
@@ -186,7 +188,8 @@ def save_profiles(profiles):
     with io.open(PROFILES, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(head, ensure_ascii=False) + "\n")
         for k in sorted(profiles):
-            f.write(json.dumps(profiles[k], ensure_ascii=False) + "\n")
+            kept = {t: w for t, w in profiles[k]["tags"].items() if t in allowed}
+            f.write(json.dumps({**profiles[k], "tags": kept}, ensure_ascii=False) + "\n")
 
 
 def status(a):

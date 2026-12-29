@@ -128,13 +128,8 @@ def grouping(shelf: dict) -> tuple[dict[str, str], dict[str, str]]:
     return series_of, read_series_of
 
 
-def series_size(s: dict) -> int:
-    """How many books the author map draws for a series without a researched world, unknown volumes included.
-
-    Must match mapWorldFromSeries in map.js.
-    """
-    if s["kind"] == "universe":
-        return len(s["members"]) + len(s["read"])
+def _numbers(s: dict) -> list:
+    """The volume number of every shelf and read book of a series, None where it is not known."""
     own = {t.lower() for t in (s["name"], s.get("nameEn")) if t}
     numbers = [m["n"] for m in s["members"]]
     for title in s["read"]:
@@ -143,6 +138,25 @@ def series_size(s: dict) -> int:
             numbers += range(int(m[2]), int(m[3] or m[2]) + 1)
         else:
             numbers.append(None)
+    return numbers
+
+
+def volume_count(s: dict) -> int:
+    """The volumes of a series, without the novellas and story collections numbered between two of them."""
+    numbers = _numbers(s)
+    whole = {n for n in numbers if n is not None and n == int(n)}
+    known = int(max([s.get("volumes") or 0, *whole]))
+    return known if s.get("volumes") else max(known, len(whole) + numbers.count(None))
+
+
+def series_size(s: dict) -> int:
+    """How many books the author map draws for a series without a researched world, unknown volumes included.
+
+    Must match mapWorldFromSeries in map.js.
+    """
+    if s["kind"] == "universe":
+        return len(s["members"]) + len(s["read"])
+    numbers = _numbers(s)
     volumes = s.get("volumes") or 0
     if None in numbers:
         return max(len(numbers), volumes)
@@ -222,7 +236,7 @@ def book_list(shelf: dict) -> dict:
     series_of, read_series_of = grouping(shelf)
 
     def tags(own: list[str] | None, sid: str | None) -> list[str] | None:
-        long = sid is not None and series_size(shelf["series"][sid]) >= LONG_SERIES
+        long = sid is not None and volume_count(shelf["series"][sid]) >= LONG_SERIES
         return [*(own or []), "long-series"] if long else own
 
     # Each pair is one number, in the order of the source: the page adds the points up in that order.

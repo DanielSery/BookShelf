@@ -88,6 +88,14 @@ class Passes(unittest.TestCase):
         self.assertEqual(self.merge({"id": "c:a", "tags": {**full, scored[sm.MAX_TAGS]: 1}}, {}, add=False), {})
         self.assertEqual(self.merge({"id": "c:a", "tags": {"space": 3, "dragons": 1, "ghosts": 1, "gothic": 1}}, {}, add=False), {})
 
+    def test_a_list_tag_is_never_stored(self):
+        # Arrange
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(sm, "PROFILES", str(Path(tmp) / "profiles.jsonl")):
+            # Act
+            sm.save_profiles({"c:a": {"id": "c:a", "tags": {**BASE, "classic": 3}, "vd": "x"}})
+            # Assert
+            self.assertEqual(sm.load_profiles(), {"c:a": {"id": "c:a", "tags": BASE, "vd": "x"}})
+
     def test_an_agent_never_sees_the_readers_notes(self):
         # Act / Assert
         self.assertEqual(sm.batch_line({"id": "r:x", "title": "X", "notes": "Loved it"}), {"id": "r:x", "title": "X"})

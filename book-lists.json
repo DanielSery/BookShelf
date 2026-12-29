@@ -1,5 +1,5 @@
 {
- "_readme": "Published lists and the shelf's books on them, for the tags classic, prize-winner and school-reading. Written by tools/booklists.py. `lists` are the sources, `of` author marks a prize given to a person, not a book. `books` has, per book, its places on them with the year and the source address. `decided` are unsure matches a person or an agent has looked at: [book id, item, same book or not]. `aliases` are Czech titles of read books whose title is kept in English. `ages` are first publication years, or the year the author died, with their source.",
+ "_readme": "Published lists and the shelf's books on them, for the tags classic, prize-winner and school-reading. Written by tools/booklists.py. `lists` are the sources, `of` author marks a prize given to a person, not a book. `books` has, per book, its places on them with the year and the source address. `decided` are unsure matches a person or an agent has looked at: [book id, item, same book or not]. `aliases` are Czech titles of read books whose title is kept in English. `year` is when `match` last ran, which decides what is a classic. `ages` are first publication years, or the year the author died, with their source.",
  "schema": 1,
  "lists": [
   {
@@ -24965,7 +24965,6 @@
   },
   "c:zert-kundera": {
    "tags": [
-    "classic",
     "school-reading"
    ],
    "on": [
@@ -26157,18 +26156,10 @@
    "year": 1320,
    "source": "https://www.wikidata.org/wiki/Q40185"
   },
-  "c:bratri-karamazovovi": {
-   "year": 1878,
-   "source": "https://www.wikidata.org/wiki/Q183157"
-  },
   "c:bylo-nas-pet": {
    "year": 1945,
    "died": true,
    "source": "https://www.wikidata.org/wiki/Q571203"
-  },
-  "c:cizinec-camus": {
-   "year": 1940,
-   "source": "https://www.wikidata.org/wiki/Q163297"
   },
   "c:day-of-the-triffids": {
    "year": 1951,
@@ -26192,10 +26183,6 @@
    "died": true,
    "source": "https://www.wikidata.org/wiki/Q745363"
   },
-  "c:fahrenheit-451": {
-   "year": 1951,
-   "source": "https://www.wikidata.org/wiki/Q202009"
-  },
   "c:filosofska-historie": {
    "year": 1877,
    "source": "https://www.wikidata.org/wiki/Q3512084"
@@ -26217,10 +26204,6 @@
    "year": 1959,
    "source": "https://www.wikidata.org/wiki/Q27321"
   },
-  "c:jeden-den-ivana-denisovice-a-jine-prozy": {
-   "year": 1959,
-   "source": "https://www.wikidata.org/wiki/Q27321"
-  },
   "c:k-majaku": {
    "year": 1927,
    "source": "https://www.wikidata.org/wiki/Q478016"
@@ -26228,10 +26211,6 @@
   "c:konec-civilizace": {
    "year": 1932,
    "source": "https://www.wikidata.org/wiki/Q191949"
-  },
-  "c:krakatit": {
-   "year": 1922,
-   "source": "https://www.wikidata.org/wiki/Q3564795"
   },
   "c:martanska-kronika": {
    "year": 1950,
@@ -26248,10 +26227,6 @@
   "c:muz-ktery-sazel-stromy": {
    "year": 1953,
    "source": "https://www.wikidata.org/wiki/Q1031656"
-  },
-  "c:na-ceste": {
-   "year": 1951,
-   "source": "https://www.wikidata.org/wiki/Q743180"
   },
   "c:na-vetrne-hurce": {
    "year": 1847,
@@ -26370,10 +26345,6 @@
    "year": 1894,
    "source": "https://www.wikidata.org/wiki/Q26451825"
   },
-  "c:starec-a-more": {
-   "year": 1951,
-   "source": "https://www.wikidata.org/wiki/Q26505"
-  },
   "c:stastny-princ": {
    "year": 1888,
    "source": "https://www.wikidata.org/wiki/Q1198734"
@@ -26427,10 +26398,6 @@
    "year": 1941,
    "source": "https://www.wikidata.org/wiki/Q4449939"
   },
-  "c:zert-kundera": {
-   "year": 1965,
-   "source": "https://www.wikidata.org/wiki/Q1156065"
-  },
   "c:pohrbeny-obr": {
    "year": 2015,
    "source": "https://www.wikidata.org/wiki/Q19363462"
@@ -26459,10 +26426,6 @@
    "year": 2005,
    "source": "https://www.wikidata.org/wiki/Q819101"
   },
-  "r:1984": {
-   "year": 1948,
-   "source": "https://www.wikidata.org/wiki/Q208460"
-  },
   "r:animal-farm": {
    "year": 1945,
    "source": "https://www.wikidata.org/wiki/Q1396889"
@@ -26483,10 +26446,6 @@
    "year": 1950,
    "source": "https://www.wikidata.org/wiki/Q393018"
   },
-  "r:labyrint-sveta-a-raj-srdce": {
-   "year": 1623,
-   "source": "https://www.wikidata.org/wiki/Q3505462"
-  },
   "r:les-miserables": {
    "year": 1862,
    "source": "https://www.wikidata.org/wiki/Q180736"
@@ -26495,25 +26454,9 @@
    "year": 1868,
    "source": "https://www.wikidata.org/wiki/Q523076"
   },
-  "r:promena-the-metamorphosis": {
-   "year": 1912,
-   "source": "https://www.wikidata.org/wiki/Q184222"
-  },
-  "r:pycha-a-predsudek-pride-and-prejudice": {
-   "year": 1800,
-   "source": "https://www.wikidata.org/wiki/Q170583"
-  },
-  "r:quo-vadis": {
-   "year": 1895,
-   "source": "https://www.wikidata.org/wiki/Q335315"
-  },
   "r:saturnin": {
    "year": 1942,
    "source": "https://www.wikidata.org/wiki/Q5134101"
-  },
-  "r:the-diary-of-a-young-girl": {
-   "year": 1942,
-   "source": "https://www.wikidata.org/wiki/Q6911"
   },
   "r:the-hobbit": {
    "year": 1937,
@@ -26530,10 +26473,6 @@
   "r:zaslana-posta-going-postal": {
    "year": 2004,
    "source": "https://www.wikidata.org/wiki/Q595128"
-  },
-  "r:harry-potter-series": {
-   "year": 1990,
-   "source": "https://www.wikidata.org/wiki/Q43361"
   },
   "r:oliver-twist": {
    "year": 1837,
@@ -26559,13 +26498,74 @@
    "year": 2001,
    "source": "https://www.wikidata.org/wiki/Q306619"
   },
+  "c:bratri-karamazovovi": {
+   "year": 1880,
+   "source": "https://www.wikidata.org/wiki/Q183157"
+  },
+  "c:cizinec-camus": {
+   "year": 1942,
+   "source": "https://www.wikidata.org/wiki/Q163297"
+  },
+  "c:fahrenheit-451": {
+   "year": 1953,
+   "source": "https://www.wikidata.org/wiki/Q202009"
+  },
+  "c:jeden-den-ivana-denisovice-a-jine-prozy": {
+   "year": 1962,
+   "source": "https://www.wikidata.org/wiki/Q27321"
+  },
+  "c:krakatit": {
+   "year": 1924,
+   "source": "https://www.wikidata.org/wiki/Q3564795"
+  },
+  "c:na-ceste": {
+   "year": 1957,
+   "source": "https://www.wikidata.org/wiki/Q743180"
+  },
+  "c:starec-a-more": {
+   "year": 1952,
+   "source": "https://www.wikidata.org/wiki/Q26505"
+  },
+  "c:zert-kundera": {
+   "year": 1967,
+   "source": "https://www.wikidata.org/wiki/Q1156065"
+  },
+  "r:1984": {
+   "year": 1949,
+   "source": "https://www.wikidata.org/wiki/Q208460"
+  },
+  "r:labyrint-sveta-a-raj-srdce": {
+   "year": 1631,
+   "source": "https://www.wikidata.org/wiki/Q3505462"
+  },
+  "r:promena-the-metamorphosis": {
+   "year": 1915,
+   "source": "https://www.wikidata.org/wiki/Q184222"
+  },
+  "r:pycha-a-predsudek-pride-and-prejudice": {
+   "year": 1813,
+   "source": "https://www.wikidata.org/wiki/Q135550757"
+  },
+  "r:quo-vadis": {
+   "year": 1896,
+   "source": "https://www.wikidata.org/wiki/Q335315"
+  },
+  "r:the-diary-of-a-young-girl": {
+   "year": 1945,
+   "died": true,
+   "source": "https://www.wikidata.org/wiki/Q4583"
+  },
+  "r:harry-potter-series": {
+   "year": 1997,
+   "source": "https://www.wikidata.org/wiki/Q43361"
+  },
   "r:the-count-of-monte-cristo": {
-   "year": 1844,
+   "year": 1845,
    "source": "https://www.wikidata.org/wiki/Q191838"
   },
   "r:the-witcher-series": {
    "year": 1986,
-   "source": "https://www.wikidata.org/wiki/Q2414756"
+   "source": "https://www.wikidata.org/wiki/Q9372681"
   }
  },
  "aliases": {
@@ -26628,5 +26628,6 @@
   "r:ender-s-game": [
    "Enderova hra"
   ]
- }
+ },
+ "year": 2026
 }

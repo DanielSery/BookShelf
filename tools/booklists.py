@@ -36,8 +36,8 @@ README = ("Published lists and the shelf's books on them, for the tags classic, 
           "tools/booklists.py. `lists` are the sources, `of` author marks a prize given to a person, not a book. `books` "
           "has, per book, its places on them with the year and the source address. `decided` are unsure matches a person "
           "or an agent has looked at: [book id, item, same book or not]. `aliases` are Czech titles of read books whose title "
-          "is kept in English. `ages` are first publication years, or the year "
-          "the author died, with their source.")
+          "is kept in English. `year` is when `match` last ran, which decides what is a classic. "
+          "`ages` are first publication years, or the year the author died, with their source.")
 
 WIKIDATA = {
     "nobel": ("Nobelova cena za literaturu", ["Q37922"]),
@@ -62,7 +62,7 @@ def load():
 
 def save(doc):
     with io.open(LISTS, "w", encoding="utf-8", newline="\n") as f:
-        json.dump({**doc, "lists": sorted(doc["lists"], key=lambda x: (x["kind"], x["id"])),
+        json.dump({**doc, "_readme": README, "lists": sorted(doc["lists"], key=lambda x: (x["kind"], x["id"])),
                    "books": dict(sorted(doc["books"].items()))}, f, ensure_ascii=False, indent=1)
         f.write("\n")
 
@@ -267,10 +267,10 @@ def shelf_books(aliases):
     return own
 
 
-def tags_of(places, kinds, age):
+def tags_of(places, kinds, age, this_year):
     out = []
     schools_on = sum(kinds[p["list"]] == "school" for p in places)
-    if schools_on and age is not None and age["year"] < datetime.date.today().year - CLASSIC_AGE:
+    if schools_on and age is not None and age["year"] < this_year - CLASSIC_AGE:
         out.append("classic")
     if any(kinds[p["list"]] == "prize" for p in places):
         out.append("prize-winner")
@@ -310,7 +310,8 @@ def match(a):
     doc, books = load(), shelf_books(load()["aliases"])
     places, unsure = find(doc, books)
     kinds = {x["id"]: x["kind"] for x in doc["lists"]}
-    doc["books"] = {i: {"tags": tags_of(p, kinds, doc["ages"].get(i)), "on": p} for i, p in places.items()}
+    doc["year"] = datetime.date.today().year
+    doc["books"] = {i: {"tags": tags_of(p, kinds, doc["ages"].get(i), doc["year"]), "on": p} for i, p in places.items()}
     save(doc)
     count = {t: sum(t in b["tags"] for b in doc["books"].values()) for t in ("classic", "prize-winner", "school-reading")}
     print(f"{len(places)} books on a list; " + ", ".join(f"{t} {n}" for t, n in count.items()))
@@ -343,7 +344,9 @@ def ages(a):
             if len(found) == 1 and (died := next(iter(found.values()))):
                 doc["ages"][i] = {"year": died, "died": True, "source": "https://www.wikidata.org/wiki/" + next(iter(found))}
         works = sparql(f"""SELECT ?w ?l ?a (MIN(YEAR(?d)) AS ?y) WHERE {{ VALUES ?a {{ {' '.join('wd:' + p for f in writers.values() for p in f)} }}
-            ?w wdt:P50 ?a; wdt:P577|wdt:P571 ?d; rdfs:label|wdt:P1476 ?l. FILTER(LANG(?l) IN ("cs", "en", "mul", "fr", "de")) }} GROUP BY ?w ?l ?a""")
+            ?w wdt:P50 ?a; rdfs:label|wdt:P1476 ?l. FILTER(LANG(?l) IN ("cs", "en", "mul", "fr", "de"))
+            OPTIONAL {{ ?w wdt:P577 ?published }} OPTIONAL {{ ?w wdt:P571 ?written }}
+            BIND(COALESCE(?published, ?written) AS ?d) FILTER(BOUND(?d)) }} GROUP BY ?w ?l ?a""")
         for i, name in names.items():
             titles = book_forms(books[i])[0]
             own = [w for w in works if w.get("y") and w["a"] in writers.get(name, {}) and title_forms(w["l"]) & titles]
