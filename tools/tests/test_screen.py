@@ -43,7 +43,7 @@ class Folder(unittest.TestCase):
         self.works = dict([work("Vrah", "Jan Novák"), work("Láska", "Eva Malá"), work("Smích", "Petr Bílý"),
                            work("Strach", "Ota Černý")])
         self.crime, self.love, self.laugh, self.fear = self.works
-        write("book-catalog.jsonl", {"k": self.crime, "gf": ["detektivní romány"]}, {"k": self.love, "gf": ["milostné romány"]},
+        write("book-catalog.jsonl", {"k": self.crime, "kw": ["detektivní"]}, {"k": self.love, "gf": ["milostné romány"]},
               {"k": self.laugh, "gf": ["humoristické romány"]}, {"k": self.fear, "gf": ["horory (romány)"]})
         write("book-editions.jsonl", *({"k": k, "cz": PRINT} for k in (self.crime, self.love, self.laugh)))
         write("book-annotations.jsonl", *({"k": k, "a": "O knize."} for k in self.works))
@@ -77,6 +77,11 @@ class PopularGenre(unittest.TestCase):
                                 (["české romány"], None), ([], None)):
             with self.subTest(headings):
                 self.assertEqual(genre, screen.popular_genre({"gf": headings}))
+
+    def test_the_keywords_decide_only_without_a_heading(self):
+        self.assertEqual("detective", screen.popular_genre({"gf": [], "kw": ["detektivní", "povídky"]}))
+        self.assertIsNone(screen.popular_genre({"gf": ["české romány"], "kw": ["detektivní"]}))
+        self.assertIsNone(screen.popular_genre({"kw": ["humoristický", "komiksy"]}))
 
     def test_a_childrens_book_must_be_a_novel(self):
         story = {"gf": ["publikace pro děti", "detektivní příběhy"]}
@@ -129,6 +134,12 @@ class Candidates(Folder):
         write("book-editions.jsonl", {"k": self.crime, "cz": PRINT}, {"k": self.laugh, "cz": {"state": "none"}})
         self.assertEqual({self.crime, self.fear}, self.ids())
 
+    def test_a_book_stored_under_two_spellings_of_its_author_counts_once(self):
+        twice = dict([work("Království", "Jo Nesbø"), work("Království", "Jo Nesbo")])
+        self.works.update(twice)
+        write("book-catalog.jsonl", *({"k": k, "gf": ["thrillery"]} for k in twice))
+        write("book-annotations.jsonl", *({"k": k, "a": "O knize."} for k in twice))
+        self.assertEqual(1, len(self.ids()))
 
     def test_those_without_an_edition_row_are_listed_for_the_lookup(self):
         quiet(screen.editions_to_find, types.SimpleNamespace(file="keys.txt"))
@@ -151,10 +162,9 @@ class PopularBatches(Folder):
         self.assertEqual([self.love], sent)
 
     def test_says_what_the_pick_does_not_cover(self):
-        write("book-catalog.jsonl", {"k": self.crime, "kw": ["detektivní"]}, {"k": self.love, "gf": ["milostné romány"]})
         write("book-popularity.jsonl", {"k": self.love, "miss": "unsure", "tries": 1})
         out = self.run_it(dry=True)
-        self.assertIn("1 titles left out that have no genre heading", out)
+        self.assertIn("2 candidates not looked up yet", out)
         self.assertIn("1 candidates whose records the portal did not all give", out)
 
     def test_dry_writes_the_list_only(self):

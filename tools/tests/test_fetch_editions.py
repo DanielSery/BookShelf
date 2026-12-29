@@ -163,6 +163,13 @@ class Works(unittest.TestCase):
                 cz = self.run_it()[key]["cz"]
                 self.assertEqual((None, WISHES), (cz.get("library"), cz["recordId"]))
 
+    def test_a_name_is_also_asked_for_as_it_is_stored(self):
+        key = self.work("100 přání", "Yrsa Sigurðardóttir")
+        spelled = {**RECORDS[WISHES], "responsibilityStatement": {"text": "Yrsa Sigurðardóttir"}}
+        self.answers[f"{PRIMARY}/api/search?q=100 prani sigurðardottir&"] = {"result": {"content": [spelled]}}
+        self.answers[f"{PRIMARY}/api/search?q=100 prani&"] = {"result": {"content": [], "totalElements": 300}}
+        self.assertEqual(WISHES, self.run_it()[key]["cz"]["recordId"])
+
     def test_a_print_nobody_lends_does_not_end_the_search_in_roznov(self):
         key = self.work("Pasažér 23", "Sebastian Fitzek")
         lost = {**RECORDS[PASSENGER], "id": "lost"}

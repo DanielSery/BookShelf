@@ -362,8 +362,9 @@ def by_title(SL, title, author, base, enough):
 
     words = plain(title)[:70].strip()
     if not search(words) and not enough(found.values()):
-        # The catalogues write both Hawkins and Hawkinsová, and find only the form asked for.
-        names = {plain(author).split()[-1], plain(T.surname(fold(author)))} if plain(author) else ()
+        # The catalogues write both Hawkins and Hawkinsová, and find only the form asked for; nor do they find ð or æ by d or ae.
+        names = ({plain(author).split()[-1], plain(T.surname(fold(author))), re.findall(r"\w+", T.strip(author))[-1]}
+                 if plain(author) else ())
         read_all = [search(f"{words} {n}", last=10) for n in sorted(names)]
         if not (names and all(read_all)) and not enough(found.values()):
             raise NoAnswer(f"{base}: too many hits for {title!r}")

@@ -25,6 +25,7 @@ For any reader, without the owner's taste (no blocks, no floor, the most widely 
 """
 import argparse
 import datetime
+import importlib
 import io
 import json
 import os
@@ -39,6 +40,8 @@ import holdings
 import readlog
 import similarity
 import taste
+
+fold = importlib.import_module("fetch-editions").fold
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -63,7 +66,8 @@ POPULARITY_README = {
                "the lookup in the shape of book-holdings.json (`r`, `h`, `e`, `q`, `at`, or `miss`). `tries`: how often "
                "the portal did not give all records, so the entry may be wrong. Written by tools/screen.py "
                "popularity, which asks for each title once, and again only for those.", "schema": 1}
-# By the librarian's genre heading; the first that fits counts, so a detective story for children is a children's book.
+# By the librarian's genre heading, or the keywords of a title without one; the first that fits counts, so a detective
+# story for children is a children's book.
 POPULAR = {g: re.compile(rx, re.I) for g, rx in (
     ("childrens", r"pro děti"), ("ya", r"pro mládež|young adult|dívčí"), ("detective", r"detektiv|krimin"),
     ("horror", r"horor"), ("thriller", r"thriller|špion"), ("humor", r"humoris|satiric"),
@@ -120,21 +124,22 @@ class Decided:
             if any_reader and (r.get("filter") or "").startswith("axis:"):
                 continue
             if r.get("level") == "author" and r.get("author"):
-                self.authors.update(surnames(r["author"]))
+                self.authors.update(surnames(fold(r["author"])))
             elif r.get("level") == "series" and r.get("author"):
-                self.series.update((flat(r["entity"]), a) for a in surnames(r["author"]))
+                self.series.update((flat(fold(r["entity"])), a) for a in surnames(fold(r["author"])))
             elif r.get("level") == "title":
                 self.note(r["entity"], r.get("author"))
                 if r.get("key"):
                     self.keys.add(r["key"])
 
     def note(self, title, author):
-        for x in {flat(x) for x in [title or "", *re.split(r"[()]", title or "")]} - {""}:
+        title = fold(title)
+        for x in {flat(x) for x in [title, *re.split(r"[()]", title)]} - {""}:
             self.titles.add(x)
-            self.pairs.update((x, a) for a in surnames(author))
+            self.pairs.update((x, a) for a in surnames(fold(author)))
 
     def has(self, title, author):
-        t, names = flat(title), surnames(author)
+        t, names = flat(fold(title)), surnames(fold(author))
         if not names:
             return t in self.titles
         return any(a in self.authors or (t, a) in self.pairs
@@ -153,8 +158,9 @@ def genres_of(facts, cls):
 
 
 def popular_genre(facts):
-    """The genre a widely read title counts to, or None when its heading fits none of them."""
-    headings = " ".join(facts.get("gf") or [])
+    """The genre a widely read title counts to, or None when its heading fits none of them.
+    Without a heading its keywords count."""
+    headings = " ".join(map(str, facts.get("gf") or facts.get("kw") or []))
     if _NOT_PROSE.search(" ".join([headings, *map(str, facts.get("kw") or [])])):
         return None
     genre = next((g for g, rx in POPULAR.items() if rx.search(headings)), None)
@@ -163,10 +169,9 @@ def popular_genre(facts):
     return genre
 
 
-def candidates(no_heading=None):
+def candidates():
     """Titles in the popular genres that are not on the shelf, read or dropped, whatever the owner's taste says of them.
-    Of a title under two keys the marked one stays, else the one with a print copy on record. The list `no_heading`
-    receives the titles that only a keyword puts in one of the genres."""
+    Of a title under two keys the marked one stays, else the one with a print copy on record."""
     markers, _ = taste.vocabulary()
     decided, works = Decided(any_reader=True), ai_rank.load_works()
     facts = {r["k"]: r for r in jsonl(ai_rank.CATALOG)}
@@ -177,13 +182,8 @@ def candidates(no_heading=None):
     for k, w in works.items():
         f, r, cz = facts.get(k, {}), screened.get(k), editions.get(k)
         genre = popular_genre(f)
-        by_keyword = no_heading is not None and not f.get("gf") and popular_genre({**f, "gf": f.get("kw")})
-        if (not (genre or by_keyword) or (r or {}).get("drop") or not (r or summaries.get(k)) or (cz and not print_here(cz))
+        if (not genre or (r or {}).get("drop") or not (r or summaries.get(k)) or (cz and not print_here(cz))
                 or (not cz and (w["cls"].startswith("edition-") or _SOUND.search(" ".join(f.get("gf") or f["kw"]))))):
-            continue
-        if by_keyword:
-            if not decided.has(w["t"], w["a"]):
-                no_heading.append(k)
             continue
         out.append({"id": k, "genre": genre, "title": w["t"], "author": w["a"], "cz": cz, "facts": f,
                     "summary": summaries.get(k), "marked": bool(r and not missing(r, markers))})
@@ -214,9 +214,9 @@ def save_popularity(rows):
     os.replace(POPULARITY + ".part", POPULARITY)
 
 
-def in_print(no_heading=None):
+def in_print():
     """The candidates with a print copy on record; `add` can put no others on the shelf."""
-    found = candidates(no_heading)
+    found = candidates()
     unknown = sum(not c["cz"] for c in found)
     if unknown:
         print(f"{unknown} candidates left out that have no row in {EDITIONS}; `editions` lists them")
@@ -299,8 +299,8 @@ def popular_batches(a):
     known = {r["k"]: r for r in jsonl(POPULARITY)}
     held = {k: r["n"] for k, r in known.items() if r.get("n")}
     by_genre = {g: [] for g in POPULAR}
-    waiting, unsure, no_heading = 0, 0, []
-    for c in in_print(no_heading):
+    waiting, unsure = 0, 0
+    for c in in_print():
         waiting += c["id"] not in known
         unsure += "tries" in known.get(c["id"], {})
         if c["id"] in held:
@@ -329,7 +329,6 @@ def popular_batches(a):
         print(f"{waiting} candidates not looked up yet, so this is not the final pick")
     if unsure:
         print(f"{unsure} candidates whose records the portal did not all give: their count is missing or may be too low")
-    print(f"{len(no_heading)} titles left out that have no genre heading, only a keyword of one of these genres")
 
 
 def batches(a):

@@ -51,7 +51,7 @@ What it gives up: of 30 books blocked after research, the summary alone caught 1
 
 The steps above pick for the owner: a floor of 65, and blocked titles are rejected. To pick what most libraries hold,
 whatever the owner's taste says, in detective stories, thrillers, romance, humour, family and women's novels, horror,
-and novels for teenagers and children:
+and novels for teenagers and children (by the genre heading, or by the keywords of a title without one):
 
 1. **Find the printed editions.** `python tools/screen.py editions <scratchdir>/keys.txt`, then
    `python tools/fetch-editions.py works <scratchdir>/keys.txt`: about half an hour for 5,000 titles, and a stopped run
