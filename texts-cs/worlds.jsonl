@@ -1,8 +1,173 @@
+{"world": "araluen", "path": "arcs/0/note", "text": "Hrdinkou je Maddie, která jde do učení k Willovi. Děj začíná víc než patnáct let po knize Císař Nihon-džinu."}
+{"world": "araluen", "path": "books/ra11/note", "text": "Povídky z různých dob celého příběhu, některé se odehrávají ještě před prvním dílem."}
+{"world": "araluen", "path": "books/ra12/note", "text": "Od událostí knihy Císař Nihon-džinu uplynulo víc než patnáct let."}
 {"world": "araluen", "path": "books/ra4/note", "text": "Ve Spojených státech kniha vyšla pod názvem The Battle for Skandia."}
+{"world": "araluen", "path": "books/ra5/note", "text": "V originále sedmý díl: vznikl až po Obléhání Macindawu, odehrává se však před Čarodějem na severu. České vydání se drží děje, a proto má číslo 5."}
+{"world": "araluen", "path": "books/ra6/note", "text": "V originále pátý díl."}
+{"world": "araluen", "path": "books/ra7/note", "text": "V originále šestý díl."}
+{"world": "araluen", "path": "lines/brotherband/note", "text": "Vedlejší série ze Skandie s novými hrdiny. Oberjarl Erak vystupuje v obou sériích."}
+{"world": "araluen", "path": "lines/rangers-apprentice-early-years/note", "text": "Vypráví, co se dělo před hlavní sérií, napsána však byla až po ní."}
+{"world": "araluen", "path": "lines/rangers-apprentice/note", "text": "České číslování sleduje děj: pátý český díl je v originále sedmý. Čísla 12–18 patří Královské hraničářce."}
+{"world": "araluen", "path": "links/0/note", "text": "Turnaj na Gorlanu navazuje na povídku Hiberňan ze sbírky Ztracené příběhy."}
+{"world": "araluen", "path": "links/1/note", "text": "První roky se odehrávají před Rozvalinami Gorlanu, vznikly ale až po hlavní sérii."}
+{"world": "araluen", "path": "links/2/note", "text": "První tři díly Bratrstva se odehrávají mezi knihami Halt v nebezpečí a Císař Nihon-džinu."}
+{"world": "araluen", "path": "links/3/note", "text": "První tři díly Bratrstva se odehrávají mezi knihami Halt v nebezpečí a Císař Nihon-džinu."}
+{"world": "araluen", "path": "links/4/note", "text": "Čtvrtý až devátý díl Bratrstva se odehrává před Královskou hraničářkou."}
+{"world": "araluen", "path": "links/5/note", "text": "Hraničář Gilan se plaví s Volavkami a hrdinové obou sérií se tu poprvé potkávají."}
+{"world": "araluen", "path": "links/6/note", "text": "Výpravu znovu vede Gilan a na chvíli se objeví i Halt."}
+{"world": "araluen", "path": "reading/note", "text": "Nejlépe se začíná Rozvalinami Gorlanu a pokračuje podle českých čísel, která sledují děj. Výkupné za Eraka tak přijde na řadu mezi čtvrtým a pátým dílem originálu. První roky vyprávějí o starších událostech, víc ale dají až po hlavní sérii. Po nich následuje Královská hraničářka a nakonec Bratrstvo. Druhá možnost je číst všechno přesně podle děje a začít Prvními roky."}
+{"world": "discworld", "path": "books/dw1/note", "text": "České souborné vydání obsahuje i román Lehké fantastično."}
+{"world": "discworld", "path": "books/dw11/note", "text": "České souborné vydání obsahuje i román Čarodějky na cestách."}
+{"world": "discworld", "path": "books/dw13/note", "text": "České souborné vydání obsahuje i román Dámy a pánové."}
+{"world": "discworld", "path": "books/dw15/note", "text": "České souborné vydání obsahuje i román Těžké melodično."}
+{"world": "discworld", "path": "books/dw17/note", "text": "České souborné vydání obsahuje i román Maškaráda."}
+{"world": "discworld", "path": "books/dw19/note", "text": "Česky vyšly Nohy z jílu až po knize Hrrr na ně!, původní číslo 19 jim ale zůstalo. České souborné vydání obsahuje i román Otec prasátek."}
+{"world": "discworld", "path": "books/dw21/note", "text": "České souborné vydání obsahuje i román Poslední kontinent."}
+{"world": "discworld", "path": "books/dw23/note", "text": "České souborné vydání obsahuje i román Pátý elefant."}
 {"world": "discworld", "path": "books/dw27/note", "text": "Novela, kterou ilustroval Paul Kidby."}
+{"world": "discworld", "path": "books/dw28/note", "text": "Kniha pro mladší čtenáře."}
+{"world": "discworld", "path": "books/dw41/note", "text": "Poslední román ze Zeměplochy."}
+{"world": "discworld", "path": "books/dw7/note", "text": "České souborné vydání obsahuje i román Stráže! Stráže!"}
+{"world": "discworld", "path": "books/dw9/note", "text": "České souborné vydání obsahuje i román Pohyblivé obrázky."}
+{"world": "discworld", "path": "lines/discworld-city-watch/note", "text": "Samuel Elánius a Městská hlídka v Ankh-Morporku."}
+{"world": "discworld", "path": "lines/discworld-death/note", "text": "Smrť a jeho vnučka Zuzana."}
+{"world": "discworld", "path": "lines/discworld-moist-von-lipwig/note", "text": "Na Zeměplochu přichází průmyslová revoluce a uprostřed ní stojí podvodník Vlahoš von Rosret."}
+{"world": "discworld", "path": "lines/discworld-rincewind/note", "text": "Mrakoplaš a mágové z Neviditelné univerzity. Mrakoplaš vystupuje v osmi románech."}
+{"world": "discworld", "path": "lines/discworld-tiffany-aching/note", "text": "Knihy pro dospívající o Toničce, která se učí čarodějkou."}
+{"world": "discworld", "path": "lines/discworld-witches/note", "text": "Bábi Zlopočasná, Stařenka Oggová a Magráta z Lancre. Bábi se poprvé objeví v Čaroprávnosti spolu s malou Esk."}
+{"world": "discworld", "path": "lines/discworld/note", "text": "Romány, které nepatří do žádné z podsérií: Pyramidy, Pohyblivé obrázky, Malí bohové, Úžasný Mauric a jeho vzdělaní hlodavci, Pravda a Podivný regiment."}
+{"world": "discworld", "path": "lines/science-of-discworld/note", "text": "Spoluautory jsou Ian Stewart a Jack Cohen. Příběh ze Zeměplochy se tu střídá s populárně-naučnými kapitolami."}
+{"world": "discworld", "path": "links/0/note", "text": "V Posledním hrdinovi se Mrakoplaš setká s Karotkou."}
+{"world": "discworld", "path": "links/1/note", "text": "K hlavním postavám Podivného regimentu patří i Městská hlídka."}
+{"world": "discworld", "path": "links/2/note", "text": "V knihách o Toničce Bolavé vystupují i čarodějky a v Klobouku s oblohou mají obzvlášť velkou roli."}
+{"world": "discworld", "path": "links/3/note", "text": "Čarodějky patří v Zimoději k hlavním postavám."}
+{"world": "discworld", "path": "links/4/note", "text": "V knihách o Toničce Bolavé vystupují i čarodějky, výrazně právě v románu Obléknu si půlnoc."}
+{"world": "discworld", "path": "links/5/note", "text": "V knihách o Toničce Bolavé vystupují i čarodějky a v Pastýřské koruně jsou hodně vidět."}
+{"world": "discworld", "path": "reading/note", "text": "Většina průvodců radí Barvu kouzel přeskočit a začít knihou Stráže! Stráže!, která otevírá příběhy Městské hlídky. Dobře se začíná také Mortem (podsérie o Smrťovi), Malými bohy, které průvodci považují za nejlepší samostatný román, Soudnými sestrami, knihou Svobodnej národ nebo Zaslanou poštou. Uvnitř podsérie se vyplatí držet pořadí, v jakém knihy vycházely, nejvíc na něm záleží u Toničky Bolavé."}
 {"world": "divergent", "path": "books/d4/note", "text": "Povídky o Tobiasovi, které Divergenci předcházejí a zčásti ji vyprávějí znovu."}
+{"world": "divergent", "path": "books/d5/note", "text": "Krátký epilog, který se odehrává pět let po trilogii. Vyšel jen anglicky jako e-kniha."}
+{"world": "divergent", "path": "lines/divergent/note", "text": "Trilogie, sbírka povídek Čtyřka a krátký epilog, který vyšel pouze jako e-kniha."}
+{"world": "divergent", "path": "reading/note", "text": "Nejlepší je pořadí, v jakém knihy vycházely: nejdřív trilogie, potom Čtyřka, napsaná pro ty, kdo už Tobiase znají, a We Can Be Mended až úplně nakonec. Podle děje by povídky ze Čtyřky přišly na řadu první, jeden z průvodců před tím ale varuje."}
+{"world": "enderverse", "path": "books/e5/note", "text": "Odehrává se mezi Enderovou hrou a Mluvčím za mrtvé. Podle roku vydání je to pátý díl, databáze Legie.info ho uvádí jako sedmý."}
+{"world": "enderverse", "path": "books/fa1/note", "text": "Spoluautorem je Aaron Johnston."}
+{"world": "enderverse", "path": "books/fa2/note", "text": "Spoluautorem je Aaron Johnston."}
+{"world": "enderverse", "path": "books/fa3/note", "text": "Spoluautorem je Aaron Johnston."}
+{"world": "enderverse", "path": "books/fl1/note", "text": "Úvodní kapitoly se překrývají s Hegemonovým stínem."}
 {"world": "enderverse", "path": "books/fm/note", "text": "Soubor tří novel z doby před Enderovou hrou, doplněný o původní povídku Enderova hra."}
+{"world": "enderverse", "path": "books/s1/note", "text": "Odehrává se souběžně s Enderovou hrou."}
+{"world": "enderverse", "path": "books/s5/note", "text": "Novela. Nakladatelství Laser-books ohlásilo český překlad, ale nikdy ho nevydalo."}
+{"world": "enderverse", "path": "books/sf1/note", "text": "Spoluautorem je Aaron Johnston."}
+{"world": "enderverse", "path": "books/sf2/note", "text": "Spoluautorem je Aaron Johnston. Třetí kniha, The Queens, zatím nevyšla."}
+{"world": "enderverse", "path": "books/wog/note", "text": "Novela z doby, kdy se Ender učí na vojenské škole."}
+{"world": "enderverse", "path": "lines/ender/note", "text": "Enderova hra, trilogie, kterou otevírá Mluvčí za mrtvé, a doprovodné knihy. Ender ve vyhnanství má v databázi Legie.info číslo 7."}
+{"world": "enderverse", "path": "lines/enders-shadow/note", "text": "Souběžný příběh, jehož hrdinou je Bean. Česky vyšly jen první čtyři díly."}
 {"world": "enderverse", "path": "lines/first-formic-war/note", "text": "Trilogie se odehrává před Enderovou hrou, vznikla ale až dlouho po ní. Česky nevyšla."}
+{"world": "enderverse", "path": "lines/fleet-school/note", "text": "Zatím jediný román."}
+{"world": "enderverse", "path": "lines/second-formic-war/note", "text": "Navazuje na sérii The First Formic War a předchází Enderově hře. Česky nevyšlo."}
+{"world": "enderverse", "path": "links/0/note", "text": "The Swarm navazuje na Earth Awakens."}
+{"world": "enderverse", "path": "links/1/note", "text": "Série The Second Formic War předchází Enderově hře."}
+{"world": "enderverse", "path": "links/2/note", "text": "Trilogie o válkách s termiťany se odehrávají asi sto let před Enderovou hrou, napsány však byly až po ní."}
+{"world": "enderverse", "path": "links/3/note", "text": "Ender ve vyhnanství se odehrává před Mluvčím za mrtvé, vznikl ale až po něm."}
+{"world": "enderverse", "path": "links/4/note", "text": "The Last Shadow následuje po Dětech ducha a po novele Shadows in Flight."}
 {"world": "enderverse", "path": "reading/note", "text": "Nejlepší je začít Enderovou hrou a prequely si nechat na později, i když se odehrávají před ní. Pokračovat se dá buď díly Mluvčí za mrtvé, Xenocida a Děti ducha, z nichž poslední dva patří hned za sebe, nebo Enderovým stínem, který obstojí i samostatně. Druhou možností je číst všechno podle času děje, a to od dílu Earth Unaware."}
+{"world": "harry-potter", "path": "books/beedle/note", "text": "Pět pohádek, které si vyprávějí v kouzelnickém světě."}
+{"world": "harry-potter", "path": "books/cc/note", "text": "Scénář divadelní hry o dvou částech. Napsal ho Jack Thorne podle námětu, který vymyslel s J. K. Rowling a Johnem Tiffanym."}
+{"world": "harry-potter", "path": "books/fb/note", "text": "Není to román, ale učebnice přímo z kouzelnického světa, kterou sepsal Mlok Scamander."}
+{"world": "harry-potter", "path": "books/qta/note", "text": "Není to román, ale dějiny famfrpálu přímo z kouzelnického světa, jejichž autorem je Kennilworthy Whisp."}
+{"world": "harry-potter", "path": "lines/harry-potter/note", "text": "Sedm románů a scénář divadelní hry Harry Potter a prokleté dítě."}
+{"world": "harry-potter", "path": "lines/hogwarts-library/note", "text": "Krátké knížky přímo z kouzelnického světa, které J. K. Rowling napsala na dobročinné účely. Nejsou číslované."}
+{"world": "harry-potter", "path": "links/0/note", "text": "Hra začíná epilogem knihy Harry Potter a relikvie smrti a pokračuje 19 let po jejích událostech."}
+{"world": "harry-potter", "path": "reading/note", "text": "Nejdřív sedm románů v pořadí, v jakém vycházely, a po sedmém Harry Potter a prokleté dítě. Po sedmém díle přijdou na řadu i Bajky barda Beedleho, a to kvůli pohádce o třech bratrech. U Fantastických zvířat se průvodci rozcházejí: podle jednoho se dají číst kdykoli po prvním díle, podle jiného až po celé sérii. Famfrpál v průběhu věků se hodí po prvním díle."}
+{"world": "hierarchy", "path": "books/h1/note", "text": "Česky vydalo nakladatelství Fobos v roce 2025."}
+{"world": "hierarchy", "path": "lines/hierarchy/note", "text": "Svět této série nesouvisí s tím, který autor vymyslel pro sérii Licanius. Třetí díl, The Justice of One, ještě nevyšel."}
+{"world": "hitchhikers", "path": "books/h6/note", "text": "Šestý díl Stopařova průvodce Galaxií napsal po Adamsově smrti Eoin Colfer."}
+{"world": "hitchhikers", "path": "lines/hitchhikers-guide/note", "text": "Pět románů Douglase Adamse a šestý, který připsal Eoin Colfer."}
+{"world": "homecoming", "path": "lines/homecoming/note", "text": "Česky vyšel jen první díl, Vzpomínky na Zemi."}
+{"world": "interdependency", "path": "lines/the-interdependency/note", "text": "Vesmírná trilogie, která nesouvisí s Válkou starého muže. Česky vyšel jen první díl, Zánik Impéria."}
+{"world": "long-earth", "path": "lines/long-earth/note", "text": "Pětidílná sci-fi, kterou Terry Pratchett napsal se Stephenem Baxterem. Se Zeměplochou nesouvisí."}
+{"world": "middle-earth", "path": "books/beren/note", "text": "Vyšlo až po Tolkienově smrti, k vydání připravil Christopher Tolkien. Česky vydalo Argo v roce 2023."}
+{"world": "middle-earth", "path": "books/gondolin/note", "text": "Vyšlo až po Tolkienově smrti, k vydání připravil Christopher Tolkien."}
+{"world": "middle-earth", "path": "books/hurin/note", "text": "Vyšlo až po Tolkienově smrti, text sestavil Christopher Tolkien."}
+{"world": "middle-earth", "path": "books/lost1/note", "text": "První svazek řady The History of Middle-earth: rané verze pověstí, které k vydání připravil Christopher Tolkien. Česky vyšla jen první část (Winston Smith, 1995)."}
+{"world": "middle-earth", "path": "books/numenor/note", "text": "Vyšlo až po Tolkienově smrti, k vydání připravil Brian Sibley. Česky vydalo Argo v roce 2023."}
+{"world": "middle-earth", "path": "books/silm/note", "text": "Vyšlo až po Tolkienově smrti, k vydání připravil Christopher Tolkien spolu s Guyem Gavrielem Kayem."}
+{"world": "middle-earth", "path": "books/ut/note", "text": "Soubor náčrtů a statí, který po Tolkienově smrti uspořádal Christopher Tolkien."}
+{"world": "middle-earth", "path": "lines/hobbit/note", "text": "Samostatný román, který Tolkien napsal jako první. Navazuje na něj Pán prstenů."}
+{"world": "middle-earth", "path": "lines/lord-of-the-rings/note", "text": "Jediný román vydaný ve třech svazcích, stejně je rozdělený i český překlad."}
+{"world": "middle-earth", "path": "lines/middle-earth-legendarium/note", "text": "Knihy, které po roce 1973 uspořádal z Tolkienových rukopisů Christopher Tolkien, jen Pád Númenoru připravil Brian Sibley. Nejsou číslované."}
+{"world": "middle-earth", "path": "links/0/note", "text": "Pán prstenů vypráví, co se dělo dál s prstenem nalezeným v Hobitovi."}
+{"world": "middle-earth", "path": "links/1/note", "text": "Silmarillion líčí dávné věky před Hobitem, vyšel však až o desítky let později."}
+{"world": "middle-earth", "path": "reading/note", "text": "Nejlépe se čte v pořadí, v jakém knihy vycházely: Hobit, Pán prstenů, Silmarillion, Nedokončené příběhy, Húrinovy děti, Beren a Lúthien a Pád Gondolinu. Podle děje by se začínalo Silmarillionem, to ale průvodci nováčkům nedoporučují."}
+{"world": "narnia", "path": "books/n1/note", "text": "Podle roku vydání šestý díl."}
+{"world": "narnia", "path": "books/n2/note", "text": "Podle roku vydání první díl."}
+{"world": "narnia", "path": "books/n3/note", "text": "Podle roku vydání pátý díl."}
+{"world": "narnia", "path": "books/n4/note", "text": "Podle roku vydání druhý díl."}
 {"world": "narnia", "path": "books/n5/note", "text": "Podle pořadí, v jakém knihy vycházely, je to třetí díl."}
+{"world": "narnia", "path": "books/n6/note", "text": "Podle roku vydání čtvrtý díl."}
+{"world": "narnia", "path": "books/n7/note", "text": "Podle roku vydání sedmý díl."}
+{"world": "narnia", "path": "lines/chronicles-of-narnia/note", "text": "Číslování odpovídá vydání nakladatelství Fragment, které řadí díly podle děje stejně jako současná anglická vydání. V 90. letech je Orbis pictus čísloval podle roku vydání, takže Čarodějův synovec tam má číslo VI."}
+{"world": "narnia", "path": "reading/note", "text": "Napoprvé většina průvodců i znalců Lewisova díla doporučuje pořadí, v jakém knihy vycházely, protože Čarodějův synovec prozrazuje tajemství Narnie. Druhá možnost je číst podle děje, jak díly čísluje české vydání. Sám Lewis v dopise z roku 1957 napsal, že tak to možná bude nejsnazší, ale že na pořadí sotva záleží. Čemu dával přednost, na tom se prameny neshodnou."}
+{"world": "old-mans-war", "path": "books/o4/note", "text": "Události Poslední kolonie, tentokrát očima Zoe."}
+{"world": "old-mans-war", "path": "books/o5/note", "text": "Nejdřív vycházel na pokračování."}
+{"world": "old-mans-war", "path": "books/o6/note", "text": "Čtyři propojené novely, které česky vyšly v jednom svazku."}
+{"world": "old-mans-war", "path": "books/o7/note", "text": "Česky zatím nevyšlo."}
+{"world": "old-mans-war", "path": "books/o8/note", "text": "Novela, která se odehrává mezi Brigádami duchů a Poslední kolonií. Česky nevyšla."}
+{"world": "old-mans-war", "path": "lines/old-man-s-war/note", "text": "Česky vyšlo šest dílů pod názvem Koloniální války, poslední z nich je Konec všech věcí."}
+{"world": "old-mans-war", "path": "reading/note", "text": "Romány se čtou v pořadí, v jakém vycházely. Příběh Zoe běží souběžně s Poslední kolonií, takže u těchto dvou na pořadí nezáleží, a někteří průvodci ho dokonce považují za nepovinný. Doprovodná novela The Sagan Diary spadá dějem mezi Brigády duchů a Poslední kolonii."}
+{"world": "panem", "path": "books/hg4/note", "text": "Odehrává se 64 let před Arénou smrti, při desátých Hladových hrách."}
+{"world": "panem", "path": "books/hg5/note", "text": "Odehrává se 24 let před Arénou smrti, při padesátých Hladových hrách."}
+{"world": "panem", "path": "lines/hunger-games/note", "text": "Trilogie, ke které v letech 2020 a 2025 přibyly dva romány o dřívějších událostech."}
+{"world": "panem", "path": "links/0/note", "text": "Balada o ptácích a hadech se odehrává 64 let před Arénou smrti, vznikla však 12 let po ní."}
+{"world": "panem", "path": "links/1/note", "text": "Úsvit sklizně se odehrává 24 let před Arénou smrti, vznikl však 17 let po ní."}
+{"world": "panem", "path": "reading/note", "text": "Napoprvé je nejlepší pořadí, v jakém knihy vycházely, protože oba později napsané romány počítají se znalostí konce trilogie, i když se odehrávají před ní. Číst podle děje, tedy od Balady o ptácích a hadech, se doporučuje spíš při návratu k sérii. Úsvit sklizně jde přečíst i před Baladou, opačné pořadí je ale plynulejší."}
+{"world": "pathfinder", "path": "lines/pathfinder-card/note", "text": "Česky nevyšlo."}
+{"world": "red-rising", "path": "arcs/0/note", "text": "Čtyřdílné pokračování původní trilogie. Závěrečný díl Red God zatím nemá datum vydání."}
+{"world": "red-rising", "path": "books/rr1/note", "text": "Česky vydal Triton v roce 2016, nový překlad vyšel v roce 2025 v nakladatelství Host."}
+{"world": "red-rising", "path": "books/rr3/note", "text": "České vydání ohlásilo nakladatelství Host na 25. listopadu 2026."}
+{"world": "red-rising", "path": "books/rr4/note", "text": "První díl čtyřdílného pokračování."}
+{"world": "red-rising", "path": "lines/red-rising/note", "text": "Na původní trilogii (1–3) navazují čtyři díly, které otevírá Iron Gold (4–7), číslování běží dál. Sedmý díl, Red God, ještě nevyšel."}
+{"world": "remembrance-of-earths-past", "path": "books/rep1/note", "text": "Čínsky Santi (三体)."}
+{"world": "remembrance-of-earths-past", "path": "books/rep2/note", "text": "Čínsky Heian senlin (黑暗森林)."}
+{"world": "remembrance-of-earths-past", "path": "books/rep3/note", "text": "Čínsky Sishen yongsheng (死神永生). České vydání nese název celé trilogie."}
+{"world": "remembrance-of-earths-past", "path": "lines/remembrance-of-earths-past/note", "text": "Trilogie je známá také pod názvem Three-Body."}
+{"world": "riordan-camp-half-blood", "path": "books/chb1/note", "text": "První ze čtyř knih vedlejší série, každou píše Riordan s někým jiným, tuto s Annabelle Oh. Česky nevyšla."}
+{"world": "riordan-camp-half-blood", "path": "books/cjc/note", "text": "Deník psaný přímo ve světě série Bohové Olympu. Česky nevyšel."}
+{"world": "riordan-camp-half-blood", "path": "books/dd/note", "text": "Sbírka povídek k sérii Bohové Olympu. Česky nevyšla."}
+{"world": "riordan-camp-half-blood", "path": "books/df/note", "text": "Doprovodná kniha s povídkami, rozhovory a dalšími přídavky. Česky vyšla v roce 2024."}
+{"world": "riordan-camp-half-blood", "path": "books/dm/note", "text": "Tři povídky, v nichž se potkávají hrdinové dvou sérií: The Son of Sobek, The Staff of Serapis a The Crown of Ptolemy."}
+{"world": "riordan-camp-half-blood", "path": "books/gg/note", "text": "Není to román, řecké mýty tu po svém převypráví Percy. Česky nevyšlo."}
+{"world": "riordan-camp-half-blood", "path": "books/gh/note", "text": "Není to román, mýty o řeckých hrdinech tu po svém převypráví Percy. Česky nevyšlo."}
+{"world": "riordan-camp-half-blood", "path": "books/mc4/note", "text": "Devět povídek, které vyprávějí různé postavy."}
+{"world": "riordan-camp-half-blood", "path": "books/nd1/note", "text": "Riordan knihu napsal společně s Markem Oshirem."}
+{"world": "riordan-camp-half-blood", "path": "books/nd2/note", "text": "Riordan knihu napsal společně s Markem Oshirem. České vydání nakladatelství Fragment má datum 10. září 2026."}
+{"world": "riordan-camp-half-blood", "path": "books/pj6/note", "text": "První ze dvou knih Senior Year Adventures, v českém číslování šestý díl série Percy Jackson."}
+{"world": "riordan-camp-half-blood", "path": "books/pj7/note", "text": "Druhá ze dvou knih Senior Year Adventures, v českém číslování sedmý díl série Percy Jackson."}
+{"world": "riordan-camp-half-blood", "path": "books/singer/note", "text": "Povídka, která poprvé vyšla v antologii Guys Read: Other Worlds. Česky nevyšla."}
+{"world": "riordan-camp-half-blood", "path": "lines/camp-half-blood/note", "text": "Vedlejší série o čtyřech knihách, každou píše Riordan s někým jiným. Percy v ní nevystupuje."}
 {"world": "riordan-camp-half-blood", "path": "lines/heroes-of-olympus/note", "text": "Začíná rok po konci původní série a nově se v ní objevuje Tábor Jupiter."}
+{"world": "riordan-camp-half-blood", "path": "lines/kane-chronicles/note", "text": "Trilogie z téhož světa, která vychází z egyptské mytologie."}
+{"world": "riordan-camp-half-blood", "path": "lines/magnus-chase/note", "text": "Série, která vychází ze severské mytologie. Magnus je bratranec Annabeth."}
+{"world": "riordan-camp-half-blood", "path": "lines/nico-di-angelo/note", "text": "Riordan ji píše společně s Markem Oshirem. Navazuje na Neronovu pevnost."}
+{"world": "riordan-camp-half-blood", "path": "lines/percy-jackson/note", "text": "Po pěti původních románech pokračuje české číslování dvěma knihami Senior Year Adventures (6 a 7)."}
+{"world": "riordan-camp-half-blood", "path": "lines/riordan-companions/note", "text": "Sbírky povídek, převyprávěné mýty a kniha Percy Jackson a egyptští mágové, v níž se potkávají hrdinové dvou sérií."}
+{"world": "riordan-camp-half-blood", "path": "lines/trials-of-apollo/note", "text": "Boha Apollóna svrhli mezi lidi a on teď musí žít jako smrtelný teenager."}
+{"world": "riordan-camp-half-blood", "path": "links/0/note", "text": "Bohové Olympu začínají rok po konci série Percy Jackson."}
+{"world": "riordan-camp-half-blood", "path": "links/1/note", "text": "Obě knihy Senior Year Adventures se odehrávají po sérii Bohové Olympu."}
+{"world": "riordan-camp-half-blood", "path": "links/2/note", "text": "Obě knihy Senior Year Adventures se odehrávají před sérií Apollónův pád."}
+{"world": "riordan-camp-half-blood", "path": "links/3/note", "text": "Slunce a hvězda se odehrává dva měsíce po porážce Nerona a Pythona."}
+{"world": "riordan-camp-half-blood", "path": "links/4/note", "text": "The Wild Zone se odehrává na podzim mezi Zlodějem blesku a Mořem nestvůr."}
+{"world": "riordan-camp-half-blood", "path": "links/5/note", "text": "The Wild Zone se odehrává na podzim mezi Zlodějem blesku a Mořem nestvůr."}
+{"world": "riordan-camp-half-blood", "path": "links/6/note", "text": "Příručka pro polobohy se odehrává mezi čtvrtým a pátým dílem série Percy Jackson."}
+{"world": "riordan-camp-half-blood", "path": "links/7/note", "text": "Příručka pro polobohy se odehrává mezi čtvrtým a pátým dílem série Percy Jackson."}
+{"world": "riordan-camp-half-blood", "path": "links/8/note", "text": "Percy a Annabeth se ve třech povídkách setkávají s Carterem a Sadie Kaneovými."}
+{"world": "riordan-camp-half-blood", "path": "links/9/note", "text": "Carter a Sadie Kaneovi vystupují ve všech třech povídkách."}
+{"world": "riordan-camp-half-blood", "path": "reading/note", "text": "Percy Jackson, Bohové Olympu a Apollónův pád tvoří jeden souvislý příběh a čtou se v tomto pořadí. Kronika Cartera Kanea a Magnus Chase jsou samostatné série, které jde číst kdykoli, známé postavy na návštěvě ale víc potěší po knihách o řeckých bozích. Pohár bohů zařazují někteří průvodci podle děje před Apollónův pád, jiní podle roku vydání až na konec."}
+{"world": "scalzi-agent-to-the-stars", "path": "books/a1/note", "text": "Samostatná komedie o prvním kontaktu s mimozemšťany. Vznikla v roce 1997, tiskem vyšla v roce 2005."}
+{"world": "underland", "path": "lines/underland-chronicles/note", "text": "Česky vyšly v nakladatelství Fragment jen první dva díly."}
+{"world": "witcher", "path": "books/w1/note", "text": "Sbírka povídek, polsky Ostatnie życzenie. V Polsku vyšla až po Meči osudu."}
+{"world": "witcher", "path": "books/w2/note", "text": "Sbírka povídek, polsky Miecz przeznaczenia. V Polsku vyšla jako první kniha série."}
+{"world": "witcher", "path": "books/w3/note", "text": "První román ságy."}
+{"world": "witcher", "path": "books/w8/note", "text": "Samostatný román, který se odehrává mezi povídkami z Posledního přání. Polsky Sezon burz."}
+{"world": "witcher", "path": "books/w9/note", "text": "Román o mladém Geraltovi z doby před ostatními knihami. Polsky Rozdroże kruków."}
+{"world": "witcher", "path": "lines/the-witcher/note", "text": "České vydání nakladatelství Leonardo má čísla I–IX: dvě sbírky povídek, pětidílná románová sága a po ní Bouřková sezóna a Rozcestí krkavců."}
+{"world": "witcher", "path": "reading/note", "text": "Nejdřív Poslední přání a Meč osudu, potom pětidílná románová sága. Bouřková sezóna a Rozcestí krkavců patří na konec, protože počítají se znalostí ságy. Jde to i podle děje, od Rozcestí krkavců, nebo s Bouřkovou sezónou na třetím místě."}
