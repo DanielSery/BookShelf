@@ -292,7 +292,7 @@ function similarView() {
   setCount(plural(rows.length, ...(authors ? TERM.author : TERM.book)));
   if (!rows.length) return `<div class="empty">S těmito filtry není nic podobné aspoň z ${Math.round(o.minSim * 100)} %</div>`;
   const shown = rows.slice(0, MAP_SHOWN);
-  return grid(shown.map(r => (authors ? mapAuthorRow : mapBookRow)(r, B))) +
+  return loanNote() + grid(shown.map(r => (authors ? mapAuthorRow : mapBookRow)(r, B))) +
     (rows.length > shown.length ? `<p class="mapnote">Nejbližších ${MAP_SHOWN} z ${num(rows.length)}</p>` : '');
 }
 
@@ -352,7 +352,7 @@ function mapAuthorMap(name) {
       books: solo.map(m => m.kind === 'c' ? { id: 'k:' + m.key, line: 'solo', n: null, key: m.key }
                                           : { id: 'r:' + m.row.title, line: 'solo', n: null, read: m.row.title }),
     };
-    blocks.push({ ...raw, id: 'solo', solo: true, nodes: raw.books.map(b => mapWorldNode(b, raw, X)) });
+    blocks.push({ ...raw, id: 'solo', solo: true, nodes: raw.books.map(b => mapWorldNode(b, X)) });
   }
   const read = w => w.nodes.filter(n => n.state === 'read').length;
   blocks.sort((a, b) => !!a.solo - !!b.solo || read(b) - read(a) || b.nodes.length - a.nodes.length);
@@ -397,15 +397,15 @@ function mapWorld(id) {
   const X = mapWorldIndex();
   if (X.worlds.has(id)) return X.worlds.get(id);
   const raw = id.startsWith('s:') ? mapWorldFromSeries(id.slice(2)) : D.worlds[id];
-  const w = { ...raw, id, nodes: raw.books.map(b => mapWorldNode(b, raw, X)) };
+  const w = { ...raw, id, nodes: raw.books.map(b => mapWorldNode(b, X)) };
   w.author ||= (w.nodes.find(n => n.author) || {}).author || '';
   X.worlds.set(id, w);
   return w;
 }
 
-function mapWorldNode(b, w, X) {
+function mapWorldNode(b, X) {
   const cand = b.key && X.cand[b.key], row = b.read && X.read[b.read];
-  const n = { ...b, title: b.cz || b.en || '', alt: b.cz && b.en && b.cz !== b.en ? b.en : '', href: b.recordUrl || '' };
+  const n = { ...b, title: b.cz || b.en || '', alt: b.cz && b.en && b.cz !== b.en ? b.en : '' };
   if (row) {
     Object.assign(n, { state: 'read', score: row.score, author: row.author, ref: 'r:' + row.key,
                        word: row.score == null ? TERM.unfinished : TERM.read });
@@ -415,7 +415,7 @@ function mapWorldNode(b, w, X) {
     Object.assign(n, rv
       ? { state: 'read', score, author: cand.cache.author, ref: 'c:' + cand.key, word: score == null ? TERM.unfinished : TERM.read }
       : { state: 'shelf', score, est: cand.est, author: cand.cache.author, ref: 'c:' + cand.key,
-          word: cand.blocked ? `${TERM.offered}, ${TERM.blocked} · ${cand.blocked}` : TERM.offered });
+          word: TERM.offered });
     n.title ||= cand.cache.czTitle || cand.cache.title;
     n.alt ||= cand.cache.czTitle && cand.cache.title !== cand.cache.czTitle ? cand.cache.title : '';
     n.cand = cand;
@@ -424,8 +424,7 @@ function mapWorldNode(b, w, X) {
     Object.assign(n, { state: 'gap', word: 'název neznáme', title: b.n == null
       ? `${plural(k, ...TERM.moreVolumes)} ${TERM.outside}`
       : `${rvCap(TERM.volume[k === 1 ? 0 : 1])} ${b.n}${k > 1 ? '–' + b.n2 : ''} ${TERM.outside}` });
-  } else if (b.lib) Object.assign(n, { state: 'library', word: 'v knihovně' });
-  else Object.assign(n, { state: 'absent', word: !b.cz ? 'bez českého vydání' : w.libChecked ? TERM.noLibrary : TERM.notOffered });
+  } else Object.assign(n, { state: 'absent', word: TERM.notOffered });
   return n;
 }
 
@@ -519,19 +518,21 @@ function mapWorldNodeHtml(n, at, B) {
     : n.state === 'shelf' && n.est ? band(n.score) : '';
   const range = n.state === 'shelf' && n.est && TERM.estimate + ': ' + rng(n.est[0], n.est[1]);
   const tone = n.score == null ? 'bN' : mapTone(n);
-  const sub = [n.word, n.alt, n.year].filter(Boolean).join(' · ');
-  const tip = [n.title, n.alt, n.year, n.word, range, n.note].filter(Boolean).join('\n');
-  // Read here, not in mapWorldNode: the record link comes with the details, after the map is laid out.
-  const href = n.cand && n.cand.hasCz && n.cand.cz.recordUrl || n.href;
-  const link = href && n.state !== 'read'
-    ? `<a href="${esc(href)}" target="_blank" rel="noreferrer" title="Otevřít záznam v katalogu">${TERM.borrow} ↗</a>` : '';
+  // Read here, not in mapWorldNode: the library can change, and its records come after the map is laid out.
+  const word = n.state !== 'shelf' ? n.word
+    : accessWords(n.cand) + (n.cand.blocked ? ` · ${TERM.blocked} · ${n.cand.blocked}` : '');
+  const record = n.state === 'shelf' && held(n.cand.key) && borrowRecord(n.cand.key);
+  const sub = [word, n.alt, n.year].filter(Boolean).join(' · ');
+  const tip = [n.title, n.alt, n.year, word, range, n.note].filter(Boolean).join('\n');
+  const link = record
+    ? `<a href="${esc(recordUrl(record))}" target="_blank" rel="noreferrer" title="Otevřít záznam na Knihovny.cz">${TERM.borrow} ↗</a>` : '';
   return `<div class="wnode ${n.state} ${tone}${p && p === hl ? ' sel' : ''}" title="${esc(tip)}"
       style="left:${at.x}px;top:${at.y}px;width:${MAP_G.box}px;height:${MAP_G.h}px"${
       p ? ` data-mark="${p.ref}" tabindex="0" role="button"` : ''}>
     <span class="wm ${n.state}"></span>
     <span style="min-width:0"><span class="wt">${n.n != null && !n.gap ? `<i>${esc(n.n)}</i>` : ''}${esc(n.title)}</span>
       <span class="ws">${esc(sub)}</span></span>
-    ${value ? `<span class="wv">${esc(value)}</span>` : link}</div>`;
+    <span class="wend">${value ? `<span class="wv">${esc(value)}</span>` : ''}${link}</span></div>`;
 }
 
 const MAP_W_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${
@@ -539,7 +540,7 @@ const MAP_W_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hid
     markerWidth="7" markerHeight="7" orient="auto"><path class="${cls}" d="M0,0 L8,4 L0,8 z"/></marker>`).join('')}</defs></svg>`;
 
 function mapTally(nodes) {
-  const LABEL = { read: TERM.read, shelf: TERM.offered, library: 'v knihovně', gap: TERM.notOffered };
+  const LABEL = { read: TERM.read, shelf: TERM.offered, gap: TERM.notOffered };
   const tally = new Map(Object.values(LABEL).map(k => [k, 0]));
   nodes.forEach(n => { const k = LABEL[n.state] || n.word; tally.set(k, (tally.get(k) || 0) + mapNodeSize(n)); });
   const total = nodes.reduce((t, n) => t + mapNodeSize(n), 0);
@@ -564,7 +565,7 @@ function mapWorldNotes(w) {
   return `<details class="wbnotes"><summary>${w.reading ? 'Proč toto pořadí' : TERM.notes}</summary>
     ${why ? `<p class="wbwhy">${esc(why)}</p>` : ''}
     ${items.length ? `<ul class="wplinks">${items.join('')}</ul>` : ''}
-    ${w.checked ? `<p class="mapnote">Zjištěno ${esc(day(w.checked))}${w.libChecked ? `, katalog ověřen ${esc(day(w.libChecked))}` : ''}${
+    ${w.checked ? `<p class="mapnote">Zjištěno ${esc(day(w.checked))}${
       src ? ` · zdroje ${src}` : ''}</p>` : ''}</details>`;
 }
 
@@ -602,7 +603,8 @@ async function mapAuthorReady(v) {
   const au = mapAuthorNamed(mapBuild(), v);
   if (!au) return;
   const refs = mapAuthorMap(au.name).blocks.flatMap(w => w.nodes).map(n => n.ref).filter(Boolean);
-  await Promise.allSettled([...new Set(refs.map(detailsFile))].map(loadDetails));
+  const inMine = refs.filter(ref => ref.startsWith('c:') && held(ref.slice(2))).map(ref => whereFile(ref.slice(2)));
+  await Promise.allSettled([...[...new Set(refs.map(detailsFile))].map(loadDetails), ...[...new Set(inMine)].map(loadWhere)]);
 }
 
 // v is a book's map id, which also marks that book, or 'a:' + an author's name.

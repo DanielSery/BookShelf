@@ -1,0 +1,208 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+const files = [...read('index.html').matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)].map(m => m[1]).filter(name => name !== 'app.js');
+
+// Any read, write or call on it succeeds.
+const anything = () => new Proxy(function () {}, {
+  get: (_, key) => key === Symbol.toPrimitive ? () => '' : key === Symbol.iterator ? [][Symbol.iterator] : key === 'then' ? undefined : anything(),
+  set: () => true, apply: () => anything(), construct: () => anything(),
+});
+
+// The same, but what is set on it stays.
+const standIn = own => new Proxy(own, { get: (o, key) => key in o ? o[key] : anything() });
+
+const LIBRARIES = {
+  at: '2026-12-29', libraries: [
+    { code: 'nacr', name: 'Knihovna Národního archivu', town: 'Praha', region: 'Hlavní město Praha', public: false },
+    { code: 'mkp', name: 'Městská knihovna v Praze', town: 'Praha', region: 'Hlavní město Praha', public: true, ebooks: true },
+    { code: 'mkvalmez', name: 'Městská knihovna Valašské Meziříčí', town: 'Valašské Meziříčí', region: 'Zlínský kraj', public: true, ebooks: true },
+    { code: 'knir', name: 'Městská knihovna Rožnov pod Radhoštěm', town: 'Rožnov pod Radhoštěm', region: 'Zlínský kraj', public: true },
+  ],
+};
+// fahrenheit: in both, but its first edition only in Prague; solaris: not in Valašské Meziříčí; volano: only as an e-book;
+// nikde: in the catalogue of no library; neznama: in no file.
+const HOLDINGS = {
+  'libraries.json': LIBRARIES,
+  'popular.json': { fahrenheit: 3, solaris: 2, volano: 0, nikde: 0, dil1: 2, dil2: 1 },
+  'ebooks.json': { volano: 'palmknihy.1', solaris: 'palmknihy.2' },
+  'held/mkvalmez.json': ['fahrenheit', 'dil1'],
+  'held/knir.json': ['fahrenheit', 'solaris'],
+};
+const EDITIONS = {
+  fahrenheit: [{ r: 'mkp.1', l: [1] }, { r: 'vkta.70412', l: [1, 2, 3] }, { r: 'knir.9', l: [3] }],
+  solaris: [{ r: 'nkp.NKC01-1', l: [1, 3] }],
+};
+const BOOKS = ['fahrenheit', 'solaris', 'volano', 'nikde', 'neznama', 'dil1', 'dil2'];
+
+// All files of the page but app.js, with made-up holdings and books instead of the shelf.
+async function page(library, holdings = HOLDINGS) {
+  const stored = new Map(library ? [['bookshelf.library', library]] : []), els = {}, listeners = {}, site = {};
+  const element = id => els[id] ||= standIn({
+    id, checked: id === 'getmine', value: '', hidden: false, innerHTML: '', contains: () => false, addEventListener() {},
+  });
+  const context = vm.createContext({
+    document: standIn({
+      getElementById: element, activeElement: null,
+      addEventListener: (type, fn) => { (listeners[type] ||= []).push(fn); }, querySelectorAll: () => [],
+    }),
+    localStorage: { getItem: k => stored.get(k) ?? null, setItem: (k, v) => stored.set(k, v) },
+    sessionStorage: anything(), history: anything(), matchMedia: () => anything(), IntersectionObserver: anything(),
+    navigator: { userAgent: '' }, location: { hostname: 'x', protocol: 'http:', hash: '', search: '' },
+    addEventListener() {}, Event, CustomEvent, URL, URLSearchParams, TextEncoder, TextDecoder, setTimeout, clearTimeout,
+    console: { ...console, error() {} },
+    fetch: async path => path in site ? { ok: true, status: 200, json: async () => structuredClone(site[path]) } : { ok: false, status: 404 },
+  });
+  context.window = context;
+  for (const name of files) vm.runInContext(read(name), context, { filename: name });
+  const run = code => vm.runInContext(code, context);
+
+  const data = { ...holdings };
+  if (holdings === HOLDINGS) for (const [key, list] of Object.entries(EDITIONS)) {
+    const name = `where/${run(`chunkOf('${key}')`)}.json`;
+    data[name] = { ...data[name], [key]: list };
+  }
+  site['data/manifest.json'] = Object.fromEntries(Object.keys(data).map(name => [name, name]));
+  for (const [name, content] of Object.entries(data)) site['data/' + name] = content;
+
+  context.KEYS = BOOKS;
+  run(`globalThis.shown = 0; render = () => { shown++; };
+    globalThis.book = key => ({ key, cache: { czTitle: key, title: key }, media: {}, cz: {}, before: [], stale: [], tags: [], flags: 0,
+      belief: null, taste: null, est: null, mid: -1, hay: key, genre: '', form: '', audience: 'adult', origin: '' });
+    { const books = KEYS.map(book), byBook = Object.fromEntries(books.map(b => [b.key, b]));
+      D = { books, byBook, seriesOf: {}, series: {}, seriesMedia: {}, taste: null, readCtx: { RF: {} } }; }
+    globalThis.series = { isSeries: true, vols: [D.byBook.dil1, D.byBook.dil2] };`);
+  listeners['app-start'].forEach(fn => fn());
+  const settle = async () => { for (let i = 0; i < 50; i++) await new Promise(setImmediate); };
+  await settle();
+  const pass = () => [...run('D.books.filter(accessRoute()).map(b => b.key)')];
+  const tick = (...ids) => ['getmine', 'getloan', 'getebook'].forEach(id => { element(id).checked = ids.includes(id); });
+  return { run, settle, pass, tick, element, stored };
+}
+
+test('the chosen library decides what is held', async () => {
+  const valmez = await page('mkvalmez'), roznov = await page('knir');
+  const has = p => ['fahrenheit', 'solaris', 'neznama'].map(key => p.run(`held('${key}')`));
+  assert.deepEqual(has(valmez), [true, false, null]);
+  assert.deepEqual(has(roznov), [true, true, null]);
+});
+
+test('the borrow link opens the first edition the chosen library holds, never simply the first', async () => {
+  const p = await page('mkvalmez');
+  await p.run("loadWhere(whereFile('fahrenheit'))");
+  assert.match(p.run('borrowLink(D.byBook.fahrenheit)'), /href="https:\/\/www\.knihovny\.cz\/Record\/vkta\.70412"/);
+  assert.equal(p.run('borrowLink(D.byBook.solaris)'), '');
+  assert.equal(p.run("borrowRecord('solaris')"), null);
+});
+
+test('the labels never call a book of other libraries borrowable', async () => {
+  const p = await page('mkvalmez'), labels = key => p.run(`accessLabels(D.byBook.${key})`);
+  assert.match(labels('fahrenheit'), /badge held.*Ve vaší knihovně/);
+  assert.match(labels('solaris'), /badge elsewhere.*Meziknihovní výpůjčka, placená.*E-kniha z knihovny/s);
+  assert.doesNotMatch(labels('solaris'), /Ve vaší knihovně|pokud vaše knihovna/);
+  assert.match(labels('neznama'), />Nevíme</);
+  assert.match(labels('nikde'), />Nevíme</);
+  assert.match(labels('volano'), /^<a class="badge ebook" href="https:\/\/www\.knihovny\.cz\/Record\/palmknihy\.1"/);
+  assert.match((await page('knir')).run('accessLabels(D.byBook.volano)'), /pokud vaše knihovna e-knihy půjčuje/);
+});
+
+test('a card of a book held elsewhere has no borrow link, and keeps a place for the plan', async () => {
+  const p = await page('mkvalmez');
+  await p.run("Promise.all(['fahrenheit', 'solaris'].map(key => loadWhere(whereFile(key))))");
+  assert.match(p.run('candidateCard(D.byBook.fahrenheit)'), /class="route borrow" href=.*<span data-planslot="fahrenheit"><\/span>/s);
+  assert.doesNotMatch(p.run('candidateCard(D.byBook.solaris)'), /class="route/);
+  assert.match(p.run('accessWords(D.byBook.solaris)'), /^placená/);
+});
+
+test('the three choices can be combined, and an e-book in no print is found with its own only', async () => {
+  const p = await page('mkvalmez');
+  assert.deepEqual(p.pass(), ['fahrenheit', 'dil1']);
+  p.tick('getloan');
+  assert.deepEqual(p.pass(), ['solaris', 'dil2']);
+  p.tick('getebook');
+  assert.deepEqual(p.pass(), ['solaris', 'volano']);
+  p.tick('getmine', 'getloan');
+  assert.deepEqual(p.pass(), ['fahrenheit', 'solaris', 'dil1', 'dil2']);
+  p.tick();
+  assert.deepEqual(p.pass(), BOOKS);
+});
+
+test('books of other libraries come last, under a heading that says it is paid', async () => {
+  const p = await page('mkvalmez');
+  p.tick('getmine', 'getloan');
+  const rows = p.run('accessGroups([...D.books].reverse().filter(accessRoute()))');
+  assert.deepEqual([...rows].map(b => b.head ? 'head' : b.key), ['dil1', 'fahrenheit', 'head', 'dil2', 'solaris']);
+  assert.match(rows[2].head, /placená, cenu určuje vaše knihovna/);
+  p.tick('getmine');
+  assert.match(p.run('loanOffer(D.books.filter(b => !accessRoute()(b)))'), /<b>2<\/b>/);
+});
+
+test('without a library only the e-book choice works', async () => {
+  const p = await page(null);
+  assert.deepEqual(p.run('[F("getmine").checked, F("getloan").checked]').join(), 'false,false');
+  assert.deepEqual(p.pass(), BOOKS);
+  assert.match(p.element('mylibrary').innerHTML, /Vybrat knihovnu/);
+  assert.equal(p.run('accessLabels(D.byBook.fahrenheit)'), '');
+  p.tick('getebook');
+  assert.deepEqual(p.pass(), ['solaris', 'volano']);
+  assert.equal('getmine' in p.run('captureView()'), false);
+});
+
+test('a library picked later changes the open list without a reload', async () => {
+  const p = await page('mkvalmez'), before = p.run('shown');
+  await p.run("readerSetLibrary('knir')");
+  await p.settle();
+  assert.equal(p.stored.get('bookshelf.library'), 'knir');
+  assert.ok(p.run('shown') > before);
+  assert.deepEqual(p.pass(), ['fahrenheit', 'solaris']);
+  assert.match(p.element('mylibrary').innerHTML, /Rožnov.*29\. 12\. 2026/s);
+});
+
+test('the first library picked turns its choice on', async () => {
+  const p = await page(null);
+  await p.run("readerSetLibrary('mkvalmez')");
+  await p.settle();
+  assert.deepEqual(p.pass(), ['fahrenheit', 'dil1']);
+});
+
+test('a series says how many volumes the library holds', async () => {
+  const p = await page('mkvalmez');
+  assert.match(p.run('accessLabels(series)').replace(/\s/g, ' '), /Ve vaší knihovně: 1 svazek</);
+  assert.doesNotMatch(p.run('accessLabels(series)'), /Meziknihovní/);
+});
+
+test('the edition is named only when the borrow link opens it', async () => {
+  const p = await page('knir');
+  await p.run("Promise.all(['fahrenheit', 'solaris'].map(key => loadWhere(whereFile(key))))");
+  p.run("['fahrenheit', 'solaris'].forEach(key => DETAILS.ready.add(detailsFile('c:' + key)))");
+  p.run("Object.assign(D.byBook.solaris.cz, { library: 'roznov', year: 2003, recordUrl: 'https://katalog.knir.cz/records/77' })");
+  assert.equal(p.run('infoButton(D.byBook.solaris)'), '');
+  p.run("WHERE.get(whereFile('solaris')).solaris[0].r = 'knir.77'");
+  assert.match(p.run('infoButton(D.byBook.solaris)'), /aria-label="Proč a které vydání".*2003/s);
+  assert.equal(p.run('infoButton(D.byBook.fahrenheit)'), '');
+});
+
+test('holdings that did not load leave every book in the list as unknown', async () => {
+  const p = await page('mkvalmez', { 'libraries.json': LIBRARIES });
+  assert.equal(p.run('Library.ready'), true);
+  assert.equal(p.run("held('fahrenheit')"), null);
+  const broken = await page('mkvalmez');
+  broken.run("dataFile = async () => { throw new Error('offline'); }; libraryLoad()");
+  await broken.settle();
+  assert.equal(broken.run('Library.fault'), true);
+  assert.deepEqual(broken.pass(), BOOKS);
+  assert.match(broken.element('mylibrary').innerHTML, /Zkusit znovu/);
+});
+
+test('the picker searches without accents and lists public libraries first in each region', async () => {
+  const p = await page(null);
+  p.run('globalThis.all = ' + JSON.stringify(LIBRARIES.libraries));
+  const found = q => JSON.parse(p.run(`JSON.stringify(libraryRegions(all, ${JSON.stringify(q)}).map(([r, l]) => [r, l.map(x => x.code)]))`));
+  assert.deepEqual(found(''), [['Hlavní město Praha', ['mkp', 'nacr']], ['Zlínský kraj', ['knir', 'mkvalmez']]]);
+  assert.deepEqual(found('roznov'), [['Zlínský kraj', ['knir']]]);
+  assert.deepEqual(found('knihovna mezirici'), [['Zlínský kraj', ['mkvalmez']]]);
+  assert.deepEqual(found('londyn'), []);
+});

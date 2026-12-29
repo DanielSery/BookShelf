@@ -45,10 +45,16 @@ addEventListener('resize', () => growList());
 const setCount = text => { F('count').textContent = text; };
 
 function candidates() {
-  const rows = sortBy(groupSeries(D.books.filter(b => !pageReview(b))).filter(candidateFilter()), F('sort').value);
+  if (libraryWaiting()) {
+    setCount('…');
+    return '<div class="empty">Zjišťujeme, co má vaše knihovna…</div>';
+  }
+  const route = accessRoute();
+  const fits = sortBy(groupSeries(D.books.filter(b => !pageReview(b))).filter(candidateFilter(() => true)), F('sort').value);
+  const rows = fits.filter(route);
   setCount(plural(rows.length, ...TERM.book));
-  if (!rows.length) return EMPTY;
-  return longGrid(rows, b => b.isSeries ? seriesCard(b) : candidateCard(b));
+  return (rows.length ? longGrid(accessGroups(rows), b => b.head || (b.isSeries ? seriesCard(b) : candidateCard(b))) : EMPTY)
+    + loanOffer(fits.filter(b => !route(b)));
 }
 
 const readEntryCard = r => r.isSeries ? readSeriesCard(r) : readCard(r);
@@ -113,13 +119,15 @@ const VIEWS = { candidates, read: readView, similar: similarView };
 // The similar list starts from a card, so a reload or a link cannot land on it.
 const canOpen = v => !!VIEWS[v] && v !== 'similar';
 
-const PREF_SELECTS = ['access', 'form', 'audience', 'origin', 'kind', 'minscore', 'sort'];
-const PREF_CHECKS = ['showblocked'];
+const PREF_SELECTS = ['form', 'audience', 'origin', 'kind', 'minscore', 'sort'];
+const PREF_CHECKS = ['showblocked', 'getmine', 'getloan', 'getebook'];
 
 function captureView() {
   const was = { view: state.view === 'similar' && MAP.from ? MAP.from.view : state.view, terms: state.terms };
   PREF_SELECTS.forEach(id => { was[id] = F(id).value || facetsWait[id] || ''; });
   PREF_CHECKS.forEach(id => { was[id] = F(id).checked; });
+  // Off only for want of a library, which the account can still bring.
+  if (noLibrary()) { delete was.getmine; delete was.getloan; }
   return was;
 }
 
@@ -138,6 +146,7 @@ function restoreView(was) {
     if ([...F(id).options].some(o => o.value === was[id])) F(id).value = was[id];
   });
   PREF_CHECKS.forEach(id => { if (typeof was[id] === 'boolean') F(id).checked = was[id]; });
+  accessSync();
   setView(canOpen(was.view) ? was.view : 'candidates', was);
 }
 

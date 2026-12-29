@@ -31,9 +31,11 @@ const LATE_RETRY = 5000;
 let lateCount = 0;
 
 /** draw() once the details of mapId are loaded; until then a stand-in that fillLate() replaces with it. */
-function late(mapId, draw, meanwhile = '') {
-  const file = detailsFile(mapId);
-  if (DETAILS.ready.has(file)) return draw();
+const late = (mapId, draw, meanwhile = '') => lateFile(detailsFile(mapId), draw, meanwhile);
+
+// file is a details file, or one of the where/ files of library.js.
+function lateFile(file, draw, meanwhile = '') {
+  if (DETAILS.ready.has(file) || WHERE.has(file)) return draw();
   LATE.set(String(++lateCount), [file, draw]);
   return `<span data-late="${lateCount}">${meanwhile}</span>`;
 }
@@ -57,7 +59,7 @@ document.addEventListener('cards-drawn', e => {
     nearCards.unobserve(target);
     const files = [...target.querySelectorAll('[data-late]')].map(el => (LATE.get(el.dataset.late) || [])[0]);
     const again = () => setTimeout(() => { if (target.isConnected) nearCards.observe(target); }, LATE_RETRY);
-    Promise.all([...new Set(files.filter(Boolean))].map(loadDetails)).catch(again);
+    Promise.all([...new Set(files.filter(Boolean))].map(f => f.startsWith(WHERE_FOLDER) ? loadWhere(f) : loadDetails(f))).catch(again);
   }), { rootMargin: '100% 0px' });
   new Set([...e.detail.querySelectorAll('[data-late]')].map(el => el.closest('.card')))
     .forEach(card => { if (card) nearCards.observe(card); });
@@ -87,34 +89,10 @@ function shell(o) {
   </article>`;
 }
 
-const LIBRARY = { valmez: 'Městská knihovna Valašské Meziříčí', roznov: 'Městská knihovna Rožnov pod Radhoštěm' };
-const EN_LEVEL = { easy: 'snadná angličtina', moderate: 'středně náročná angličtina' };
-const GEM_LEVELS = Object.keys(EN_LEVEL);
+const GEM_LEVELS = ['easy', 'moderate'];
 
-const routeLink = (href, label, title = '') => href
-  ? `<a class="route" href="${esc(href)}" target="_blank" rel="noreferrer"${title ? ` title="${esc(title)}"` : ''}>${esc(label)} ↗</a>`
-  : `<b>${esc(label)}</b>`;
-
-function accessLine(b) {
-  const bits = [];
-  if (b.cz.state === 'verified') {
-    const br = b.cz.branches || [];
-    const where = b.lib === 'roznov' ? ' · Rožnov' + (br.length && !br.includes('Rožnov') ? ` (${br.join(', ')})` : '') : '';
-    const edition = [b.cz.year, b.cz.translator && 'přel. ' + b.cz.translator].filter(Boolean).join(', ');
-    bits.push(routeLink(b.cz.recordUrl, TERM.borrow + where, LIBRARY[b.lib]) + (edition ? ` <em>${esc(edition)}</em>` : ''));
-  }
-  if (b.cz.state === 'eloan')
-    bits.push(routeLink(b.cz.recordUrl, TERM.eloan, LIBRARY.valmez) + (b.cz.year ? ` <em>${esc(b.cz.year)}</em>` : ''));
-  if (b.czEd)
-    bits.push(routeLink(b.czEd.source, TERM.edition, 'Databáze knih · ' + TERM.noLibrary)
-      + ` <em>${esc([b.czEd.year, TERM.noLibrary].filter(Boolean).join(', '))}</em>`);
-  if (b.enGem) {
-    const ec = b.cache.enCopy, et = b.cache.enText;
-    bits.push((ec ? routeLink(ec.recordUrl, TERM.borrowEn + (ec.library === 'roznov' ? ' · Rožnov' : ''), LIBRARY[ec.library])
-      : routeLink('', 'Číst v angličtině')) + ` <em>${esc(EN_LEVEL[et.level])}</em>`);
-  }
-  return bits.join('<br>') || '<em>Zatím nedostupné</em>';
-}
+// Filled by plan.js.
+const planSlot = key => `<span data-planslot="${esc(key)}"></span>`;
 
 const missingBefore = b => b.before.map(ref => ref.replace(/^\((.*)\)$/, '$1').replace(/, not on the shelf$/, ''));
 
@@ -123,7 +101,6 @@ function applyTaste(b, model, te) {
   b.blocked = te && te.veto ? model.byId[te.veto].label : null;
   b.est = te && !te.veto ? [te.points, te.points] : null;
   b.mid = b.est ? te.points : -1;
-  b.enGem = b.gemRoute && !!b.est && b.mid >= 80;
 }
 
 // Must match readlog.rows() in tools/readlog.py: a scored or not-finished entry, never a withdrawn one.
@@ -178,12 +155,10 @@ function candidateCard(b) {
         : badge('', 'zatím bez odhadu', `Odhad ukážeme, až ohodnotíte aspoň ${TASTE_MIN_RATED} přečtených knih`)),
       b.blocked && badge('blocked', `${TERM.blocked} · ${b.blocked}`),
       ...gaps.map(g => badge('risk high', 'nejdřív ' + g, NEEDS_EARLIER)),
-      ...b.stale.map(s => badge('stale', s)),
     ].filter(Boolean),
-    hasTips, tips, actions: reviewButton(b.key),
+    hasTips, tips, actions: borrowLink(b) + infoButton(b) + planSlot(b.key) + reviewButton(b.key),
     body: `${late(mapId, () => pitchOf(b.media))}${inlineTips(hasTips, mapId, tips)}
-      <div class="access">${late(mapId, () => accessLine(b), accessLine(b))}</div>
-      ${b.taste ? `<details class="scoring"><summary>Proč</summary>${tasteBlock(b)}</details>` : ''}`,
+      <div class="access">${accessLabels(b)}</div>`,
   });
 }
 
@@ -202,10 +177,6 @@ function seriesEntry(s) {
     cache: { czTitle: s.name, title: s.nameEn || '', author: first.cache.author || '' },
     media: first.media, genre: first.genre, tags: [...new Set(vols.flatMap(b => b.tags))],
     form: first.form, audience: first.audience, origin: first.origin,
-    hasCz: vols.some(b => b.hasCz),
-    hasEloan: !vols.some(b => b.hasCz) && vols.some(b => b.hasEloan),
-    czEd: vols.some(b => b.hasCz || b.hasEloan) ? null : (vols.find(b => b.czEd) || {}).czEd || null,
-    enGem: vols.some(b => b.enGem), lib: first.lib,
     hay: [s.name, s.nameEn, TERM.series, ...vols.map(b => b.hay)].join(' ').toLowerCase(),
   };
 }
@@ -224,14 +195,9 @@ function volumeLine(b) {
   const czt = b.cache.czTitle, en = b.cache.title, rv = pageReview(b);
   if (rv) return `${esc(czt || en)} <span class="vr">· ${rv.score ? `${TERM.read} · ${SCORE_CS[rv.score]}` : TERM.unfinished} · ${reviewLink(b.key, 'edit')}</span>`;
   const range = b.blocked ? `${TERM.blocked} · ${esc(b.blocked)}` : b.est ? rng(b.est[0], b.est[1]) : '—';
-  const access = b.hasCz ? (b.cz.recordUrl ? routeLink(b.cz.recordUrl, TERM.borrow) : 'česky v knihovně')
-    : b.hasEloan ? 'jen e-výpůjčka'
-    : b.czEd ? `${routeLink(b.czEd.source, TERM.edition)}, ${TERM.noLibrary}`
-    : b.enGem ? (b.cache.enCopy ? routeLink(b.cache.enCopy.recordUrl, TERM.borrowEn) : 'perla v angličtině')
-    : TERM.noLibrary;
   return `${esc(czt || en)}${czt && en && czt !== en ? ` <span class="vr">(${esc(en)})</span>` : ''}
-    <span class="vr">· ${range} · ${access}${missingBefore(b).map(g => ` · nejdřív ${esc(g)}`).join('')}${D.taste ? ' · ' + reviewLink(b.key) : ''}</span>
-    ${b.taste ? `<details class="scoring"><summary>Proč</summary>${tasteBlock(b)}</details>` : ''}`;
+    <span class="vr">· ${range}${missingBefore(b).map(g => ` · nejdřív ${esc(g)}`).join('')}${D.taste ? ' · ' + reviewLink(b.key) : ''}</span>
+    <div class="access">${accessLabels(b)}${borrowLink(b)}${infoButton(b)}</div>`;
 }
 
 const volumeList = s => `<ol class="vols">${s.members.map(m =>
@@ -256,10 +222,11 @@ function seriesCard(e) {
       e.blocked && badge('blocked', `${TERM.blocked} · ${e.blocked} · ${e.blockedVol.cache.czTitle || e.blockedVol.cache.title}`),
       gapped && badge('risk high', 'nejdřív předchozí svazky', NEEDS_EARLIER),
     ].filter(Boolean),
-    hasTips, tips,
+    hasTips, tips, actions: planSlot(e.key),
     body: `${late(mapId, () => pitchOf(e.media))}${inlineTips(hasTips, mapId, tips)}
       ${done.length ? `<div class="vols-done">${done.map(esc).join(' · ')}</div>` : ''}
-      ${late(mapId, () => volumeList(s), volumeList(s))}
+      <div class="access">${accessLabels(e)}</div>
+      ${volumeList(s)}
       ${late(mapId, note)}`,
   });
 }

@@ -57,7 +57,10 @@
     <div class="fsbody">
       <input id="q" type="search" placeholder="Název, autor, téma" aria-label="Hledat" autocomplete="off">
       <div class="terms" id="terms" data-for="candidates read similar"></div>
-      <label class="frow" data-for="candidates similar"><span class="flab">Kde ji získat</span><select id="access" aria-label="Kde ji získat"></select></label>
+      <div class="getby" id="access" role="group" aria-label="Dostupnost" data-for="candidates similar"><span class="flab">Dostupnost</span>
+        <label class="chk"><input type="checkbox" id="getmine" checked> V mé knihovně</label>
+        <label class="chk"><input type="checkbox" id="getloan"> Meziknihovní výpůjčka</label>
+        <label class="chk"><input type="checkbox" id="getebook"> E-kniha z knihovny</label></div>
       <label class="frow" data-for="candidates read similar"><span class="flab">Žánr</span><select id="genre" aria-label="Žánr"></select></label>
       <label class="frow" data-for="candidates read similar"><span class="flab">Štítek</span><select id="tag" aria-label="Štítek"></select></label>
       <label class="frow" data-for="candidates read similar"><span class="flab">Hodnocení</span><select id="minscore" aria-label="Nejnižší hodnocení">
@@ -67,7 +70,6 @@
         <option value="65" selected>Dobrá a lepší</option>
         <option value="85">Skvělá</option>
       </select></label>
-      <label class="chk" hidden><input type="checkbox" id="elsewhere"> I z jiných knihoven</label>
       <details class="pop" id="more" data-for="candidates read similar">
         <summary class="field">Další</summary>
         <div class="poppanel">

@@ -74,25 +74,8 @@ function renderTerms() {
   document.querySelectorAll('.terms').forEach(el => { el.innerHTML = html + (el.id === 'terms' ? more : ''); });
 }
 
-// E-loans (2026-10-24) and Czech editions neither library holds (2026-11-03) are routes
-// the reader keeps apart: only the options that name them include them, and the default
-// is print.
-const ACCESS = [
-  ['cz', 'Česky v knihovně', b => b.hasCz],
-  ['czv', 'Valašské Meziříčí', b => b.lib === 'valmez'],
-  ['czr', 'Rožnov', b => b.lib === 'roznov'],
-  ['cze', 'Kniha nebo e-výpůjčka', b => b.hasCz || b.hasEloan],
-  ['eloan', 'Jen e-výpůjčka', b => b.hasEloan],
-  ['czed', 'České, mimo knihovny', b => !!b.czEd],
-  ['engem', 'Perly v angličtině', b => b.enGem],
-  ['none', 'Zatím nedostupné', b => !b.hasCz && !b.hasEloan && !b.czEd],
-];
-
 function fillAccess() {
-  const live = D.books.filter(x => !x.blocked);
-  fillSelect('access', 'Libovolná dostupnost', ACCESS.map(([v, label, f]) => [v, `${label} (${num(live.filter(f).length)})`]));
-  F('access').value = 'cz';
-  const blocked = D.books.length - live.length;
+  const blocked = D.books.filter(b => b.blocked).length;
   F('nblocked').textContent = blocked ? ` ${num(blocked)}` : '';
 }
 
@@ -129,13 +112,12 @@ function renderNotices() {
 }
 
 // Shared by the Candidates tab and the similar list.
-function candidateFilter() {
+function candidateFilter(route = accessRoute()) {
   // Before the reader has rated enough books nothing has an estimate, and a minimum would hide every book.
   const min = D.taste && tasteReady(D.taste.fit) ? +F('minscore').value : 0;
   const words = queryWords(), frm = F('form').value, aud = F('audience').value;
   const org = F('origin').value, kind = F('kind').value;
   const blocked = F('showblocked').checked;
-  const route = (ACCESS.find(([v]) => v === F('access').value) || [])[2] || (() => true);
   return b => {
     if (kind === 'series' ? !b.isSeries : kind === 'single' && b.isSeries) return false;
     if (!blocked && b.blocked) return false;
@@ -171,7 +153,7 @@ function readFilter() {
 
 // The phone's filter sheet holds the same controls as the desktop bar, so the More popover
 // has to stay open while the sheet shows it.
-const FILTER_DEFAULTS = { access: 'cz', minscore: '65' };
+const FILTER_DEFAULTS = { minscore: '65' };
 const PHONE = matchMedia('(max-width: 640px)');
 
 function fsOpen(on) {
@@ -184,7 +166,8 @@ function fsOpen(on) {
 function fsReset() {
   state.terms = [];
   F('fsheet').querySelectorAll('select').forEach(s => { s.value = FILTER_DEFAULTS[s.id] ?? ''; });
-  F('fsheet').querySelectorAll('input[type="checkbox"]').forEach(c => { c.checked = false; });
+  F('fsheet').querySelectorAll('input[type="checkbox"]').forEach(c => { c.checked = c.defaultChecked; });
+  accessSync();
   render();
   saveView();
 }
