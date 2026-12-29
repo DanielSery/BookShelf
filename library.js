@@ -186,7 +186,8 @@ const CATALOGUE = { mkvalmez: 'https://katalog.mekvalmez.cz/records/', knir: 'ht
 /** The id at Knihovny.cz of the edition book-cache.json describes. Undefined until the details of the book are loaded. */
 const knownRecord = b => b.cz.recordUrl && `${EDITION_OF[b.cz.library || 'valmez']}.${b.cz.recordUrl.split('/').pop()}`;
 
-/** Where the edition the chosen library holds can be borrowed: in its own catalogue when we know the record there, else at Knihovny.cz. */
+/** Where the edition the chosen library holds can be borrowed: in its own catalogue when we know the record there, else at Knihovny.cz.
+    Only for a book whose details and `where` file are loaded, or the address would depend on which came first. */
 function borrowUrl(b) {
   const edition = borrowEdition(b.key);
   if (!edition) return null;
@@ -198,10 +199,11 @@ function borrowUrl(b) {
 
 function borrowLink(b) {
   if (!held(b.key)) return '';
-  return lateFile(whereFile(b.key), () => {
+  const meanwhile = `<span class="route borrow" aria-hidden="true">${TERM.borrow} ↗</span>`;
+  return lateFile(whereFile(b.key), () => late('c:' + b.key, () => {
     const url = borrowUrl(b);
     return url ? `<a class="route borrow" href="${esc(url)}" target="_blank" rel="noreferrer">${TERM.borrow} ↗</a>` : '';
-  }, `<span class="route borrow" aria-hidden="true">${TERM.borrow} ↗</span>`);
+  }, meanwhile), meanwhile);
 }
 
 /** draw(year and translator) of the edition the borrow link opens, or its year alone when we know no more of it. */

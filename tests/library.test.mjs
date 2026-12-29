@@ -93,6 +93,7 @@ test('the chosen library decides what is held', async () => {
 test('the borrow link opens the first edition the chosen library holds, never simply the first', async () => {
   const p = await page('mkvalmez');
   await p.run("loadWhere(whereFile('fahrenheit'))");
+  p.run("DETAILS.ready.add(detailsFile('c:fahrenheit'))");
   assert.match(p.run('borrowLink(D.byBook.fahrenheit)'), /href="https:\/\/www\.knihovny\.cz\/Record\/vkta\.70412"/);
   assert.equal(p.run('borrowLink(D.byBook.solaris)'), '');
   assert.equal(p.run('borrowUrl(D.byBook.solaris)'), null);
@@ -110,12 +111,31 @@ test('the borrow link opens the own catalogue of the two libraries whose records
   assert.equal(url(), 'https://katalog.mekvalmez.cz/records/38ea-1');
   p.run("Object.assign(D.byBook.fahrenheit.cz, { recordUrl: 'https://katalog.mekvalmez.cz/records/38ea-2' })");
   assert.equal(url(), 'https://katalog.mekvalmez.cz/records/38ea-2');
+  p.run("DETAILS.ready.add(detailsFile('c:fahrenheit'))");
   assert.match(p.run('borrowLink(D.byBook.fahrenheit)'), /href="https:\/\/katalog\.mekvalmez\.cz\/records\/38ea-2"/);
   await choose('knir');
   assert.equal(url(), 'https://katalog.knir.cz/records/5');
   p.run('edition.l.push(1)');
   await choose('mkp');
   assert.equal(url(), 'https://www.knihovny.cz/Record/vkta.70412');
+});
+
+test('the borrow link is the same whichever file of the book comes first', async () => {
+  for (const order of ['where', 'details']) {
+    const p = await page('mkvalmez');
+    p.run(`dataFile = async name => name.startsWith('details/')
+      ? { books: { fahrenheit: { cz: { recordUrl: 'https://katalog.mekvalmez.cz/records/b' } } }, read: {}, series: {} }
+      : { fahrenheit: [{ r: 'mkp.1', l: [1, 2], m: ['mkvalmez.a', 'mkvalmez.b'] }] }`);
+    const link = () => p.run('borrowLink(D.byBook.fahrenheit)');
+    const loads = ["loadWhere(whereFile('fahrenheit'))", "loadDetails(detailsFile('c:fahrenheit'))"];
+    if (order === 'details') loads.reverse();
+    assert.doesNotMatch(link(), /href/);
+    await p.run(loads[0]);
+    assert.match(link(), /data-late="\d+"><span class="route borrow" aria-hidden="true"/, order);
+    assert.doesNotMatch(link(), /href/);
+    await p.run(loads[1]);
+    assert.match(link(), /href="https:\/\/katalog\.mekvalmez\.cz\/records\/b"/, order);
+  }
 });
 
 test('the labels never call a book of other libraries borrowable', async () => {
@@ -132,6 +152,7 @@ test('the labels never call a book of other libraries borrowable', async () => {
 test('a card of a book held elsewhere has no borrow link, and keeps a place for the plan', async () => {
   const p = await page('mkvalmez');
   await p.run("Promise.all(['fahrenheit', 'solaris'].map(key => loadWhere(whereFile(key))))");
+  p.run("['fahrenheit', 'solaris'].forEach(key => DETAILS.ready.add(detailsFile('c:' + key)))");
   assert.match(p.run('candidateCard(D.byBook.fahrenheit)'), /class="route borrow" href=.*<span data-planslot="fahrenheit"><\/span>/s);
   assert.doesNotMatch(p.run('candidateCard(D.byBook.solaris)'), /class="route/);
   assert.match(p.run('accessWords(D.byBook.solaris)'), /^placená/);
