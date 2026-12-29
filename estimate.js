@@ -122,3 +122,12 @@ function tasteEstimate(model, fit, id) {
   const raw = fit.base + all.reduce((s, p) => s + p.points, 0) + tagPoints;
   return { points: Math.max(0, Math.min(100, Math.round(raw))), parts, tagPoints, groups, base: fit.base };
 }
+
+// What tasteEstimate would say had the reader never reviewed this book. Where it says nothing, the reason:
+// few when too few other books count, unknown when the book itself has too few markers.
+function tasteWithout(model, scored, id) {
+  const others = { ...model, reviews: { ...model.reviews } };
+  delete others.reviews[id];
+  const fit = tasteFit(others, scored.filter(r => r.id !== id));
+  return tasteEstimate(others, fit, id) || (tasteReady(fit) ? { unknown: true } : { few: true });
+}

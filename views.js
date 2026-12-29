@@ -58,7 +58,32 @@ function candidates() {
     + loanOffer(left) + unsureCount(left);
 }
 
-const readEntryCard = r => r.isSeries ? readSeriesCard(r) : readCard(r);
+const READ_GUESS = 'bookshelf.readestimate';
+let readGuessOn = recall(READ_GUESS) === '1';
+
+const readEntryCard = r => (r.isSeries ? readSeriesCard : readCard)(r, readGuessOn);
+
+function readGuessBar() {
+  const few = readGuessOn && [...D.taste.guesses.values()].some(g => g.few);
+  return `<div class="rvacts"><label class="chk"><input type="checkbox" id="readestimate" aria-describedby="readestimatehow"${
+      readGuessOn ? ' checked' : ''}> Ukázat odhad</label>
+    <span class="bk-meta" id="readestimatehow">Odhad, jako byste knihu ještě nehodnotili.</span></div>
+    <p class="bk-meta" id="readfew" role="status"${few ? '' : ' hidden'}>K odhadu potřebujeme aspoň ${TASTE_MIN_RATED} dalších ohodnocených knih, o kterých víme dost.</p>`;
+}
+
+document.addEventListener('change', e => {
+  if (e.target.id !== 'readestimate') return;
+  readGuessOn = e.target.checked;
+  store(READ_GUESS, readGuessOn ? '1' : '');
+  // The focused switch can be turned by keyboard from further down the list, where the cards above it change height.
+  const place = el => el.getBoundingClientRect();
+  const first = place(e.target).bottom < 0 && [...document.querySelectorAll('#view .card')].find(c => place(c).bottom > 0);
+  const top = first && place(first).top;
+  render();
+  const again = first && document.querySelector(`#view .card[data-key="${CSS.escape(first.dataset.key)}"]`);
+  if (again) scrollBy(0, place(again).top - top);
+  F('readestimate').focus({ preventScroll: true });
+});
 
 function readView() {
   if (!ACCOUNTS) return readList();
@@ -79,7 +104,7 @@ function readList() {
     (sliced && rows.length ? ` · v průměru: ${band(rows.reduce((s, r) => s + r.score, 0) / rows.length)}` : ''));
   const head = ACCOUNTS ? rvListHead(all.length, all.length - kept.length) : '';
   if (!kept.length) return ACCOUNTS && !all.length ? head : head + EMPTY;
-  return head + grid(rows.map(readEntryCard)) + (unfinished.length
+  return head + readGuessBar() + grid(rows.map(readEntryCard)) + (unfinished.length
     ? `<h2 class="grouphead">${TERM.noScore}<span>${num(unfinished.length)}</span></h2>${grid(unfinished.map(readEntryCard))}` : '');
 }
 

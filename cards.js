@@ -108,11 +108,45 @@ const pageReview = b => { const rv = D.taste && D.taste.model.reviews['c:' + b.k
 
 function tasteRefresh() {
   const { model } = D.taste;
-  const scored = D.read.rows.map(r => ({ id: 'r:' + r.key, score: r.score }))
+  const scored = D.taste.scored = D.read.rows.map(r => ({ id: 'r:' + r.key, score: r.score }))
     .concat(D.books.filter(pageReview).map(b => ({ id: 'c:' + b.key, score: WORD[pageReview(b).score] ?? null })));
   const fit = D.taste.fit = tasteFit(model, scored);
+  D.taste.guesses = new Map();
   D.books.forEach(b => applyTaste(b, model, tasteEstimate(model, fit, 'c:' + b.key)));
   MAP.built = MAP.wix = null;
+}
+
+let guessing = false;
+
+/** One part of what a read book would be estimated at without its own review: 'score' or 'volume' for the words
+    beside the rating on a card or in a list of volumes, 'detail' for the reasons. A stand-in until it is worked out. */
+function readGuess(id, part) {
+  const g = D.taste.guesses.get(id);
+  if (!g && !guessing) { guessing = true; setTimeout(readGuessNext); }
+  const wait = html => `<span data-guess="${esc(id)}" data-part="${part}">${html}</span>`;
+  if (part === 'detail') {
+    // Holds the place of the reasons, so that the list does not move as they come.
+    if (!g) return wait('<details class="scoring" style="visibility: hidden"><summary>Proč</summary></details>');
+    if (g.veto) return tasteBlock({ taste: g, blocked: D.taste.model.byId[g.veto].label });
+    return g.points == null ? '' : `<details class="scoring"><summary>Proč</summary>${tasteBlock({ taste: g })}</details>`;
+  }
+  const words = !g ? 'Odhad se počítá' : g.unknown ? 'O knize víme příliš málo' : g.points == null ? '' : `Odhad: ${rng(g.points, g.points)}`;
+  const html = !words ? '' : part === 'score' ? ` <span class="bk-alt">${words}</span>` : ` · ${words}`;
+  return g ? html : wait(html);
+}
+
+// Each fit can take a tenth of a second, so the page gets a pause after every one.
+function readGuessNext() {
+  const waiting = [...document.querySelectorAll('[data-guess]')];
+  guessing = waiting.length > 0;
+  if (!guessing) return;
+  const onScreen = el => { const { top, bottom } = el.getBoundingClientRect(); return bottom > 0 && top < innerHeight; };
+  const id = (waiting.find(onScreen) || waiting[0]).dataset.guess;
+  const g = tasteWithout(D.taste.model, D.taste.scored, id);
+  D.taste.guesses.set(id, g);
+  waiting.filter(el => el.dataset.guess === id).forEach(el => { el.outerHTML = readGuess(id, el.dataset.part); });
+  if (g.few) F('readfew').hidden = false;
+  setTimeout(readGuessNext);
 }
 
 function tasteBlock(b) {
@@ -266,27 +300,29 @@ function readSeriesGroup(id, page) {
 }
 
 const editRef = r => r.book ? r.key : 'r:' + r.key;
+const readId = r => r.ref || 'r:' + r.key;
 
-function readVolumes(vols) {
-  return `<ol class="vols">${vols.map(r => `<li>${esc(r.title)} <span class="vr">· ${r.score == null ? TERM.unfinished : band(r.score)} · ${reviewLink(editRef(r), 'edit')}</span>
-    ${r.notes ? `<details class="scoring"><summary>${TERM.notes}</summary><p class="why">${esc(r.notes)}</p></details>` : ''}</li>`).join('')}</ol>`;
+function readVolumes(vols, guess) {
+  return `<ol class="vols">${vols.map(r => `<li>${esc(r.title)} <span class="vr">· ${r.score == null ? TERM.unfinished : band(r.score)}${guess ? readGuess(readId(r), 'volume') : ''} · ${reviewLink(editRef(r), 'edit')}</span>
+    ${r.notes ? `<details class="scoring"><summary>${TERM.notes}</summary><p class="why">${esc(r.notes)}</p></details>` : ''}${guess ? readGuess(readId(r), 'detail') : ''}</li>`).join('')}</ol>`;
 }
 
 const readScore = x => x.score == null ? '—' : band(x.score);
 
-function readSeriesCard(e) {
-  const s = e.s, n = e.vols.length, mapId = e.mapId || 'rs:' + s.id;
+function readSeriesCard(e, guess = false) {
+  const s = e.s, n = e.vols.length, mapId = e.mapId || 'rs:' + s.id, own = guess && n === 1 ? readId(e.vols[0]) : '';
   const hasTips = !!(s.flags & FLAG.tips), tips = () => tipsOf(D.seriesMedia[s.id]);
   const left = D.series[s.id] ? D.series[s.id].members.filter(m => !pageReview(m.book)).length : 0;
   return shell({
     key: e.key, media: e.media, fallback: e.author, title: e.title, alt: e.alt, author: e.author, mapId,
-    tone: e.score == null ? 'bN' : tone(e.score), score: readScore(e),
+    tone: e.score == null ? 'bN' : tone(e.score), score: readScore(e) + (own && readGuess(own, 'score')),
     badges: [
       badge('series', `${TERM.series} · ${s.readWhole ? 'celá přečtená' : `${TERM.read} ${num(n)}${s.volumes ? ' z ' + num(s.volumes) : ''}`}`),
       left && badge('', `zbývá přečíst: ${num(left)}`),
     ].filter(Boolean),
     hasTips, tips, actions: n > 1 ? '' : reviewButton(editRef(e.vols[0]), 'edit'),
-    body: inlineTips(hasTips, mapId, tips) + (n > 1 ? readVolumes(e.vols) : e.notes ? whyBlock(esc(e.notes)) : ''),
+    body: inlineTips(hasTips, mapId, tips) + (n > 1 ? readVolumes(e.vols, guess) : e.notes ? whyBlock(esc(e.notes)) : '')
+      + (own && readGuess(own, 'detail')),
   });
 }
 
@@ -302,14 +338,14 @@ function pageReadRow(b) {
 }
 
 // Unscored books already sit under a heading of their own.
-function readCard(r) {
+function readCard(r, guess = false) {
   const dnf = r.score != null && /(^|[^A-Za-z])DNF([^A-Za-z]|$)|abandon|unfinished/i.test(r.notes);
-  const mapId = r.ref || 'r:' + r.key, hasTips = !!(r.flags & FLAG.tips), tips = () => tipsOf(r.media);
+  const mapId = readId(r), hasTips = !!(r.flags & FLAG.tips), tips = () => tipsOf(r.media);
   return shell({
     key: r.key, media: r.media, fallback: r.author, title: r.title, author: r.author, mapId,
-    tone: r.score == null ? 'bN' : tone(r.score), score: readScore(r),
+    tone: r.score == null ? 'bN' : tone(r.score), score: readScore(r) + (guess ? readGuess(mapId, 'score') : ''),
     badges: [beliefBadge(r.belief), dnf && badge('', TERM.unfinished), r.at && badge('', 'hodnoceno ' + day(r.at))].filter(Boolean),
     hasTips, tips, actions: reviewButton(editRef(r), 'edit'),
-    body: inlineTips(hasTips, mapId, tips) + (r.notes ? whyBlock(esc(r.notes)) : ''),
+    body: inlineTips(hasTips, mapId, tips) + (r.notes ? whyBlock(esc(r.notes)) : '') + (guess ? readGuess(mapId, 'detail') : ''),
   });
 }
