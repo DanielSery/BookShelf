@@ -7,8 +7,7 @@ guess anchored to a guess, and it fails silently in both directions - 22 of the
 2026-08-26 batch were derived that way, including one that argued from
 "451 read" when Fahrenheit 451 is itself an unread candidate.
 
-Scanned: the `why` of every line in book-estimates.jsonl, and the axis notes of
-every dossier in book-deep.jsonl, which argue the same number. NOT scanned:
+Scanned: the `why` of every line in book-estimates.jsonl. NOT scanned:
 `flags` in book-cache.json, which is the facts layer and is *supposed* to name
 sibling volumes and alternative editions - "read volume 1 first" is a fact about
 the shelf, not a borrowed judgement.
@@ -54,7 +53,7 @@ import json, io, re, sys, unicodedata
 
 import readlog
 
-CACHE, EST, DEEP = "book-cache.json", "book-estimates.jsonl", "book-deep.jsonl"
+CACHE, EST = "book-cache.json", "book-estimates.jsonl"
 PROFILE = "tools/reader-profile.md"
 MIN_LEN = 3
 
@@ -146,8 +145,8 @@ STOP_TITLES = {"empire", "the joke", "the truth",
                # And `The Ferryman` on "the ferryman Ursanabi" - the Gilgamesh boatman, in
                # a book about Gilgamesh.
                "the ferryman",
-               # 2026-10-24, the first deep-dive dossier: "a mercy killing" and "the host
-               # mechanic" of a body-sharing time-travel book.
+               # 2026-10-24: "a mercy killing" and "the host mechanic" of a body-sharing
+               # time-travel book.
                "a mercy", "the host",
                # 2026-10-25, the e-loan screen: Le Tellier's `The Anomaly` fired on four
                # older rows using "the anomaly" for the unexplained phenomenon a book
@@ -343,16 +342,6 @@ def main():
             r = json.loads(line)
             if "key" in r:
                 rows.append((EST, i, r))
-    try:
-        deep = io.open(DEEP, encoding="utf-8").readlines()
-    except FileNotFoundError:
-        deep = []
-    for i, line in enumerate(deep, 1):
-        if line.strip():
-            d = json.loads(line)
-            if "key" in d:
-                notes = " ".join(a.get("note", "") for a in d.get("axes", {}).values())
-                rows.append((DEEP, i, {"key": d["key"], "why": notes, "est": d.get("est")}))
 
     hits = 0
     for path, lineno, r in rows:
@@ -402,7 +391,7 @@ def main():
             if list(pair) != list(est):
                 print(f"{path}:{lineno} {r['key']} -> cites range {m.group(0)}, own est {est}")
                 hits += 1
-    print(f"{len(rows)} estimates and dossiers scanned, {hits} cross-references")
+    print(f"{len(rows)} estimates scanned, {hits} cross-references")
     return 1 if hits else 0
 
 

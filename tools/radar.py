@@ -288,11 +288,6 @@ def batches(outdir, lowest, size, redo):
              for k in [r["key"]] if k in radar and all(radar[k][s] is not None for s in SPOKES)]
     cache = {b["key"]: b for b in json.load(io.open("book-cache.json", encoding="utf-8"))["books"]}
     media = json.load(io.open("book-media.json", encoding="utf-8")).get("media", {})
-    deep = {}
-    for line in io.open("book-deep.jsonl", encoding="utf-8").read().splitlines():
-        if line.startswith('{"key"'):
-            d = json.loads(line)
-            deep[d["key"]] = {ax: [v.get("v"), v.get("note")] for ax, v in d.get("axes", {}).items()}
     lines, _ = estimate_lines()
     todo = []
     for line in lines[1:]:
@@ -302,12 +297,9 @@ def batches(outdir, lowest, size, redo):
         if e.get("blocked") or not e.get("est") or sum(e["est"]) / 2 < lowest or ("radar" in e and not redo):
             continue
         b = cache.get(e["key"], {})
-        item = {"key": e["key"], "title": e["t"], "author": b.get("author"), "series": b.get("series"),
-                "genre": b.get("genre"), "form": b.get("form"), "est": e["est"], "leanedOn": e.get("leanedOn"),
-                "risks": e.get("risks"), "why": e["why"], "blurb": media.get(e["key"], {}).get("blurb")}
-        if e["key"] in deep:
-            item["dossier"] = deep[e["key"]]
-        todo.append(item)
+        todo.append({"key": e["key"], "title": e["t"], "author": b.get("author"), "series": b.get("series"),
+                     "genre": b.get("genre"), "form": b.get("form"), "est": e["est"], "leanedOn": e.get("leanedOn"),
+                     "risks": e.get("risks"), "why": e["why"], "blurb": media.get(e["key"], {}).get("blurb")})
     os.makedirs(os.path.join(outdir, "out"), exist_ok=True)
     with io.open(os.path.join(outdir, "calibration.jsonl"), "w", encoding="utf-8", newline="\n") as f:
         f.writelines(json.dumps(c, ensure_ascii=False) + "\n" for c in calib)

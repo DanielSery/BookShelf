@@ -14,8 +14,7 @@ pushbacks sit. You do not change the range, and nothing you write is a recommend
 - **The batch file**, one JSON object per line: `key`, `title`, `author`, `series`,
   `genre`, `form`, `est` (the predicted range on 0-100, his score times ten), `leanedOn`
   (the axes carrying the number), `risks` (axes nobody could settle), `why` (the
-  argument), `blurb`, and on a deep-dived book `dossier`: a sourced verdict per axis,
-  `[verdict, note]`, where the verdict is `earns`, `clear`, `costs` or `unknown`.
+  argument) and `blurb`.
 
 ## The spokes
 
@@ -33,9 +32,9 @@ Each is a whole number 0-10, **10 the best on every spoke**, so Safety 10 means 
 
 ## Rules
 
-1. **Derive each spoke from what `why` and `dossier` say about the axes it rolls up.** An
+1. **Derive each spoke from what `why` says about the axes it rolls up.** An
    axis priced as earning shows as a high spoke, one priced as a cost as a low one, and
-   the size of the cost in `why` sets how low. Where they say nothing, you may use your own
+   the size of the cost in `why` sets how low. Where it says nothing, you may use your own
    **confident** knowledge of the book. A book you do not recognise gets only what the
    input supports.
 2. **`null` when nothing settles a spoke, never a guessed 5.** A spoke whose deciding axis

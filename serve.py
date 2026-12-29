@@ -1,8 +1,8 @@
 """Book shelf, with a Claude session behind it.
 
-Serves the site that tools/build_site.py assembles in _site/, and drives the /book-screen,
-/book-deep and /book-suggest skills through the Claude Agent SDK. The page
-never writes data: it sends prompts, the skills write files, a PostToolUse hook
+Serves the site that tools/build_site.py assembles in _site/, and drives the /book-screen
+and /book-suggest skills through the Claude Agent SDK. The page never writes
+data: it sends prompts, the skills write files, a PostToolUse hook
 tells the page which file moved, and the page reloads it. A request that comes
 after a source file changed waits for a new build (--no-rebuild turns that off).
 
@@ -61,7 +61,7 @@ WRITABLE = {
     "book-cache.json", "book-rejects.jsonl", "book-taste.jsonl",
     "book-revs.json", "book-media.json", "book-recommendations.md",
     "book-triage.jsonl", "book-ai-rank.jsonl",
-    "book-origin.json", "book-deep.jsonl", "book-read-radar.json",
+    "book-origin.json", "book-read-radar.json",
 }
 
 # book-reading.json is deliberately absent from WRITABLE: the page owns it and

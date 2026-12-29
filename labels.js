@@ -83,7 +83,6 @@ const MARKER_CS = {
 // Lifted into `tags` from the similarity profiles rather than authored in book-cache.json,
 // so a book without a profile never carries them. A book gets the tag when one of the
 // [profile tag, tags it must not have, least weight] rules matches, or its genre is in GENRE_TAGS.
-// Must match PROFILE_TAGS and GENRE_TAGS in tools/deep.py.
 const NOT_MODERN = ['ancient', 'medieval', 'pseudo-medieval', 'early-modern', 'nineteenth-century',
                     'secondary-world', 'space', 'alien-world', 'far-future'];
 const PROFILE_TAGS = {
@@ -97,7 +96,6 @@ const PROFILE_TAGS = {
 };
 const GENRE_TAGS = { ideas: 'big-questions' };
 // `psychological` also marks manuals and thrillers, so without `inner-life` only other fiction counts.
-// Must match introspective() in tools/deep.py.
 const NOT_INTROSPECTIVE = ['thriller', 'popular-science', 'for-children'];
 const isIntrospective = (on, form) => !!on && on('psychological', 2) &&
   (on('inner-life') || (form !== 'nonfiction' && !NOT_INTROSPECTIVE.some(t => on(t))));

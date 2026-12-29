@@ -21,8 +21,7 @@ PICK -> MARK (one agent pass) -> ADD -> COVERS AND MAP -> REPORT
 the reader's reviews. No web research, no written estimate and no look-up of blocking rules for a new book
 (agreed 2026-12-27, after a test on 100 books: marking from the library summary alone moved the score by 6.8
 points on average, against 5.9 for marking twice from full research notes, at under a tenth of the cost).
-What it gives up: of 30 books blocked after research, the summary alone caught 17. `/book-deep` checks one book
-properly when the reader wants to be sure.
+What it gives up: of 30 books blocked after research, the summary alone caught 17.
 
 `book-estimates.jsonl` is a frozen archive of the old research notes. Nothing writes to it.
 
@@ -351,9 +350,6 @@ namespaces because the viewer app's three tabs are keyed differently:
 `media` by cache key, `readMedia` by a read book's `r:` id in `book-reviews.json`,
 `rejectMedia` by a slug of `entity + author`. Regenerable: if it is missing or
 stale, refetch rather than hand-writing it.
-
-**The slug function in `tools/fetch-media.py` and the one in `index.html` must
-stay identical**, or the rejected tab's covers silently stop joining.
 
 ```
 python tools/fetch-media.py <today YYYY-MM-DD>

@@ -19,7 +19,6 @@ The score is computed from the book's markers and tags, the same number the page
 | Owner | Writes |
 |---|---|
 | `/book-screen` | new books: markers, tags, access facts, rejects, covers |
-| `/book-deep` | one book's markers corrected from sources, and the evidence |
 | `index.html` | the reader's reviews in `book-reviews.json`, committed to `main` |
 | **this skill** | the Snoozed list, and nothing else |
 
@@ -57,10 +56,10 @@ notes of the latest reviews. That is the one thing the page's sort cannot do.
 Default to **three** titles; give more if asked. Per title:
 
 - **The score as one of the reader's five words**, never a number (ruled 2026-11-09): Endorse 85, Recommend 65, Neutral
-  55, Discourage 45, Oppose below. Say when it was deep-dived (a line in `book-deep.jsonl`).
+  55, Discourage 45, Oppose below.
 - **What it is**: the pitch, or the blurb.
 - **Why he would like it, and what may cost it**: the markers that add and take most, in plain words. If the reader
-  disagrees with one of them, the marker is wrong: `/book-deep` corrects it.
+  disagrees with one of them, the marker is wrong: say so, and leave the correction to a separate request.
 - **The access route**, Czech title first.
 
 A series is labelled as one: its name (Czech first, original in brackets), how many volumes it has and how many are on
