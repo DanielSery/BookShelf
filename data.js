@@ -53,17 +53,17 @@ const recall = k => { try { return localStorage.getItem(k); } catch { return nul
 
 async function load() {
   const get = async (p, kind) => {
-    const r = await fetch(p, { cache: 'no-cache' });
-    if (!r.ok) throw new Error(p + ' → HTTP ' + r.status);
+    const r = await fetch(p, { cache: 'no-cache' }).catch(() => null);
+    if (!r) throw new Error(`Soubor ${p} se nepodařilo stáhnout.`);
+    if (!r.ok) throw new Error(`Soubor ${p}: server vrátil chybu ${r.status}.`);
     return kind === 'text' ? r.text() : r.json();
   };
-  const [cache, media, readFacets, originDoc, deepText, sim, seriesDoc, worldsDoc,
+  const [cache, media, readFacets, originDoc, sim, seriesDoc, worldsDoc,
          markersDoc, tasteText, reviewsDoc, profilesText] = await Promise.all([
     get('book-cache.json'), get('book-media.json'),
     // A missing facets file is survivable: the notices list the orphans.
     get('book-read-facets.json').catch(() => ({ facets: {} })),
     get('book-origin.json').catch(() => ({ books: {}, read: {} })),
-    get('book-deep.jsonl', 'text').catch(() => ''),
     get('book-similarity.json').catch(() => null),
     get('book-series.json').catch(() => ({ series: {} })),
     get('book-worlds.json').catch(() => ({ worlds: {} })),
@@ -76,7 +76,6 @@ async function load() {
   const ttl = cache._ttlDays || {};
   const M = media.media || {}, RM = media.readMedia || {}, SM = media.seriesMedia || {};
   const OB = originDoc.books || {}, OR = originDoc.read || {};
-  const DEEP = Object.fromEntries(jsonl(deepText).filter(d => d.key).map(d => [d.key, d]));
   const PW = profileWeights(sim), PT = profileTags(PW);
 
   const books = cache.books.map(b => {
@@ -86,12 +85,10 @@ async function load() {
     const tags = allTags(b.tags, PT['c:' + b.key], b.genre, PW['c:' + b.key], b.form);
     const belief = beliefOf(PW['c:' + b.key], b.form);
     const stale = [];
-    for (const [route, r, k] of [['CZ print', cz, 'cz']]) {
-      const lim = ttl[k + '.' + r.state], age = r.checked ? daysSince(r.checked) : null;
-      if (lim && age != null && age > lim) stale.push(route + ' checked ' + age + ' d ago, TTL ' + lim + ' d');
-    }
+    const lim = ttl['cz.' + cz.state], age = cz.checked ? daysSince(cz.checked) : null;
+    if (lim && age != null && age > lim) stale.push('dostupnost ověřena ' + day(cz.checked));
     return {
-      key: b.key, cache: b, cz, media: m, stale, dossier: DEEP[b.key] || null,
+      key: b.key, cache: b, cz, media: m, stale,
       blocked: null, est: null, mid: -1,
       hasCz: cz.state === 'verified', hasEloan: cz.state === 'eloan',
       czEd: cz.state === 'none' ? b.czEdition || null : null,
@@ -109,6 +106,7 @@ async function load() {
     };
   });
 
+  if (markersDoc) markersDoc.markers.forEach(m => { m.label = MARKER_CS[m.id] || m.label; });
   const reviews = rvApplyPending(reviewsDoc);
   const readCtx = { RM, RF: readFacets.facets || {}, PT, PW, OR };
   const read = { rows: readRows(reviews).map(r => readDecorate(r, readCtx)) };
@@ -143,6 +141,6 @@ function profileTagInfo(sim) {
   const n = new Array(sim.tags.length).fill(0);
   sim.books.forEach(b => b.v.forEach(([f]) => { if (f < n.length) n[f]++; }));
   const same = new Set(Object.values(PROFILE_TAGS).filter(r => r.length === 1 && r[0].length === 1).map(r => r[0][0]));
-  return Object.fromEntries(sim.tags.map(([id, label, , group], f) => [id, { label, group, n: n[f], theme: same.has(id) }])
+  return Object.fromEntries(sim.tags.map(([id, , label, group], f) => [id, { label, group, n: n[f], theme: same.has(id) }])
     .filter(([, t]) => t.n));
 }

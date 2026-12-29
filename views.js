@@ -1,21 +1,21 @@
 const SORTS = {
-  candidates: [['mid','By prediction'],['high','By best case'],['low','By safest floor'],
-               ['title','By title'],['author','By author']],
-  read:       [['score','By score'],['title','By title'],['author','By author']],
+  candidates: [['mid','Podle odhadu'],['high','Od nejlepší možnosti'],['low','Od nejjistějších'],
+               ['title','Podle názvu'],['author','Podle autora']],
+  read:       [['score','Podle hodnocení'],['title','Podle názvu'],['author','Podle autora']],
 };
 
 function sortBy(rows, key) {
   const k = {
     mid: b => -b.mid, high: b => -(b.est ? b.est[1] : -1), low: b => -(b.est ? b.est[0] : -1),
     // Candidates nest title and author under .cache, read rows carry them flat.
-    title: b => ((b.cache ? b.cache.czTitle || b.cache.title : b.title) || '').toLowerCase(),
-    author: b => ((b.cache && b.cache.author) || b.author || '').toLowerCase(),
+    title: b => (b.cache ? b.cache.czTitle || b.cache.title : b.title) || '',
+    author: b => (b.cache && b.cache.author) || b.author || '',
     score: r => -r.score,
   }[key];
-  return rows.slice().sort((a, b) => { const x = k(a), y = k(b); return x < y ? -1 : x > y ? 1 : 0; });
+  return rows.slice().sort((a, b) => { const x = k(a), y = k(b); return typeof x === 'string' ? byCzech(x, y) : x - y; });
 }
 
-const EMPTY = '<div class="empty">No matches</div>';
+const EMPTY = '<div class="empty">Žádné výsledky</div>';
 const grid = cards => `<div class="grid">${cards.join('')}</div>`;
 
 // Laying out all 800+ cards froze a phone for seconds on every tab switch, so the long lists
@@ -46,7 +46,7 @@ const setCount = text => { F('count').textContent = text; };
 
 function candidates() {
   const rows = sortBy(groupSeries(D.books.filter(b => !pageReview(b))).filter(candidateFilter()), F('sort').value);
-  setCount(plural(rows.length, 'book'));
+  setCount(plural(rows.length, ...TERM.book));
   if (!rows.length) return EMPTY;
   return longGrid(rows.map(b => b.isSeries ? seriesCard(b) : candidateCard(b)));
 }
@@ -60,11 +60,11 @@ function readView() {
   const unfinished = sortBy(kept.filter(r => r.score == null), 'title');
   const rows = sortBy(kept.filter(r => r.score != null), F('sort').value);
   const sliced = state.terms.length || ['form', 'audience', 'origin'].some(id => F(id).value);
-  setCount(plural(kept.length, 'book') +
-    (sliced && rows.length ? ` · mean ${band(rows.reduce((s, r) => s + r.score, 0) / rows.length)}` : ''));
+  setCount(plural(kept.length, ...TERM.book) +
+    (sliced && rows.length ? ` · v průměru: ${band(rows.reduce((s, r) => s + r.score, 0) / rows.length)}` : ''));
   if (!kept.length) return EMPTY;
   return grid(rows.map(readEntryCard)) + (unfinished.length
-    ? `<h2 class="grouphead">Not finished<span>${unfinished.length}</span></h2>${grid(unfinished.map(readEntryCard))}` : '');
+    ? `<h2 class="grouphead">${TERM.noScore}<span>${num(unfinished.length)}</span></h2>${grid(unfinished.map(readEntryCard))}` : '');
 }
 
 function setView(v, want = {}) {
@@ -91,7 +91,7 @@ const VIEWS = { candidates, read: readView, similar: similarView };
 const canOpen = v => !!VIEWS[v] && v !== 'similar';
 
 const PREF_SELECTS = ['access', 'form', 'audience', 'origin', 'kind', 'minscore', 'sort'];
-const PREF_CHECKS = ['deeponly', 'showblocked'];
+const PREF_CHECKS = ['showblocked'];
 
 function captureView() {
   const was = { view: state.view === 'similar' && MAP.from ? MAP.from.view : state.view, terms: state.terms };
@@ -149,9 +149,9 @@ function markMore() {
     .filter(el => !el.closest('[hidden]') && (el.type === 'checkbox' ? el.checked : el.value && el.value !== '0')).length;
   const on = set(F('more')), all = set(F('fsheet')) + (F('terms').hidden ? 0 : state.terms.flat().length);
   const summary = F('more').querySelector('summary');
-  summary.textContent = on ? `More · ${on}` : 'More';
+  summary.textContent = on ? `Více · ${on}` : 'Více';
   summary.classList.toggle('set', on > 0);
   F('fcount').textContent = all || '';
   F('fbtn').classList.toggle('set', all > 0);
-  F('fsshow').textContent = 'Show ' + F('count').textContent.split(' · ')[0];
+  F('fsshow').textContent = 'Zobrazit · ' + F('count').textContent.split(' · ')[0];
 }

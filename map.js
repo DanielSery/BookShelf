@@ -89,7 +89,7 @@ function mapBuild() {
   });
   const tagIndex = Object.fromEntries(sim.tags.map(([id], i) => [id, i]));
   MAP.built = { D, NT, books, authors, tagIndex, ids: new Set(aliases.keys()), byId: aliases,
-                tagIds: sim.tags.map(t => t[0]), tagLabel: sim.tags.map(t => t[1]), tagGroup: sim.tags.map(t => t[3]),
+                tagIds: sim.tags.map(t => t[0]), tagLabel: sim.tags.map(t => t[2]), tagGroup: sim.tags.map(t => t[3]),
                 unmapped: D.books.length + D.read.rows.length - profiled };
   const again = list => list.map(s => s.members ? authors.find(a => a.name === s.name) : books.find(b => b.id === s.id)).filter(Boolean);
   MAP.seeds = again(MAP.seeds);
@@ -149,8 +149,8 @@ const mapLabel = p => p.members ? p.name : p.title;
 const mapCard = p => p.readRow ? readCard(p.readRow) : p.kind === 'c' ? (p.isSeries ? seriesCard : candidateCard)(p.row)
   : (p.isSeries ? readSeriesCard : readCard)(p.row);
 
-const MAP_GROUPS = [['Kind', 'Kind'], ['Setting', 'Setting'], ['Theme', 'Theme'], ['Tone', 'Tone'],
-                    ['Audience', 'Audience'], ['Lead', 'Lead character'], ['Telling', 'Telling']];
+const MAP_GROUPS = [['Kind', 'Druh'], ['Setting', 'Prostředí'], ['Theme', 'Motivy'], ['Tone', 'Ladění'],
+                    ['Audience', 'Čtenáři'], ['Lead', 'Hlavní postava'], ['Telling', 'Vyprávění']];
 
 const mapBestFirst = (a, b) => (b.score ?? -1) - (a.score ?? -1);
 
@@ -163,8 +163,8 @@ function mapTagged(mapId, tag) {
 
 function mapCardLinks(mapId) {
   const au = mapAuthorOf(mapBuild().byId.get(mapId));
-  return `<button type="button" class="tomap" data-similar="books:${esc(mapId)}">Similar books</button>${
-    au ? `<button type="button" class="tomap" data-similar="authors:${esc(mapId)}">Similar authors</button>` : ''}${
+  return `<button type="button" class="tomap" data-similar="books:${esc(mapId)}">${TERM.similarBooks}</button>${
+    au ? `<button type="button" class="tomap" data-similar="authors:${esc(mapId)}">${TERM.similarAuthors}</button>` : ''}${
     mapAuthorLink(mapId)}`;
 }
 
@@ -211,18 +211,18 @@ function mapSetSeeds(seeds) {
 
 function mapBar() {
   const o = mapOpts();
-  const seg = [['books', 'Books'], ['authors', 'Authors']].map(([m, label]) =>
+  const seg = [['books', 'Knihy'], ['authors', 'Autoři']].map(([m, label]) =>
     `<button type="button" data-simmode="${m}" aria-pressed="${o.mode === m}">${label}</button>`).join('');
   return `<div class="simbar">
-    <span class="simlabel">Similar to</span>
+    <span class="simlabel">Podobné jako</span>
     ${MAP.seeds.map(s => `<span class="badge seed">${esc(mapLabel(s))}<button type="button" data-simdrop="${s.ref}"
-      aria-label="Remove ${esc(mapLabel(s))}">×</button></span>`).join('')}
-    <div class="wseg" role="group" aria-label="Show">${seg}</div>
+      aria-label="${TERM.remove}: ${esc(mapLabel(s))}">×</button></span>`).join('')}
+    <div class="wseg" role="group" aria-label="Zobrazit">${seg}</div>
     <label class="range">Min. <b id="minsimval">${Math.round(o.minSim * 100)} %</b>
-      <input type="range" min="10" max="90" step="5" value="${Math.round(o.minSim * 100)}" data-mapopt="minSim" aria-label="Minimum similarity"></label>
-    <label class="chk"><input type="checkbox" data-mapopt="unread"${o.unread ? ' checked' : ''}> Unread only</label>
-    ${o.mode === 'books' ? `<label class="chk"><input type="checkbox" data-mapopt="sameAuthor"${o.sameAuthor ? ' checked' : ''}> Same author too</label>` : ''}
-    <button type="button" class="unpick" data-simclose title="Back to the list" aria-label="Back to the list">×</button>
+      <input type="range" min="10" max="90" step="5" value="${Math.round(o.minSim * 100)}" data-mapopt="minSim" aria-label="Nejmenší podobnost"></label>
+    <label class="chk"><input type="checkbox" data-mapopt="unread"${o.unread ? ' checked' : ''}> Jen nepřečtené</label>
+    ${o.mode === 'books' ? `<label class="chk"><input type="checkbox" data-mapopt="sameAuthor"${o.sameAuthor ? ' checked' : ''}> I od stejného autora</label>` : ''}
+    <button type="button" class="unpick" data-simclose title="Zpět na seznam" aria-label="Zpět na seznam">×</button>
   </div>`;
 }
 
@@ -231,7 +231,7 @@ const mapAuthorBooks = a => a.members.filter(m => m.on && !(MAP.opts.unread && m
 function mapSimLine(r, B) {
   const shared = sharedTags(MAP.seeds, r.p, B);
   return `<div class="simline"><b>${Math.round(r.sim * 100)} %</b>${shared.length ? `<span>${esc(shared.join(' · '))}</span>` : ''}
-    <button type="button" class="linkish" data-simadd="${r.p.ref}" title="Find what is close to this too">+ also like this</button></div>`;
+    <button type="button" class="linkish" data-simadd="${r.p.ref}" title="Hledat, co je podobné všem vybraným">+ a zároveň jako ${r.p.members ? 'tento autor' : 'tato kniha'}</button></div>`;
 }
 
 const mapBookRow = (r, B) => `<div class="simitem">${mapSimLine(r, B)}${mapCard(r.p)}</div>`;
@@ -241,10 +241,10 @@ const mapBookRow = (r, B) => `<div class="simitem">${mapSimLine(r, B)}${mapCard(
 function mapAuthorRow(r, B) {
   const a = r.p, [best, ...rest] = r.books;
   const also = rest.slice(0, 4).map(m => `<button type="button" class="linkish" data-toauthor="${esc(m.id)}">${esc(m.title)}</button>`);
-  if (rest.length > 4) also.push(`${rest.length - 4} more`);
+  if (rest.length > 4) also.push(plural(rest.length - 4, ...TERM.more));
   return `<div class="simitem simauthor"><div class="simhead"><span class="simname">${esc(a.name)}</span>${
-      mapAuthorMap(a.name).size > 1 ? `<button type="button" class="tomap" data-toauthor="a:${esc(a.name)}">Author map</button>` : ''}</div>
-    ${mapSimLine(r, B)}${mapCard(best)}${also.length ? `<p class="mapnote">Also ${also.join(', ')}</p>` : ''}</div>`;
+      mapAuthorMap(a.name).size > 1 ? `<button type="button" class="tomap" data-toauthor="a:${esc(a.name)}">${TERM.authorMap}</button>` : ''}</div>
+    ${mapSimLine(r, B)}${mapCard(best)}${also.length ? `<p class="mapnote">Dále: ${also.join(', ')}</p>` : ''}</div>`;
 }
 
 function similarView() {
@@ -253,11 +253,11 @@ function similarView() {
   mapMatches(B);
   const authors = o.mode === 'authors';
   const rows = authors ? mapAbove(B).map(r => ({ ...r, books: mapAuthorBooks(r.p) })).filter(r => r.books.length) : mapAbove(B);
-  setCount(plural(rows.length, authors ? 'author' : 'book'));
-  if (!rows.length) return `<div class="empty">Nothing above ${Math.round(o.minSim * 100)} % with these filters</div>`;
+  setCount(plural(rows.length, ...(authors ? TERM.author : TERM.book)));
+  if (!rows.length) return `<div class="empty">S těmito filtry není nic podobné aspoň z ${Math.round(o.minSim * 100)} %</div>`;
   const shown = rows.slice(0, MAP_SHOWN);
   return grid(shown.map(r => (authors ? mapAuthorRow : mapBookRow)(r, B))) +
-    (rows.length > shown.length ? `<p class="mapnote">The closest ${MAP_SHOWN} of ${rows.length}</p>` : '');
+    (rows.length > shown.length ? `<p class="mapnote">Nejbližších ${MAP_SHOWN} z ${num(rows.length)}</p>` : '');
 }
 
 // The author map: every book of an author as a reading graph, one box per series or shared
@@ -302,7 +302,7 @@ const mapAuthorOf = p => p ? (p.members ? p : p.authorRef || null) : null;
 function mapAuthorLink(mapId) {
   const au = mapHas(mapId) && mapAuthorOf(mapBuild().byId.get(mapId));
   return au && mapAuthorMap(au.name).size > 1
-    ? `<button type="button" class="tomap" data-toauthor="${esc(mapId)}">Author map</button>` : '';
+    ? `<button type="button" class="tomap" data-toauthor="${esc(mapId)}">${TERM.authorMap}</button>` : '';
 }
 
 // One box per world, so boxes never connect to each other; books in no series share one
@@ -318,7 +318,7 @@ function mapAuthorMap(name) {
   if (solo.length) {
     solo.sort((a, b) => !!b.read - !!a.read || (b.score ?? -1) - (a.score ?? -1));
     const raw = {
-      name: 'Standalone books', lines: [{ id: 'solo', name: 'Standalone books', standalone: true }], links: [], arcs: [],
+      name: TERM.standalone, lines: [{ id: 'solo', name: TERM.standalone, standalone: true }], links: [], arcs: [],
       books: solo.map(m => m.kind === 'c' ? { id: 'k:' + m.key, line: 'solo', n: null, key: m.key }
                                           : { id: 'r:' + m.row.title, line: 'solo', n: null, read: m.row.title }),
     };
@@ -378,24 +378,24 @@ function mapWorldNode(b, w, X) {
   const n = { ...b, title: b.cz || b.en || '', alt: b.cz && b.en && b.cz !== b.en ? b.en : '', href: b.recordUrl || '' };
   if (row) {
     Object.assign(n, { state: 'read', score: row.score, author: row.author, ref: 'r:' + row.key,
-                       word: row.score == null ? 'read, not finished' : 'read' });
+                       word: row.score == null ? TERM.unfinished : TERM.read });
     n.title ||= row.title;
   } else if (cand) {
     const rv = pageReview(cand), score = rv ? (rv.score ? WORD[rv.score] : null) : cand.est ? cand.mid : null;
     Object.assign(n, rv
-      ? { state: 'read', score, author: cand.cache.author, ref: 'c:' + cand.key, word: score == null ? 'read, not finished' : 'read' }
+      ? { state: 'read', score, author: cand.cache.author, ref: 'c:' + cand.key, word: score == null ? TERM.unfinished : TERM.read }
       : { state: 'shelf', score, est: cand.est, author: cand.cache.author, ref: 'c:' + cand.key,
-          word: cand.blocked ? `on the shelf, blocked · ${nice(cand.blocked)}` : 'on the shelf' });
+          word: cand.blocked ? `${TERM.offered}, ${TERM.blocked} · ${cand.blocked}` : TERM.offered });
     n.title ||= cand.cache.czTitle || cand.cache.title;
     n.alt ||= cand.cache.czTitle && cand.cache.title !== cand.cache.czTitle ? cand.cache.title : '';
     if (cand.hasCz && cand.cz.recordUrl) n.href = cand.cz.recordUrl;
   } else if (b.gap) {
     const k = b.count;
-    Object.assign(n, { state: 'gap', word: 'title not recorded', title: b.n == null
-      ? `${k} more volume${k === 1 ? '' : 's'} not on the shelf`
-      : `${k === 1 ? 'Volume' : 'Volumes'} ${b.n}${k > 1 ? '–' + b.n2 : ''} not on the shelf` });
-  } else if (b.lib) Object.assign(n, { state: 'library', word: 'in the library' });
-  else Object.assign(n, { state: 'absent', word: !b.cz ? 'no Czech edition' : w.libChecked ? 'not in the library' : 'not on the shelf' });
+    Object.assign(n, { state: 'gap', word: 'název neznáme', title: b.n == null
+      ? `${plural(k, ...TERM.moreVolumes)} ${TERM.outside}`
+      : `${rvCap(TERM.volume[k === 1 ? 0 : 1])} ${b.n}${k > 1 ? '–' + b.n2 : ''} ${TERM.outside}` });
+  } else if (b.lib) Object.assign(n, { state: 'library', word: 'v knihovně' });
+  else Object.assign(n, { state: 'absent', word: !b.cz ? 'bez českého vydání' : w.libChecked ? TERM.noLibrary : TERM.notOffered });
   return n;
 }
 
@@ -487,12 +487,12 @@ function mapWorldNodeHtml(n, at, B) {
   // tooltip carries the range.
   const value = n.state === 'read' ? (n.score == null ? '—' : band(n.score))
     : n.state === 'shelf' && n.est ? band(n.score) : '';
-  const range = n.state === 'shelf' && n.est && 'predicted ' + rng(n.est[0], n.est[1]);
+  const range = n.state === 'shelf' && n.est && TERM.estimate + ': ' + rng(n.est[0], n.est[1]);
   const tone = n.score == null ? 'bN' : mapTone(n);
   const sub = [n.word, n.alt, n.year].filter(Boolean).join(' · ');
   const tip = [n.title, n.alt, n.year, n.word, range, n.note].filter(Boolean).join('\n');
   const link = n.href && n.state !== 'read'
-    ? `<a href="${esc(n.href)}" target="_blank" rel="noreferrer" title="Open the catalogue record">Borrow ↗</a>` : '';
+    ? `<a href="${esc(n.href)}" target="_blank" rel="noreferrer" title="Otevřít záznam v katalogu">${TERM.borrow} ↗</a>` : '';
   return `<div class="wnode ${n.state} ${tone}${p && p === hl ? ' sel' : ''}" title="${esc(tip)}"
       style="left:${at.x}px;top:${at.y}px;width:${MAP_G.box}px;height:${MAP_G.h}px"${
       p ? ` data-mark="${p.ref}" tabindex="0" role="button"` : ''}>
@@ -507,18 +507,18 @@ const MAP_W_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hid
     markerWidth="7" markerHeight="7" orient="auto"><path class="${cls}" d="M0,0 L8,4 L0,8 z"/></marker>`).join('')}</defs></svg>`;
 
 function mapTally(nodes) {
-  const LABEL = { read: 'read', shelf: 'on the shelf', library: 'in the library', gap: 'not on the shelf' };
+  const LABEL = { read: TERM.read, shelf: TERM.offered, library: 'v knihovně', gap: TERM.notOffered };
   const tally = new Map(Object.values(LABEL).map(k => [k, 0]));
   nodes.forEach(n => { const k = LABEL[n.state] || n.word; tally.set(k, (tally.get(k) || 0) + mapNodeSize(n)); });
   const total = nodes.reduce((t, n) => t + mapNodeSize(n), 0);
-  return `${plural(total, 'book')} · ${[...tally].filter(([, k]) => k).map(([label, k]) => `${k} ${label}`).join(', ')}`;
+  return `${plural(total, ...TERM.book)} · ${[...tally].filter(([, k]) => k).map(([label, k]) => `${label} ${num(k)}`).join(', ')}`;
 }
 
 // Why the boxes are ordered as they are, and what links the series, folded under each box.
 function mapWorldNotes(w) {
   const byId = Object.fromEntries(w.nodes.map(n => [n.id, n]));
   const name = id => byId[id] ? byId[id].title : (w.lines.find(l => l.id === id) || {}).name || id;
-  const KIND = { then: 'continues in', prequel: 'prequel to', crossover: 'crossover with' };
+  const KIND = { then: 'pokračování', prequel: 'předchozí příběh', crossover: 'propojení' };
   const items = [
     ...(w.links || []).map(k => `<li><span class="wk">${KIND[k.kind] || k.kind}</span><b>${esc(name(k.from))}</b> → <b>${
       esc(name(k.to))}</b>${k.note ? ' — ' + esc(k.note) : ''}</li>`),
@@ -529,11 +529,11 @@ function mapWorldNotes(w) {
     .map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(' ');
   const why = w.reading && w.reading.note;
   if (!why && !items.length && !w.checked) return '';
-  return `<details class="wbnotes"><summary>${w.reading ? 'Why this order' : 'Notes'}</summary>
+  return `<details class="wbnotes"><summary>${w.reading ? 'Proč toto pořadí' : TERM.notes}</summary>
     ${why ? `<p class="wbwhy">${esc(why)}</p>` : ''}
     ${items.length ? `<ul class="wplinks">${items.join('')}</ul>` : ''}
-    ${w.checked ? `<p class="mapnote">Researched ${esc(w.checked)}${w.libChecked ? `, library checked ${esc(w.libChecked)}` : ''}${
-      src ? ` · sources ${src}` : ''}</p>` : ''}</details>`;
+    ${w.checked ? `<p class="mapnote">Zjištěno ${esc(day(w.checked))}${w.libChecked ? `, katalog ověřen ${esc(day(w.libChecked))}` : ''}${
+      src ? ` · zdroje ${src}` : ''}</p>` : ''}</details>`;
 }
 
 function mapGraph(w, B) {
@@ -547,13 +547,13 @@ function mapGraph(w, B) {
 }
 
 function mapAuthorHtml(m, B) {
-  const head = w => w.solo ? '<b>Standalone books</b>'
+  const head = w => w.solo ? `<b>${TERM.standalone}</b>`
     : `<b>${esc(w.name)}</b>${w.nameEn ? ` <span class="bk-alt">${esc(w.nameEn)}</span>` : ''}`;
   const many = m.blocks.length > 1;
   return `<div class="wphead">
       <div><div class="bk-title">${esc(m.name)}</div>
         <div class="bk-meta">${esc(mapTally(m.blocks.flatMap(w => w.nodes)))}</div></div>
-      <button type="button" class="unpick" data-world-close title="Close (Esc)" aria-label="Close">×</button>
+      <button type="button" class="unpick" data-world-close title="${TERM.close} (Esc)" aria-label="${TERM.close}">×</button>
     </div>
     <div class="wpbody">${MAP_W_DEFS}
       <div class="wblocks">${m.blocks.map(w => `<section class="wblock"><div class="wbhead">${head(w)}
@@ -588,9 +588,9 @@ function mapSheetRender(fresh = false) {
   const B = mapBuild(), body = el.querySelector('.wpbody');
   const keep = !fresh && body && el.dataset.world === id ? [body.scrollLeft, body.scrollTop] : null;
   const hl = MAP.hl && mapByRef(B, MAP.hl);
-  el.innerHTML = `<div class="sheetpanel" role="dialog" aria-modal="true" aria-label="${esc('Author map: ' + m.name)}">
+  el.innerHTML = `<div class="sheetpanel" role="dialog" aria-modal="true" aria-label="${esc(`${TERM.authorMap}: ${m.name}`)}">
     ${mapAuthorHtml(m, B)}
-    <aside class="sheetside">${hl ? mapCard(hl) : '<p class="mapnote">Click a book to see its card.</p>'}</aside></div>`;
+    <aside class="sheetside">${hl ? mapCard(hl) : '<p class="mapnote">Klepnutím na knihu zobrazíte její kartu.</p>'}</aside></div>`;
   el.dataset.world = id;
   const nb = el.querySelector('.wpbody'), sel = el.querySelector('.wnode.sel');
   if (keep) [nb.scrollLeft, nb.scrollTop] = keep;

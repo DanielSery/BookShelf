@@ -6,24 +6,28 @@ const RV_REPO = 'DanielSery/BookShelf', RV_BRANCH = 'main', RV_PATH = 'book-revi
 const RV_TOKEN = 'bookshelf.ghtoken', RV_PENDING = 'bookshelf.rvpending';
 // Meanings shortened from _scores in book-reviews.json.
 const RV_SCORES = [
-  ['endorse', 'Endorse', 'Enjoyed it very much, up to almost a perfect book', 'bS'],
-  ['recommend', 'Recommend', 'A nice read, or at least ok to read', 'bA'],
-  ['neutral', 'Neutral', 'Not liked much, but not disliked much', 'bB'],
-  ['discourage', 'Discourage', 'Did not like it very much', 'bC'],
-  ['oppose', 'Oppose', 'Did not like reading it', 'bF'],
-  ['', "Didn't finish", 'Put down, never counted as a dislike', 'bN'],
+  ['endorse', 'Velký zážitek, možná až dokonalá kniha', 'bS'],
+  ['recommend', 'Příjemné čtení, které stálo za to', 'bA'],
+  ['neutral', 'Ani zvlášť dobrá, ani špatná', 'bB'],
+  ['discourage', 'Moc vás nebavila', 'bC'],
+  ['oppose', 'Čtení vám nebylo příjemné', 'bF'],
+  ['', 'Odložená, nepočítá se jako špatná', 'bN'],
 ];
 const RV_RANK = { endorse: 5, recommend: 4, neutral: 3, discourage: 2, oppose: 1 };
-const RV_STRENGTH = ['minor', 'clear', 'central'];
-const RV_STEPS = ['Score', 'Markers', 'Notes'];
+const RV_STRENGTH = ['slabý', 'zřetelný', 'hlavní'];
+const RV_STEPS = ['Hodnocení', 'Rysy', 'Poznámky'];
+const RV_PICK = 'Vyberte hodnocení, nebo Nedočteno.';
 const RV_PENDING_MS = 3600000;
 let RV = null;
 
 const rvCap = w => w[0].toUpperCase() + w.slice(1);
 const rvToday = () => new Date().toLocaleDateString('sv');
 const rvPending = () => { try { return JSON.parse(recall(RV_PENDING)) || {}; } catch { return {}; } };
-const rvWord = score => RV_SCORES.find(s => s[0] === (score || ''));
-const rvLogged = v => `${v} / ${+String(v).replace(',', '.') <= 10 ? 10 : 100}`;
+const rvWord = score => {
+  const [id, meaning, tone] = RV_SCORES.find(s => s[0] === (score || ''));
+  return { id, label: SCORE_CS[id] || TERM.noScore, meaning, tone };
+};
+const rvLogged = v => `${String(v).replace('.', ',')} / ${+String(v).replace(',', '.') <= 10 ? 10 : 100}`;
 
 const RV_ICON = {
   up: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>',
@@ -58,7 +62,7 @@ function rvOpen(ref) {
     if (!b) return;
     const c = b.cache;
     who = { title: c.czTitle || c.title || b.key, alt: c.czTitle && c.title !== c.czTitle ? c.title : '', author: c.author || '',
-            media: b.media, predicted: b.est ? band(b.mid).toLowerCase() : null };
+            media: b.media, predicted: b.est ? bandId(b.mid) : null };
   }
   ['helped', 'hurt', 'removed'].forEach(side => (rv[side] || []).forEach(t => { ticks[t] = side; }));
   const editing = 'score' in rv;
@@ -78,40 +82,40 @@ function rvClose() {
 }
 
 function rvCompare(short) {
-  if (RV.score === undefined) return short ? '' : 'Pick a score to go on.';
-  const [, , meaning] = rvWord(RV.score);
+  if (RV.score === undefined) return short ? '' : 'Pokračujte výběrem hodnocení.';
+  const { meaning } = rvWord(RV.score);
   const d = RV.score && RV.predicted ? RV_RANK[RV.score] - RV_RANK[RV.predicted] : null;
-  const rel = d == null ? '' : d ? `${d > 0 ? 'above' : 'below'} the prediction` : 'same as predicted';
-  if (short) return !RV.score ? 'not finished' : rel;
+  const rel = d == null ? '' : d ? `${d > 0 ? 'lepší' : 'horší'} než odhad` : 'stejně jako odhad';
+  if (short) return !RV.score ? '' : rel;
   return meaning + (rel ? ', ' + rel : '') + '.';
 }
 
 // rvEntry keeps `logged` and `at` only while the word is the one the review was saved with.
 function rvKeepNote() {
   if (!RV.editing || RV.score === RV.was) {
-    return RV.logged != null ? `Keeping ${rvWord(RV.was)[1]} keeps the logged ${rvLogged(RV.logged)}. A new word replaces it and dates the review today.` : '';
+    return RV.logged != null ? `Když necháte ${rvWord(RV.was).label}, zůstane i původní známka ${rvLogged(RV.logged)}. Nové hodnocení ji nahradí a dostane dnešní datum.` : '';
   }
-  return RV.logged != null ? `A new word: the logged ${rvLogged(RV.logged)} is dropped and the review is dated today.`
-    : 'A new word dates the review today.';
+  return RV.logged != null ? `Nové hodnocení nahradí původní známku ${rvLogged(RV.logged)} a dostane dnešní datum.`
+    : 'Nové hodnocení dostane dnešní datum.';
 }
 
 function rvStepSubs() {
   const n = side => Object.values(RV.ticks).filter(v => v === side).length;
   const h = n('helped'), u = n('hurt'), a = Object.keys(RV.added).length;
   return [
-    RV.score === undefined ? 'Not picked' : rvWord(RV.score)[1],
-    [h && h + ' helped', u && u + ' hurt', a && a + ' added'].filter(Boolean).join(' · ') || 'None marked',
-    RV.notes.trim() ? 'Written' : 'Optional',
+    RV.score === undefined ? 'Nevybráno' : rvWord(RV.score).label,
+    [h && 'pomohlo ' + h, u && 'uškodilo ' + u, a && 'přidáno ' + a].filter(Boolean).join(' · ') || 'Nic neoznačeno',
+    RV.notes.trim() ? 'Vyplněno' : 'Nepovinné',
   ];
 }
 
 function rvScoreStep() {
   const pred = RV.predicted && rvWord(RV.predicted), keep = rvKeepNote();
-  const buttons = RV_SCORES.map(([w, label, meaning, tone]) =>
-    `<button type="button" class="rvword ${tone}" data-rv-score="${w}" aria-pressed="${RV.score !== undefined && (RV.score || '') === w}">
+  const buttons = RV_SCORES.map(([id]) => rvWord(id)).map(({ id, label, meaning, tone }) =>
+    `<button type="button" class="rvword ${tone}" data-rv-score="${id}" aria-pressed="${RV.score !== undefined && (RV.score || '') === id}">
       <span class="dot" aria-hidden="true"></span><b>${label}</b><span>${meaning}</span></button>`).join('');
-  return `<div class="rvh"><h2 id="rvhow">How was it?</h2>${pred
-      ? `<span class="rvpred ${pred[3]}"><span class="dot" aria-hidden="true"></span>Predicted <b>${pred[1]}</b></span>` : ''}</div>
+  return `<div class="rvh"><h2 id="rvhow">Jaká byla?</h2>${pred
+      ? `<span class="rvpred ${pred.tone}"><span class="dot" aria-hidden="true"></span>Odhad <b>${pred.label}</b></span>` : ''}</div>
     <div class="rvwords" role="group" aria-labelledby="rvhow">${buttons}</div>
     <p class="rvnote">${esc(rvCompare())}</p>
     ${keep ? `<p class="rvkeep${RV.score === RV.was ? '' : ' warn'}">${esc(keep)}</p>` : ''}`;
@@ -125,86 +129,85 @@ function rvMarkerRows() {
   const rank = t => effect(t) == null ? Infinity : Math.abs(effect(t));
   return ids.sort((a, b) => rank(b) - rank(a)).map(t => {
     const mk = model.byId[t], fx = effect(t), own = t in RV.added && !(t in m), tick = RV.ticks[t] || '';
-    const pts = fx == null ? '<span class="v costs">veto</span>'
+    const pts = fx == null ? '<span class="v costs">blokuje</span>'
       : Math.round(fx) ? `<span class="v ${fx < 0 ? 'costs' : 'earns'}">${fx < 0 ? '−' : '+'}${Math.abs(Math.round(fx))}</span>` : '<span class="v">0</span>';
-    const meta = [`${strength(t)}/3 · ${RV_STRENGTH[strength(t) - 1]}`, own && 'you added it', tick === 'removed' && 'not in this book'];
+    const meta = [`${strength(t)}/3 · ${RV_STRENGTH[strength(t) - 1]}`, own && 'přidáno vámi', tick === 'removed' && 'v knize není'];
     const btn = (side, cls, label, icon) =>
       `<button type="button" class="${cls}" data-rv-tick="${esc(t)}|${side}" aria-pressed="${tick === side}" aria-label="${label}" title="${label}">${icon}</button>`;
     return `<li class="${tick === 'removed' ? 'out' : ''}">${pts}
       <div class="rvmkname"><div>${esc(mk.label)}</div><div class="bk-meta">${meta.filter(Boolean).join(' · ')}</div></div>
-      <div class="rvicons" role="group" aria-label="${esc(mk.label)}">${btn('helped', 'up', 'Helped', RV_ICON.up)}${btn('hurt', 'down', 'Hurt', RV_ICON.down)}${
-        own ? `<button type="button" class="out" data-rv-drop="${esc(t)}" aria-label="Remove" title="Remove">${RV_ICON.x}</button>`
-          : btn('removed', 'out', 'Not in this book', RV_ICON.x)}</div></li>`;
+      <div class="rvicons" role="group" aria-label="${esc(mk.label)}">${btn('helped', 'up', 'Pomohlo', RV_ICON.up)}${btn('hurt', 'down', 'Uškodilo', RV_ICON.down)}${
+        own ? `<button type="button" class="out" data-rv-drop="${esc(t)}" aria-label="${TERM.remove}" title="${TERM.remove}">${RV_ICON.x}</button>`
+          : btn('removed', 'out', 'V knize není', RV_ICON.x)}</div></li>`;
   }).join('');
 }
 
 function rvSuggestions() {
-  const q = RV.query.trim().toLowerCase();
+  const q = plain(RV.query.trim());
   if (!q) return '';
   const { model, fit } = D.taste, have = { ...(model.taste[RV.id] || {}), ...RV.added };
-  const named = mk => mk.label.toLowerCase().includes(q) || mk.id.includes(q);
-  const hits = model.markers.filter(mk => !(mk.id in have) && (named(mk) || (mk.use || '').toLowerCase().includes(q)))
-    .sort((a, b) => named(b) - named(a) || a.label.localeCompare(b.label)).slice(0, 6);
-  if (!hits.length) return `<p class="bk-meta">No marker matches “${esc(RV.query.trim())}”.</p>`;
+  const hits = model.markers.filter(mk => !(mk.id in have) && plain(mk.label).includes(q))
+    .sort((a, b) => byCzech(a.label, b.label)).slice(0, 6);
+  if (!hits.length) return `<p class="bk-meta">Žádný rys neodpovídá hledání „${esc(RV.query.trim())}“.</p>`;
   const note = mk => {
-    if (mk.kind === 'veto') return '<span class="costs">Veto: blocks books that have it</span>';
+    if (mk.kind === 'veto') return '<span class="costs">Blokuje knihy, které ho mají</span>';
     const w = Math.round(((fit && fit.w[mk.id]) || 0) * tasteValue(model, mk.id, 3));
-    return w ? `${w > 0 ? 'Adds up to +' : 'Costs up to −'}${Math.abs(w)}` : 'No effect in your reviews yet';
+    return w ? `${w > 0 ? 'Přidá až +' : 'Ubere až −'}${Math.abs(w)}` : 'Ve vašich hodnoceních zatím bez vlivu';
   };
-  return `<ul class="rvsugg">${hits.map(mk => `<li title="${esc(mk.use || '')}"><div class="rvmkname"><div>${esc(mk.label)}</div>
+  return `<ul class="rvsugg">${hits.map(mk => `<li><div class="rvmkname"><div>${esc(mk.label)}</div>
       <div class="bk-meta">${note(mk)}</div></div>
-      <div class="wseg" role="group" aria-label="${esc('Add ' + mk.label + ' at strength')}">${[1, 2, 3].map(s =>
-        `<button type="button" data-rv-add="${esc(mk.id)}|${s}" aria-label="Add as ${RV_STRENGTH[s - 1]}">${s}</button>`).join('')}</div></li>`).join('')}</ul>
-    <p class="bk-meta">1 minor · 2 clear · 3 central to the book</p>`;
+      <div class="wseg" role="group" aria-label="${esc('Přidat se silou: ' + mk.label)}">${[1, 2, 3].map(s =>
+        `<button type="button" data-rv-add="${esc(mk.id)}|${s}" aria-label="Přidat jako ${RV_STRENGTH[s - 1]}">${s}</button>`).join('')}</div></li>`).join('')}</ul>
+    <p class="bk-meta">${RV_STRENGTH.map((s, i) => `${i + 1} ${s}`).join(' · ')}</p>`;
 }
 
 function rvMarkerStep() {
   const marked = !!D.taste.model.taste[RV.id];
-  return `<div class="rvh"><h2>What moved your score?</h2></div>
-    <p class="rvnote">Points are what each marker adds to the prediction. Mark the ones that helped or hurt; leave the rest.</p>
-    ${marked ? '' : '<p class="rvnote">Screening has not marked this book: add the markers it has, or the review cannot teach the estimate.</p>'}
+  return `<div class="rvh"><h2>Co ovlivnilo vaše hodnocení?</h2></div>
+    <p class="rvnote">Body říkají, kolik který rys přidává k odhadu. Označte ty, které pomohly nebo uškodily, ostatní nechte být.</p>
+    ${marked ? '' : '<p class="rvnote">Tato kniha zatím nemá určené rysy. Přidejte ty, které má, jinak hodnocení odhad nezpřesní.</p>'}
     <ul class="rvmarks">${rvMarkerRows()}</ul>
-    <label class="rvsub" for="rvq">Add a marker the book has</label>
+    <label class="rvsub" for="rvq">Přidejte rys, který kniha má</label>
     <div class="rvsearch">${RV_ICON.search}<input id="rvq" type="search" autocomplete="off" spellcheck="false"
-      placeholder="Search markers, e.g. lead or opening" value="${esc(RV.query)}"></div>
+      placeholder="Hledat rysy, třeba hrdina nebo začátek" value="${esc(RV.query)}"></div>
     <div id="rvsugg">${rvSuggestions()}</div>`;
 }
 
 function rvSummary() {
   const { byId } = D.taste.model, side = s => Object.keys(RV.ticks).filter(t => RV.ticks[t] === s && byId[t]).map(t => byId[t].label);
   const word = RV.score === undefined ? null : rvWord(RV.score), rel = rvCompare(true);
-  const rows = [['Helped', side('helped').join(', ')], ['Hurt', side('hurt').join(', ')],
-    ['Added', Object.entries(RV.added).filter(([t]) => byId[t]).map(([t, s]) => `${byId[t].label} ${s}/3`).join(', ')],
-    ['Not in it', side('removed').join(', ')]].filter(([, v]) => v);
-  return `<div class="rvsum"><div class="${word ? word[3] : 'bN'}"><span class="dot" aria-hidden="true"></span>
-      <b>${word ? word[1] : 'No score yet'}</b>${rel ? ' · ' + esc(rel) : ''}</div>
+  const rows = [['Pomohlo', side('helped').join(', ')], ['Uškodilo', side('hurt').join(', ')],
+    ['Přidáno', Object.entries(RV.added).filter(([t]) => byId[t]).map(([t, s]) => `${byId[t].label} ${s}/3`).join(', ')],
+    ['V knize není', side('removed').join(', ')]].filter(([, v]) => v);
+  return `<div class="rvsum"><div class="${word ? word.tone : 'bN'}"><span class="dot" aria-hidden="true"></span>
+      <b>${word ? word.label : 'Zatím bez hodnocení'}</b>${rel ? ' · ' + esc(rel) : ''}</div>
     ${rows.map(([k, v]) => `<div><b>${k}</b> ${esc(v)}</div>`).join('')}</div>`;
 }
 
 function rvNotesStep() {
   const token = recall(RV_TOKEN)
-    ? `<p class="bk-meta">Saves to your log on GitHub with the token in this browser · <button type="button" class="linkish" data-rv-forget>Forget it</button></p>`
-    : `<label class="rvsub" for="rvtoken">GitHub token</label>
+    ? `<p class="bk-meta">Ukládá se do vašeho záznamu na GitHubu pomocí tokenu v tomto prohlížeči · <button type="button" class="linkish" data-rv-forget>Zapomenout token</button></p>`
+    : `<label class="rvsub" for="rvtoken">Token pro GitHub</label>
        <input id="rvtoken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" value="${esc(RV.token)}">
-       <p class="bk-meta">A fine-grained token with Contents read and write on ${RV_REPO} and nothing else: it stays
-       in this browser, where every page on ${esc(location.hostname)} can read it.</p>`;
-  return `<label class="rvh" for="rvnotes"><h2>Anything to remember?</h2></label>
-    <textarea id="rvnotes" rows="6" placeholder="What worked, and what didn't">${esc(RV.notes)}</textarea>
+       <p class="bk-meta">Token typu <i lang="en">fine-grained</i> s právem <i lang="en">Contents: read and write</i> pro ${RV_REPO} a s ničím dalším.
+       Zůstane v tomto prohlížeči, kde ho může přečíst každá stránka na ${esc(location.hostname)}.</p>`;
+  return `<label class="rvh" for="rvnotes"><h2>Co si chcete zapamatovat?</h2></label>
+    <textarea id="rvnotes" rows="6" placeholder="Co se povedlo a co ne">${esc(RV.notes)}</textarea>
     ${rvSummary()}
     ${token}`;
 }
 
 function rvFoot() {
   const off = RV.busy ? ' disabled' : '', last = RV.step === 3;
-  const back = RV.step > 1 ? `<button type="button" class="rvbtn rvback" data-rv-back${off}>Back</button>` : '';
+  const back = RV.step > 1 ? `<button type="button" class="rvbtn rvback" data-rv-back${off}>Zpět</button>` : '';
   if (!RV.editing) {
     return `${back}<span class="spacer"></span>${last
-      ? `<button type="button" class="rvbtn primary" data-rv-save${off}>Save review</button>`
-      : `<button type="button" class="rvbtn primary" data-rv-next>Next</button>`}`;
+      ? `<button type="button" class="rvbtn primary" data-rv-save${off}>Uložit hodnocení</button>`
+      : `<button type="button" class="rvbtn primary" data-rv-next>Další</button>`}`;
   }
-  return `<button type="button" class="rvbtn danger" data-rv-delete${off}>${RV.sure ? 'Delete for good' : 'Delete review'}</button>
-    <span class="spacer"></span>${back}${last ? '' : '<button type="button" class="rvbtn" data-rv-next>Next</button>'}
-    <button type="button" class="rvbtn primary" data-rv-save${off}>Save changes</button>`;
+  return `<button type="button" class="rvbtn danger" data-rv-delete${off}>${RV.sure ? 'Opravdu smazat' : 'Smazat'}</button>
+    <span class="spacer"></span>${back}${last ? '' : '<button type="button" class="rvbtn" data-rv-next>Další</button>'}
+    <button type="button" class="rvbtn primary" data-rv-save${off}>Uložit</button>`;
 }
 
 // Keyboard focus and the scroll position survive a re-render; the selector names the control
@@ -220,14 +223,14 @@ function rvFocusKey(el) {
 function rvShell() {
   const { title, alt } = RV;
   const chips = RV.id.startsWith('r:')
-    ? `<div class="rvchips"><span>Read before the review page</span>${RV.logged != null ? `<span>Logged as ${esc(rvLogged(RV.logged))}</span>` : ''}</div>` : '';
-  return `<div class="rvpanel" data-id="${esc(RV.id)}" role="dialog" aria-modal="true" aria-label="${esc('Review: ' + title)}" tabindex="-1">
+    ? `<div class="rvchips"><span>Přečteno dřív, než šlo hodnotit na stránce</span>${RV.logged != null ? `<span>Původní známka ${esc(rvLogged(RV.logged))}</span>` : ''}</div>` : '';
+  return `<div class="rvpanel" data-id="${esc(RV.id)}" role="dialog" aria-modal="true" aria-label="${esc('Hodnocení: ' + title)}" tabindex="-1">
     <div class="rvgrab" aria-hidden="true"></div>
     <div class="rvhead"><div class="rvthumb">${cover(RV.media || {}, '')}</div>
       <div class="rvwho"><div class="bk-title">${esc(title)}${alt ? ` <span class="bk-alt">(${esc(alt)})</span>` : ''}</div>
         <div class="bk-author">${esc(RV.author)}</div>${chips}</div>
-      <button type="button" class="rvclose" data-rv-close aria-label="Close">${RV_ICON.x}</button></div>
-    <nav class="rvsteps" aria-label="Steps"></nav><div class="rvbody"></div><div class="rvfoot"></div></div>`;
+      <button type="button" class="rvclose" data-rv-close aria-label="${TERM.close}">${RV_ICON.x}</button></div>
+    <nav class="rvsteps" aria-label="Kroky"></nav><div class="rvbody"></div><div class="rvfoot"></div></div>`;
 }
 
 function rvRender() {
@@ -266,7 +269,7 @@ function rvDisarm() {
   if (!RV.sure) return;
   Object.assign(RV, { sure: false, msg: '', err: false });
   const sheet = F('reviewsheet'), msg = sheet.querySelector('.rvmsg');
-  sheet.querySelector('[data-rv-delete]').textContent = 'Delete review';
+  sheet.querySelector('[data-rv-delete]').textContent = 'Smazat';
   if (msg) msg.remove();
 }
 
@@ -289,9 +292,9 @@ function rvEncode(text) {
 }
 
 function rvRefusal(status) {
-  if (status === 401) return 'GitHub refused the token (401): it is mistyped, expired or revoked.';
-  if (status === 403 || status === 404) return `The token cannot write to ${RV_REPO} (${status}): it needs Contents read and write on that repository.`;
-  return `GitHub answered ${status}; nothing was saved.`;
+  if (status === 401) return 'GitHub token odmítl (401): je v něm překlep, vypršel, nebo byl zrušen.';
+  if (status === 403 || status === 404) return `Token nemůže zapisovat do ${RV_REPO} (${status}): potřebuje pro něj právo zapisovat obsah (Contents).`;
+  return `GitHub vrátil chybu ${status}, nic se neuložilo.`;
 }
 
 // Read-modify-write of the whole file: a 409 means another save landed between the read and the
@@ -312,16 +315,16 @@ async function rvCommit(token, id, entry, message) {
     if (put.ok) return;
     if (put.status !== 409) throw new Error(rvRefusal(put.status));
   }
-  throw new Error('Other saves kept landing first; nothing was saved. Try again.');
+  throw new Error('Mezitím se ukládaly jiné změny, takže se nic neuložilo. Zkuste to znovu.');
 }
 
 async function rvSave(remove) {
-  if (!remove && RV.score === undefined) { RV.step = 1; return rvSay("Pick a score, or Didn't finish.", true); }
+  if (!remove && RV.score === undefined) { RV.step = 1; return rvSay(RV_PICK, true); }
   const token = recall(RV_TOKEN) || RV.token.trim();
-  if (!token) { RV.step = 3; return rvSay('Paste a GitHub token below to save.', true); }
+  if (!token) { RV.step = 3; return rvSay('Pro uložení vložte níže token pro GitHub.', true); }
   const at = RV, entry = remove ? null : rvEntry(), title = at.title;
   at.busy = true;
-  rvSay(remove ? 'Deleting…' : 'Saving…');
+  rvSay(remove ? 'Maže se…' : 'Ukládá se…');
   try {
     await rvCommit(token, at.id, entry, `${remove ? 'Review deleted' : 'Review'}: ${title}`);
   } catch (e) {
@@ -330,7 +333,7 @@ async function rvSave(remove) {
     at.busy = false;
     if (RV === at) {
       if (refused) RV.step = 3;
-      rvSay(e instanceof TypeError ? 'Could not reach GitHub; nothing was saved.' : e.message, true);
+      rvSay(e instanceof TypeError ? 'GitHub neodpovídá, nic se neuložilo.' : e.message, true);
     }
     return;
   }
@@ -342,8 +345,8 @@ async function rvSave(remove) {
   tasteRefresh();
   rvClose();
   render();
-  rvToast(remove ? `Deleted the review of ${title}.`
-    : `Saved ${title}: it is on the Read tab now, and on the published site in a few minutes.`);
+  rvToast(remove ? `Hodnocení knihy ${title} je smazané.`
+    : `Hodnocení knihy ${title} je uložené. Najdete ji mezi přečtenými, na webu se změna projeví za pár minut.`);
 }
 
 function rvToast(text) {
@@ -371,7 +374,7 @@ document.addEventListener('click', e => {
   if (step) { rvGo(+step.dataset.rvStep); return; }
   if (e.target.closest('[data-rv-back]')) { rvGo(RV.step - 1); return; }
   if (e.target.closest('[data-rv-next]')) {
-    if (RV.step === 1 && RV.score === undefined) rvSay("Pick a score, or Didn't finish.", true);
+    if (RV.step === 1 && RV.score === undefined) rvSay(RV_PICK, true);
     else rvGo(RV.step + 1);
     return;
   }
@@ -401,7 +404,7 @@ document.addEventListener('click', e => {
     // An old read's notes exist nowhere else.
     if (RV.id.startsWith('r:') && !RV.sure) {
       RV.sure = true;
-      rvSay('Deleting removes this book and its notes from your log. Press Delete for good to confirm.', true);
+      rvSay('Smazáním zmizí kniha i její poznámky z vašeho záznamu. Potvrďte tlačítkem Opravdu smazat.', true);
     } else rvSave(true);
   }
 });

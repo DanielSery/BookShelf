@@ -39,7 +39,7 @@ document.addEventListener('click', e => {
   const more = e.target.closest('button[data-more]');
   if (!more) return;
   const p = more.previousElementSibling;
-  more.textContent = p.classList.toggle('open') ? 'Show less' : 'Show more';
+  more.textContent = p.classList.toggle('open') ? 'Zobrazit méně' : 'Zobrazit více';
 });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
@@ -51,7 +51,7 @@ document.addEventListener('keydown', e => {
 // waits a month; the iPhone hint, once acknowledged, never comes back.
 const INSTALL = 'bookshelf.install', INSTALL_WAIT = 30 * 86400000;
 const INSTALL_ICON = '<img src="icons/icon-192.png" alt="" width="44" height="44">';
-const SHARE_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Share"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+const SHARE_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Sdílet"><path d="M12 3v12"/><path d="m8 7 4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const installWaiting = () => { const v = recall(INSTALL); return v === 'done' || (!!v && Date.now() - +v < INSTALL_WAIT); };
@@ -60,15 +60,15 @@ let installPrompt = null;
 function installShow(kind) {
   const el = F('install');
   el.innerHTML = kind === 'ios'
-    ? `${INSTALL_ICON}<div><b>Add Book shelf to your Home Screen</b>
-        <ol><li>Tap <b>Share</b> ${SHARE_ICON} in the toolbar</li><li>Choose <b>Add to Home Screen</b></li></ol>
-        <p>The app on your Home Screen keeps its own storage. Paste your GitHub token there once more before your first review.</p></div>
-      <div class="instbtns"><button type="button" class="rvbtn" data-install="later">Not now</button>
-        <button type="button" class="rvbtn primary" data-install="done">Got it</button></div>`
-    : `${INSTALL_ICON}<div><b>Install Book shelf</b>
-        <p>Open it from your home screen, full screen. It keeps the last shelf it loaded, so you can browse offline.</p></div>
-      <div class="instbtns"><button type="button" class="rvbtn" data-install="later">Not now</button>
-        <button type="button" class="rvbtn primary" data-install="go">Install</button></div>`;
+    ? `${INSTALL_ICON}<div><b>Přidejte si ${APP_NAME} na plochu</b>
+        <ol><li>V liště klepněte na <b>Sdílet</b> ${SHARE_ICON}</li><li>Vyberte <b>Přidat na plochu</b></li></ol>
+        <p>Aplikace na ploše má vlastní úložiště. Před prvním hodnocením do ní znovu vložte svůj token pro GitHub.</p></div>
+      <div class="instbtns"><button type="button" class="rvbtn" data-install="later">Teď ne</button>
+        <button type="button" class="rvbtn primary" data-install="done">Rozumím</button></div>`
+    : `${INSTALL_ICON}<div><b>Nainstalujte si ${APP_NAME}</b>
+        <p>Otevřete ji z plochy na celou obrazovku. Naposledy načtené knihy si prohlédnete i bez připojení.</p></div>
+      <div class="instbtns"><button type="button" class="rvbtn" data-install="later">Teď ne</button>
+        <button type="button" class="rvbtn primary" data-install="go">Nainstalovat</button></div>`;
   el.hidden = false;
 }
 
@@ -103,8 +103,8 @@ async function boot() {
     await load();
   } catch (e) {
     F('banners').innerHTML = `<div class="banner critical"><span class="mark">!</span><div>
-      <b>Could not load the data.</b> ${esc(e.message)}${location.protocol === 'file:'
-        ? '<br>Open the page over HTTP with <code>./serve.ps1</code>: <code>fetch</code> is blocked on <code>file://</code>.' : ''}</div></div>`;
+      <b>Data se nepodařilo načíst.</b> ${esc(e.message)}${location.protocol === 'file:'
+        ? '<br>Otevřete stránku přes HTTP pomocí <code>./serve.ps1</code>, z <code>file://</code> data načíst nejde.' : ''}</div></div>`;
     return;
   }
   const was = savedView(), linked = location.hash.slice(1);

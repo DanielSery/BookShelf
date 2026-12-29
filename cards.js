@@ -14,30 +14,13 @@ function cover(media, fallback) {
 // measured the paragraph, so cards with a short reason never grow a dead button.
 function whyBlock(html) {
   return `<p class="why clip">${html}</p>
-    <button type="button" class="more" data-more hidden>Show more</button>`;
-}
-
-const VERDICT_ORDER = ['fires', 'costs', 'unknown', 'earns', 'clear'];
-
-// Dives before 2026-12-27 settled the rulebook's axes with a verdict each; later ones correct the markers.
-function dossierBlock(d) {
-  const links = e => (e.src || []).filter(u => /^https?:\/\//.test(u))
-    .map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i + 1}</a>`).join(' ');
-  const item = (cls, head, e) => `<li><span class="v ${esc(cls)}">${esc(head)}</span> — ${esc(e.note || '')}${
-    links(e) ? `<span class="src">[${links(e)}]</span>` : ''}</li>`;
-  const items = d.axes
-    ? Object.entries(d.axes).sort(([, a], [, b]) => VERDICT_ORDER.indexOf(a.v) - VERDICT_ORDER.indexOf(b.v))
-      .map(([id, a]) => item(a.v, `${a.v} · ${nice(id)}`, a))
-    : Object.entries(d.evidence || {}).map(([id, e]) => item('', ((D.taste && D.taste.model.byId[id]) || { label: id }).label, e));
-  const was = d.pre && d.pre.score != null ? `, was ${band(d.pre.score)}` : '';
-  return `<details class="dossier"><summary>Deep dive ${esc(d.at || '')}${was}</summary>
-    <ul>${items.join('')}</ul></details>`;
+    <button type="button" class="more" data-more hidden>Zobrazit více</button>`;
 }
 
 const badge = (cls, text, title = '') =>
   `<span class="badge ${cls}"${title ? ` title="${esc(title)}"` : ''}>${esc(text)}</span>`;
 const pitchOf = m => m.pitch ? `<p class="pitch">${esc(m.pitch)}</p>` : m.blurb ? `<p class="blurb">${esc(m.blurb)}</p>` : '';
-const tipsOf = (m = {}) => m.treasure ? `<p class="treasure"><b>The treasure</b>${esc(m.treasure)}</p>` : '';
+const tipsOf = (m = {}) => m.treasure ? `<p class="treasure"><b>Co v knize najdete</b>${esc(m.treasure)}</p>` : '';
 const seriesTips = id => tipsOf(D.seriesMedia[id]);
 // Drawn twice: under the cover on a card in the grid, in the text column on a phone and in
 // the map panel, where the side column is too narrow to read. CSS shows one of the two.
@@ -46,7 +29,7 @@ const inlineTips = tips => tips ? `<div class="tips inline">${tips}</div>` : '';
 // On a phone the side column is too narrow for the map links, so the action row repeats them
 // behind a ⋯ menu and CSS shows one of the two.
 function cardActions(o) {
-  const more = o.mapId && mapHas(o.mapId) ? `<details class="pop cardmore"><summary class="icon" aria-label="${esc('More for ' + o.title)}">
+  const more = o.mapId && mapHas(o.mapId) ? `<details class="pop cardmore"><summary class="icon" aria-label="${esc('Další možnosti: ' + o.title)}">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>
     <div class="poppanel">${mapCardLinks(o.mapId)}</div></details>` : '';
   return o.actions || more ? `<div class="cardacts">${o.actions || ''}${more}</div>` : '';
@@ -68,7 +51,7 @@ function shell(o) {
 }
 
 const LIBRARY = { valmez: 'Městská knihovna Valašské Meziříčí', roznov: 'Městská knihovna Rožnov pod Radhoštěm' };
-const EN_LEVEL = { easy: 'easy English', moderate: 'moderate English' };
+const EN_LEVEL = { easy: 'snadná angličtina', moderate: 'středně náročná angličtina' };
 const GEM_LEVELS = Object.keys(EN_LEVEL);
 
 const routeLink = (href, label, title = '') => href
@@ -81,28 +64,28 @@ function accessLine(b) {
     const br = b.cz.branches || [];
     const where = b.lib === 'roznov' ? ' · Rožnov' + (br.length && !br.includes('Rožnov') ? ` (${br.join(', ')})` : '') : '';
     const edition = [b.cz.year, b.cz.translator && 'přel. ' + b.cz.translator].filter(Boolean).join(', ');
-    bits.push(routeLink(b.cz.recordUrl, 'Borrow' + where, LIBRARY[b.lib]) + (edition ? ` <em>${esc(edition)}</em>` : ''));
+    bits.push(routeLink(b.cz.recordUrl, TERM.borrow + where, LIBRARY[b.lib]) + (edition ? ` <em>${esc(edition)}</em>` : ''));
   }
   if (b.cz.state === 'eloan')
-    bits.push(routeLink(b.cz.recordUrl, 'E-loan', LIBRARY.valmez) + (b.cz.year ? ` <em>${esc(b.cz.year)}</em>` : ''));
+    bits.push(routeLink(b.cz.recordUrl, TERM.eloan, LIBRARY.valmez) + (b.cz.year ? ` <em>${esc(b.cz.year)}</em>` : ''));
   if (b.czEd)
-    bits.push(routeLink(b.czEd.source, 'Czech edition', 'Databáze knih · not held by either library')
-      + (b.czEd.year ? ` <em>${esc(b.czEd.year)}, not in a library</em>` : ' <em>not in a library</em>'));
+    bits.push(routeLink(b.czEd.source, TERM.edition, 'Databáze knih · ' + TERM.noLibrary)
+      + ` <em>${esc([b.czEd.year, TERM.noLibrary].filter(Boolean).join(', '))}</em>`);
   if (b.enGem) {
     const ec = b.cache.enCopy, et = b.cache.enText;
-    bits.push((ec ? routeLink(ec.recordUrl, 'Borrow in English' + (ec.library === 'roznov' ? ' · Rožnov' : ''), LIBRARY[ec.library])
-      : routeLink('', 'Read in English')) + ` <em title="${esc(et.why || '')}">${esc(EN_LEVEL[et.level])}</em>`);
+    bits.push((ec ? routeLink(ec.recordUrl, TERM.borrowEn + (ec.library === 'roznov' ? ' · Rožnov' : ''), LIBRARY[ec.library])
+      : routeLink('', 'Číst v angličtině')) + ` <em>${esc(EN_LEVEL[et.level])}</em>`);
   }
-  return bits.join('<br>') || '<em>No route yet</em>';
+  return bits.join('<br>') || '<em>Zatím nedostupné</em>';
 }
 
 const missingBefore = b => (b.cache.prereq || [])
   .filter(p => p.need === 'hard' && ['absent', 'rejected'].includes(p.kind))
-  .map(p => p.ref.replace(/^\((.*)\)$/, '$1'));
+  .map(p => p.ref.replace(/^\((.*)\)$/, '$1').replace(/, not on the shelf$/, ''));
 
 function applyTaste(b, model, te) {
   b.taste = te;
-  b.blocked = te && te.veto ? model.byId[te.veto].axis : null;
+  b.blocked = te && te.veto ? model.byId[te.veto].label : null;
   b.est = te && !te.veto ? [te.points, te.points] : null;
   b.mid = b.est ? te.points : -1;
   b.enGem = b.gemRoute && !!b.est && b.mid >= 80;
@@ -122,24 +105,28 @@ function tasteRefresh() {
 
 function tasteBlock(b) {
   const t = b.taste;
-  if (t.veto) return `<p class="why">Blocked by the marker <b>${esc(D.taste.model.byId[t.veto].label)}</b>.</p>`;
+  if (t.veto) return `<p class="why">Knihu blokuje rys <b>${esc(b.blocked)}</b>.</p>`;
   const signed = x => `${x < 0 ? '−' : '+'}${Math.abs(Math.round(x))}`;
   const tags = Math.round(t.tagPoints);
   const items = t.parts.map(p => `<li><span class="v ${p.points < 0 ? 'costs' : 'earns'}">${signed(p.points)}</span>
       ${esc(p.label)}${p.s < 3 ? ` <span class="bk-meta">${p.s}/3</span>` : ''}</li>`).join('')
-    + (tags ? `<li><span class="v ${tags < 0 ? 'costs' : 'earns'}">${signed(tags)}</span> subject and setting</li>` : '');
-  return `<div class="markers"><b>Markers: ${t.points}</b>, from your baseline ${Math.round(t.base)}${items ? `<ul>${items}</ul>` : ''}</div>`;
+    + (tags ? `<li><span class="v ${tags < 0 ? 'costs' : 'earns'}">${signed(tags)}</span> téma a prostředí</li>` : '');
+  return `<div class="markers"><b>Odhad podle rysů: ${t.points}</b>, váš základ je ${Math.round(t.base)}${items ? `<ul>${items}</ul>` : ''}</div>`;
 }
 
 // `ref` is a cache key, or the r: id of a book read before it was on the shelf.
-const REVIEW_ICON = {
-  'I read it': '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
-  'Edit review': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+const REVIEW_BUTTON = {
+  add: ['Mám přečteno', '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'],
+  edit: ['Upravit hodnocení', '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'],
 };
-const reviewButton = (ref, label = 'I read it') => D.taste
-  ? `<button type="button" class="rvopen" data-review="${esc(ref)}">${REVIEW_ICON[label] || ''}${label}</button>` : '';
-const reviewLink = (ref, label = 'I read it') => D.taste
-  ? `<button type="button" class="linkish rvinline" data-review="${esc(ref)}">${label}</button>` : '';
+const reviewButton = (ref, act = 'add') => D.taste
+  ? `<button type="button" class="rvopen" data-review="${esc(ref)}">${REVIEW_BUTTON[act][1]}${REVIEW_BUTTON[act][0]}</button>` : '';
+const reviewLink = (ref, act = 'add') => D.taste
+  ? `<button type="button" class="linkish rvinline" data-review="${esc(ref)}">${REVIEW_BUTTON[act][0]}</button>` : '';
+
+// The data mixes "X #2", "X (book 2)" and "X, volume 2".
+const seriesName = s => s && s.replace(/,? \(?(?:book|volume) (\d+)[^)]*\)?$/i, ' #$1');
+const NEEDS_EARLIER = 'Navazuje na knihu, která v nabídce není';
 
 function candidateCard(b) {
   const gaps = missingBefore(b), czt = b.cache.czTitle, en = b.cache.title, tips = tipsOf(b.media);
@@ -147,20 +134,18 @@ function candidateCard(b) {
     key: b.key, media: b.media, fallback: b.cache.author || '', dim: !!b.blocked, mapId: 'c:' + b.key,
     tone: b.est ? tone(b.mid) : 'bN', score: b.est ? rng(b.est[0], b.est[1]) : '—',
     title: czt || en, alt: czt && en && czt !== en ? en : '',
-    author: (b.cache.author || '') + (b.cache.series ? ' · ' + b.cache.series : ''),
+    author: [b.cache.author, seriesName(b.cache.series)].filter(Boolean).join(' · '),
     badges: [
       beliefBadge(b.belief),
-      b.dossier && badge('deep', 'deep-dived'),
-      D.taste && !b.taste && !b.blocked && badge('', 'not enough known', 'Too little is known about this book to predict a score'),
-      b.blocked && badge('blocked', 'blocked · ' + nice(b.blocked)),
-      ...gaps.map(g => badge('risk high', 'needs ' + g, 'High risk')),
-      ...b.stale.map(s => badge('stale', 're-verify · ' + s)),
+      D.taste && !b.taste && !b.blocked && badge('', 'málo údajů', 'O této knize toho víme příliš málo, abychom odhadli hodnocení'),
+      b.blocked && badge('blocked', `${TERM.blocked} · ${b.blocked}`),
+      ...gaps.map(g => badge('risk high', 'nejdřív ' + g, NEEDS_EARLIER)),
+      ...b.stale.map(s => badge('stale', s)),
     ].filter(Boolean),
     tips, actions: reviewButton(b.key),
     body: `${pitchOf(b.media)}${inlineTips(tips)}
       <div class="access">${accessLine(b)}</div>
-      ${b.taste || b.dossier ? `<details class="scoring"><summary>Why</summary>
-        ${b.taste ? tasteBlock(b) : ''}${b.dossier ? dossierBlock(b.dossier) : ''}</details>` : ''}`,
+      ${b.taste ? `<details class="scoring"><summary>Proč</summary>${tasteBlock(b)}</details>` : ''}`,
   });
 }
 
@@ -176,7 +161,6 @@ function seriesEntry(s) {
   return {
     isSeries: true, key: 'series:' + s.id, s, vols, est, mid: est ? (est[0] + est[1]) / 2 : -1,
     blocked: stop ? stop.blocked : null, blockedVol: stop || null,
-    dossier: vols.some(b => b.dossier),
     cache: { czTitle: s.name, title: s.nameEn || '', author: first.cache.author || '' },
     media: first.media, genre: first.genre, tags: [...new Set(vols.flatMap(b => b.tags))],
     form: first.form, audience: first.audience, origin: first.origin,
@@ -184,7 +168,7 @@ function seriesEntry(s) {
     hasEloan: !vols.some(b => b.hasCz) && vols.some(b => b.hasEloan),
     czEd: vols.some(b => b.hasCz || b.hasEloan) ? null : (vols.find(b => b.czEd) || {}).czEd || null,
     enGem: vols.some(b => b.enGem), lib: first.lib,
-    hay: [s.name, s.nameEn, 'series', ...vols.map(b => b.hay)].join(' ').toLowerCase(),
+    hay: [s.name, s.nameEn, TERM.series, ...vols.map(b => b.hay)].join(' ').toLowerCase(),
   };
 }
 
@@ -200,16 +184,16 @@ function groupSeries(books) {
 
 function volumeLine(b) {
   const czt = b.cache.czTitle, en = b.cache.title, rv = pageReview(b);
-  if (rv) return `${esc(czt || en)} <span class="vr">· read · ${rv.score ? rvCap(rv.score) : 'not finished'} · ${reviewLink(b.key, 'Edit review')}</span>`;
-  const range = b.blocked ? `blocked · ${esc(nice(b.blocked))}` : b.est ? rng(b.est[0], b.est[1]) : '—';
-  const access = b.hasCz ? (b.cz.recordUrl ? routeLink(b.cz.recordUrl, 'Borrow') : 'CZ print')
-    : b.hasEloan ? 'e-loan only'
-    : b.czEd ? routeLink(b.czEd.source, 'Czech edition') + ', not in a library'
-    : b.enGem ? (b.cache.enCopy ? routeLink(b.cache.enCopy.recordUrl, 'Borrow in English') : 'English gem')
-    : 'not in print here';
+  if (rv) return `${esc(czt || en)} <span class="vr">· ${rv.score ? `${TERM.read} · ${SCORE_CS[rv.score]}` : TERM.unfinished} · ${reviewLink(b.key, 'edit')}</span>`;
+  const range = b.blocked ? `${TERM.blocked} · ${esc(b.blocked)}` : b.est ? rng(b.est[0], b.est[1]) : '—';
+  const access = b.hasCz ? (b.cz.recordUrl ? routeLink(b.cz.recordUrl, TERM.borrow) : 'česky v knihovně')
+    : b.hasEloan ? 'jen e-výpůjčka'
+    : b.czEd ? `${routeLink(b.czEd.source, TERM.edition)}, ${TERM.noLibrary}`
+    : b.enGem ? (b.cache.enCopy ? routeLink(b.cache.enCopy.recordUrl, TERM.borrowEn) : 'perla v angličtině')
+    : TERM.noLibrary;
   return `${esc(czt || en)}${czt && en && czt !== en ? ` <span class="vr">(${esc(en)})</span>` : ''}
-    <span class="vr">· ${range} · ${access}${missingBefore(b).map(g => ` · needs ${esc(g)}`).join('')}${D.taste ? ' · ' + reviewLink(b.key) : ''}</span>
-    ${b.taste ? `<details class="scoring"><summary>Why</summary>${tasteBlock(b)}</details>` : ''}`;
+    <span class="vr">· ${range} · ${access}${missingBefore(b).map(g => ` · nejdřív ${esc(g)}`).join('')}${D.taste ? ' · ' + reviewLink(b.key) : ''}</span>
+    ${b.taste ? `<details class="scoring"><summary>Proč</summary>${tasteBlock(b)}</details>` : ''}`;
 }
 
 const volumeList = s => `<ol class="vols">${s.members.map(m =>
@@ -217,18 +201,18 @@ const volumeList = s => `<ol class="vols">${s.members.map(m =>
 
 function seriesCard(e) {
   const s = e.s, gapped = e.vols.some(b => missingBefore(b).length), tips = seriesTips(s.id);
-  const done = s.read.map(t => 'read: ' + t);
+  const done = s.read.map(t => `${TERM.read}: ${t}`);
   // A member numbered past the count (a companion collection) fills no counted volume.
   const missing = s.volumes ? s.volumes - s.members.filter(m => !(m.n > s.volumes)).length - s.read.length : 0;
-  if (missing > 0) done.push(`${missing} more not on the shelf`);
+  if (missing > 0) done.push(`${plural(missing, ...TERM.moreVolumes)} ${TERM.outside}`);
   return shell({
     key: e.key, media: e.media, fallback: e.cache.author, dim: !!e.blocked, mapId: 's:' + s.id,
     tone: e.est ? tone(e.mid) : 'bN', score: e.est ? rng(e.est[0], e.est[1]) : '—',
     title: s.name, alt: s.nameEn && s.nameEn !== s.name ? s.nameEn : '', author: e.cache.author,
     badges: [
-      badge('series', 'Series' + (s.volumes ? ' · ' + plural(s.volumes, 'volume') : '')),
-      e.blocked && badge('blocked', `blocked · ${nice(e.blocked)} · ${e.blockedVol.cache.czTitle || e.blockedVol.cache.title}`),
-      gapped && badge('risk high', 'needs earlier volumes', 'High risk'),
+      badge('series', TERM.series + (s.volumes ? ' · ' + plural(s.volumes, ...TERM.volume) : '')),
+      e.blocked && badge('blocked', `${TERM.blocked} · ${e.blocked} · ${e.blockedVol.cache.czTitle || e.blockedVol.cache.title}`),
+      gapped && badge('risk high', 'nejdřív předchozí svazky', NEEDS_EARLIER),
     ].filter(Boolean),
     tips,
     body: `${pitchOf(e.media)}${inlineTips(tips)}
@@ -249,8 +233,8 @@ function readSeriesEntry(s) {
     title: s.name, alt: s.nameEn && s.nameEn !== s.name ? s.nameEn : '', author: first.author,
     media: first.media, genre: first.genre, tags: [...new Set(vols.flatMap(r => r.tags))], form: first.form,
     audience: first.audience, origin: first.origin,
-    notes: vols.length > 1 ? vols.map(r => `${r.title} ${r.score == null ? 'not finished' : band(r.score)}`).join('; ') : first.notes,
-    hay: [s.name, s.nameEn, 'series', ...vols.map(r => r.hay)].join(' ').toLowerCase(),
+    notes: vols.length > 1 ? vols.map(r => `${r.title} ${r.score == null ? TERM.unfinished : band(r.score)}`).join('; ') : first.notes,
+    hay: [s.name, s.nameEn, TERM.series, ...vols.map(r => r.hay)].join(' ').toLowerCase(),
   };
 }
 
@@ -275,8 +259,8 @@ function readSeriesGroup(id, page) {
 const editRef = r => r.book ? r.key : 'r:' + r.key;
 
 function readVolumes(vols) {
-  return `<ol class="vols">${vols.map(r => `<li>${esc(r.title)} <span class="vr">· ${r.score == null ? 'not finished' : band(r.score)} · ${reviewLink(editRef(r), 'Edit review')}</span>
-    ${r.notes ? `<details class="scoring"><summary>Notes</summary><p class="why">${esc(r.notes)}</p></details>` : ''}</li>`).join('')}</ol>`;
+  return `<ol class="vols">${vols.map(r => `<li>${esc(r.title)} <span class="vr">· ${r.score == null ? TERM.unfinished : band(r.score)} · ${reviewLink(editRef(r), 'edit')}</span>
+    ${r.notes ? `<details class="scoring"><summary>${TERM.notes}</summary><p class="why">${esc(r.notes)}</p></details>` : ''}</li>`).join('')}</ol>`;
 }
 
 const readScore = x => x.score == null ? '—' : band(x.score);
@@ -288,10 +272,10 @@ function readSeriesCard(e) {
     key: e.key, media: e.media, fallback: e.author, title: e.title, alt: e.alt, author: e.author, mapId: e.mapId || 'rs:' + s.id,
     tone: e.score == null ? 'bN' : tone(e.score), score: readScore(e),
     badges: [
-      badge('series', 'Series · ' + (s.readWhole ? 'read whole' : `${n}${s.volumes ? ' of ' + s.volumes : ''} read`)),
-      left && badge('', `${left} more to read`),
+      badge('series', `${TERM.series} · ${s.readWhole ? 'celá přečtená' : `${TERM.read} ${num(n)}${s.volumes ? ' z ' + num(s.volumes) : ''}`}`),
+      left && badge('', `zbývá přečíst: ${num(left)}`),
     ].filter(Boolean),
-    tips, actions: n > 1 ? '' : reviewButton(editRef(e.vols[0]), 'Edit review'),
+    tips, actions: n > 1 ? '' : reviewButton(editRef(e.vols[0]), 'edit'),
     body: inlineTips(tips) + (n > 1 ? readVolumes(e.vols) : e.notes ? whyBlock(esc(e.notes)) : ''),
   });
 }
@@ -307,15 +291,15 @@ function pageReadRow(b) {
   };
 }
 
-// Unscored books already sit under their own "Not finished" heading.
+// Unscored books already sit under a heading of their own.
 function readCard(r) {
   const dnf = r.score != null && /(^|[^A-Za-z])DNF([^A-Za-z]|$)|abandon|unfinished/i.test(r.notes);
   const tips = tipsOf(r.media);
   return shell({
     key: r.key, media: r.media, fallback: r.author, title: r.title, author: r.author, mapId: r.ref || 'r:' + r.key,
     tone: r.score == null ? 'bN' : tone(r.score), score: readScore(r),
-    badges: [beliefBadge(r.belief), dnf && badge('', 'did not finish'), r.at && badge('', 'reviewed ' + r.at)].filter(Boolean),
-    tips, actions: reviewButton(editRef(r), 'Edit review'),
+    badges: [beliefBadge(r.belief), dnf && badge('', TERM.unfinished), r.at && badge('', 'hodnoceno ' + day(r.at))].filter(Boolean),
+    tips, actions: reviewButton(editRef(r), 'edit'),
     body: inlineTips(tips) + (r.notes ? whyBlock(esc(r.notes)) : ''),
   });
 }
