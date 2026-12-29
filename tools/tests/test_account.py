@@ -123,7 +123,8 @@ class AccountTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root, self.home = Path(tmp.name, "repo"), Path(tmp.name, "home")
+        folder = Path(tmp.name).resolve()
+        self.root, self.home = folder / "repo", folder / "home"
         self.root.mkdir()
         self.fake = FakeSupabase()
         self.addCleanup(self.fake.close)
@@ -182,7 +183,15 @@ class Import(AccountTest):
         self.fake.writes.clear()
         out = self.run_quietly(account.import_)
         self.assertEqual(self.fake.writes, [])
-        self.assertIn("0 sent, 0 replaced, 0 kept", out)
+        self.assertIn("0 sent, 0 replaced, 0 left", out)
+
+    def test_a_row_deleted_in_the_account_comes_back_only_when_asked_for(self):
+        self.imported()
+        del self.fake.tables["reviews"]["r:rur"], self.fake.tables["plan"]["c:fahrenheit-451"]
+        out = self.run_quietly(account.import_, "l", "s")
+        self.assertIn("r:rur is only in the repository", out)
+        self.assertNotIn("r:rur", self.fake.tables["reviews"])
+        self.assertIn("c:fahrenheit-451", self.fake.tables["plan"])
 
     def test_a_row_changed_on_both_sides_is_asked_about(self):
         self.imported()
@@ -251,7 +260,7 @@ class Import(AccountTest):
         self.imported()
         first = (self.root / "book-reviews.json").read_bytes()
         self.save({**REVIEWS, "r:new": REVIEWS["r:dune"]})
-        self.run_quietly(account.import_)
+        self.run_quietly(account.import_, "s")
         copies = {p.read_bytes() for p in (self.home / "backup").glob("book-reviews*.json")}
         self.assertEqual(copies, {first, (self.root / "book-reviews.json").read_bytes()})
 
@@ -323,6 +332,14 @@ class Session(AccountTest):
             self.assertIn(os.environ["USERNAME"] + ":(F)", out)
         else:
             self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+
+    def test_the_private_folder_is_never_in_the_repository(self):
+        for path in ("private", str(self.root), str(self.root / "private")):
+            with self.subTest(path), mock.patch.dict(os.environ, BOOKSHELF_HOME=path):
+                with self.assertRaisesRegex(account.AccountError, "outside the repository"):
+                    account.home()
+        with mock.patch.dict(os.environ, BOOKSHELF_HOME="~/shelf"):
+            self.assertEqual(account.home(), Path.home() / "shelf")
 
     def test_logout_ends_the_session_on_the_server_too(self):
         self.imported()
@@ -475,6 +492,17 @@ class MergeTicks(AccountTest):
             self.assertEqual((row["hurt"], row["added"], row["notes"]), (["big-idea"], {"big-idea": 2}, "typed on the phone"))
             self.assertEqual(readlog.doc()["reviews"]["r:dune"]["hurt"], ["big-idea"])
         self.assertFalse((self.root / "none.json").exists())
+
+    def test_the_copy_has_the_ticks_when_it_cannot_be_renewed(self):
+        self.imported()
+        err = io.StringIO()
+        with mock.patch.object(readlog, "SOURCE", "account"), contextlib.redirect_stderr(err):
+            readlog.rows()
+            with mock.patch.object(account, "pull", side_effect=account.AccountError("The server did not answer.")):
+                self.merge()
+            self.next_run()
+            self.assertEqual(readlog.doc()["reviews"]["r:dune"]["hurt"], ["big-idea"])
+        self.assertIn("the ticks are saved", err.getvalue())
 
     def test_ticks_go_to_the_repository_file_while_it_is_the_source(self):
         path = self.root / "book-reviews.json"

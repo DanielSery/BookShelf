@@ -42,12 +42,12 @@ as the owner, so the same row-level security holds, and uses the publishable key
 | Command | What it does |
 | --- | --- |
 | `python tools/account.py login` | Signs in with Google in the browser, once |
-| `python tools/account.py import` | Sends `book-reviews.json`, the books of `book-reading.json` and the veto markers of `book-markers.json`. Asks about each row that differs, deletes nothing, and can run again |
+| `python tools/account.py import` | Sends `book-reviews.json`, the books of `book-reading.json` and the veto markers of `book-markers.json`. Asks about each row that differs, and once the account holds reviews also about each row missing there, as it may have been deleted. Deletes nothing and can run again |
 | `python tools/account.py check` | Compares every field with the account; any difference is an error |
 | `python tools/account.py pull` | Renews the private copy |
 | `python tools/account.py logout` | Ends the session on the server and deletes it here; the private copy stays |
 
-The session and the private copy are in `.bookshelf` in the user's home folder, or in `BOOKSHELF_HOME`; never in the
+The session and the private copy are in `.bookshelf` in the user's home folder, or in `BOOKSHELF_HOME`, a full path; never in the
 repository. `session.json` gives access to the account, so only its own user can read it.
 
 | File | Content |

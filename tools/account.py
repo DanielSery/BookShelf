@@ -57,7 +57,10 @@ class Refused(AccountError):
 
 
 def home():
-    return Path(os.environ.get("BOOKSHELF_HOME") or Path.home() / ".bookshelf")
+    path = Path(os.environ.get("BOOKSHELF_HOME") or Path.home() / ".bookshelf").expanduser()
+    if not path.is_absolute() or path.resolve().is_relative_to(ROOT):
+        raise AccountError("BOOKSHELF_HOME must be a full path outside the repository.")
+    return path
 
 
 @functools.cache
@@ -308,14 +311,14 @@ def _show_difference(key, mine, theirs):
                   f"\n    account:    {json.dumps(theirs[f], ensure_ascii=False)}")
 
 
-def _ask():
+def _ask(question, yes, no):
     while True:
         try:
-            answer = input("Which one stays, (r)epository or (a)ccount? ").strip().lower()
+            answer = input(question).strip().lower()
         except EOFError:
             raise AccountError("No answer, so nothing was sent.") from None
-        if answer and ("repository".startswith(answer) or "account".startswith(answer)):
-            return answer[0] == "r"
+        if answer and (yes.startswith(answer) or no.startswith(answer)):
+            return yes.startswith(answer)
 
 
 def _backup():
@@ -341,13 +344,22 @@ def import_():
     _backup()
     data = _fetch()
     theirs = _in_account(data)
-    new = [k for k in mine if k not in theirs]
-    replaced, kept = [], []
+    new, replaced, kept, asked = [], [], [], False
     for k in mine:
-        if k in theirs and mine[k] != theirs[k]:
+        if k not in theirs:
+            # Once the account holds reviews, a missing row may be one its reader deleted there.
+            send = True
+            if data["reviews"]:
+                asked = True
+                print(f"\n{_name(k)} is only in the repository: {json.dumps(mine[k], ensure_ascii=False)}")
+                send = _ask("It is new, or was deleted in the account. (s)end it or (l)eave it out? ", "send", "leave")
+            (new if send else kept).append(k)
+        elif mine[k] != theirs[k]:
+            asked = True
             _show_difference(k, mine[k], theirs[k])
-            (replaced if _ask() else kept).append(k)
-    if (replaced or kept) and _fetch() != data:
+            stays = _ask("Which one stays, (r)epository or (a)ccount? ", "repository", "account")
+            (replaced if stays else kept).append(k)
+    if asked and _fetch() != data:
         raise AccountError("The account changed while you were answering, so nothing was sent. Run import again.")
 
     user, plan = data["user"], data["plan"]
@@ -367,7 +379,7 @@ def import_():
         if ("hidden", "") in keys:
             consent = [t for t in data["hidden"] if t.startswith(CONSENT)]
             _store("profiles", "user_id", [{"user_id": user, "hidden_topics": consent + mine["hidden", ""]["topics"]}], True)
-    print(f"{len(new)} sent, {len(replaced)} replaced, {len(kept)} kept as they are in the account, "
+    print(f"{len(new)} sent, {len(replaced)} replaced, {len(kept)} left as in the account, "
           f"{len(mine) - len(new) - len(replaced) - len(kept)} were equal already.")
 
 
@@ -437,13 +449,26 @@ def copy(name):
 
 def save_ticks(changes):
     """Writes {book id: {helped, hurt, added}} to the account and returns the ids it has no review for."""
-    user, missing = _session()["user"]["id"], []
-    for book, fields in changes.items():
-        # Only these three fields: the copy they were worked out from may be older than the rest of the review.
-        if not _api("PATCH", f"/rest/v1/reviews?user_id=eq.{user}&book_id=eq.{quote(book, safe='')}&select=book_id",
-                    {f: fields[f] for f in ("helped", "hurt", "added")}, "return=representation"):
-            missing.append(book)
-    pull()
+    user, missing, saved = _session()["user"]["id"], [], {}
+    try:
+        for book, fields in changes.items():
+            # Only these three fields: the copy they were worked out from may be older than the rest of the review.
+            ticks = {f: fields[f] for f in ("helped", "hurt", "added")}
+            if _api("PATCH", f"/rest/v1/reviews?user_id=eq.{user}&book_id=eq.{quote(book, safe='')}&select=book_id",
+                    ticks, "return=representation"):
+                saved[book] = ticks
+            else:
+                missing.append(book)
+    finally:
+        # The copy passes for fresh up to an hour, so it must have the ticks even when the pull below fails.
+        if saved and (old := _read("reviews.json")):
+            for book in saved.keys() & old["reviews"].keys():
+                old["reviews"][book].update(saved[book])
+            _write("reviews.json", old)
+    try:
+        pull()
+    except AccountError as e:
+        print(f"Warning: the ticks are saved, but the private copy could not be renewed. {e}", file=sys.stderr)
     return missing
 
 
