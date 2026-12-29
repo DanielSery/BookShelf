@@ -118,13 +118,18 @@ def name_words(name: str) -> list[str]:
     return [stem(w) for w in norm(plain).split("-") if len(w) > 1 and w not in NOT_A_NAME]
 
 
+# A retelling is not a book by the author of the original.
+RETOLD_AUTHOR = re.compile(r"\b(?:podle|adapting)(?: [A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ][^\s,;()]*)+(?: píše a kreslí)?")
+
+
 def surnames(author: str) -> list[str]:
     """The words of our author field that may be a surname: of each person all but the first name."""
-    surname_first = re.fullmatch(r"([^\s,]+), [^,]+", author or "")
+    author = RETOLD_AUTHOR.sub("", author or "")
+    surname_first = re.fullmatch(r"([^\s,]+), [^,]+", author)
     if surname_first:
         return name_words(surname_first[1])
     found = []
-    for person in re.split(r"[,;&()/]| a | et | and | s ", author or ""):
+    for person in re.split(r"[,;&()/]| a | et | and | s ", author):
         words = name_words(person)
         found += [w for w in words[1:] or words if w not in found]
     return found
@@ -263,11 +268,13 @@ def batch_query(books: list[dict]) -> list[tuple[str, str]]:
     return query
 
 
-def search_batch(books: list[dict], get=fetch) -> list[dict]:
+def search_batch(books: list[dict], get=fetch) -> tuple[list[dict], set[str]]:
     """Every Czech printed record with the title and an author of any of the books.
 
-    One request, unless the books have more records than one answer holds.
+    One request, unless the books have more records than one answer holds. Also returns the books
+    for which the portal refused a part of the records.
     """
+    unfinished = set()
     search = [*batch_query(books), PRINTED, CZECH, ("limit", str(SEARCH_MAX)), *fields(FIELDS)]
     try:
         found, count = records("/api/v1/search", search, get)
@@ -275,14 +282,19 @@ def search_batch(books: list[dict], get=fetch) -> list[dict]:
         found, count = [], SEARCH_MAX + 1
     if count > len(found) and len(books) > 1:
         half = len(books) // 2
-        return search_batch(books[:half], get) + search_batch(books[half:], get)
+        (left, left_unfinished), (right, right_unfinished) = (
+            search_batch(part, get) for part in (books[:half], books[half:]))
+        return left + right, left_unfinished | right_unfinished
+    if count and not found:
+        unfinished.add(books[0]["key"])
     if found:
         for page in range(2, -(-count // SEARCH_MAX) + 1):
             try:
                 found = found + records("/api/v1/search", [*search, ("page", str(page))], get)[0]
             except Refused as err:
                 print(f"  {books[0]['key']}, page {page}: {err}", file=sys.stderr, flush=True)
-    return found
+                unfinished.add(books[0]["key"])
+    return found, unfinished
 
 
 def search_title(book: dict, get=fetch) -> tuple[list[dict], bool]:
@@ -313,16 +325,18 @@ def portal_answers(get=fetch) -> bool:
 def look_up(books: list[dict], codes: list[str], get=fetch) -> tuple[dict[str, dict], set[str]]:
     """Entries for a few books: one search for all, then one each for those it did not settle.
 
-    Also returns the books the portal refused to search for; they are unsure.
+    Also returns the books whose records were not all read; without a match they are unsure.
     """
-    together = search_batch(books, get)
+    together, unfinished = search_batch(books, get)
     entries, refused = {}, set()
     for book in books:
-        found, complete = [r for r in together if judge(book, r)], True
+        found = [r for r in together if judge(book, r)]
         if not any(judge(book, r) == "sure" for r in found):
             try:
                 more, complete = search_title(in_any_language(book), get)
                 found += [r for r in more if judge(in_any_language(book), r)]
+                if not complete:
+                    unfinished.add(book["key"])
             except Refused as err:
                 print(f"  {book['key']}: {err}", file=sys.stderr, flush=True)
                 refused.add(book["key"])
@@ -330,11 +344,11 @@ def look_up(books: list[dict], codes: list[str], get=fetch) -> tuple[dict[str, d
         if sure:
             entries[book["key"]] = matched(sure, codes)
         else:
-            settled = complete and not found and book["key"] not in refused
+            settled = not found and book["key"] not in unfinished | refused
             entries[book["key"]] = {"miss": "none" if settled else "unsure", "at": today()}
     if len(refused) == len(books) and not portal_answers(get):
         raise LookupFailed("the portal refuses every search")
-    return entries, refused
+    return entries, unfinished | refused
 
 
 def lookup(title: str, author: str) -> dict:
@@ -342,10 +356,10 @@ def lookup(title: str, author: str) -> dict:
     return look_up([{"key": "", "titles": [title], "author": author}], library_codes())[0][""]
 
 
-def take(entries: dict[str, dict], found: dict[str, dict], refused: set[str]) -> None:
-    """Put what a lookup found into entries. A refused one says nothing new about a book with known editions."""
+def take(entries: dict[str, dict], found: dict[str, dict], unfinished: set[str]) -> None:
+    """Put what a lookup found into entries. An unfinished one does not take known editions away."""
     for key, entry in found.items():
-        if key in refused and "miss" not in entries.get(key, entry):
+        if key in unfinished and len(entry.get("r", ())) < len(entries.get(key, {}).get("r", ())):
             # Dated today all the same, or the workflow would start itself again for it without end.
             entries[key]["at"] = entry["at"]
         else:

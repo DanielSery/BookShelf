@@ -90,6 +90,14 @@ class Matching(unittest.TestCase):
             (None, "Trable", "Samantha Towle", record("Trable", "Jan Novák")),
             (None, "Trable", "Samantha Towle", record("Trable", "Samantha Towle", formats=["0/AUDIO/", "1/AUDIO/CD/"])),
             (None, "Duna", "Frank Herbert", record("Dunaj", "Frank Herbert, 1920-1986")),
+            (None, "Mauglí", "podle Rudyarda Kiplinga píše a kreslí Jan Hora",
+             record("Mauglí", "Rudyard Kipling, 1865-1936", "Jan Novák")),
+            ("sure", "Mauglí", "podle Rudyarda Kiplinga píše a kreslí Jan Hora", record("Mauglí", "Jan Hora, 1960-")),
+            (None, "Mauglí", "Jan Hora (podle Rudyarda Kiplinga)", record("Mauglí", "Rudyard Kipling, 1865-1936")),
+            ("sure", "Mauglí", "Jan Hora (podle Rudyarda Kiplinga)", record("Mauglí", "Jan Hora, 1960-")),
+            (None, "Krakatit", "Jan Hora (podle Karla Čapka)", record("Krakatit", "Karel Čapek, 1890-1938")),
+            (None, "Moby Dick", "Lance Stahlberg (adapting Herman Melville)",
+             record("Moby Dick", "Herman Melville, 1819-1891")),
         ]
         for expected, title, author, found in cases:
             with self.subTest(title=title, author=author, found=found["title"]):
@@ -153,16 +161,24 @@ class LookUp(unittest.TestCase):
             return json.dumps({"resultCount": 130, "records": first, "status": "OK"})
 
         # Act
-        entry = h.look_up([book("Babička", "Božena Němcová")], CODES, get)[0]["k"]
+        entries, unfinished = h.look_up([book("Babička", "Božena Němcová")], CODES, get)
 
         # Assert
-        self.assertEqual(len(entry["r"]), 100)
+        self.assertEqual((len(entries["k"]["r"]), unfinished), (100, {"k"}))
+
+    def test_a_refused_first_search_leaves_the_lookup_unfinished(self):
+        for by_title in ([], [record("Dívka ve vlaku", "Paula Hawkins")]):
+            with self.subTest(by_title=len(by_title)):
+                _, unfinished = h.look_up([book("Dívka ve vlaku", "Paula Hawkinsová")], CODES,
+                                          answering(h.Refused("500"), by_title))
+                self.assertEqual(unfinished, {"k"})
 
     def test_more_records_with_the_title_than_were_read_leave_the_book_unsure(self):
         def get(path, params):
             return json.dumps({"resultCount": 300, "records": [record("Host", "Jan Novák")], "status": "OK"})
-        with mock.patch.object(h, "search_batch", return_value=[]):
-            self.assertEqual(h.look_up([book("Host", "Karel Dvořák")], CODES, get)[0]["k"]["miss"], "unsure")
+        with mock.patch.object(h, "search_batch", return_value=([], set())):
+            entries, unfinished = h.look_up([book("Host", "Karel Dvořák")], CODES, get)
+        self.assertEqual((entries["k"]["miss"], unfinished), ("unsure", {"k"}))
 
     def test_a_foreign_edition_is_not_the_czech_book(self):
         # Arrange
