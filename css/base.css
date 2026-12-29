@@ -113,12 +113,12 @@ h1 { display: flex; align-items: center; gap: 10px; margin: 0; font: 700 26px/1.
   background-repeat: no-repeat; background-position: right 11px center;
 }
 .filters select:hover, .pop > summary.field:hover { border-color: var(--ink); }
-#q { width: 220px; padding: 0 12px; }
+#q { width: 200px; padding: 0 12px; }
 #q::placeholder { color: var(--ink-muted); opacity: 1; }
-#access { width: 180px; }
+#access { width: 204px; }
 #genre, #tag { width: 135px; }
 #minscore { width: 170px; }
-#sort { max-width: 180px; }
+#sort { max-width: 165px; }
 .count { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 details.pop { position: relative; }
