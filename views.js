@@ -53,8 +53,9 @@ function candidates() {
   const fits = sortBy(groupSeries(D.books.filter(b => !pageReview(b))).filter(candidateFilter(() => true)), F('sort').value);
   const rows = fits.filter(route);
   setCount(plural(rows.length, ...TERM.book));
+  const left = fits.filter(b => !route(b));
   return (rows.length ? longGrid(accessGroups(rows), b => b.head || (b.isSeries ? seriesCard(b) : candidateCard(b))) : EMPTY)
-    + loanOffer(fits.filter(b => !route(b)));
+    + loanOffer(left) + unsureCount(left);
 }
 
 const readEntryCard = r => r.isSeries ? readSeriesCard(r) : readCard(r);

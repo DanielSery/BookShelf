@@ -290,10 +290,10 @@ function similarView() {
   const authors = o.mode === 'authors';
   const rows = authors ? mapAbove(B).map(r => ({ ...r, books: mapAuthorBooks(r.p) })).filter(r => r.books.length) : mapAbove(B);
   setCount(plural(rows.length, ...(authors ? TERM.author : TERM.book)));
-  if (!rows.length) return `<div class="empty">S těmito filtry není nic podobné aspoň z ${Math.round(o.minSim * 100)} %</div>`;
+  if (!rows.length) return `<div class="empty">S těmito filtry není nic podobné aspoň z ${Math.round(o.minSim * 100)} %</div>` + unsureNote();
   const shown = rows.slice(0, MAP_SHOWN);
   return loanNote() + grid(shown.map(r => (authors ? mapAuthorRow : mapBookRow)(r, B))) +
-    (rows.length > shown.length ? `<p class="mapnote">Nejbližších ${MAP_SHOWN} z ${num(rows.length)}</p>` : '');
+    (rows.length > shown.length ? `<p class="mapnote">Nejbližších ${MAP_SHOWN} z ${num(rows.length)}</p>` : '') + unsureNote();
 }
 
 // The author map: every book of an author as a reading graph, one box per series or shared

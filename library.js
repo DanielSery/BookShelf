@@ -11,6 +11,8 @@ const LOAN_NOTE = 'Meziknihovní výpůjčka je placená, cenu určuje vaše kni
 let libraryTurn = 0;
 // The availability choice that opened the picker, for the library to come.
 let libraryWants = null;
+// Whether the list also shows the books we know no way to get. It holds until the availability choice changes.
+let unsureShown = false;
 
 async function libraryLoad() {
   const turn = ++libraryTurn, code = Library.code = Reader.library;
@@ -22,7 +24,8 @@ async function libraryLoad() {
     const names = await dataNames(), file = (name, none) => names[name] ? dataFile(name) : none;
     const [doc, ebooks, popular, keys] = await Promise.all([file('libraries.json', { libraries: [] }), file('ebooks.json', {}),
       code ? file('popular.json', {}) : {}, code ? file(`held/${code}.json`, []) : []]);
-    got = { mine: doc.libraries.find(l => l.code === code) || null, at: doc.at, all: doc.libraries, held: new Set(keys), popular, ebooks };
+    const mine = doc.libraries.find(l => l.code === code) || null;
+    got = { ...LIBRARY_NONE, at: doc.at, all: doc.libraries, ebooks, ...(mine && { mine, held: new Set(keys), popular }) };
   } catch (e) { console.error(e); }
   if (turn !== libraryTurn) return;
   Object.assign(Library, got || LIBRARY_NONE, { ready: !!got, fault: !got });
@@ -65,14 +68,17 @@ function accessOn() {
   return on;
 }
 
+const isUnsure = a => !a.mine && !a.loan && !a.ebook;
+
 /** The test of the availability filter. With nothing chosen every book passes. */
 function accessRoute() {
   const on = accessOn(), ways = Object.keys(on).filter(way => on[way]);
-  return b => { if (!ways.length) return true; const a = accessOf(b); return ways.some(way => a[way]); };
+  return b => { if (!ways.length) return true; const a = accessOf(b); return ways.some(way => a[way]) || (unsureShown && isUnsure(a)); };
 }
 
 // Without a library its two choices have nothing to show, so they stay off.
 function accessSync() {
+  unsureShown = false;
   if (noLibrary()) F(ACCESS_BOX.mine).checked = F(ACCESS_BOX.loan).checked = false;
 }
 
@@ -99,6 +105,18 @@ function loanOffer(left) {
   return n ? `<div class="loanoffer"><p>Další knihy, které vaše knihovna nemá: <b>${num(n)}</b>. Může je objednat meziknihovní výpůjčkou.
     Ta je placená, cenu určuje vaše knihovna.</p><button type="button" class="rvbtn" data-loan-show>Ukázat i tyto</button></div>` : '';
 }
+
+const offersUnsure = () => { const on = accessOn(); return !unsureShown && (on.mine || on.loan); };
+const unsureOffer = text => `<div class="loanoffer"><p>${text}</p><button type="button" class="rvbtn" data-unsure-show>Ukázat i tyto</button></div>`;
+
+// Under the list: how many more books fit, of which we do not know whether the library holds them.
+function unsureCount(left) {
+  const n = offersUnsure() ? left.filter(b => isUnsure(accessOf(b))).length : 0;
+  return n ? unsureOffer(`Další knihy, u kterých nevíme, zda je vaše knihovna má: <b>${num(n)}</b>.`) : '';
+}
+
+const unsureNote = () => offersUnsure() && D.books.some(b => isUnsure(accessOf(b)))
+  ? unsureOffer('Knihy, u kterých nevíme, zda je vaše knihovna má, tu neukazujeme.') : '';
 
 const recordUrl = id => 'https://www.knihovny.cz/Record/' + encodeURIComponent(id);
 const HELD_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
@@ -182,7 +200,10 @@ const PICK_BUTTON = text => `<button type="button" class="libbtn" data-library a
 function libraryDraw() {
   const box = F('mylibrary'), had = box.contains(document.activeElement);
   box.hidden = false;
-  if (noLibrary()) {
+  if (noLibrary() && Library.fault) {
+    box.innerHTML = `<div class="libline"><p role="status">Nepodařilo se načíst, které e-knihy knihovny půjčují. Filtr e-knih proto teď nefunguje.</p>
+      <button type="button" class="libbtn" data-library-retry>Zkusit znovu</button>${PICK_BUTTON('Vybrat knihovnu')}</div>`;
+  } else if (noLibrary()) {
     box.innerHTML = `<div class="libline"><p><b>Kam chodíte do knihovny?</b> Ukážeme vám hlavně knihy, které si v ní můžete půjčit.</p>
       ${PICK_BUTTON('Vybrat knihovnu')}</div>`;
   } else if (Library.fault) {
@@ -220,21 +241,24 @@ function libraryList(all) {
 async function libraryPick(wants = null) {
   if (F('libpick')) return;
   libraryWants = wants;
-  document.body.insertAdjacentHTML('beforeend', `<dialog class="libpick" id="libpick" aria-labelledby="libtitle">
+  document.body.insertAdjacentHTML('beforeend', `<dialog class="libpick" id="libpick" aria-labelledby="libtitle"><div class="libbody">
     <div class="libhead"><h2 id="libtitle">Kam chodíte do knihovny?</h2>
       <button type="button" class="rvclose" data-lib-close aria-label="${TERM.close}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
     <p>Ukážeme vám hlavně knihy, které si v ní můžete půjčit.</p>
     <label for="libq">Město nebo název knihovny</label><input type="search" id="libq" autocomplete="off" autofocus>
     <div class="liblist" id="liblist"><p role="status">Načítá se…</p></div>
-    ${Reader.library ? '<button type="button" class="linkish" data-lib="">Nechci mít vybranou knihovnu</button>' : ''}</dialog>`);
+    ${Reader.library ? '<button type="button" class="linkish" data-lib="">Nechci mít vybranou knihovnu</button>' : ''}</div></dialog>`);
   const dialog = F('libpick');
   dialog.addEventListener('close', () => dialog.remove());
   // Escape closes only this window, not what is open under it.
   dialog.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopPropagation(); });
+  // Text selected by dragging can end on the backdrop, and the click then lands there too.
+  let pressedOutside = false;
+  dialog.addEventListener('pointerdown', e => { pressedOutside = e.target === dialog; });
   dialog.addEventListener('click', e => {
     const one = e.target.closest('[data-lib]');
     if (one) libraryChoose(one.dataset.lib);
-    else if (e.target === dialog || e.target.closest('[data-lib-close]')) dialog.close();
+    else if ((e.target === dialog && pressedOutside) || e.target.closest('[data-lib-close]')) dialog.close();
   });
   dialog.showModal();
   let all;
@@ -270,10 +294,14 @@ document.addEventListener('click', e => {
     F(ACCESS_BOX.loan).checked = true;
     render();
     saveView();
+  } else if (e.target.closest('[data-unsure-show]')) {
+    unsureShown = true;
+    render();
   }
 });
+// These run before the listener of the filter bar, which draws the list.
+for (const id of Object.values(ACCESS_BOX)) F(id).addEventListener('input', () => { unsureShown = false; });
 for (const way of ['mine', 'loan']) {
-  // Runs before the listener of the filter bar, which draws the list.
   F(ACCESS_BOX[way]).addEventListener('input', e => {
     if (!noLibrary()) return;
     e.target.checked = false;

@@ -140,6 +140,19 @@ test('books of other libraries come last, under a heading that says it is paid',
   assert.match(p.run('loanOffer(D.books.filter(b => !accessRoute()(b)))'), /<b>2<\/b>/);
 });
 
+test('books we know no way to get are counted under the list, and shown on request until the choice changes', async () => {
+  const p = await page('mkvalmez'), offer = () => p.run('unsureCount(D.books.filter(b => !accessRoute()(b)))');
+  assert.match(offer(), /<b>2<\/b>.*data-unsure-show/s);
+  assert.match(p.run('unsureNote()'), /data-unsure-show/);
+  p.run('unsureShown = true');
+  assert.deepEqual(p.pass(), ['fahrenheit', 'nikde', 'neznama', 'dil1']);
+  assert.equal(offer() + p.run('unsureNote()'), '');
+  p.run('accessSync()');
+  assert.deepEqual(p.pass(), ['fahrenheit', 'dil1']);
+  p.tick('getebook');
+  assert.equal(offer(), '');
+});
+
 test('without a library only the e-book choice works', async () => {
   const p = await page(null);
   assert.deepEqual(p.run('[F("getmine").checked, F("getloan").checked]').join(), 'false,false');
@@ -195,6 +208,25 @@ test('holdings that did not load leave every book in the list as unknown', async
   assert.equal(broken.run('Library.fault'), true);
   assert.deepEqual(broken.pass(), BOOKS);
   assert.match(broken.element('mylibrary').innerHTML, /Zkusit znovu/);
+});
+
+test('without a library a failed load is told and can be tried again', async () => {
+  const p = await page(null);
+  p.run("globalThis.loads = dataFile; dataFile = async () => { throw new Error('offline'); }; libraryLoad()");
+  await p.settle();
+  assert.match(p.element('mylibrary').innerHTML, /Filtr e-knih.*Zkusit znovu.*Vybrat knihovnu/s);
+  p.run('dataFile = loads; libraryLoad()');
+  await p.settle();
+  assert.doesNotMatch(p.element('mylibrary').innerHTML, /Zkusit znovu/);
+  p.tick('getebook');
+  assert.deepEqual(p.pass(), ['solaris', 'volano']);
+});
+
+test('a library the page does not know is the same as none', async () => {
+  const p = await page('novaknihovna');
+  assert.match(p.element('mylibrary').innerHTML, /Vybrat knihovnu/);
+  assert.equal(p.run("held('solaris')"), null);
+  assert.doesNotMatch(p.run('accessLabels(D.byBook.solaris)'), /Meziknihovní|Nevíme/);
 });
 
 test('the picker searches without accents and lists public libraries first in each region', async () => {
