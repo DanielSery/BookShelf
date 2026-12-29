@@ -1,13 +1,9 @@
 name: Look up library holdings
 
 on:
-  schedule:
-    - cron: '17 3 1 * *'
+  # Only by hand: Knihovny.cz refuses requests from GitHub's servers. A schedule needs its operator's leave, and
+  # lookups on a computer would then have to ask first whether this runs, as only_lookup() does not reach here.
   workflow_dispatch:
-  # A change of the tool can need every book asked for again.
-  push:
-    branches: [main]
-    paths: [.github/workflows/holdings.yml, tools/holdings.py]
 
 permissions:
   contents: write

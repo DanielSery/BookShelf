@@ -1,6 +1,8 @@
 """python -m unittest discover -s tools/tests"""
 import io
 import json
+import socket
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -378,6 +380,50 @@ class Refresh(unittest.TestCase):
         self.assertEqual(entries["b"]["at"], "2026-01-01")
 
 
+def free_port():
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+class OneAtATime(unittest.TestCase):
+    def setUp(self):
+        # Not the real port, which a lookup going on on this computer holds.
+        patch = mock.patch.object(h, "LOCK_PORT", free_port())
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def other_lookup(self):
+        code = (f"import sys; sys.path.insert(0, {str(h.TOOLS)!r}); import holdings as h; h.LOCK_PORT = {h.LOCK_PORT}\n"
+                "with h.only_lookup():\n    print('running', flush=True)\n    sys.stdin.read()")
+        other = subprocess.Popen([sys.executable, "-c", code], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.addCleanup(other.communicate)
+        self.addCleanup(other.kill)
+        self.assertEqual(other.stdout.readline().strip(), "running")
+        return other
+
+    def test_a_second_lookup_is_refused_without_a_request_until_the_first_one_is_gone(self):
+        # Arrange
+        other = self.other_lookup()
+
+        # Act, Assert
+        with (mock.patch.object(h, "fetch", side_effect=AssertionError("asked")),
+              mock.patch.object(sys, "argv", ["holdings.py", "run"]), mock.patch.object(sys, "stderr", io.TextIOWrapper(io.BytesIO())),
+              mock.patch.object(sys, "stdout", io.TextIOWrapper(io.BytesIO()))):
+            self.assertEqual(h.main(), 1)
+            sys.stderr.seek(0)
+            self.assertIn("another lookup is running", sys.stderr.read())
+        other.kill()
+        other.wait()
+        with h.only_lookup():
+            pass
+
+    def test_the_lock_can_be_taken_again_after_a_failed_lookup(self):
+        for _ in range(2):
+            with self.assertRaises(h.LookupFailed), h.only_lookup():
+                raise h.LookupFailed("503")
+
+
 class Due(unittest.TestCase):
     def test_books_without_an_entry_then_old_misses_and_old_matches_oldest_first(self):
         # Arrange
@@ -419,7 +465,8 @@ class Due(unittest.TestCase):
             path = Path(tmp) / "book-holdings.json"
             h.save(entries, path)
             with (mock.patch.object(h, "HOLDINGS", path), mock.patch.object(h, "shelf", lambda: books),
-                  mock.patch.object(h, "library_codes", lambda: CODES), mock.patch.object(h, "look_up", recorded_look_up),
+                  mock.patch.object(h, "library_codes", lambda: CODES),
+                  mock.patch.object(h, "LOCK_PORT", free_port()), mock.patch.object(h, "look_up", recorded_look_up),
                   mock.patch.object(h, "refresh", recorded_refresh), mock.patch.object(sys, "stdout", io.StringIO())):
                 # Act
                 h.run(minutes=1, limit=None, stale=25)

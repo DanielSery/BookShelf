@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import base64
 import collections
+import contextlib
 import datetime
 import difflib
 import hashlib
@@ -34,6 +35,7 @@ import http.client
 import json
 import os
 import re
+import socket
 import sys
 import time
 import urllib.parse
@@ -75,6 +77,27 @@ class LookupFailed(Exception):
 
 class Refused(LookupFailed):
     """The portal answers other questions, but not this one: some records make it fail with a 500."""
+
+
+class LookupRunning(Exception):
+    """Another lookup is going on on this computer."""
+
+
+LOCK_PORT = 28457
+
+
+@contextlib.contextmanager
+def only_lookup():
+    """One lookup at a time on this computer, as the pace of the portal holds for all of them together.
+
+    A port and not a file: it holds between clones and Windows accounts, and goes when its process ends.
+    """
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as lock:
+        try:
+            lock.bind(("127.0.0.1", LOCK_PORT))
+        except OSError as err:
+            raise LookupRunning("another lookup is running on this computer; only one may ask Knihovny.cz") from err
+        yield
 
 
 _last_request = 0.0
@@ -476,6 +499,7 @@ def due(entries: dict[str, dict], books: dict[str, dict], stale: int) -> tuple[l
             [k for k in same if entries[k].get("r") and (k in old or "y" not in entries[k])])
 
 
+@only_lookup()
 def run(minutes: float, limit: int | None, stale: int) -> None:
     deadline = time.monotonic() + minutes * 60
     books = {b["key"]: b for b in shelf()}
@@ -600,7 +624,7 @@ def main() -> int:
     else:
         try:
             run(args.minutes, args.limit, args.stale)
-        except LookupFailed as err:
+        except (LookupFailed, LookupRunning) as err:
             print(f"holdings: {err}", file=sys.stderr)
             return 1
     return 0
