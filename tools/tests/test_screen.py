@@ -172,7 +172,7 @@ class Popularity(Folder):
         def look_up(books, codes):
             self.asked += [b["key"] for b in books]
             return {b["key"]: {"miss": "none", "at": "2026-12-30", "q": "1"} if b["key"] == self.fear else
-                    holdings.matched([{"id": "mkp.1", "dedupIds": ["mkp.1", "knir.2"]}], codes) | {"q": "1"} for b in books}, self.unfinished
+                    holdings.matched([{"id": "mkp.1", "dedupIds": ["mkp.1", "knir.2"]}], codes) | {"q": "1", "later": [2020]} for b in books}, self.unfinished
 
         for name, value in (("status", lambda: 0), ("library_codes", lambda: ["mkp", "knir", "nkp"]), ("look_up", look_up)):
             patch = mock.patch.object(holdings, name, value)
@@ -186,8 +186,10 @@ class Popularity(Folder):
         self.assertEqual(sorted(self.works), sorted(self.asked))
         rows = {r["k"]: r for r in screen.jsonl("book-popularity.jsonl")}
         self.assertEqual(2, rows[self.love]["n"])
-        self.assertEqual({"k", "n", "r", "h", "at", "q"}, set(rows[self.love]))
-        self.assertEqual({"k": self.fear, "miss": "none", "at": "2026-12-30", "q": "1"}, rows[self.fear])
+        self.assertLessEqual({"k", "n", "r", "h", "at", "q"}, set(rows[self.love]))
+        self.assertEqual([2020], rows[self.love]["later"], "a field the lookup gains later is kept")
+        self.assertEqual(("none", "2026-12-30", "1"), tuple(rows[self.fear][f] for f in ("miss", "at", "q")))
+        self.assertNotIn("n", rows[self.fear])
 
     def test_a_title_the_portal_did_not_answer_in_full_is_asked_for_again_a_few_times(self):
         self.unfinished = {self.love}
