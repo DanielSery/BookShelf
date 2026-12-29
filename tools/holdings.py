@@ -6,14 +6,18 @@
     python tools/holdings.py status               # what is looked up, and what has no entry yet
     python tools/holdings.py report               # against the print copies verified in book-cache.json
 
-`run` takes the books without an entry first, then the misses again, then refreshes the libraries
-of known editions, the last two only where the entry is at least --stale days old. It saves after
-every step, so it can be stopped and started again.
+`run` takes the books without an entry first, then those whose title or author changed on the shelf,
+then those not found in print again, then refreshes the libraries of known editions, the last two
+only where the entry is at least --stale days old. It saves after every step, so it can be stopped
+and started again.
 
 book-holdings.json has one line per book. A match is {"r": [record id per edition], "h": [bitset
 per edition, in the order of r], "at": date}; bit i (byte i // 8, value 1 << i % 8) is library i of
 book-libraries.json, which is why that file is only ever appended to. A book without a sure match
 is {"miss": "none" | "unsure", "at": date}. A book not looked up yet has no entry.
+"e" is the record id of the e-book that libraries lend through Palmknihy. A book found only as that
+has empty "r" and "h"; where it is unsure in print, "e" stands beside "miss".
+"q" is a hash of the titles and the author the book was looked up with.
 """
 from __future__ import annotations
 
@@ -22,6 +26,7 @@ import base64
 import collections
 import datetime
 import difflib
+import hashlib
 import html
 import http.client
 import json
@@ -51,9 +56,13 @@ RETRY_WAITS = (30, 120, 600)
 BATCH = 12         # books in one search
 SEARCH_MAX = 100   # the most records the interface returns for one search
 REFRESH_IDS = 100  # editions in one refresh request; 98 were answered in full
-PRINTED = ("filter[]", 'record_format_facet_mv:"0/BOOKS/"')
+# With ~ the portal takes any of the two.
+PRINTED_OR_EBOOK = (("filter[]", '~record_format_facet_mv:"0/BOOKS/"'),
+                    ("filter[]", '~record_format_facet_mv:"0/EBOOK/"'))
 # The records do not show their language, but a search can be limited to one.
 CZECH = ("filter[]", 'language:"Czech"')
+# Some libraries leave it out. The portal answers 500 to a filter with brackets, so this takes a search of its own.
+NO_LANGUAGE = ("filter[]", "-language:[* TO *]")
 FIELDS = ("id", "title", "authors", "formats", "dedupIds")
 
 
@@ -186,9 +195,14 @@ def title_agrees(ours: str, theirs: str) -> str | None:
     return "unsure" if norm(theirs).startswith(want + "-") else None
 
 
+def lent_ebook(record: dict) -> bool:
+    """Other e-book sources of the portal, such as bookport, are not loans of a library."""
+    return record["id"].startswith("palmknihy.") and any("EBOOK" in f for f in record.get("formats") or ())
+
+
 def judge(book: dict, record: dict) -> str | None:
-    """'sure', 'unsure' or None: is this record a printed edition of the book?"""
-    if not any("BOOKS" in f for f in record.get("formats") or ()):
+    """'sure', 'unsure' or None: is this record a printed edition or a lent e-book of the book?"""
+    if not (lent_ebook(record) or any("BOOKS" in f for f in record.get("formats") or ())):
         return None
     title = max((title_agrees(t, record.get("title") or "") or "" for t in book["titles"]),
                 key=("", "unsure", "sure").index)
@@ -223,6 +237,15 @@ def matched(editions: list[dict], codes: list[str]) -> dict:
     unique = {r["id"]: holders(r) & known for r in editions}
     order = sorted(unique, key=lambda i: (-len(unique[i]), i))
     return {"r": order, "h": [bitset(unique[i], codes) for i in order], "at": today()}
+
+
+def asked_with(book: dict) -> str:
+    """Changes when the title, an alias or the author does, in more than accents and punctuation."""
+    return hashlib.sha1("|".join(map(norm, (*book["titles"], book["author"]))).encode()).hexdigest()[:8]
+
+
+def record_ids(entry: dict) -> list[str]:
+    return [*entry.get("r", ()), *([entry["e"]] if "e" in entry else ())]
 
 
 def today() -> str:
@@ -268,14 +291,14 @@ def batch_query(books: list[dict]) -> list[tuple[str, str]]:
     return query
 
 
-def search_batch(books: list[dict], get=fetch) -> tuple[list[dict], set[str]]:
-    """Every Czech printed record with the title and an author of any of the books.
+def search_batch(books: list[dict], language: tuple[str, str], get=fetch) -> tuple[list[dict], set[str]]:
+    """Every printed or e-book record in the language with the title and an author of any of the books.
 
     One request, unless the books have more records than one answer holds. Also returns the books
     for which the portal refused a part of the records.
     """
     unfinished = set()
-    search = [*batch_query(books), PRINTED, CZECH, ("limit", str(SEARCH_MAX)), *fields(FIELDS)]
+    search = [*batch_query(books), *PRINTED_OR_EBOOK, language, ("limit", str(SEARCH_MAX)), *fields(FIELDS)]
     try:
         found, count = records("/api/v1/search", search, get)
     except Refused:
@@ -283,7 +306,7 @@ def search_batch(books: list[dict], get=fetch) -> tuple[list[dict], set[str]]:
     if count > len(found) and len(books) > 1:
         half = len(books) // 2
         (left, left_unfinished), (right, right_unfinished) = (
-            search_batch(part, get) for part in (books[:half], books[half:]))
+            search_batch(part, language, get) for part in (books[:half], books[half:]))
         return left + right, left_unfinished | right_unfinished
     if count and not found:
         unfinished.add(books[0]["key"])
@@ -298,17 +321,17 @@ def search_batch(books: list[dict], get=fetch) -> tuple[list[dict], set[str]]:
 
 
 def search_title(book: dict, get=fetch) -> tuple[list[dict], bool]:
-    """The printed records with every word of the title, however the author is spelled; and whether that is all."""
+    """The records with every word of the title, however the author is spelled; and whether that is all."""
     titles = " OR ".join("(" + " AND ".join(re.sub(r"[^\w\s]", " ", t).split()) + ")" for t in book["titles"])
     found, count = records("/api/v1/search", [
-        ("lookfor", titles), ("type", "Title"), PRINTED, ("limit", str(SEARCH_MAX)), *fields(FIELDS)], get)
+        ("lookfor", titles), ("type", "Title"), *PRINTED_OR_EBOOK, ("limit", str(SEARCH_MAX)), *fields(FIELDS)], get)
     return found, count <= len(found)
 
 
 def in_any_language(book: dict) -> dict:
     """The book without its original title, so that a foreign edition does not pass for the Czech one.
 
-    For the second search, which has no language: the portal has the wrong one for some Czech editions.
+    For records whose language is not known to be Czech: the portal has none or a wrong one for some Czech editions.
     A book that has no other title is on the shelf in the original.
     """
     czech = [t for t in book["titles"] if norm(t) != norm(book.get("original", ""))]
@@ -323,15 +346,18 @@ def portal_answers(get=fetch) -> bool:
 
 
 def look_up(books: list[dict], codes: list[str], get=fetch) -> tuple[dict[str, dict], set[str]]:
-    """Entries for a few books: one search for all, then one each for those it did not settle.
+    """Entries for a few books: two searches for all, then one each for those they did not settle.
 
     Also returns the books whose records were not all read; without a match they are unsure.
     """
-    together, unfinished = search_batch(books, get)
+    czech, unfinished = search_batch(books, CZECH, get)
+    unmarked, unmarked_unfinished = search_batch([in_any_language(b) for b in books], NO_LANGUAGE, get)
+    unfinished |= unmarked_unfinished
     entries, refused = {}, set()
     for book in books:
-        found = [r for r in together if judge(book, r)]
-        if not any(judge(book, r) == "sure" for r in found):
+        found = ([r for r in czech if judge(book, r)]
+                 + [r for r in unmarked if judge(in_any_language(book), r)])
+        if not any(judge(book, r) == "sure" and not lent_ebook(r) for r in found):
             try:
                 more, complete = search_title(in_any_language(book), get)
                 found += [r for r in more if judge(in_any_language(book), r)]
@@ -341,11 +367,18 @@ def look_up(books: list[dict], codes: list[str], get=fetch) -> tuple[dict[str, d
                 print(f"  {book['key']}: {err}", file=sys.stderr, flush=True)
                 refused.add(book["key"])
         sure = [r for r in found if judge(book, r) == "sure"]
-        if sure:
-            entries[book["key"]] = matched(sure, codes)
+        printed, ebooks = [r for r in sure if not lent_ebook(r)], [r for r in sure if lent_ebook(r)]
+        if printed:
+            entry = matched(printed, codes)
+        elif any(not lent_ebook(r) for r in found) or book["key"] in unfinished | refused:
+            entry = {"miss": "unsure", "at": today()}
+        elif ebooks:
+            entry = matched([], codes)
         else:
-            settled = not found and book["key"] not in unfinished | refused
-            entries[book["key"]] = {"miss": "none" if settled else "unsure", "at": today()}
+            entry = {"miss": "unsure" if found else "none", "at": today()}
+        if ebooks:
+            entry["e"] = min(ebooks, key=lambda r: (len(r["title"]), r["id"]))["id"]
+        entries[book["key"]] = entry | {"q": asked_with(book)}
     if len(refused) == len(books) and not portal_answers(get):
         raise LookupFailed("the portal refuses every search")
     return entries, unfinished | refused
@@ -357,9 +390,11 @@ def lookup(title: str, author: str) -> dict:
 
 
 def take(entries: dict[str, dict], found: dict[str, dict], unfinished: set[str]) -> None:
-    """Put what a lookup found into entries. An unfinished one does not take known editions away."""
+    """Put what a lookup found into entries. An unfinished one does not take known editions of the same title away."""
     for key, entry in found.items():
-        if key in unfinished and len(entry.get("r", ())) < len(entries.get(key, {}).get("r", ())):
+        known = entries.get(key, {})
+        if (key in unfinished and entry.get("q") == known.get("q")
+                and len(record_ids(entry)) < len(record_ids(known))):
             # Dated today all the same, or the workflow would start itself again for it without end.
             entries[key]["at"] = entry["at"]
         else:
@@ -372,7 +407,7 @@ def refresh(entries: dict[str, dict], keys: list[str], codes: list[str], get=fet
     Returns the books with a record that is gone, unchanged: the edition may live on under the id of
     another library, which only a new search finds.
     """
-    ids = [i for key in keys for i in entries[key]["r"]]
+    ids = [i for key in keys for i in record_ids(entries[key])]
     try:
         found, _ = records("/api/v1/record", [*(("id[]", i) for i in ids), *fields(("id", "dedupIds"))], get)
     except Refused:
@@ -385,8 +420,8 @@ def refresh(entries: dict[str, dict], keys: list[str], codes: list[str], get=fet
     by_id = {r["id"]: r for r in found}
     search_again = []
     for key in keys:
-        if all(i in by_id for i in entries[key]["r"]):
-            entries[key] = matched([by_id[i] for i in entries[key]["r"]], codes)
+        if all(i in by_id for i in record_ids(entries[key])):
+            entries[key] |= matched([by_id[i] for i in entries[key]["r"]], codes)
         else:
             search_again.append(key)
     return search_again
@@ -397,7 +432,7 @@ def refresh(entries: dict[str, dict], keys: list[str], codes: list[str], get=fet
 def refresh_groups(entries: dict[str, dict], keys: list[str]):
     group, size = [], 0
     for key in keys:
-        count = len(entries[key]["r"])
+        count = len(record_ids(entries[key]))
         if group and size + count > REFRESH_IDS:
             yield group
             group, size = [], 0
@@ -408,11 +443,13 @@ def refresh_groups(entries: dict[str, dict], keys: list[str]):
 
 
 def due(entries: dict[str, dict], books: dict[str, dict], stale: int) -> tuple[list[str], list[str]]:
-    """The books to search for, those without an entry first, and the ones to refresh, oldest first."""
+    """The books to search for (new ones, changed ones, old ones not found in print), and the ones to refresh."""
     before = (datetime.date.today() - datetime.timedelta(days=stale)).isoformat()
-    old = sorted((k for k in books if k in entries and entries[k]["at"] <= before), key=lambda k: entries[k]["at"])
-    return ([k for k in books if k not in entries] + [k for k in old if "miss" in entries[k]],
-            [k for k in old if "miss" not in entries[k]])
+    changed = [k for k in books if k in entries and entries[k].get("q") != asked_with(books[k])]
+    old = sorted((k for k in books.keys() - set(changed) if k in entries and entries[k]["at"] <= before),
+                 key=lambda k: (entries[k]["at"], k))
+    return ([k for k in books if k not in entries] + changed + [k for k in old if not entries[k].get("r")],
+            [k for k in old if entries[k].get("r")])
 
 
 def run(minutes: float, limit: int | None, stale: int) -> None:
@@ -453,6 +490,8 @@ def status() -> int:
                                 for b in books)
     print(f"{len(books)} books: {kinds['matched']} matched, {kinds['unsure']} unsure, "
           f"{kinds['none']} missing, {kinds['no entry']} without an entry")
+    ebooks = [e for e in entries.values() if "e" in e]
+    print(f"{len(ebooks)} lent as an e-book, {sum(not e.get('r') for e in ebooks)} of them not matched in print")
     dates = sorted(e["at"] for e in entries.values() if "miss" not in e)
     if dates:
         print(f"matched between {dates[0]} and {dates[-1]}")

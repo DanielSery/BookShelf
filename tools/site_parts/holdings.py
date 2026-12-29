@@ -2,7 +2,8 @@
 
     data/libraries.json     {"at": oldest date of a matched book, "libraries": [...]}
     data/held/<code>.json   [book key, ...] that this library holds in any edition
-    data/popular.json       {book key: number of libraries}; a key that is not here is unknown
+    data/ebooks.json        {book key: record id of the e-book libraries lend through Palmknihy}
+    data/popular.json       {book key: number of libraries that hold it in print}; a key that is not here is unknown
     data/where/<nn>.json    {book key: [{"r": record id, "l": [index in libraries, ...]}, ...]}
 
 Standard library only, so it does not import tools/holdings.py.
@@ -36,6 +37,7 @@ def build(out: Path, root: Path = ROOT) -> None:
         where[chunk(key)][key] = editions
 
     files = {"libraries": {"at": min((e["at"] for e in matched.values()), default=None), "libraries": libraries},
+             "ebooks": {key: entry["e"] for key, entry in entries.items() if "e" in entry},
              "popular": popular}
     files |= {f"held/{code}": keys for code, keys in held.items()}
     files |= {f"where/{number}": books for number, books in where.items()}
