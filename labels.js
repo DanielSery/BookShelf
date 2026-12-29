@@ -56,8 +56,14 @@ const TAGS = {
   ancient: 'starověk', medieval: 'středověk', 'medieval-fantasy': 'středověká fantasy',
   'modern-war': 'moderní válka', ww2: '2. světová válka', holocaust: 'holocaust',
   'communist-era': 'komunistický režim', space: 'vesmír', exploration: 'objevování světa',
-  'big-questions': 'velké otázky', 'true-story': 'skutečný příběh', 'inner-life': 'vnitřní svět',
-  introspective: 'pohled do nitra', 'first-person': 'ich-forma',
+  'true-story': 'skutečný příběh', 'inner-life': 'vnitřní svět', 'first-person': 'ich-forma',
+  'long-series': 'dlouhá série',
+};
+// Filter entries that are no longer offered, with the ones a saved filter opens with instead.
+const REPLACED_TERMS = {
+  't:introspective': ['t:inner-life'],
+  't:big-questions': ['p:memoir', 'p:biography', 'p:popular-science', 'p:essays', 'p:faith-nonfiction', 'g:ideas'],
+  'p:series': ['t:long-series'],
 };
 const MARKER_CS = {
   'real-occult': 'skutečný okultismus', 'staged-human-sacrifice': 'lidská oběť v ději', 'detective-plot': 'detektivka',
@@ -82,25 +88,18 @@ const MARKER_CS = {
 };
 // Lifted into `tags` from the similarity profiles rather than authored in book-cache.json,
 // so a book without a profile never carries them. A book gets the tag when one of the
-// [profile tag, tags it must not have, least weight] rules matches, or its genre is in GENRE_TAGS.
+// [profile tag, tags it must not have, least weight] rules matches.
 const NOT_MODERN = ['ancient', 'medieval', 'pseudo-medieval', 'early-modern', 'nineteenth-century',
                     'secondary-world', 'space', 'alien-world', 'far-future'];
 const PROFILE_TAGS = {
   ancient: [['ancient']], medieval: [['medieval']], 'medieval-fantasy': [['pseudo-medieval']],
   'modern-war': [['ww1'], ['ww2'], ['war-novel', NOT_MODERN]], ww2: [['ww2']], holocaust: [['holocaust']],
   'communist-era': [['communist-era']], space: [['space']],
-  'big-questions': [['memoir'], ['biography'], ['popular-science'], ['essays'], ['faith-nonfiction']],
   'true-story': [['memoir', [], 2], ['biography', [], 2], ['history-nonfiction', [], 2], ['true-story']],
   'inner-life': [['inner-life']],
   'first-person': [['first-person']],
 };
-const GENRE_TAGS = { ideas: 'big-questions' };
-// `psychological` also marks manuals and thrillers, so without `inner-life` only other fiction counts.
-const NOT_INTROSPECTIVE = ['thriller', 'popular-science', 'for-children'];
-const isIntrospective = (on, form) => !!on && on('psychological', 2) &&
-  (on('inner-life') || (form !== 'nonfiction' && !NOT_INTROSPECTIVE.some(t => on(t))));
-const allTags = (own, profiled, genre, on, form) => [...new Set([...(own || []), ...(profiled || []), GENRE_TAGS[genre],
-  isIntrospective(on, form) && 'introspective'].filter(Boolean))];
+const allTags = (own, profiled) => [...new Set([...(own || []), ...(profiled || [])])];
 // {id: on(tag, least weight)} over the books' profiles.
 const profileWeights = profiles => Object.fromEntries(Object.entries(profiles)
   .map(([id, w]) => [id, (t, least = 1) => (w[t] || 0) >= least]));

@@ -12,6 +12,7 @@ map - a candidate calibrated against another candidate is what tools/crossrefs.p
     python tools/similarity.py status
     python tools/similarity.py batches <outdir> [--size 150] [--redo] [--compact]
         -> one agent per batch file, each following tools/similarity-prompt.md
+    python tools/similarity.py batches <outdir> --add      the profiled books that lack the newest tags
     python tools/similarity.py merge <files...> [--add]
     python tools/similarity.py build
 """
@@ -44,7 +45,20 @@ COMPACT = ("id", "title", "alt", "author", "genre", "form", "blurb")
 
 # Kind and setting are what "a book like this" usually means; telling and lead matter to
 # this reader but should not on their own pull a war memoir next to a space opera.
-GROUP_W = {"Audience": 1.5, "Setting": 1.0, "Kind": 1.2, "Theme": 0.8, "Tone": 0.7, "Telling": 0.5, "Lead": 0.6}
+GROUP_W = {"Audience": 1.5, "Setting": 1.0, "Kind": 1.2, "Theme": 0.8, "Tone": 0.7, "Telling": 0.5, "Lead": 0.6,
+           "Sensitive": 0, "Lists": 0}
+NOT_SIMILAR = ("series", "unreliable-narrator")
+SPOILER = ("unreliable-narrator", "child-death")
+# Kept out of the reader's scores, on the page and in tools/taste.py, until the way of estimating is chosen
+# again: otherwise the scores move with every rated book that gets one of them.
+UNSCORED = frozenset("""
+    third-person unreliable-narrator unusual-narrator
+    male-lead villain-lead couple-lead siblings-lead detective-lead doctor-lead spy-lead
+    germany france italy nordic poland-slovakia japan china india prison hospital closed-place
+    cozy-crime police-crime psychological-thriller spy-story gothic ghosts vampires dragons romantic-comedy
+    historical-romance retelling reportage self-help philosophy comics
+    suicide abuse sexual-violence child-death addiction
+    classic prize-winner school-reading""".split())
 FACET_W = {"g": 4.0, "f": 3.0, "aud": 9.0}
 # The shelf's own audience is `adult` by default on ~95% of candidates, picture books
 # included, so only a value someone actually decided is used; the for-children and
@@ -74,10 +88,15 @@ def vocabulary():
         if line.startswith("### "):
             group = line[4:].strip()
         m = re.match(r"^\|\s*([a-z0-9-]+)\s*\|\s*(.+?)\s*\|\s*(.+?)\s*\|", line)
-        if m and group and m.group(1) != "tag":
+        if m and group and m.group(1) != "tag" and m.group(1).strip("-"):
             tags[m.group(1)] = (m.group(2), m.group(3), group)
     digest = hashlib.sha256(" ".join(sorted(tags)).encode()).hexdigest()[:12]
     return tags, digest
+
+
+def given_by_agents(tags):
+    """The tags of group Lists come from book-lists.json only (tools/booklists.py)."""
+    return {t for t, (_, _, group) in tags.items() if group != "Lists"}
 
 
 def read_rows():
@@ -180,15 +199,25 @@ def status(a):
           f"{old} on an older vocabulary; {len(set(profiles) - ids)} orphan profiles")
 
 
+def batch_line(item, compact=False):
+    """What an agent sees of a book. The notes of a read book are the reader's verdict, so they are left out."""
+    left_out = ("notes",) if item["id"].startswith("r:") else ()
+    return {k: v for k, v in item.items() if v and k not in left_out and (not compact or k in COMPACT)}
+
+
 def batches(a):
     _, vd = vocabulary()
     profiles = load_profiles()
-    todo = [i for i in shelf() if a.redo or i["id"] not in profiles]
+    if a.add:
+        todo = [{**i, "have": list(profiles[i["id"]]["tags"])} for i in shelf()
+                if i["id"] in profiles and profiles[i["id"]].get("vd") != vd]
+    else:
+        todo = [i for i in shelf() if a.redo or i["id"] not in profiles]
     for n in range(0, len(todo), a.size):
         path = f"{a.outdir}/profile_{n // a.size:03d}.jsonl"
         with io.open(path, "w", encoding="utf-8", newline="\n") as f:
             for i in todo[n:n + a.size]:
-                line = {k: v for k, v in i.items() if v and (not a.compact or k in COMPACT)}
+                line = batch_line(i, a.compact)
                 f.write(json.dumps(line, ensure_ascii=False) + "\n")
         print(path, min(a.size, len(todo) - n))
     print(f"{len(todo)} books to profile")
@@ -196,6 +225,7 @@ def batches(a):
 
 def merge(a):
     tags, vd = vocabulary()
+    allowed = given_by_agents(tags) & (UNSCORED if a.add else set(tags))
     ids = {i["id"] for i in shelf()}
     profiles = load_profiles()
     ok, refused, dropped = 0, [], collections.Counter()
@@ -210,14 +240,15 @@ def merge(a):
                 continue
             got = {}
             for t, w in (d.get("tags") or {}).items():
-                if t not in tags:
+                if t not in allowed:
                     dropped[t] += 1
                 elif w in (1, 2, 3):
                     got[t] = w
             if a.add:
-                got = {**profiles.get(k, {}).get("tags", {}), **got}
-            if not MIN_TAGS <= len(got) <= MAX_TAGS:
-                refused.append(f"{k}: {len(got)} valid tags")
+                got = {**got, **profiles.get(k, {}).get("tags", {})}
+            counted = sum(t not in UNSCORED for t in got)
+            if not MIN_TAGS <= counted <= MAX_TAGS:
+                refused.append(f"{k}: {counted} valid tags")
                 continue
             profiles[k] = {"id": k, "tags": dict(sorted(got.items(), key=lambda x: (-x[1], x[0]))), "vd": vd}
             ok += 1
@@ -228,7 +259,7 @@ def merge(a):
     for r in refused:
         print("  !", r)
     if dropped:
-        print("  unknown tags dropped:", ", ".join(f"{t} x{n}" for t, n in dropped.most_common()))
+        print("  tags dropped, unknown or not for this pass:", ", ".join(f"{t} x{n}" for t, n in dropped.most_common()))
 
 
 def _affinities(d2, perplexity):
@@ -319,6 +350,15 @@ def audience_of(b, tags):
     return "childrens" if "for-children" in tags else "ya" if "for-teens" in tags else "adult"
 
 
+def tag_weight(tag, group):
+    return 0 if tag in NOT_SIMILAR else GROUP_W[group]
+
+
+def tag_row(tag, en, cs, group):
+    more = {**({"spoiler": True} if tag in SPOILER else {}), **({"scored": False} if tag in UNSCORED else {})}
+    return [tag, en, cs, group, *([more] if more else [])]
+
+
 def vectors(books, profiles, tags):
     """Raw tag weights, and unit content vectors: tags by rarity and group, then facets."""
     tag_ids = list(tags)
@@ -332,7 +372,7 @@ def vectors(books, profiles, tags):
                 raw[r, tix[t]] = w
     df = (raw > 0).sum(0)
     idf = np.log((n + 1) / (df + 1)) + 1
-    gw = np.array([GROUP_W[groups[t]] for t in tag_ids])
+    gw = np.array([tag_weight(t, groups[t]) for t in tag_ids])
 
     facets = [{"g": b.get("genre"), "f": b.get("form"), "aud": audience_of(b, profiles[b["id"]]["tags"])}
               for b in books]
@@ -396,8 +436,9 @@ def build(a):
               "form and audience. A tag feature carries its profile weight (1-3) third, for the page's "
               "category rules. Author and series are deliberately absent - they shape the layout, "
               "not the page's similarity lists. Cosine similarity is the plain dot product.",
-        "_tags": "[id, English label, Czech label, group]; feature i < len(tags) is tag i.",
-        "tags": [[t, *tags[t]] for t in tag_ids],
+        "_tags": "[id, English label, Czech label, group, more]; feature i < len(tags) is tag i. `more` is there only "
+                 "where it says something: spoiler true gives the plot away, scored false stays out of the reader's scores.",
+        "tags": [tag_row(t, *tags[t]) for t in tag_ids],
         "facets": facet_names,
         "books": [{"id": b["id"], "x": round(float(by[r, 0]), 1), "y": round(float(by[r, 1]), 1),
                    "v": [[int(i), round(float(content[r, i]), 3), *([int(raw[r, i])] if i < len(tag_ids) else [])]
@@ -424,9 +465,10 @@ def main():
     s = sub.add_parser("batches")
     s.add_argument("outdir"), s.add_argument("--size", type=int, default=150), s.add_argument("--redo", action="store_true")
     s.add_argument("--compact", action="store_true", help="identity and blurb only, for a pass that adds a tag or two")
+    s.add_argument("--add", action="store_true", help="the profiled books on an older vocabulary, with the tags they have")
     s = sub.add_parser("merge")
     s.add_argument("files", nargs="+")
-    s.add_argument("--add", action="store_true", help="union the tags into the existing profile instead of replacing it")
+    s.add_argument("--add", action="store_true", help="only add UNSCORED tags to the existing profile; no other tag changes")
     sub.add_parser("build")
     a = ap.parse_args()
     {"status": status, "batches": batches, "merge": merge, "build": build}[a.cmd](a)

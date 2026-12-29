@@ -15,7 +15,7 @@ function readDecorate(r, { RM, RF, PT, PW }) {
   r.media = RM[r.key] || {};
   const f = RF[r.key] || {};
   r.genre = f.genre || ''; r.form = f.form || '';
-  r.tags = allTags(f.tags, PT['r:' + r.key], f.genre, PW['r:' + r.key], f.form);
+  r.tags = allTags(f.tags, PT['r:' + r.key]);
   r.belief = beliefOf(PW['r:' + r.key], f.form);
   // '' rather than 'adult': an unfaceted read row must not masquerade as adult,
   // or a missing facet row silently joins the wrong bucket instead of showing as a gap.
@@ -124,7 +124,7 @@ async function load() {
 
   const books = shelf.map(x => {
     const id = 'c:' + x.key, verified = x.cz === 'verified';
-    const tags = allTags(x.tags, PT[id], x.genre, PW[id], x.form);
+    const tags = allTags(x.tags, PT[id]);
     const checked = x.checked == null ? null : list.dates[x.checked];
     const lim = list.ttl[x.cz], age = checked ? daysSince(checked) : null;
     return {
@@ -169,7 +169,7 @@ async function load() {
   // sim and worlds stay null until mapReady() loads them.
   D = { profileTags: profileTagInfo(list.tags, profiles), profiles, books, byBook, readCtx, sim: null, worlds: null,
         series, seriesOf, seriesMedia: {}, seriesDoc,
-        taste: { model: tasteModel(markers, taste, profiles, reviews), fit: null } };
+        taste: { model: tasteModel(markers, taste, scoredTags(list.tags, profiles), reviews), fit: null } };
   readFill(D.taste.model.reviews);
   fillAccess();
   // Also without a search, so that descriptions can be searched offline later.
@@ -232,10 +232,18 @@ function loadSearch() {
   return searchWords;
 }
 
+/** The profiles without the tags that list.json keeps out of the scores. */
+function scoredTags(tags, profiles) {
+  const left = new Set(tags.filter(([, , , more]) => more && more.scored === false).map(([id]) => id));
+  return Object.fromEntries(Object.entries(profiles).map(([id, w]) =>
+    [id, Object.fromEntries(Object.entries(w).filter(([t]) => !left.has(t)))]));
+}
+
 // {tag: {label, group, n}} for every profile tag some book has. One that means the same as a theme is left to the theme.
 function profileTagInfo(tags, profiles) {
   const n = {};
   Object.values(profiles).forEach(p => Object.keys(p).forEach(t => { n[t] = (n[t] || 0) + 1; }));
   const same = new Set(Object.values(PROFILE_TAGS).filter(r => r.length === 1 && r[0].length === 1).map(r => r[0][0]));
-  return Object.fromEntries(tags.filter(([id]) => n[id]).map(([id, label, group]) => [id, { label, group, n: n[id], theme: same.has(id) }]));
+  return Object.fromEntries(tags.filter(([id]) => n[id]).map(([id, label, group, more]) =>
+    [id, { label, group, n: n[id], theme: same.has(id) || 'p:' + id in REPLACED_TERMS, spoiler: !!more && !!more.spoiler }]));
 }

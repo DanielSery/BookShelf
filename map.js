@@ -184,7 +184,8 @@ const mapCard = p => p.readRow ? readCard(p.readRow) : p.kind === 'c' ? (p.isSer
   : (p.isSeries ? readSeriesCard : readCard)(p.row);
 
 const MAP_GROUPS = [['Kind', 'Druh'], ['Setting', 'Prostředí'], ['Theme', 'Motivy'], ['Tone', 'Ladění'],
-                    ['Audience', 'Čtenáři'], ['Lead', 'Hlavní postava'], ['Telling', 'Vyprávění']];
+                    ['Audience', 'Čtenáři'], ['Lead', 'Hlavní postava'], ['Telling', 'Vyprávění'],
+                    ['Lists', 'Ceny a seznamy'], ['Sensitive', 'Citlivá témata']];
 
 const mapBestFirst = (a, b) => (b.score ?? -1) - (a.score ?? -1);
 

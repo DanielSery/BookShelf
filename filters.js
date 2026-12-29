@@ -26,9 +26,11 @@ function fillFacets(view, want = {}) {
   }
   fillSelect('genre', 'Přidat žánr', facet('genre', GENRE).map(([v, l]) => ['g:' + v, l]));
   const themes = Object.keys(TAGS).map(t => [t, rows.filter(b => b.tags.includes(t)).length]).filter(([, n]) => n);
+  const tags = fits => Object.entries(D.profileTags).filter(([, t]) => !t.theme && fits(t))
+    .map(([id, t]) => ['p:' + id, t.label, t.n]).sort((a, b) => byCzech(a[1], b[1]));
   const groups = [['Hlavní témata', themes.map(([t, n]) => ['t:' + t, TAGS[t], n])],
-    ...MAP_GROUPS.map(([g, label]) => [label, Object.entries(D.profileTags).filter(([, t]) => t.group === g && !t.theme)
-      .map(([id, t]) => ['p:' + id, t.label, t.n]).sort((a, b) => byCzech(a[1], b[1]))])];
+    ...MAP_GROUPS.map(([g, label]) => [label, tags(t => t.group === g && !t.spoiler)]),
+    ['Prozrazuje děj', tags(t => t.spoiler)]];
   F('tag').innerHTML = '<option value="">Přidat štítek</option>' + groups.filter(([, list]) => list.length).map(([label, list]) =>
     `<optgroup label="${esc(label)}">${list.map(([v, l, n]) => `<option value="${esc(v)}">${esc(l)} (${num(n)})</option>`).join('')}</optgroup>`).join('');
 }

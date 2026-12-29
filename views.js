@@ -124,9 +124,13 @@ function captureView() {
 }
 
 // Views saved before 2026-12-27 hold one genre, one theme and one tag instead of `terms`.
-const savedTerms = was => (Array.isArray(was.terms) ? was.terms
+const savedTerms = was => withoutImplied((Array.isArray(was.terms) ? was.terms
   : [was.genre && ['g:' + was.genre], was.themetag && ['t:' + was.themetag], was.maptag && ['p:' + was.maptag]].filter(Boolean))
-  .map(any => [].concat(any).filter(t => typeof t === 'string' && termLabel(t))).filter(any => any.length);
+  .map(any => [...new Set([].concat(any).flatMap(t => REPLACED_TERMS[t] || t))].filter(t => typeof t === 'string' && termLabel(t)))
+  .filter(any => any.length));
+// A replaced entry can repeat one that is already set. A group that another group is part of narrows nothing.
+const withoutImplied = groups => groups.filter((any, i) => !groups.some((other, k) =>
+  k !== i && other.every(t => any.includes(t)) && (other.length < any.length || k < i)));
 
 function restoreView(was) {
   state.terms = savedTerms(was);

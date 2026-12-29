@@ -13,9 +13,9 @@ A batch file, one JSON object per line:
 - `title` (Czech title when there is one), `alt` (original title), `author`, `series`
 - `genre`, `form`, `audience` — the shelf's own coarse facets.
 - `blurb` — a neutral one-line premise (English). Candidates only.
-- `notes` — the reader's scoring notes (candidates) or the reader's notes after reading
-  (read books). They carry premise facts, but also deductions, scores and taste talk:
-  take the facts about the book, ignore the verdicts.
+- `notes` — the library's summary or the reader's scoring notes. Candidates only. The scoring
+  notes carry premise facts, but also deductions, scores and taste talk: take the facts
+  about the book, ignore the verdicts.
 
 Use your own knowledge of the book where you are confident of it — most read books and
 many candidates are well known. Where you do not recognise the book, tag only what the
@@ -30,7 +30,8 @@ the output path you are given, same ids as the input. Nothing else, anywhere.
   most four of these, and only from Audience, Setting, Kind and Theme); `2` clearly present and
   significant; `1` present, minor.
 - **6–16 tags per book.** Fewer for a book you know only from a one-line blurb, never
-  fewer than 4. Over the limit means choosing again, not cutting mechanically.
+  fewer than 4. Over the limit means choosing again, not cutting mechanically. The tags
+  listed under "Adding tags" below come on top and do not count.
 - **Only tags from the vocabulary below**, spelled exactly. No new tags.
 - `form` already says novel, novella, stories or non-fiction. Do not re-encode it — an
   anthology is not `episodic` or `ensemble` for being an anthology.
@@ -60,6 +61,36 @@ the output path you are given, same ids as the input. Nothing else, anywhere.
   carried by events, action, facts or history, however dramatic, that shows its people from
   outside with their thoughts only in passing. Weight 2, never 1; only from knowledge you are
   sure of.
+- A tag of a country (`germany`, `france`, `italy`, `nordic`, `poland-slovakia`, `japan`,
+  `china`, `india`) goes **with** `europe` or `asia`, not instead of it.
+- `unreliable-narrator` and all of **Sensitive**: only from the texts in the input or from sure
+  knowledge of this very book. Never from the genre, the period, the author's other books or
+  what such a story usually holds. When in doubt, leave the tag out: a missing tag is fine, a
+  wrong one is not. Give a Sensitive tag at 2 when the topic is central, at 1 when it happens
+  on the page or shapes a main character, and not at all when it is only mentioned.
+- Never give a tag of the group **Lists**. Those come from published lists, not from you.
+
+## Adding tags to existing profiles
+
+Only when your instruction says that this is an adding pass. Each input line then also has
+`have`, the tags the book already has. They are settled: do not repeat, change or question
+them, but use them as facts about the book.
+
+Give only tags from this list, by the definitions in the vocabulary:
+
+- Telling: `third-person`, `unreliable-narrator`, `unusual-narrator`
+- Lead: `male-lead`, `villain-lead`, `couple-lead`, `siblings-lead`, `detective-lead`,
+  `doctor-lead`, `spy-lead`
+- Setting: `germany`, `france`, `italy`, `nordic`, `poland-slovakia`, `japan`, `china`, `india`,
+  `prison`, `hospital`, `closed-place`
+- Kind: `cozy-crime`, `police-crime`, `psychological-thriller`, `spy-story`, `gothic`, `ghosts`,
+  `vampires`, `dragons`, `romantic-comedy`, `historical-romance`, `retelling`, `reportage`,
+  `self-help`, `philosophy`, `comics`
+- Sensitive: `suicide`, `abuse`, `sexual-violence`, `child-death`, `addiction`
+
+Go through the whole list for every book, but give only what fits: most books get one to four
+of these, many get none. Every input line gets an output line, `{"id": "...", "tags": {}}` when
+nothing fits, so that the book counts as done. The least number of tags does not apply here.
 
 ## Vocabulary
 
@@ -103,7 +134,15 @@ when it applies.
 | usa | America | Amerika | mostly in the United States or Canada |
 | russia | Russia | Rusko | mostly in Russia or the Soviet Union |
 | europe | elsewhere in Europe | jinde v Evropě | mostly elsewhere in Europe |
+| germany | Germany & Austria | Německo a Rakousko | mostly in Germany or Austria |
+| france | France | Francie | mostly in France |
+| italy | Italy | Itálie | mostly in Italy; ancient Rome is `ancient`, not this |
+| nordic | Nordic countries | severské země | mostly in Sweden, Norway, Denmark, Finland or Iceland |
+| poland-slovakia | Poland & Slovakia | Polsko a Slovensko | mostly in Poland or Slovakia |
 | asia | Asia | Asie | mostly in Asia |
+| japan | Japan | Japonsko | mostly in Japan |
+| china | China | Čína | mostly in China, Taiwan or Hong Kong |
+| india | India | Indie | mostly in India |
 | africa | Africa | Afrika | mostly in Africa |
 | middle-east | Middle East | Blízký východ | mostly in the Middle East |
 | latin-america | Latin America | Latinská Amerika | mostly in Central or South America |
@@ -114,6 +153,9 @@ when it applies.
 | school | school & academy | škola a akademie | a school, academy, university or training ground |
 | royal-court | royal court | dvůr a palác | courts, palaces, ruling houses |
 | military | army | armáda | an army, fleet or military unit is the arena |
+| prison | prison | vězení | a prison, labour camp or penal colony is the arena; a Nazi camp is `holocaust` or `ww2` |
+| hospital | hospital | nemocnice a ústav | a hospital, sanatorium or psychiatric ward is the arena |
+| closed-place | cut off in one place | uzavřené místo | people cannot leave one confined place, and that drives the story: a snowed-in house, a ship, a bunker, an island |
 
 ### Kind
 | tag | en | cs | use when |
@@ -163,6 +205,21 @@ when it applies.
 | history-nonfiction | history | dějiny | non-fiction history |
 | faith-nonfiction | on faith | o víře | non-fiction about faith or religion |
 | essays | essays | eseje | essays or reflections |
+| cozy-crime | cosy crime | oddechová detektivka | a crime puzzle with little blood, often an amateur sleuth in a small community |
+| police-crime | police procedural | policejní detektivka | police officers work the case and their procedure carries the book |
+| psychological-thriller | psychological thriller | psychologický thriller | the danger lies in minds and relationships, not in chases |
+| spy-story | spy story | špionážní příběh | intelligence services, agents or undercover work drive the plot |
+| gothic | gothic | gotický příběh | an old house, a buried secret and dread; the gothic novel and its heirs |
+| ghosts | ghosts | duchové | ghosts or haunting are central |
+| vampires | vampires | upíři | vampires are central |
+| dragons | dragons | draci | dragons matter to the story, not just a mention |
+| romantic-comedy | romantic comedy | romantická komedie | a love story told to amuse |
+| historical-romance | historical romance | historická romance | a love story in a past era is the main plot |
+| retelling | retelling | nové převyprávění | a known story, myth, fairy tale or classic told anew |
+| reportage | reportage | reportáž | a journalist's account from the place or among the people it is about |
+| self-help | self-help & advice | osobní rozvoj a rady | practical advice for living, health, work or relationships |
+| philosophy | philosophy | filozofie | non-fiction whose subject is philosophy |
+| comics | comics | komiks | told in comics: a graphic novel, comic book or manga |
 
 ### Theme
 | tag | en | cs | use when |
@@ -241,6 +298,7 @@ when it applies.
 | tag | en | cs | use when |
 |---|---|---|---|
 | first-person | first person | ich-forma | told in the first person |
+| third-person | third person | er-forma | fiction told in the third person throughout or nearly so; only when you know how it is told, a blurb is always in the third person |
 | multi-pov | several narrators | více vypravěčů | several viewpoint characters |
 | single-lead | single lead | jeden hrdina | one viewpoint character throughout |
 | nonlinear | nonlinear | nelineární vyprávění | timelines interleaved or out of order |
@@ -250,6 +308,8 @@ when it applies.
 | series | long series | dlouhá série | one volume of a longer series that must be read in order |
 | episodic | episodic | epizodické | loosely linked episodes |
 | inner-life | inner life | vnitřní svět | a character's own thoughts and feelings carry the book, told from inside |
+| unreliable-narrator | unreliable narrator | nespolehlivý vypravěč | the teller misleads the reader, by lying, delusion or leaving out what matters, and the book relies on it |
+| unusual-narrator | unusual narrator | neobvyklý vypravěč | told by a dead person, an animal or a thing, or as "you" or "we" |
 
 ### Lead
 | tag | en | cs | use when |
@@ -258,6 +318,7 @@ when it applies.
 | teen-lead | teen lead | dospívající hrdina | the lead is a teenager |
 | older-lead | older lead | starší hrdina | the lead is past middle age |
 | female-lead | female lead | hrdinka | the lead is a woman or girl |
+| male-lead | male lead | hrdina | the lead is a man or boy; not for an ensemble without one lead |
 | ensemble | ensemble cast | soubor postav | no single lead; a group carries it |
 | scientist | scientist or scholar | vědec a učenec | the lead is a scientist, engineer or scholar |
 | soldier | soldier | voják | the lead is a soldier |
@@ -267,3 +328,25 @@ when it applies.
 | antihero | antihero | antihrdina | the lead is morally compromised |
 | non-human | non-human lead | nelidský hrdina | the lead is an AI, animal, alien or other non-human |
 | ordinary | ordinary person | obyčejný člověk | an ordinary person caught up in events |
+| villain-lead | villain as lead | padouch v hlavní roli | the lead does evil and is the one others must stop; a flawed hero is `antihero` |
+| couple-lead | couple as leads | pár v hlavní roli | two people in love, or a married couple, share the lead |
+| siblings-lead | siblings as leads | sourozenci v hlavní roli | brothers or sisters share the lead |
+| detective-lead | detective | detektiv | the lead investigates: police officer, private eye or amateur sleuth |
+| doctor-lead | doctor or nurse | lékař a sestra | the lead is a doctor, nurse or healer |
+| spy-lead | spy | špion | the lead is a spy or secret agent |
+
+### Sensitive
+| tag | en | cs | use when |
+|---|---|---|---|
+| suicide | suicide | sebevražda | a suicide or an attempt |
+| abuse | abuse at home | domácí násilí a týrání | violence or cruelty in a family or relationship, against a partner or a child |
+| sexual-violence | sexual violence | sexuální násilí | rape or other sexual violence |
+| child-death | death of a child | smrt dítěte | a child or a teenager dies in the story, or such a death is what it turns on; a grown-up son or daughter does not count |
+| addiction | addiction | závislost | alcohol, drugs, gambling or another addiction |
+
+### Lists
+| tag | en | cs | use when |
+|---|---|---|---|
+| classic | classic | klasika | computed from book-lists.json by `tools/booklists.py`, never given by an agent |
+| prize-winner | prize winner | oceněné | computed, as above |
+| school-reading | school reading | školní četba | computed, as above |

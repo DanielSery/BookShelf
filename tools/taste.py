@@ -185,7 +185,7 @@ def merge_ticks(a):
 def design(markers, profiles, taste, reviews):
     """Scored books as rows: blind markers (what screening sees) and reviewed markers (what training sees)."""
     graded = [m for m in markers.values() if m["kind"] == "graded"]
-    tags = sorted({t for p in profiles.values() for t in p["tags"]})
+    tags = sorted({t for p in profiles.values() for t in p["tags"]} - similarity.UNSCORED)
     cols = [m["id"] for m in graded] + ["tag:" + t for t in tags]
     prior = np.array([m["prior"] for m in graded] + [0.0] * len(tags))
     is_tag = np.array([False] * len(graded) + [True] * len(tags))

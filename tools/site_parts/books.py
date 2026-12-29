@@ -21,6 +21,8 @@ from build_site import CHUNKS, ROOT, chunk
 # Bits of the `flags` arrays. Must match FLAG in data.js.
 SIMILAR, AUTHOR_MAP, SIMILAR_AUTHORS, TIPS, NO_COVER, NO_BLURB = 1, 2, 4, 8, 16, 32
 
+LONG_SERIES = 4  # volumes
+
 TEXTS = ("blurb", "pitch", "treasure")
 COVERS = (  # Must match COVER_URL in data.js.
     ("o", re.compile(r"https://cache\.obalkyknih\.cz/file/cover/(\d+)/preview510")),
@@ -43,6 +45,11 @@ def _by_id(path: Path, field: str) -> dict[str, dict]:
     return {r["id"]: r[field] for r in _rows(path) if r.get("id")}
 
 
+def with_lists(profiles: dict[str, dict], listed: dict[str, dict]) -> dict[str, dict]:
+    """The profiles with the tags of book-lists.json, which no agent gives."""
+    return {**profiles, **{i: {**profiles.get(i, {}), **dict.fromkeys(b["tags"], 3)} for i, b in listed.items() if b["tags"]}}
+
+
 def load_shelf(root: Path) -> dict:
     media, origin = _load(root / "book-media.json"), _load(root / "book-origin.json")
     cache = _load(root / "book-cache.json")
@@ -57,7 +64,7 @@ def load_shelf(root: Path) -> dict:
         "markers": _load(root / "book-markers.json")["markers"],
         "reviews": _load(root / "book-reviews.json")["reviews"],
         "taste": _by_id(root / "book-taste.jsonl", "m"),
-        "profiles": _by_id(root / "book-profiles.jsonl", "tags"),
+        "profiles": with_lists(_by_id(root / "book-profiles.jsonl", "tags"), _load(root / "book-lists.json")["books"]),
     }
 
 
@@ -212,6 +219,11 @@ def book_list(shelf: dict) -> dict:
     tag_at = {t[0]: i for i, t in enumerate(shelf["sim"]["tags"])}
     marker_at = {m["id"]: i for i, m in enumerate(shelf["markers"])}
     dates = sorted({b["cz"]["checked"] for b in shelf["books"] if b["cz"].get("checked")})
+    series_of, read_series_of = grouping(shelf)
+
+    def tags(own: list[str] | None, sid: str | None) -> list[str] | None:
+        long = sid is not None and series_size(shelf["series"][sid]) >= LONG_SERIES
+        return [*(own or []), "long-series"] if long else own
 
     # Each pair is one number, in the order of the source: the page adds the points up in that order.
     def weighted(at: dict[str, int], weights: dict[str, int] | None) -> list[int] | None:
@@ -231,7 +243,7 @@ def book_list(shelf: dict) -> dict:
         return {
             "key": key, "title": b["title"], "czTitle": b.get("czTitle"), "author": b["author"], "series": b.get("series"),
             "genre": b.get("genre"), "form": b.get("form"), "audience": b.get("audience"),
-            "origin": shelf["origin"].get(key, {}).get("orig"), "tags": b.get("tags"),
+            "origin": shelf["origin"].get(key, {}).get("orig"), "tags": tags(b.get("tags"), series_of.get(key)),
             "cz": cz.get("state"), "library": cz.get("library"),
             "checked": dates.index(cz["checked"]) if cz.get("checked") else None,
             "czEdition": 1 if b.get("czEdition") else 0, "english": (b.get("enText") or {}).get("level"),
@@ -240,7 +252,8 @@ def book_list(shelf: dict) -> dict:
 
     def read(key: str) -> dict:
         facets = shelf["readFacets"].get(key, {})
-        return {"key": key, **{f: facets.get(f) for f in ("genre", "form", "audience", "tags")},
+        return {"key": key, **{f: facets.get(f) for f in ("genre", "form", "audience")},
+                "tags": tags(facets.get("tags"), read_series_of.get(key)),
                 "origin": shelf["readOrigin"].get(key, {}).get("orig"), **common("r:" + key, shelf["readMedia"].get(key, {}))}
 
     def series(sid: str, s: dict) -> dict:
@@ -254,7 +267,7 @@ def book_list(shelf: dict) -> dict:
     return {
         "ttl": {k[3:]: days for k, days in shelf["ttl"].items() if k.startswith("cz.")}, "dates": dates,
         "markers": [{f: m[f] for f in ("id", "label", "kind", "prior", "shape") if f in m} for m in shelf["markers"]],
-        "tags": [[i, label, group] for i, _, label, group in shelf["sim"]["tags"]],
+        "tags": [[i, label, group, *more] for i, _, label, group, *more in shelf["sim"]["tags"]],
         "books": _columns([book(b) for b in shelf["books"]]),
         "read": _columns([read(k) for k in read_keys(shelf)]),
         "series": _columns([series(sid, s) for sid, s in shelf["series"].items()]),
@@ -311,7 +324,7 @@ def search_words(shelf: dict) -> dict[str, str]:
 
 def similar(sim: dict) -> dict:
     return {
-        "tags": sim["tags"], "facets": sim["facets"],
+        "tags": [t[:4] for t in sim["tags"]], "facets": sim["facets"],
         "books": [{"id": b["id"], "v": [pair[:2] for pair in b["v"]]} for b in sim["books"]],
         "authors": [{"name": a["name"], "books": a["books"]} for a in sim["authors"]],
     }

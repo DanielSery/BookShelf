@@ -134,6 +134,37 @@ class List(unittest.TestCase):
         self.assertEqual(sb.book_list(found)["books"]["before"], [["X"], None, None, None])
 
 
+    def test_tags_carry_what_the_page_must_know_of_them(self):
+        # Arrange
+        found = shelf()
+        found["sim"]["tags"].append(["child-death", "death of a child", "smrt dítěte", "Sensitive", {"spoiler": True, "scored": False}])
+        # Act / Assert
+        self.assertEqual(sb.book_list(found)["tags"], [["space", "vesmír", "Setting"], ["magic", "magie", "Theme"],
+                                                       ["child-death", "smrt dítěte", "Sensitive", {"spoiler": True, "scored": False}]])
+        self.assertEqual({len(t) for t in sb.similar(found["sim"])["tags"]}, {4})
+
+    def test_a_long_series_comes_from_the_series_data(self):
+        # Arrange
+        found = shelf()
+        found["books"][0]["tags"] = ["exploration"]
+        # Act
+        short = sb.book_list(found)["books"]["tags"]
+        found["series"]["cykl"]["volumes"] = sb.LONG_SERIES
+        found["series"]["cykl"]["read"] = ["Old"]
+        long = sb.book_list(found)
+        # Assert
+        self.assertEqual(short, [["exploration"], None, None, None])
+        self.assertEqual(long["books"]["tags"], [["exploration", "long-series"], ["long-series"], None, None])
+        self.assertEqual(long["read"]["tags"], [["long-series"]])
+
+    def test_tags_from_published_lists_join_the_profile(self):
+        # Act
+        found = sb.with_lists({"c:a": {"magic": 1}, "c:b": {"space": 2}},
+                              {"c:a": {"tags": ["classic"]}, "c:b": {"tags": []}, "c:new": {"tags": ["prize-winner"]}})
+        # Assert
+        self.assertEqual(found, {"c:a": {"magic": 1, "classic": 3}, "c:b": {"space": 2}, "c:new": {"prize-winner": 3}})
+
+
 class SeriesSize(unittest.TestCase):
     def test_counts_the_books_and_the_gaps(self):
         for expected, s in [
