@@ -172,13 +172,352 @@
 {"id": "escape-from-planet-alcatraz", "note": "", "treasure": "Každá kniha si vezme jediné nebezpečí, a napětí je díky tomu přehledné, rychlé a snadno se sleduje."}
 {"id": "everlife", "treasure": "O jednu dívku se přetahují dva znepřátelené posmrtné světy a volba, kam patřit, je skutečný spor, který si chce rozhodnout sama."}
 {"id": "expanse", "note": "Hlavní řadu tvoří devět románů, první je Leviathan Wakes a třetí Abaddon's Gate. Zástup vzpomínek je sbírka povídek z roku 2022, ne další román.", "treasure": "Fyzika je tu poctivá, možnosti všech stran určuje tah motorů, vzduch a voda, a politika pak vyrůstá z toho, kdo co potřebuje k přežití."}
+{"id": "expert-system", "treasure": "Technika tu působí jako z lidové báje: chlapec, který pro to, co vidí, nemá slova, si musí vlastním rozumem vyložit krajinu, kterou vybudovaly mysli, s nimiž se nikdy nesetkal."}
+{"id": "farseer", "treasure": "Pouto se zvířaty je napsané s neobyčejnou něhou a za každým Fitzovým rozhodnutím je touha, aby ho někdo chtěl, takže i drobná krutost u dvora opravdu zabolí."}
+{"id": "fastynger-van-hauten", "note": "Steampunková série o lovci nestvůr. První díl, Století páry, tvoří propojené povídky, druhý, Jak lvové, je román.", "treasure": "Pistolník se probíjí světem páry a krutých mágů a v každé povídce loví jinou nestvůru, takže na jedno posezení vyjde vždycky celé dobrodružství."}
+{"id": "father-tim", "treasure": "Na návratu laskavého duchovního do míst, kde vyrostl, je vidět, že i staré rodinné minulosti se dá čelit mírností a trpělivostí."}
+{"id": "felix-and-zelda", "treasure": "Co Felix neunese, to si přetvoří v dětské příběhy, a právě v mezeře mezi tím, co říká, a tím, co se doopravdy děje, kniha nejvíc bolí a nejvíc naučí."}
+{"id": "filix-wood", "treasure": "Ve skrytém stromovém městečku, kde se obětavost bere jako samozřejmost, se ukazuje, že síla není jediná podoba odvahy."}
+{"id": "final-architecture", "treasure": "Daleká budoucnost v širokém záběru, plná vynalézavě vymyšlených lidských i mimozemských kultur, a uprostřed ní posádka sběračů vraků, která jí dává lidskou tvář."}
+{"id": "finlay-donovan", "treasure": "Komedie omylů, v níž autorku detektivek bez peněz někdo pokládá za nájemnou vražedkyni a jí se mezi vožení dětí do školy a uzávěrky pletou skutečné mrtvoly."}
+{"id": "fire-and-thorns", "treasure": "Elisa vypráví sama za sebe, a na její cestě od přehlížené princezny k vůdkyni jsou proto strach a pochybnosti vidět stejně poctivě jako úspěchy."}
+{"id": "fire-girl", "treasure": "Dívka, která nikdy neopustila chráněnou mýtinu, poznává nepřátelský svět lovců čarodějnic od úplného začátku a cestou musí odhadnout, komu se dá věřit."}
+{"id": "first-formic-war", "treasure": "Ještě nikdo netuší, co se blíží, a Card zatím ukazuje, jak se kolem vesmírné těžby chovají ctižádostivé rodiny a soupeřící korporace, takže celá předehra stojí na pohnutkách lidí."}
+{"id": "first-law-trilogy", "treasure": "Cyničtí, životem pošramocení chlapi jsou u Abercrombieho výborná společnost a jejich jízlivé vnitřní hlasy dokážou v jediném odstavci zabolet i rozesmát."}
+{"id": "first-law-world", "note": "Rudá země a Hrdinové jsou samostatné romány ze světa trilogie První zákon."}
+{"id": "fitz-and-the-fool", "note": "Navazuje na sérii The Tawny Man. Český překlad nevyšel.", "treasure": "Za přátelstvím Fitze a Šaška jsou desítky let společné minulosti, patří k nejhlubším v celé fantasy a tentokrát ho zkouší láska k dítěti."}
+{"id": "flawed", "note": "Vadná je první díl, Dokonalá druhý.", "treasure": "Hrdinka, která vždycky dodržovala pravidla, se má před očima všech zodpovídat z jediného činu podle svědomí, a nejsilnější stránky patří tomu, jak se rozhoduje pod tlakem."}
+{"id": "flight-and-glory", "treasure": "Láska tu vyrůstá ze smutku a odpovědnosti, protože rodina se po vojákově smrti musí udržet pohromadě, a romantický příběh tím získává váhu."}
+{"id": "flood", "treasure": "Baxter změní jedinou věc, hladinu moří, která nepřestává stoupat, a s vědeckou důsledností sleduje následky mnohem dál, než kde příběhy o katastrofách obvykle končí."}
+{"id": "flusterwald", "note": "První díl první řady.", "treasure": "Šeptající prášek, který děti pošle do minulosti, je zábavný nápad a jednotlivé příhody spojuje kletba, která se táhne celým vyprávěním."}
+{"id": "folk-of-the-air", "note": "Příběh doplňují dvě knihy navíc: Ztracené sestry patří mezi první a druhý díl, Jak se král Země víl naučil nenávidět příběhy až za třetí.", "treasure": "Třpytivý a zároveň ostnatý dvůr víl, kde má každý slib háček a kde se i pohádka dá převyprávět tak, jak se to vypravěči zrovna hodí."}
+{"id": "foreigner", "treasure": "Překladatel si znovu a znovu mylně vykládá, co u mimozemského národa znamená věrnost a důvěra, a pomalé zjišťování, že jejich city těm jeho neodpovídají, pohání každou scénu."}
+{"id": "forever-war", "note": "Přímým pokračováním je Forever Free, román Forever Peace je příbuzný jen tématem.", "treasure": "Vojákovi běží čas jinak než lidem doma, a tak se při každém návratu ukáže, jak daleko se ocitl od těch, za které bojuje."}
+{"id": "found-things", "treasure": "Za každou starožitností, která si Xanthe zavolá, je skutečný člověk v nesnázích v jiném století, a z věci v krámku se tak stane záhada, kterou musí sama prožít."}
+{"id": "foundation", "note": "Díly jsou řazené podle toho, jak vycházely. Předehra k Nadaci a A zrodí se Nadace vznikly jako poslední, dějem ale ostatním předcházejí.", "treasure": "Dějiny celých staletí se tu dají předpovědět a zábava je sledovat, jak chytří lidé kličkují uvnitř plánu, jehož obrysy prosvítají dřív, než si jich sami všimnou."}
+{"id": "four-horsemen", "treasure": "Každý díl se ptá, co udělá bytost stvořená k ničení, když se jí někdo odmítne bát, a každý z jezdců odpovídá po svém."}
+{"id": "fractalverse", "note": "Fraktální šum vyšel až po románu To Sleep in a Sea of Stars, odehrává se ale před ním.", "treasure": "Záhada na cizí planetě je tu opravdový fyzikální oříšek: Paolini má cit pro terénní výzkum, pro zásobování výpravy i pro zvláštní úžas nad dokonalým kruhem."}
+{"id": "frank-derrick", "treasure": "Drobné dny osamělého starého pána ožijí, jakmile za ním začne někdo chodit, a vypráví se o nich se suchým humorem a s opravdovým pochopením pro stáří."}
+{"id": "frontlines", "treasure": "Vypravěč mluví prostě a sprostě, a tak je mu věřit chudákova volba mezi dvěma špatnými cestami ven i to, jak těžký je rozkaz střílet do lidí, kteří byli kdysi jeho sousedy."}
+{"id": "full-steam", "treasure": "Nový začátek daleko od města pomůže ženě, aby přestala vinit sebe samu a přišla na to, co od partnera doopravdy chce."}
+{"id": "galactic-empire", "note": "Samostatné romány zasazené do společných dějin budoucnosti."}
+{"id": "gallica", "treasure": "Z útěku štvaného mladíka se stane hledání odpovědi, proč ho něco poutá k bájným stvořením, a pomáhá mu při něm pozoruhodné bratrstvo řemeslníků."}
+{"id": "gangsta-granny", "treasure": "Z nudné návštěvy u babičky se vyklube lupičské dobrodružství a Walliams dokáže vytěžit legraci i ze zelné polévky a deskových her."}
+{"id": "geomancer", "treasure": "Když vládci zatouží po moci, země onemocní – na přírodě se tu pozná dobré od zlého a umět naslouchat stromům se počítá jako opravdová dovednost."}
+{"id": "george-smiley", "note": "V románu Špion, který přišel z chladu je George Smiley jen vedlejší postavou.", "treasure": "Špionáž u le Carrého připomíná mravní účetnictví: na unaveném a uzavřeném agentovi se ukazuje, co všechno smí stát chtít po jediném člověku."}
+{"id": "ghosthunters", "treasure": "Funke roztřídila strašidla do podivuhodných druhů, každému přidělila jinou slabinu a ke všemu přidala vlastní kresby."}
+{"id": "giver-quartet", "treasure": "Každý díl ukazuje jinou společnost s jinou skrytou cenou, a dohromady tak tvoří čtyři podobenství o tom, čeho se lidé vzdávají výměnou za pohodlí."}
+{"id": "glen-avich", "treasure": "V malé skotské vesnici se zranění lidé pomalu dávají dohromady a do tichého sousedského tepla se zlehka vplétá něco tajemného."}
+{"id": "glittering-court", "treasure": "Každá zdvořilá věta má dvojí dno: Mira se na plese usmívá a přitom jako špionka tiše sleduje, co se kolem ní děje, takže i v nezávazném hovoru jde o hodně."}
+{"id": "go-gang-odvazanych", "note": "", "treasure": "Šest kamarádů, z nichž každý má v nebezpečí svůj úkol, a rady, jak přežít, které patří přímo k dobrodružství a nepůsobí jako přílepek."}
+{"id": "gods-and-warriors", "treasure": "Paverová dokáže dobu bronzovou přiblížit tak, že se jí dá skoro dotknout, a útěk pasáčka koz je plný moře, divokých zvířat a bohů, kteří možná právě poslouchají."}
+{"id": "good-luck-girls", "treasure": "Vypálená znamení i cesta na západ jsou vymyšlené podle toho, co dívky zrovna potřebují, a každá zastávka tak prověří, kolik jejich vzájemná věrnost vydrží."}
+{"id": "goth-girl", "treasure": "Osamělá holčička najde v obrovském a potrhlém hradě kamarády i záhadu a v Riddellových propracovaných kresbách se schovávají vtipy na slavné staré knihy."}
+{"id": "grail-quest", "note": "Román 1356 se sérií souvisí, je ale samostatný a k číslovaným dílům nepatří.", "treasure": "Stoletá válka je u Cornwella samé bláto a tělesná dřina a Thomasova věrnost přátelům váží víc než relikvie, za kterou se honí."}
+{"id": "grandhotel-schwarzenberg", "treasure": "Na horském hotelu je vidět osud jedné rodiny i celé doby, od obsluhy a hostů až po stavební plány, a jak se blíží třicátá léta, vyprávění potemní."}
+{"id": "gravekeeper", "treasure": "Keira pomáhá mrtvým, jeden příběh za druhým, a díl po dílu se vynořuje i její vlastní ztracená minulost, takže se hřbitovní pohoda mísí se záhadou, která pořád roste."}
+{"id": "great-library", "treasure": "Alexandrijská knihovna nikdy nezanikla a vlastnit knihu je zločin – z téhle představy vychází příběh pašerákova syna a jeho spolužáků, kteří poznávají, co stojí střežit všechno vědění."}
+{"id": "greatcoats", "note": "Do série patří také Knight's Shadow, Saint's Blood a Tyrant's Throne.", "treasure": "Falcio, Kest a Brasti se i uprostřed boje hašteří jako staří kamarádi a jejich popichování unese smutek z nesplněné povinnosti, aniž by sklouzlo k sentimentu."}
+{"id": "green-bone-saga", "treasure": "Nefrit je tu technologie i rodinný podnik zároveň, takže ve věrnosti, ctižádosti i soupeření klanů jde vždycky o něco hmatatelného."}
+{"id": "grisha", "note": "První díl původní trilogie Griša. Six of Crows patří do jiné, samostatné dvojice knih.", "treasure": "Temnyj přitahuje šarmem i logikou, takže se dá Alinino pokušení dobře pochopit, a ze všech postav v knize je vykreslený nejlépe."}
+{"id": "gun-club", "treasure": "Z vychloubání udělá Verne veřejnou technickou debatu a dělo, střelu i místo výstřelu propočítá do čísel, která se dají navzájem ověřit."}
+{"id": "h2o", "note": "", "treasure": "Praha viděná zespodu, kde gotické chodby a podzemní dráha promění město v mapu dobrodružství."}
+{"id": "hakon-s-saga", "treasure": "Osud mladého vikingského vládce má zčásti oporu v pramenech a ukazuje, že dobýt trůn je teprve začátek, protože pak o něj musí bojovat dál."}
+{"id": "hamish", "treasure": "Celý svět ztuhne uprostřed pohybu a jediný kluk se v něm hýbe dál – výborný nápad, ze kterého je spousta legrace i opravdové dobrodružství."}
+{"id": "hardacre", "treasure": "Nejvíc táhne cesta od kuchání a nasolování sleďů k vlastnímu panskému sídlu, na které rodina zjišťuje, že peníze změní každého ze synů jinak."}
+{"id": "harry-potter", "treasure": "Internátní škola, kolem které se vine jedna dlouhá záhada, a drobnosti zasazené do prvních dílů, na kterých začne záležet až mnohem později."}
+{"id": "heechee-saga", "treasure": "Mimozemským strojům nikdo nerozumí, a tak je každý start jako hod mincí, vypravěčova vlastní vina ale časem napíná stejně jako neznámo, do kterého letí."}
+{"id": "hellhole", "treasure": "Pod povrchem planety se skrývá kapalina, v níž přežila paměť mimozemšťanů, láká k sobě kolonisty a oni se jejímu tajemství přibližují opatrně, krok za krokem."}
+{"id": "heroes-of-dune", "treasure": "Císař začíná tušit, že jeho vlastní svatá válka nepřinesla řád, ale chaos, a trápí ho, jestli nezradil ty, kdo v něj věřili."}
+{"id": "hierarchy", "treasure": "Společnost tu stojí na tom, že lidé odevzdávají svou vůli těm nad sebou, pravidla téhle moci jsou důkladně promyšlená a hlavní postava jí musí stoupat zevnitř."}
+{"id": "highland-adventure", "treasure": "Záchrana nepřátelského náčelníka staví milosrdenství proti nenávisti klanů, a protože matka chce hlavně ochránit syna, nebezpečí na Vysočině je pořád osobní."}
+{"id": "hitchhikers-guide", "note": "Šestý díl série napsal Eoin Colfer až po smrti Douglase Adamse.", "treasure": "Suchý humor vyjde z jedné konkrétní pohromy – k zbourání je nejdřív dům a hned potom celá planeta – a rozvíjí ji absurdně, ale s pořádnou logikou."}
+{"id": "homecoming", "treasure": "Nejzajímavější je otázka, co dluží ochranný stroj lidem, které střeží, a vedle ní hořká žárlivost mezi bratry, která hýbe celou rodinou."}
+{"id": "honor-harrington", "treasure": "Vesmírné bitvy tu připomínají námořnictví, rozkazy, zpoždění i taktika vyplývají z fyziky a hlavní radost je dívat se, jak dobře Honor své práci rozumí."}
+{"id": "hope-river", "treasure": "Za krize i ve válečných letech pomáhají porodní báby v drsných Apalačích na svět dětem a kolem sebe splétají síť nečekaných přátel, kteří se navzájem drží nad vodou."}
+{"id": "hotzenplotz", "treasure": "Loupežník s knírem a pistolí na pepř je spíš k smíchu než ke strachu a vypráví se o něm s hřejivým humorem německých pohádek."}
 {"id": "house-of-falconer", "note": "", "treasure": "James Falconer stoupá vzhůru v lodním obchodu viktoriánského Londýna a podrobnosti z doků a kanceláří ukazují, jak ctižádost funguje v praxi."}
+{"id": "house-of-niccolo", "treasure": "Účetní knihy, obchodní trasy a bankovní půjčky jsou u Dunnettové napínavé jako souboje s mečem a hrdinova chytrost se pozná podle toho, s čím obchoduje."}
+{"id": "house-of-shadows", "treasure": "Hlavní roli tu hraje tísnivý, nepřirozeně temný dům, který novomanželku svírá čím dál těsněji, zatímco se snaží přijít na to, čím doopravdy je."}
+{"id": "hunger-games", "note": "Dvě knihy, které trilogii dějem předcházejí, vznikly až po ní.", "treasure": "Úsporné vyprávění jediným hlasem ani na chvíli neztrácí tempo a na tom, proč hrdinka jedná a komu je věrná, záleží víc než na aréně."}
+{"id": "i-am-rome", "treasure": "Soudní síň a senát jsou u Posteguilla bojiště, na kterém dobře vystavěná řeč dokáže to, co jinde zmůžou legie."}
 {"id": "ijon-tichy", "note": "Povídky a romány na sebe navazují jen volně, spojuje je hlavní hrdina Ijon Tichý.", "treasure": "Ijon Tichý vypráví komicky o společnosti omámené drogami, které někdo řídí i to, co vnímá, a tak smích a tíseň přicházejí v jedné větě."}
+{"id": "illuminae-files", "treasure": "Příběh se skládá z hacknutých souborů, záznamů chatu a chladných poznámek lodní umělé inteligence, a právě hlas stroje má na svědomí nejvíc znepokojivé a nejpodivnější chvíle."}
+{"id": "imperial-radch", "note": "Mezi oběma knihami je druhý díl trilogie, Ancillary Sword.", "treasure": "Každému se tu říká „ona“ a vypravěčka, jejíž mysl kdysi obývala mnoho těl, má teď jen jedno, takže i známé představy o věrnosti a spravedlnosti najednou působí cize."}
+{"id": "impossible-creatures", "treasure": "Skryté souostroví plné bájných tvorů je vymyšlené s opravdovým úžasem, je tu o co se bát a srdcem celé výpravy je pouto mezi Christopherem a Mal."}
+{"id": "in-an-instant", "treasure": "Pořád se vrací otázka, co lidé udělají v jediném krizovém okamžiku a jak s tím potom žijí, a tvrdou zkouškou projde i věrnost mezi přáteli."}
+{"id": "incarceron", "treasure": "Vězení, které je samo celým světem, a klíč, přes který se dá mluvit s někým Venku – touha zjistit víc táhne z kapitoly do kapitoly."}
+{"id": "inheritance-trilogy", "treasure": "Yeine vypráví ostražitě a ostře a politika bohů a šlechty je pro ni osobní věc, takže víra i moc jsou tu něco, za co sama platí."}
+{"id": "interworld", "treasure": "Joey potkává sám sebe z jiných světů, technických i kouzelných, a každá postava je tak trochu jeho zrcadlem."}
+{"id": "invader", "note": "Kniha Invaze spojuje pět novel do jednoho svazku.", "treasure": "Jediný jasný úkol žene knihu kupředu jako příběh z cest a chod římské armády, od přídělů po pochodový řád, je popsaný se samozřejmou znalostí."}
+{"id": "irish-country", "treasure": "Mladý lékař a jeho bručounský starší kolega se zlatým srdcem udělají z ulsterské vesnice místo, kam se chce člověk vracet a kde ke každé nemoci patří klepy, legrace a laskavost."}
+{"id": "iron-widow", "treasure": "Vypravěčský hlas je divoký a rychlý a boje obřích strojů mají pravidla a následky, které opravdu bolí."}
+{"id": "isabela", "treasure": "Holka z města si kozí farmu zamiluje jen pomalu a stará kamarádství se zatím vzdalují, takže je velká změna těžká, a přece stojí za to."}
+{"id": "isabella-and-ferdinand", "treasure": "Královna se tu teprve rodí: dívka, kterou ostatní využívají, se mezi pletichami zkaženého dvora učí opatrnosti a odhodlání."}
+{"id": "jack-reacher", "treasure": "Reacher čte lidi i místa z nepatrných stop a krátké úderné věty dávají jeho postřehům spád."}
+{"id": "jack-steel", "treasure": "Bitva očima kapitána, který uvízl mezi protichůdnými rozkazy, ukazuje válku zblízka a v takovém zmatku, že velký plán nevidí vůbec nikdo."}
+{"id": "jackpot", "note": "Prvním dílem je The Peripheral.", "treasure": "Budoucnost se u Gibsona skládá z drobných, zvláštních a přesných podrobností, z věcí a slangu, a proto působí zabydleně dřív, než ji kdokoli vysvětlí."}
+{"id": "jahrhundert-trilogie", "treasure": "Století v Hamburku očima čtyř žen, a tak se dějiny odehrávají u porodů, mezi přítelkyněmi a ve všedních dnech, ne kolem velkých mužů."}
+{"id": "jaipur-trilogy", "treasure": "V Indii padesátých let si žena z ničeho vybuduje živnost i jméno a obě knihy ukazují, jak o tom, co si smí dovolit riskovat, rozhoduje pověst a společenské předstírání."}
+{"id": "jake-ransom", "treasure": "Rollins vnáší do dětského dobrodružství zvědavost muzejního badatele a míchá v něm starobylé předměty, hádanky a ztracený svět s dinosaury."}
+{"id": "jason-wander", "treasure": "Válka očima obyčejného vojáka, vyprávěná jedním pevným hlasem, a v ní mladík, který zjišťuje, co dluží lidem bojujícím vedle něj."}
+{"id": "jeanette-of-kent", "treasure": "Ze vzdorovité dívky, která se tajně vdá, vyroste uprostřed války a moru vlivná žena a o lásku, kterou si sama vybrala, nepřestane bojovat."}
+{"id": "jenny-casey", "treasure": "Padesátiletá veteránka s opotřebovaným, uměle přestavěným tělem a prudkou povahou se obvyklým akčním hrdinům vůbec nepodobá a to nejlepší je tu její hlas."}
+{"id": "john-grimes", "note": "Cesta na okraj je první podle děje, knihy ale vycházely v jiném pořadí.", "treasure": "Námořnickou kariéru přenesl do vesmíru autor, který sám býval kapitánem lodi, takže hlídky, kázeň i zastávky v přístavech mají váhu vlastní zkušenosti."}
+{"id": "julia-domna", "treasure": "Boj o moc v Římě očima bystré a ctižádostivé ženy, která hraje hru generálů lépe, než čekali, a o to, co získá, se umí bít."}
+{"id": "jumper", "note": "Jumper: Griffinův příběh je odbočka ze série, vyšel v roce 2008 mezi díly Reflex a Impulse.", "treasure": "Teleportace je tu praktická dovednost: konkrétně a věcně se popisuje, jak si kluk plánuje skoky, kde se schová a kudy uteče."}
+{"id": "jurassic-park", "treasure": "Skutečnou zápletkou jsou u Crichtona bezpečnostní systémy parku, takže každé vysvětlení, jak ovládání funguje, zároveň odpočítává čas do chvíle, kdy selže."}
+{"id": "k-pax", "treasure": "Vyprávění má podobu lékařského spisu a ze záznamů sezení si každý může sám poskládat, jestli je pacient návštěvník z vesmíru, blouznivec, nebo něco docela jiného."}
+{"id": "kepler62", "treasure": "Nejvíc hřeje pouto mezi bratry: Ari se stará o mladšího nemocného Joniho, a díky tomu je od začátku o koho se bát i v tak podivném prostředí."}
+{"id": "killers-of-a-certain-age", "treasure": "Čtyři šedesátnice udělaly z toho, že je každý podceňuje, svou zbraň a mají k tomu čtyřicet let praxe a přátelství, ve kterém se hádají, ale drží při sobě."}
+{"id": "kingkiller-chronicle", "treasure": "Pověst a skutečný člověk tu stojí vedle sebe a Kvothovo vlastní vyprávění budí otázku, jak slavná legenda ke své podobě vlastně přišla."}
+{"id": "kingsbridge", "note": "Román Večer a jitro vznikl později než předchozí díly, dějem ale celou sérii otevírá.", "treasure": "Samo stavitelské řemeslo: oblouky, lešení, lomy a zednické cechy jsou vysvětlené tak dobře, že katedrála roste po generace přímo před očima."}
+{"id": "klub-carodejek", "treasure": "Tři kamarádky náhodou přijdou ke kouzlům a na každou křivdu odpovídají zaklínadlem, takže zábavu dělá drzá odplata a věrnost, která je za ní."}
+{"id": "knockemout", "treasure": "Drsné městečko plné hlučných a věrných lidí, kde to v hovorech jiskří a pošramocení hrdinové se pomalu nechávají přemluvit, že nemusejí být na všechno sami."}
+{"id": "kolaborant", "treasure": "Voják musí sloužit mimozemským okupantům a žádná jeho volba není čistá: napětí drží otázka, co znamená věrnost, když zradili právě jeho."}
+{"id": "koruna-snu", "treasure": "Dědic vychovaný v bezpečí mezi knihami a stárnoucí pirát se vydávají za kouzelným stromem a jejich družina se rozrůstá, zatímco staré stíny a probuzená magie ženou království do války."}
+{"id": "kouzelny-atlas-puttovani-casem", "note": "Jednotlivé díly se dají číst samostatně."}
+{"id": "kouzlo-veku", "treasure": "Výpravu za lékem pro otce vede malá soška bůžka, která očima odpoví na jakoukoli otázku, a cesta tak dostává pohádkový půvab."}
+{"id": "krysy-apokalypsy", "treasure": "Malý konec světa přichází každý týden a autorka domýšlí, co to udělá s půdou, s živými tvory i se zásobami, takže podivný svět působí jako skutečné místo."}
+{"id": "kydd", "treasure": "Mladý parukář, kterého násilím odvedli k námořnictvu, se učí znát loď od nejnižší paluby a život na moři se s ním dá krok za krokem pochopit."}
+{"id": "labyrinth-of-reflections", "treasure": "Virtuální město, ze kterého člověk nemusí najít cestu domů, klade s předstihem a názorně otázky, co je skutečné a kým se na síti stáváme."}
+{"id": "land-of-others", "treasure": "Poválečné Maroko, skutečný kout dějin, se ukazuje na smíšeném manželství, ve kterém se otázka, kdo je tu doma a kdo cizí, vkrádá i do všedních dnů."}
+{"id": "language-of-dragons", "treasure": "Kniha nedovolí postavit se snadno na něčí stranu, lidi i draky totiž křiví smlouvy a kodexy a skutečná otázka zní, kdo na takovém uspořádání vydělává."}
+{"id": "last-bear", "treasure": "Osamělá holčička a vyhladovělý medvěd si k sobě najdou cestu prostě tím, že jsou spolu, a arktický mráz je popsaný tak, že ho ucítí i malé děti."}
+{"id": "last-king-of-osten-ard", "treasure": "Návrat do světa, který už dávno stojí, se zestárlým králem a starými nepřáteli, a k tomu kapitoly o Nornech, díky nimž je nenáviděný národ najednou lidský."}
+{"id": "legacy-trilogy", "note": "Odkaz popela je první díl, Odkaz oceli druhý.", "treasure": "Magie je tu postavená na strojích, ozubených kolech a automatech, takže bitvy mezi říšemi působí hmatatelně, jako by vyšly z dílny."}
+{"id": "legend", "treasure": "Ve vyprávění se střídají dva nadaní dospívající z opačných konců rozděleného státu, a tak je vidět, jak tatáž Republika vypadá pro svou oblíbenou dceru a pro nejhledanějšího kluka."}
+{"id": "legends-of-dune", "note": "Kniha je druhým dílem řady.", "treasure": "Dávná válka proti myslícím strojům, o které se původní romány zmiňují jen mimochodem, tu dostává tváře a letopočty."}
+{"id": "legends-of-eerie-on-sea", "treasure": "Přímořské městečko je nacpané vymyšlenými podivnostmi, od výdejny knih po mechanickou opici s rybím ocasem, a tak je největším lákadlem samo to místo."}
+{"id": "letter-for-the-king", "treasure": "Tjuri nesmí nikomu vysvětlit, co slíbil, takže každý nový přítel zkouší jeho mlčení a napětí roste z toho, čeho všeho se vzdá, aby zůstal věrný."}
+{"id": "letters-to-the-lost", "treasure": "Zranění dospívající v obou knihách dokážou napsat nebo v soukromí přiznat to, co nahlas říct neumějí, a důvěru si tak získávají pomalu a poctivě."}
+{"id": "liam-taggart-and-catherine-lockhart", "treasure": "Na začátku každého případu je vzpomínka starého člověka, za ní málo známý válečný příběh, a právnička s vyšetřovatelem, kterým to spolu jde, ho krok za krokem ověřují."}
+{"id": "licanius", "treasure": "Postupné odhalování, kdo byl Caeden a na co zapomněl, ve světě, kde do sebe všechno zapadá, od magie až po úvahy o osudu a čase."}
+{"id": "lichozrouti", "treasure": "Maličká skrytá společnost má vlastní druhy, zákony a zvyky vymyšlené s láskou k podrobnostem a obyčejná zásuvka s ponožkami pak vypadá jako pohraničí."}
+{"id": "lightfall", "treasure": "Přátelství nakreslené v sytých barvách a tichých obrázcích, kde pohled mezi společníky řekne víc než slova v bublinách."}
+{"id": "liliane-susewind", "note": "", "treasure": "Dar mluvit se zvířaty se tu bere hřejivě a samozřejmě: každé zvíře má svou legrační a paličatou povahu a v každém díle přibude nějaké nové."}
+{"id": "lineage-of-grace", "treasure": "Starý biblický příběh doplňuje všední život tehdejší doby, a tak je i kolem umíněné a vynalézavé Támar vidět skutečná domácnost."}
+{"id": "little-animal-rescue", "note": "", "treasure": "Holčička zachraňuje tygří mládě vlastníma rukama v pralese zaplaveném monzunem a má jediný jednoduchý cíl, který dokážou sledovat i malé děti."}
+{"id": "little-beach-street-bakery", "treasure": "Na ostrově, který od pevniny odřezává příliv, si žena pečením chleba staví nový život a kolem pece se postupně schází malé společenství."}
+{"id": "little-brother", "treasure": "Příběh mimochodem vysvětlí, jak doopravdy funguje sledování a šifrování, a to tak dobře, že se o obojím dá přemýšlet i po dočtení."}
+{"id": "little-house", "treasure": "Malá holčička trpělivě pozoruje, jak si rodina osadníků obstarává jídlo, nářadí i zábavu, a prostý život jejíma očima vypadá bohatě a bezpečně."}
+{"id": "little-sod", "treasure": "Dospělé tu s ledovým klidem pozoruje miminko a celý vtip je v tom, jak svět vypadá z postýlky."}
+{"id": "liveship-traders", "treasure": "Každý člen mořeplavecké rodiny chce něco jiného a dospívá přes vlastní chyby, zatímco tajemství živých lodí pomalu dostává obrysy."}
+{"id": "lonesome-dove", "treasure": "Gus a Call jsou každý úplně jiný, a přece si na hranici divočiny bezvýhradně věří, a s takovým přátelstvím stojí za to putovat drsnou krajinou celá léta."}
+{"id": "long-earth", "treasure": "Jednoduchý přístroj otevře nekonečnou řadu souběžných Zemí a autoři pečlivě domýšlejí, co volný prostor udělá s obchodem, politikou a samotáři."}
+{"id": "lord-of-the-ice-garden", "treasure": "Osamělý agent nesmí do ničeho zasahovat, a tak je každý rozhovor zkouškou, kolik toho dokáže pochopit, aniž by cokoli udělal."}
+{"id": "lord-of-the-rings", "treasure": "Hrdinství a věrné přátelství v obrovském měřítku, za kterým stojí opravdu závažné myšlenky."}
+{"id": "lords", "treasure": "Obě hrdinky jsou léčitelky a starají se o zraněné, i když tím samy hodně riskují, a právě to dává skotským romancím pevnou páteř."}
+{"id": "lost-fleet", "note": "Hlavní příběh má šest knih, první je Dauntless, další pokračují od Fearless po Victorious. Navazují na něj odvozené série. Předvoj patří do série Genesis Fleet, která těmto událostem předchází.", "treasure": "Campbell dělá z bitev flotil přemýšlení: Black Jack přichází na to, proč taktika svázaná legendami selhává, a na střetech je vidět, co s bojem dělá vzdálenost a zpoždění."}
+{"id": "lot-lands", "treasure": "Drsný příběh z pohraniční války drží pohromadě parta vyvržených vojáků, kteří se k sobě moc nehodí, popichují se a hádají, a přitom jsou si věrní."}
+{"id": "love-and-let-spy", "treasure": "Každá romance je zabalená do špionáže a ženy v ní mají důvtip i vlastní cíle, ať je to autorka gotických románů, nebo tajná pomocnice služebných, kterým páni ubližují."}
+{"id": "love-comes-softly", "treasure": "Sňatek z rozumu plný mlčení, v němž si oba rozmýšlejí, co říct a co si nechat pro sebe, a každodenní práce na farmě se mění v projevy péče."}
+{"id": "love-in-galway", "treasure": "Pohřební ústav a termín, do kterého se hrdina musí oženit – zármutek a komedie o randění jdou v téhle kulise překvapivě dobře dohromady."}
+{"id": "lucinka", "note": "", "treasure": "Útulný vánoční příběh, v němž laskavost k malému zvířátku dá všechno do pořádku, a vzadu ještě stránky s vyráběním a s radami, jak o zvířata pečovat."}
+{"id": "luke-daniels", "treasure": "Otazníky kolem atentátu na Kennedyho se mění v rychlou honičku velmi rozdílnými krajinami, při níž jde o samu historii."}
+{"id": "lunar-chronicles", "note": "Nejkrásnější je vedlejší román o dřívějších událostech, vyšel mezi díly Cress a Winter.", "treasure": "Vypráví se očima mnoha postav, z nichž každá má vlastní hlas i přání, a závěrečná válka tak nepatří jedinému hrdinovi, ale celému pestrému sboru."}
+{"id": "ma-to-hacek", "note": "", "treasure": "Krátké, přesně mířené příběhy, v jejichž středu je vždycky prosté dětské přání, třeba udržet si tátovu pozornost."}
+{"id": "machineries-of-empire", "treasure": "Zbraně fungují, jen dokud obyvatelé dodržují předepsaný kalendář, takže víra i nesouhlas jsou najednou otázkou fyziky a války."}
+{"id": "maddaddam", "note": "Přežívá nejsmutnější je český název románu Oryx and Crake."}
+{"id": "magisterium", "note": "", "treasure": "Kluk, kterému řekli, že v sobě nosí duši temného pána, se musí rozhodnout, kým chce být, a nejvíc místa dostává to, čeho se bojí a co si přeje."}
+{"id": "marc-dane", "treasure": "Proti spiknutí, které sahá až do jeho vlastní služby, tu nestojí rozený akční hrdina, ale terénní technik, který si musí poradit hlavou, a tempo přitom ani na chvíli nepoleví."}
+{"id": "marnie-midnight", "note": "", "treasure": "Díky obrázkům a krátkým kapitolám vypadají hodiny měsíční magie jako opravdový školní rozvrh, přesně pro děti, které začínají číst samy."}
+{"id": "mars-trilogy", "treasure": "Kolonisté se přou, jestli planetu přetvořit, nebo ji nechat být, za každým názorem stojí živý člověk a věrohodná věda a na takové měřítko si troufne málokterý příběh."}
+{"id": "mason", "treasure": "V malém městečku v Missouri se nad obědem, pečením a večeří nacházejí osamělí lidé úplně různého věku a všechno podstatné zařídí laskavost."}
+{"id": "mass-effect", "note": "Román doplňuje svět Mass Effect."}
+{"id": "matched", "treasure": "Tichá hrozba společnosti, která za lidi vybírá úplně všechno, a nejnebezpečnější je na ní to, jak pohodlně se v ní žije."}
+{"id": "materia-prima", "treasure": "Zeď odděluje Varšavu počátku dvacátého století od enklávy plné nestvůr, skutečné dějiny se prolínají s fantastikou a město je cítit na každém kroku."}
+{"id": "matt-lester", "treasure": "Vedle sebe tu běží pátrání moderního vědce a útěk tibetského novice, a buddhistické myšlenky o lidské mysli se tak rozvíjejí uprostřed dobrodružství."}
+{"id": "matthew-redd", "treasure": "Mariňák v nemilosti pátrá po pravdě, z bojiště ho stopa vede do rodného kraje a z akce se tím stává osobní věc."}
+{"id": "maxmilian", "treasure": "Úvaha, co by bylo kdyby, vychází z jediného atentátu na habsburském dvoře a baví tím, jak se známé dějiny stáčejí k nečekaným spojenectvím."}
+{"id": "maybe", "treasure": "Za dva sousedy mluví hudba, protože v písničkách, které spolu skládají, se dá říct i to, co by si nahlas nedovolili."}
+{"id": "maze-runner", "treasure": "Chlapci si vytvořili uvěřitelnou společnost s vlastní prací, slangem a pravidly a odhaluje ji nováček, který na začátku neví vůbec nic."}
+{"id": "mccourt-memoirs", "treasure": "McCourt má dar dětského humoru: o hladu, dešti a otci, který pije, mluví prostým hlasem kluka, kterého nenapadne, že by si směl stěžovat."}
+{"id": "me-before-you", "treasure": "Louisa vypráví vtipně a bez přetvářky a její hlas unese i těžké otázky, jak žít naplno a kdo má právo rozhodnout, co to znamená."}
+{"id": "mesklin", "treasure": "Celý svět je odvozený z fyziky, drtivá gravitace určuje, jak tamní tvorové žijí, cestují a myslí, a každá překážka je úloha, kterou jde vyřešit."}
+{"id": "metro", "note": "První díl série se jmenuje Metro 2033.", "treasure": "Každá stanice je malý stát s vlastní vírou, obchodem a pravidly a síť tunelů se tak dá číst jako mapa lidských ideologií."}
+{"id": "michael-dahls-really-scary-stories", "treasure": "Po každé strašidelné povídce autor prozradí, kde na ni vzal nápad, a kniha je tak i nakouknutím do dílny, kde podobné příběhy vznikají."}
+{"id": "michael-gannon", "treasure": "Potápěčský instruktor vezme ze zříceného letadla peníze, které podle něj nikomu chybět nebudou, a velmi nebezpečné muže pak musí přelstít tím, co umí, ve vodách, které zná nejlépe."}
+{"id": "minecraft-adventures", "note": "", "treasure": "Svižné epizody končí vždycky v nejnapínavější chvíli, takže se jedna přečte na jedno posezení a další už čeká."}
+{"id": "miss-peregrines-peculiar-children", "note": "Povídky podivných jsou doprovodná kniha, ne sedmý díl příběhu.", "treasure": "Příběh se opírá o skutečné staré fotografie a podivné děti díky nim působí tak tajuplně a věrohodně, jak by to pouhý popis nedokázal."}
+{"id": "mission-earth", "note": "Druhý díl série.", "treasure": "Fraškovitý plán mimozemšťanů vypráví škodolibý záškodník a kniha si přitom v plném běhu utahuje z politiky i velkých firem."}
+{"id": "mistborn", "treasure": "Magie je tu promyšlená přesně jako hlavolam: každý spolknutý kov umí něco jiného, takže je z každého souboje úloha k řešení a překvapení jsou nachystaná dlouho dopředu."}
+{"id": "mistborn-wax-and-wayne", "note": "Druhá éra série Mistborn se odehrává 300 let po původní trilogii a má nové hrdiny.", "treasure": "Strážce zákona a jeho prostořeký kamarád přinášejí westernové přestřelky do světa poháněného kovy a humor stojí hlavně na jejich přátelství."}
+{"id": "mitford-years", "treasure": "V městečku kolem laskavého otce Tima se díky vlídnému humoru i z drbů a společných večeří stávají malé události."}
+{"id": "monk-and-robot", "treasure": "Čajový mnich a robot si povídají o tom, co člověk potřebuje k dobrému životu, když už má všechno, a dobrodružstvím je sám jejich rozhovor."}
+{"id": "morganville-vampires", "note": "Český svazek Upíři z Morganville je pátým dílem série, v originále se jmenuje Lord of Misrule.", "treasure": "V univerzitním městě vládnou upíři podle smlouvy, a tak k obyčejným studentským starostem o nájem a spolubydlící přibývá jedna nadpřirozená doložka."}
+{"id": "morkovahti", "treasure": "Chlupatá chůva a děti se spolu nedokážou domluvit slovy, a tak se každé nedorozumění odehraje v posuncích a pořádném domácím zmatku."}
+{"id": "most-likely-to", "treasure": "Nejvíc tu hřeje věrnost tří kamarádek ze střední, které se navzájem podrží pokaždé, když dospělý život nevyjde podle představ."}
 {"id": "moties", "note": "Na Třísku v božím oku navazuje román The Gripping Hand.", "treasure": "Největším zážitkem jsou sami mimozemšťané: jejich těla i společnost mají skrytou logiku, kterou lidé musejí rozluštit dřív, než jim začnou věřit."}
+{"id": "mouse-guard", "treasure": "Středověký svět v myším měřítku je nakreslený tak pečlivě, s plášti, lucernami i počasím, že krajina působí jako další postava."}
+{"id": "murderbot-diaries", "treasure": "Robokat má lidi hlídat, ale radši by koukal na seriály, a jeho suché, věčně úzkostné poznámky dělají radost v každém z krátkých příběhů."}
+{"id": "mure", "treasure": "Na malý skotský ostrov s jeho počasím, sousedy a dobrým jídlem by se člověk nejradši přistěhoval, zatímco Flora teprve zjišťuje, kam patří."}
+{"id": "my-crazy-century", "treasure": "Klíma na vlastní cestě z Terezína přes víru v komunismus až k disentu zevnitř ukazuje, jak přemýšlivý člověk uvěří a jak věřit přestane."}
+{"id": "mycelium", "treasure": "Česká psychotronická sci-fi s církví, vládnoucí frakcí a soupeřícími mocnostmi, v jejímž závěru se sbíhají četné nitky dlouhé ságy."}
+{"id": "mythago-cycle", "treasure": "V kousku starého lesa dostávají mýty skutečné tělo a hrůza z toho, že je třeba jít hlouběji, je silnější než kterákoli nestvůra."}
+{"id": "naslouchac", "treasure": "Ilan se mezi sklenaři, kteří těží vzácný sklenit, vydává za chlapce a příběh žene kupředu neustálá hrozba, že ji někdo odhalí."}
+{"id": "nathaniel-darnsworn", "treasure": "Promyšlené souboje a černý humor ve zhýralém městě, kde lovec lidí jde po stopě vraha."}
+{"id": "navola", "treasure": "Z bankovnictví je tu drama: o moc se hraje půjčkami, důvěrou a čtením v dlužníkově tváři a dědicova laskavost je v té hře vážná slabina."}
+{"id": "neanderthal-parallax", "treasure": "Sawyer domýšlí, jak by si se zločinem, partnerstvím a vírou poradila společnost s jinou minulostí, a na jejím pozadí vyniknou naše vlastní zvyky."}
+{"id": "new-stories-with-a-happy-ending", "note": "Jako první vyšla Starostlivá veverka, po ní Nezbedný mýval.", "treasure": "Veverka i mýval se chovají jako jejich skuteční příbuzní v přírodě a děti se při napínavém příběhu mimochodem dozvědí, jak zvířata žijí."}
+{"id": "nibelungen-saga", "treasure": "Starou pověst pohánějí od první stránky zlato, přísahy a zrada a její síla vydrží každé převyprávění."}
+{"id": "night-huntress-world", "treasure": "Vedlejší postavy z upířího světa se dočkaly vlastních milostných příběhů, v nichž mají slovní přestřelky stejně místa jako nebezpečí."}
+{"id": "no-ordinary-hero", "treasure": "Major Gabriel Forrester zná bitevní pole, ne salony, a když má vést panství na Skotské vysočině, jeho vojenské zvyky se s novými povinnostmi zábavně tlučou."}
+{"id": "nora-beady", "treasure": "Místo vyšívání se Nora od chirurga naučila sešívat rány a v dobových operačních sálech si pak musí každý úspěch tvrdě vybojovat."}
+{"id": "nora-kelly", "treasure": "Zkušená archeoložka a začínající agentka FBI tvoří dvojici, před níž se skutečná historie pohřbená na americkém Západě mění v dnešní nebezpečí."}
+{"id": "northern-michigan-asylum", "treasure": "Ponurý starý ústav spojuje záhady z několika desetiletí a po osudu zmizelých v nich pátrají lidé, kteří vnímají víc než ostatní."}
+{"id": "noumena", "treasure": "První kontakt je tu vlastně výuka jazyka: dvě mysli pomalu skládají společná slova a každá výměna je malá hádanka."}
+{"id": "nyxia-triad", "treasure": "Emmett v té jediné důležité dovednosti nevyniká a musí obstát odvahou a věrností, přičemž se stále vrací otázka, co všechno si korporace může od zoufalých lidí koupit."}
+{"id": "odyssey-one", "treasure": "Posádka se ocitne uprostřed mimozemské války a bitvy vesmírných lodí v ní vyhrává chytrými manévry, ne šťastnou náhodou."}
+{"id": "old-man-s-war", "note": "Brigády duchů jsou druhým dílem série, Poslední kolonie třetím. Patří k ní také Zoe's Tale, The Human Division a The End of All Things.", "treasure": "Armáda budoucnosti je logicky domyšlená v každé vrstvě, od naverbovaných důchodců přes přestavěná těla až po vojáky vypěstované pro válku, a děj nikdy nespoléhá na štěstí."}
+{"id": "old-new-york", "note": "Město rozkvětu volně navazuje na předchozí romány o zrodu New Yorku.", "treasure": "New York roste kolem svých obyvatel vrstvu po vrstvě, od blokády roku 1812 po korupci Tweedovy éry a domy s ocelovou kostrou, a v každé době tu lidé po něčem opravdu touží."}
+{"id": "once-upon-a-broken-heart", "treasure": "V pohádkovém světě má každá dohoda háček a nebezpečná přitažlivost Srdcového prince nutí pochybovat, jak má vlastně šťastný konec vypadat."}
 {"id": "one-second-after", "note": "Sérii otevírá Vteřinu poté, následuje Rok poté a uzavírá ji Poslední den.", "treasure": "Život bez elektřiny je domyšlený do praktických detailů, od operací s éterem po vysokou školu, kde se učí zavařovat, takže zkáza vypadá hlavně jako otázka zásobování."}
+{"id": "ophelia-scale", "treasure": "Ofélie miluje zakázané stroje a chce zabít krále, a protože to říká hned na první stránce, má její vyprávění od začátku prudký, neústupný tah."}
+{"id": "orcs", "treasure": "Na fantasy výpravu se tentokrát vydávají hašteřiví orčí bratři Balbok a Rammar a z věčných padouchů jsou najednou směšní a nečekaně vynalézaví hrdinové."}
+{"id": "origin-mystery", "treasure": "Technothriller splétá mýty, genetiku a spiknutí kolem otázky, proč lidstvo kdysi málem vymřelo, a konec každé kapitoly táhne rovnou do další."}
+{"id": "out-of-the-hitler-time", "treasure": "Anna prožívá roky na útěku po dětsku, s vlastní představou o tom, co je důležité, a z velkých dějin se stávají všední dny v cizích zemích."}
+{"id": "outlander", "treasure": "Osmnácté století ožívá v podrobnostech každodenní práce, léčení a jídla, kterých si všímá oko léčitelky."}
+{"id": "oxford-time-travel", "note": "Prvním dílem série je Doomsday Book, druhým --o psu nemluvě.", "treasure": "Ztřeštěná komedie stojí na přísném pravidle, podle něhož se dějiny samy opravují, a každé nedorozumění i zmeškané setkání tak působí jako promyšlený tah."}
+{"id": "pandava", "treasure": "Indický epos se tu podává s jedním vtipem za druhým a bohové a nestvůry z Mahábháraty se tak do paměti vkradou zadními dvířky a zůstanou tam."}
 {"id": "pandora-sequence", "note": "Vyslanci do prázdna jsou předehrou k trilogii Pandora, kterou uzavírá Faktor nanebevzetí. Mezi nimi jsou ještě dva romány.", "treasure": "Co je vlastně vědomí, řeší posádka jako technický problém, před kterým nemá kam utéct, a každou myšlenku přitom důkladně promýšlí."}
+{"id": "parable", "treasure": "Lauren cítí cizí bolest jako vlastní, každá násilná scéna v jejím deníku proto něco stojí i ji samotnou a z veršů, které si píše, zvolna roste její velká myšlenka."}
+{"id": "passenger", "treasure": "Cestování časem má trasy a pravidla, nad kterými se dá hloubat, a samozřejmé představy dnešní hudebnice v něm narážejí na minulost, jež s ní jedná docela jinak."}
+{"id": "pathfinder-card", "treasure": "Cestování časem se tu odvíjí jako dobrá debata: postavy se přou o pravidla paradoxů a je zábava zkoušet být v úvahách o krok před nimi."}
+{"id": "patrick-melrose", "note": "Svazek Patrick Melrose spojuje první tři z pěti románů série.", "treasure": "O bolesti píše St Aubyn se suchým, oslnivým vtipem, krutost a společenská komedie se u něj vejdou na jednu stránku a navzájem si nic neuberou."}
+{"id": "paul-janson", "treasure": "Bývalého agenta vrací do služby dluh za zachráněný život a jen staré řemeslo mu pomůže poznat, komu se dá mezi vrstvami klamu věřit."}
+{"id": "paws-in-the-city", "treasure": "Pejsci a veřejná ostuda, kterou je třeba překonat, dodávají městské romanci zábavu a Islina péče o nevlastní sestru zase něco, na čem doopravdy záleží."}
+{"id": "percy-jackson", "treasure": "Řecké báje se přestěhovaly do dneška a mladého hrdinu čeká každé léto nová výprava."}
+{"id": "pern", "treasure": "Celá společnost je uspořádaná kolem jediné hrozby a díky hodnostem, pravidlům a poutům s draky působí planeta Pern jako pevný, dávno zabydlený svět."}
+{"id": "pet", "note": "Později vyšla ještě kniha Bitter, která se odehrává před Mazlem.", "treasure": "Nejsilnější je myšlenka, že nebezpečí se skrývá v lidech, kterým se město rozhodlo věřit, a že k jeho spatření je potřeba nestvůra."}
+{"id": "phobos", "treasure": "Jednosměrnou cestu na Mars sleduje celý svět, na každé tajemství míří kamera a všemi díly se táhne rozpor mezi tím, co se vysílá, a tím, co je pravda."}
+{"id": "pirata", "note": "Kniha Piráti je souborem pěti novel.", "treasure": "Télemachova drsná zkouška mezi piráty se vejde do krátkého rozsahu, utíká rychle a mezi scénami není žádná vata."}
+{"id": "pisecnici", "treasure": "Autor chtěl mít pro své děti něco, co stojí za předčítání, a tak do dobrodružství vpletl skutečnou astronomii a fyziku a úžas tu má pevný základ."}
+{"id": "planetfall", "note": "Každý román série stojí samostatně a má jinou hlavní postavu."}
+{"id": "playful-brides", "treasure": "Smělé ženy s ostrým jazykem a vlastními plány dodávají námluvám z doby regentství hravou jiskru."}
+{"id": "poisoner-mysteries", "treasure": "Francesca si z jedů udělala povolání a Řím Borgiů díky ní vidíme z nebezpečného místa přímo uprostřed intrik."}
+{"id": "poldark", "treasure": "Graham tráví nejvíc času v hlavách svých postav a hádky o peníze, manželství a hrdost u něj působí spíš jako změny počasí v duši než jako pouhá zápletka."}
+{"id": "pomnenka", "treasure": "Do skryté říše víl, chrličů a duchů historických osobností uvádějí hned dva vypravěči a oběma dala Kerstin Gier do vínku smysl pro humor."}
+{"id": "pony-club-rivals", "treasure": "Druhou šanci si Georgina musí odpracovat při výcviku koní i ve tvrdé konkurenci, a o to víc potom těší."}
+{"id": "powder-mage", "note": "Příslib krve otevírá původní trilogii, po níž následují další knihy z téhož světa.", "treasure": "McClellan sleduje, co převrat udělá s polním maršálem Tamásem, jeho synem a jedním vyšetřovatelem, a magii střelného prachu přitom drží v jasných mezích."}
+{"id": "powerless", "note": "Bezmocná trilogii otevírá, Bezradná ji uzavírá.", "treasure": "Napětí romance drží vynucené zásnuby a milostný trojúhelník a v závěrečném svazku se sejdou následky všech rozhodnutí, která v trilogii padla."}
+{"id": "prasina", "treasure": "Praha tu zvláštní velmi místním způsobem: v jediné čtvrti nefunguje elektřina a její ulice, řemesla i zkratky se životu bez ní přizpůsobily."}
+{"id": "precious-stones", "treasure": "Mladé ženy, které přišly o všechny jistoty, se drží rodiny a hledají vlastní cestu, a dokonce i po nejtěžších rozhodnutích zbývá místo pro odpuštění."}
+{"id": "prison-healer", "treasure": "Dívku s léčitelským nadáním zavede palác mezi dvě znepřátelené strany a napětí scén roste z toho, že její věrnost patří oběma."}
+{"id": "professor-challenger", "note": "Dobrodružství profesora Challengera je český soubor zbývajících příběhů s touto postavou.", "treasure": "Hřmotný profesor je skvělá komická postava a ztracený svět, do kterého své druhy dovleče, líčí Doyle s přesvědčivostí dobré zprávy z expedice."}
+{"id": "projekt-kronos", "treasure": "Rozdělené město má promyšlenou každou uličku i vlastní slang a dva muže, z nichž každý chce pravý opak, v něm všechno tlačí k jednomu střetu."}
+{"id": "propast-casu", "treasure": "Dějiny tu někdo sešil jako deku z odstřižků: římské legie sdílejí kontinent s britským impériem z roku 1900 a na každé hranici se srážejí dvě epochy."}
+{"id": "protectorate", "treasure": "Nejpevnější nití všech tří knih jsou sourozenci Biran a Sanda, za jejichž rozhodnutími stojí oddanost jednoho k druhému i k vlastním lidem."}
+{"id": "psy-changeling", "treasure": "Zákaz citů má v tomhle světě skutečné následky a každé drobné pohnutí je u psyů projevem vzdoru, za který se může draze platit."}
+{"id": "pure-trilogy", "treasure": "Přeživší srostli s věcmi i zvířaty, někdo má v ruce hlavu panenky, jiný ptáka v zádech, a na tak zvláštní tělesnost se v postapokalyptických románech hned tak nenarazí."}
+{"id": "qualityland", "treasure": "Satira každý nápad dotáhne do konce, od obchodu, který posílá, co si zákazník teprve bude přát, až po zákon proti opravování, a dělá z nich vtipy na pokračování."}
+{"id": "quarantine", "treasure": "Na střední škole odříznuté od světa se z obyčejných part stávají znepřátelené kmeny a přežít mezi nimi musí samotář David."}
+{"id": "queens-of-the-white-ring", "treasure": "O odvaze a svědomí se tu mluví jemně, na drobných zkouškách čtveřice přátel místo na velkých událostech."}
+{"id": "radiant-emperor", "treasure": "Osud se tu neposlouchá, s osudem se tu hádají lidé, kteří si sami určí, co zaplatí za to, aby se někým stali."}
+{"id": "rain-wild-chronicles", "note": "Série začíná tam, kde končí The Liveship Traders, a přichází s novými hlavními postavami."}
+{"id": "rama", "note": "Na Setkání s Rámou navazují tři pokračování, která Clarke napsal s Gentrym Leem.", "treasure": "Čistá radost z objevování: obrovskou tichou loď je třeba prozkoumat v závodě s časem a každý nález zapadá do světa, který opravdu funguje."}
+{"id": "rangers-apprentice", "treasure": "Svižná a lehká dobrodružství o chlapci, který se učí tajnému řemeslu hraničářů, stojí na poutu mezi mistrem a učněm."}
+{"id": "rangers-apprentice-early-years", "treasure": "Halt a starší hraničáři tu ještě nejsou žádné legendy a známé postavy dostávají kapitolu ze svých mladších let."}
+{"id": "raven-rings", "note": "Ódinovo dítě je první díl, Síla třetí. Druhý se jmenuje Hniloba.", "treasure": "Magie i víra tu fungují jako úřady a na osudu vyvržené Hirky je vidět, jak a proč celá společnost třídí lidi."}
+{"id": "ravens-shadow", "treasure": "Odsouzený Vélin diktuje svůj život písaři a nejvíc táhne rozdíl mezi zrůdou, za kterou ho mají, a chlapcem, který z vyprávění vystupuje."}
+{"id": "razorland", "treasure": "Deuce vypráví krátce a ostře a její hlas z temných tunelů žene každou kapitolu rovnou do další."}
+{"id": "realm-breaker", "treasure": "Rozlehlou mapu království odkrývá parta hrdinů, z nichž je každý věrný někomu jinému."}
+{"id": "realm-of-the-elderlings", "note": "Ve stejném světě se odehrávají série Farseer, Liveship, Tawny Man, Rain Wild i série o Fitzovi a Šaškovi."}
+{"id": "reckoners", "treasure": "Vypravěč s příšernými přirovnáními je posedlý jedním tyranem, hledá v chování nezranitelných padouchů vzorce a největší zábava je luštit jejich slabiny s ním."}
+{"id": "red-dwarf-novels", "note": "Všechny čtyři romány vyšly také v jednom svazku nakladatelství Argo z roku 2020.", "treasure": "Klenotem je malicherný Rimmer, který si všechno kazí sám, směšně i trochu smutně, a teprve s dobráckým nepořádníkem Listerem tvoří dvojici, jež funguje."}
+{"id": "red-rising", "note": "Ságu otevírají Red Rising a Golden Son, třetím dílem je Morning Star. Po svazku Light Bringer příběh ještě pokračuje.", "treasure": "V dlouhých pasážích se příběh usadí v hlavách Darrowa, Sevra a Mustang a na tom, čeho se bojí a co chtějí, záleží víc než na bojích kolem."}
+{"id": "red-sparrow", "treasure": "Autor zná zpravodajskou práci zblízka, a tak sledování i verbování působí přesně, zatímco Dominika bojuje se systémem, který ji využívá."}
+{"id": "regaci", "note": "Regáči začínají na letním táboře, Regáči a neznámí hrdinové odboje na ně navazují s novým školním rokem.", "treasure": "Každá krize od povodně po požár je vylíčená tak, že si z ní děti odnesou, co mají v takové chvíli opravdu udělat."}
+{"id": "relentless", "treasure": "Do trilogie se snadno vklouzne díky sympatické Saře a věrnému kruhu přátel, zatímco v pozadí čeká utajené společenství lovců."}
+{"id": "remade", "treasure": "Virus, který se naučí napodobovat to, co zabil, opravdu zneklidňuje a zprávy pronikající do běžného školního dne přivádějí hrůzu až ke dveřím."}
+{"id": "remembrance-of-earths-past", "treasure": "Velké vědecké úvahy o tom, proč vesmír mlčí, jsou dotažené do důsledků a podivná hra ve virtuální realitě jen pomalu vydává své tajemství."}
+{"id": "requiem-pour-sascha", "treasure": "Andělé, démoni a upíři se tlačí v jedné svižné honičce, která běží jako dobře namazaný stroj a nechce nic víc než rychle pobavit."}
+{"id": "revenants", "treasure": "Paříž a její umění dávají lásce truchlící Kate k tajemnému Vincentovi snovou náladu a pomalu ji vedou od smutku zpátky k životu."}
+{"id": "richard-the-lionheart", "treasure": "Richarda sleduje irský rukojmí, z něhož se stal jeho panoš, dost zblízka na to, aby mu byl věrný, a přesto s odstupem, který mu dovoluje soudit."}
+{"id": "riftwar-saga", "note": "Český Mág odpovídá originálu Magician: Master, volně na něj navazuje Stříbrný trn.", "treasure": "Pug stráví celé roky za trhlinou v přísném světě, který se řídí ctí, a cizí kultura s vlastními pravidly se tak ukazuje zevnitř."}
+{"id": "ringworld", "treasure": "Umělé těleso je tak obrovské, že každý objev převrátí poslední domněnku, a kroky posádky přitom řídí logika jednoho zbabělého mimozemšťana."}
+{"id": "rithmatist", "note": "Ze série vyšel jen první díl.", "treasure": "Magie z křídové geometrie má pravidla, která se dají naučit, a souboje kruhů, čar a nakreslených tvorů jsou díky tomu hádanky, nad nimiž se dá přemýšlet."}
+{"id": "riverworld", "treasure": "Ohromný je už sám nápad, že se lidé všech dob probudí podél jediné nekonečné řeky, a objevitele žene dál otázka, kdo to způsobil a proč."}
+{"id": "riyria-revelations", "note": "České Královské spiknutí obsahuje první dva díly série.", "treasure": "Dva zloději, jeden chladný a praktický, druhý srdečný a plný naděje, vnášejí špičkováním a umíněnou věrností život i do nenáročného dobrodružství."}
+{"id": "roman-arena", "note": "Kniha Aréna je souborem pěti novel.", "treasure": "Krátké kapitoly o denním výcviku, hodnostech a tricích pro přežití dělají z gladiátorské školy svět sám pro sebe."}
+{"id": "rondo", "treasure": "Ve finále kolem hrací skříňky, která otevírá bránu jinam, do sebe chytře zapadnou dřívější stopy a na prvním místě zůstává odvaha a přátelství."}
+{"id": "roots-of-chaos", "note": "Den, kdy padla noc vyšel jako druhý, odehrává se však před Převorstvím u pomerančovníku.", "treasure": "O téže události tu soupeří dvě náboženství a dvoje dějiny a s každým svazkem se ukazuje, které verzi se dá věřit."}
+{"id": "rosie-hopkins-sweetshop", "treasure": "Rosiin obrat od města k vesnici zahřívají a rozesmívají krámek s cukrovinkami, stará prateta s ostrým jazykem a zvědaví sousedé."}
+{"id": "rostaci-v-akci", "treasure": "Z místních pověstí se vyklube prázdninová honba za pokladem a nejzábavnější je zkoušet, jestli je na staré vesnické legendě zrnko pravdy."}
+{"id": "rostak-oliver", "note": "Předchází první knížka Rošťák Oliver, v níž je Oliver o rok mladší.", "treasure": "První zamilování malého kluka je vylíčené poctivě, i s tím, jak je mu, když má kamarádka na léto odjet."}
+{"id": "rotherweird", "treasure": "Hádanky města Opskurno jsou zabudované do jeho ulic a dějin a každá stopa odmění trpělivé oko, místo aby jen spadla z nebe."}
+{"id": "rowley-jefferson", "treasure": "Rowleyho výprava si utahuje ze slavných fantasy sérií, protože mu do ní kamarád pořád cpe nápady na prodejné zboží a je vidět, jak se takové příběhy lepí dohromady."}
+{"id": "royal-highlander", "treasure": "Isabella a pašerácký kapitán si v trpkých časech po Cullodenu musejí věřit, aby přežili, a láska mezi nimi vyrůstá ze skutečného útěku za svobodou."}
+{"id": "ruin", "treasure": "Uzavřená Kiersten se po ztrátě rodičů jen pomalu otevírá oblíbenému fotbalistovi a právě za jeho veselou tváří se skrývá něco vážného."}
+{"id": "rulantica", "note": "Rulantika je druhým dílem série.", "treasure": "Dvojčata, která si navzájem nerozumějí, se musí naučit spolupracovat, a to dává podmořskému dobrodružství víc citu než samotný mořský had."}
+{"id": "runy", "treasure": "Jemné pastelové kresby připomínají filmy studia Ghibli a v příběhu je třeba naučit se číst runy i rozumět příteli, který mluví znakovým jazykem."}
+{"id": "russian-concubine", "treasure": "Ošuntělou čtvrť ruských emigrantů v čínském přístavu dvacátých let je skoro cítit a slyšet a hlad v ní žene Lydii k nejodvážnějším rozhodnutím."}
+{"id": "ryan-decker", "treasure": "Decker přišel o všechno a po boku bystré soukromé detektivky se znovu staví na nohy, zatímco je každý případ zavádí hlouběji do spiknutí."}
+{"id": "saga-of-new-earth", "treasure": "Pravidla hry se odkrývají zároveň s tím, jak je poznává Erik, a ze soubojů jsou srozumitelné hádanky, za kterými prosvítají trhliny celého systému."}
+{"id": "samuel-johnson", "treasure": "Démoni jsou tu absurdní a trápí je docela lidské starosti, a tak Connolly z pekelných hrůz vykřeše spíš smích než strach."}
+{"id": "sanctuary-sound", "treasure": "Staré kamarádky si v jednom městečku pomáhají vstát po opravdových ranách a druhá šance každé z nich roste právě z přátelství."}
 {"id": "schools-of-dune", "note": "Mezi Sesterstvo Duny a Navigátory Duny patří ještě druhý díl, Mentats of Dune.", "treasure": "Slavné Sesterstvo tu teprve vzniká a na jeho výcviku i politice je vidět, jak se krok za krokem buduje mocná instituce."}
+{"id": "science-of-discworld", "treasure": "Příběh o mágích se střídá se srozumitelným výkladem skutečných vědců, a co je v jedné kapitole vtip o stvoření, to v další vysvětlí pořádná lekce z vědy."}
+{"id": "scottish-bookshop", "treasure": "Stačí dát správnou knihu správnému člověku a z obyčejné dodávky je místo, kde k sobě na Skotské vysočině najdou cestu osamělí lidé."}
 {"id": "sea-of-rust", "note": "Den nula se odehrává před Mořem rzi, vznikl ale až po něm.", "treasure": "Unavený robot se suchým humorem provází troskami světa bez lidí, jako by v nich byl doma, a ptá se, jakou cenu má svoboda pro stroj."}
+{"id": "seafire", "treasure": "Posádku tvoří ženy, které přišly o všechno, kapitánku Kaledonii pohání tvrdohlavost a jejich loď je nová rodina, která rychle pluje a hlasitě se hádá."}
+{"id": "searching-for", "treasure": "Všechny knihy spojuje seznamovací agentura, kde ženy zařizují lásku druhým, a když se pak každá musí postavit té vlastní, má kamarádky nablízku."}
+{"id": "secrets-of-the-nile", "treasure": "Káhira osmdesátých let 19. století je plná dobových podrobností a dva vypravěči, kteří se střídají po kapitolách, dodávají romanci s věčnými šarvátkami teplo i tah."}
+{"id": "semiosis", "treasure": "Celé generace osadníků si špatně vykládají chytrou, vnímající rostlinu a napínavé je sledovat, jak se mýty každé z nich srazí s pravdou."}
+{"id": "septimus-heap", "treasure": "Přátelství mezi postavami dostává stejně prostoru jako děj a díky hravému humoru zůstává lehká i výprava za moře."}
+{"id": "seraphina", "treasure": "Draci uvažují chladnou logikou, Serafína drží svou dvojí povahu pohromadě hudbou a u dvora se v každém jejím vystoupení skrývá napětí."}
+{"id": "sesterstvo", "treasure": "Každá ze tří kamarádek je jiná a všetečná kočka Fabiola je společně přivede ke kousku českých dějin, který je akorát pro děti."}
+{"id": "seven-brides-for-seven-scotsmen", "treasure": "Nejhezčí je sledovat, jak si anglická šlechtična a skotský vystěhovalec budují v nové zemi společný domov, přestože je původ rozděluje."}
+{"id": "seven-sisters", "treasure": "Nejlepší scény patří historické lince, která v každém díle oživí jeden barvitý osud starý sto let, pokaždé na jiném skutečném místě."}
+{"id": "seventh-sense", "note": "Ostrov zasvěcení je první díl, Průvodce ztracených pátý, Otrocká krása šestý a Zlodějíček z pátých hradeb sedmý.", "treasure": "Ve skrytém světě žije hotový zvěřinec bájných bytostí a harpyje, sirény i džinové jsou tu docela běžní učitelé a sousedé."}
+{"id": "shadow-game", "treasure": "V podsvětí hazardu Enne i Levi po něčem zoufale touží a nikomu nemohou věřit, takže každá karetní partie je zároveň vyjednávání."}
+{"id": "shadowscent", "treasure": "Celá říše stojí na vůních, a tak záhadu, na kterou vojáci nestačí, pomáhá rozluštit nos parfumářky Rakel."}
+{"id": "shanghai-girls", "treasure": "Pouto dvou sester, láskyplné i žárlivé zároveň, vydrží, i když se jejich třpytivý šanghajský život rozplyne a ony musí začít úplně od začátku."}
+{"id": "shannara", "note": "Shannarovy magické elfeíny jsou druhým dílem původní trilogie.", "treasure": "Wil i elfská princezna Amberle v sobě tají neochotu a v závodě o záchranu stromu je jejich opravdovým nepřítelem pochybnost."}
+{"id": "sharpe", "note": "Díly jsou číslované podle doby, v níž se odehrávají.", "treasure": "Sharpe pochází z prostých poměrů, povýšení si vysloužil schopnostmi a umíněným smyslem pro spravedlnost a proti němu stojí důstojníci, kterým k hodnosti stačil původ."}
+{"id": "shattered-sea", "treasure": "Všechny tři díly zkoušejí tutéž temnou myšlenku, že dobrý cíl omluví krutý prostředek, na mladých lidech, kteří za svá přání draze platí."}
+{"id": "shelter-springs", "treasure": "Doopravdy tu jde o usmíření: v útulném zimním městečku se zvolna hojí staré rány i vztah mezi sestrami."}
+{"id": "ship-breaker", "note": "Potopená města jsou druhým dílem série.", "treasure": "Ve zničené, zatopené zemi vyniká vřelost hlavní postavy a zvláštně dojemná je i věrnost uměle vylepšeného vojáka."}
+{"id": "shiva-trilogy", "treasure": "Bůh Šiva je tu cizinec z masa a kostí, kterého vítají jako spasitele, a v říši přesvědčené o vlastní dokonalosti musí přemýšlet, co je vlastně dobro a zlo."}
+{"id": "show-stopper", "treasure": "Padouchem je tentokrát publikum a na cirkusové manéži je názorně vidět, jak se společnost sama vycvičí k tomu, aby ji krutost bavila."}
+{"id": "silo", "note": "První díl Silo se v originále jmenuje Wool. Turnus se vrací k tomu, co životu v silech předcházelo.", "treasure": "Uzavřená společnost běží jako stroj z pravidel a celá je postavená tak, aby nikdo nepoložil jednu zakázanou otázku."}
+{"id": "sing-like-no-ones-listening", "note": "Tanči, jako by tě nikdo neviděl je druhým dílem, navazuje na Sing Like No One's Listening.", "treasure": "Divadelní škola žije zkouškami, konkurzy a tancem a za Nettiinou ctižádostí se skrývá tajemná minulost její matky."}
+{"id": "skandar", "treasure": "Dobrodružství zahřívá sourozenecké pouto i soupeření, ze kterého se stane přátelství, a celý svět jezdců na jednorožcích stojí na věrnosti."}
+{"id": "skritci-radostnicci", "note": "", "treasure": "Každá vlídná příhoda je samostatnou návštěvou u někoho smutného a končí novým přátelstvím nebo urovnanou hádkou."}
+{"id": "skyward", "treasure": "Tvrdohlavou a chybující pilotku Spensu žene každým dílem touha něco dokázat a pokaždé vyjde najevo víc o tom, oč ve válce a mezi hvězdami doopravdy jde."}
+{"id": "slains", "treasure": "Minulost proniká do dneška zděděnou pamětí a darem doteku a obě současné ženy vedle vlastní lásky odkrývají i skutečné dějiny."}
+{"id": "sleeper-13", "treasure": "Aydina od dětství cvičili na teroristu, zná proto nepřítele zevnitř a z jeho útěku a pomsty je napjatá honička přes mnoho zemí."}
+{"id": "slepici-babicka", "treasure": "Zvířat přibývá a vtip roste s každou otočenou stránkou, protože kdo jde druhému zkontrolovat vši, ten je vzápětí chytí taky."}
+{"id": "small-spaces", "treasure": "Tři kamarádi vzdorují opravdu mrazivým hrůzám důvtipem a věrností a každé roční období přenese jejich dlouhý zápas s usměvavým mužem jinam."}
+{"id": "smythe-smith-quartet", "treasure": "Romance drží pohromadě rodinné koncerty, kterým nádherně chybí talent, a největší radost je ze slovního škádlení a soudržnosti kolem nich."}
+{"id": "soldier-son", "note": "Série nemá český překlad."}
+{"id": "sophie-mills", "treasure": "Nejvíc hřeje pohled na ženu zvyklou žít kariérou, která se učí být mámou dvěma holčičkám své kamarádky, nejdřív nešikovně a pak celým srdcem."}
+{"id": "southern-reach", "treasure": "Na uzavřeném kusu pobřeží se příroda řídí vlastními podivnými pravidly, a čím pozorněji ji oko biologa zkoumá, tím hlouběji se neklid dostává pod kůži."}
+{"id": "space-odyssey", "note": "", "treasure": "Clarkova fyzika je přesná a velké scény, třeba dlouhé přibližování ke vzdálenému měsíci nebo pomalý rozklad počítače, ukazují, jak daleko má podivné k pochopenému."}
+{"id": "spad", "treasure": "Černý humor a cynický vtip v troskách Prahy, kde se cena lidského života počítá na konzervy a tempo nepoleví ani na chvíli."}
+{"id": "sparrow", "note": "K sérii patří také kniha Children of God.", "treasure": "Osud výpravy se skládá po kouscích ze dvou časových rovin a otázka proč se utahuje tak dlouho, až je v sázce celý svět přemýšlivého lingvisty."}
+{"id": "spellshop", "treasure": "Kiela si pokojně buduje místo, kde bude doma, nic hrozivého jí při tom nestojí v cestě a magie je pro ni útěchou, ne soustavou, kterou je třeba zvládnout."}
+{"id": "spellwright", "treasure": "Magie se skládá ze živých slov a pravopisná chyba v ní může být nebezpečná, takže učňův zápas s jazykem má opravdovou váhu i chytrá pravidla."}
+{"id": "spiderwick-chronicles", "treasure": "Kniha v knize, ručně vyrobený průvodce po kouzelných tvorech, budí dojem, že svět víl někdo pečlivě zdokumentoval, a ne vymyslel."}
+{"id": "sprawl", "note": "K sérii patří také kniha Mona Lisa Overdrive.", "treasure": "Propojený svět staví Gibson ze slangu a mimochodem utroušených podrobností, vynalézavé jsou už samy věty a žádný vypravěč nic nevysvětluje."}
+{"id": "stage-dive", "treasure": "Kapela se chová jako rozjívená rodina, v každé romanci se vracejí známí přátelé a pod pózou rockové hvězdy se objeví něžnější a vážnější člověk."}
+{"id": "star-cat", "treasure": "Groteska s přesným načasováním v každém okénku: všechny mise ztroskotají, pokaždé na pohled jinak, a kapitánovi se jeho statečnost znovu a znovu vymstí."}
+{"id": "star-trek-crucible", "note": "Zkouška ohněm je svazek věnovaný Kirkovi a vyšla jako třetí.", "treasure": "Jádrem je lítost umírajícího muže, což je u románů z tohoto světa nezvyklé, protože na prvním místě v nich obvykle bývá mise."}
+{"id": "star-trek-titan", "note": "", "treasure": "Stroje stvořené pro boj s jediným nepřítelem mají vlastní dějiny i podezíravost a poznávat je znamená učit se rozumět opravdu cizí kultuře."}
+{"id": "star-trek-typhon-pact", "treasure": "Pronikání mezi znepřátelené mocnosti má podobu studené války ve vesmíru, i s maskami, diplomacií a špiony."}
+{"id": "star-trek-voyager", "note": "Román patří do rozsáhlého světa Star Treku a sleduje loď Voyager."}
+{"id": "starbuck-chronicles", "treasure": "Cornwell má oko pro všední život armády, od bot přes muškety až po výcvik, a válka Severu proti Jihu je díky tomu syrová a blízká."}
+{"id": "stargirl", "treasure": "Leo vypráví s patnáctiletým odstupem a nejvíc ho zajímá, co udělají obyčejní lidé, když se někdo odmítne přizpůsobit."}
 {"id": "sten", "note": "Svazek Sten odpovídá anglickému souboru Battlecry, který spojuje první díly série.", "treasure": "Kluk z planety, která patří Firmě, nedostane nic zadarmo a každý krok vzhůru si musí tvrdě vybojovat na systému nastaveném proti němu."}
+{"id": "stinadla", "treasure": "Foglar udělal ze skryté čtvrti skutečného města místo s vlastními zákony a chlapecký klub při pátrání po hlavolamu objevuje tajný svět."}
+{"id": "stolen-tongues", "treasure": "Hlasy z horských lesů napodobují to, co má člověk rád, strach tak nahání každý zvuk a pod útokem je důvěra mezi Faye a Felixem."}
+{"id": "stormlight-archive", "treasure": "Každý díl nechává trpělivě dost místa vnitřnímu zápasu několika lidí, z otroctví, z bojiště i od knih, a obrovský děj se řídí jejich slabostmi."}
+{"id": "stranger-things", "note": "Román ze světa Stranger Things, jehož hlavním hrdinou je Lucas."}
+{"id": "strangers-in-love", "treasure": "Po jediné společné noci se rozešli, teď jsou z Novy a Ronana sousedé, oba pořádně potlučení životem, a půvab je v tom, jak si navzájem pomáhají na nohy."}
+{"id": "strangeworlds-travel-agency", "note": "", "treasure": "Do jiných světů se tu cestuje kufrem, za každým víkem čeká místo postavené úplně jinak a každé je samostatnou hádankou."}
+{"id": "strasidlo-z-2-b", "treasure": "Malá, vlídná školní záhada pro úplně nejmenší má dva nové žáky, jedno nespravedlivé obvinění a velké obrázky na každé dvoustraně."}
+{"id": "stravaganza", "treasure": "Lucien je v jednom městě nemocný a v druhém zdravý a na renesanční Itálii cechů, rodů a malířů je znát, jak má autorka tu dobu ráda."}
+{"id": "sun-eater", "treasure": "Hadrian vzpomíná na svůj život ve chvíli, kdy z něj dějiny dávno udělaly zrůdu, a na každý laskavý čin jeho mládí tak padá stín."}
+{"id": "supernatural-investigations", "treasure": "Amari je stejnou měrou statečná, všímavá i laskavá a touha najít bratra dává každé zkoušce lidský důvod."}
 {"id": "tawny-man", "note": "Série se po patnácti letech vrací k hlavnímu hrdinovi série Farseer. Český překlad není úplný, končí v průběhu třetího dílu.", "treasure": "Všechno stojí na poutu mezi Fitzem a Šaškem, na přátelství, které projde tou nejtěžší zkouškou a je vylíčené trpělivě a zblízka."}
 {"id": "world-of-the-five-gods", "note": "Romány z Chalionu mají pokaždé jiného hlavního hrdinu."}
