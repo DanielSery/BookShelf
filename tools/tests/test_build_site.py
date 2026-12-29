@@ -69,10 +69,10 @@ class RealSite(unittest.TestCase):
     def test_every_local_file_index_html_names_is_published(self):
         # Act
         html = (bs.ROOT / "index.html").read_text(encoding="utf-8")
-        named = set(re.findall(r"""<(?:script|link|img)\b[^>]*?\b(?:src|href)="([\w./-]+)\"""", html))
+        named = set(re.findall(r"""<(?:script|link|img)\b[^>]*?\b(?:src|href)="([\w./-]+)[?"]""", html))
 
         # Assert
-        self.assertIn("map.js", named)
+        self.assertIn("map.js", named, "the pattern no longer finds the scripts")
         self.assertEqual(named - self.files, set())
 
 
