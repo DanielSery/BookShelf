@@ -34,9 +34,9 @@ function lockManager() {
 }
 
 // A browser with one service worker. site is {url: content}: a url that is missing fails as it does offline,
-// one that is 'slow' never answers. The address counts without its query, as on GitHub Pages.
+// one that is 'slow' never answers, and one that is a function answers when its promise does. The address counts without its query, as on GitHub Pages.
 function browser(site) {
-  const stores = new Map(), tabs = new Set(), asked = [], disk = { full: false };
+  const stores = new Map(), tabs = new Set(), asked = [], work = [], disk = { full: false };
   let on, tabCount = 0;
   const full = req => new URL(req.url || req, AT).href, bare = url => url.split('?')[0];
   const opened = kept => ({
@@ -57,26 +57,30 @@ function browser(site) {
     has: async name => stores.has(name), keys: async () => [...stores.keys()], delete: async name => stores.delete(name),
   };
   // Time passes only while a server does not answer, so that a busy computer changes no result.
-  const wait = (f, ms) => { if (Object.values(site).includes('slow')) setTimeout(f, ms); };
+  const wait = (f, ms) => { if (Object.values(site).some(v => v === 'slow' || typeof v === 'function')) setTimeout(f, ms); };
   const fetch = async (req, options = {}) => {
     const url = full(req);
     asked.push({ url, cache: options.cache });
     if (site[bare(url)] === 'slow') return new Promise(() => {});
     if (!(bare(url) in site)) throw new TypeError('offline');
-    return new Response(site[bare(url)]);
+    const body = site[bare(url)];
+    return new Response(typeof body === 'function' ? await body() : body);
   };
   const send = async (name, event) => {
     const waits = [];
     let res;
-    on[name]?.({ ...event, respondWith: r => { res = r; }, waitUntil: p => waits.push(p) });
+    // An error thrown by a handler does not fail its event in a browser either; only a rejected promise does.
+    try {
+      on[name]?.({ ...event, respondWith: r => { res = r; }, waitUntil: p => { waits.push(p); work.push(p); } });
+    } catch {}
     const settled = () => Promise.race([Promise.all(waits), new Promise(done => wait(done, 50))]);
     return { res, settled };
   };
   // A new start of the worker keeps the caches and forgets its variables.
-  const start = () => {
+  const start = (navigator = { locks: lockManager() }) => {
     on = {};
     vm.runInContext(code, vm.createContext({
-      URL, Response, caches, fetch, crypto: webcrypto, AbortSignal, navigator: { locks: lockManager() },
+      URL, Response, caches, fetch, crypto: webcrypto, AbortSignal, navigator,
       setTimeout: f => wait(f, 5),
       self: {
         location: new URL(AT + 'sw.js'), addEventListener: (name, f) => { on[name] = f; }, skipWaiting() {},
@@ -93,7 +97,7 @@ function browser(site) {
   const lazy = id => () => get(AT + LAZY, { clientId: id });
   start();
   return {
-    stores, asked, disk, start, get,
+    stores, asked, work, disk, start, get,
     /** A tab that was loaded without the worker. */
     visit: () => { const id = 'tab' + ++tabCount; tabs.add(id); return { id, lazy: lazy(id) }; },
     json: async url => { const body = await get(url); return body && JSON.parse(body); },
@@ -197,6 +201,20 @@ test('a reload after a connection that hung gets the new version', async () => {
   assert.deepEqual((await b.open()).versions, ['v2']);
 });
 
+test('a load that hung and ends after a later one does not bring its older version back', async () => {
+  const site = build('v1'), b = browser(site), index = site[AT];
+  await b.install();
+  let answer;
+  site[AT] = () => new Promise(done => { answer = () => done(index); });
+  await b.open();
+  publish(site, 'v2');
+  assert.deepEqual((await b.open()).versions, ['v2']);
+  answer();
+  await Promise.allSettled(b.work);
+  cut(site);
+  assert.deepEqual((await b.open()).versions, ['v2']);
+});
+
 test('a set that is still being filled is not deleted', async () => {
   const site = build('v1'), b = browser(site);
   await b.install();
@@ -258,6 +276,12 @@ test('a new worker does not take over before it has a whole set', async () => {
   const site = build('v1');
   delete site[AT + 'app.js'];
   await assert.rejects(browser(site).install());
+});
+
+test('a browser without navigator.locks keeps the worker it has', async () => {
+  const b = browser(build('v1'));
+  b.start({});
+  await assert.rejects(b.install(), { name: 'TypeError' });
 });
 
 test('hashed data files come from the cache, the reviews from the network with the cache for offline', async () => {

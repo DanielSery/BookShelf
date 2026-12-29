@@ -48,13 +48,21 @@ async function inAnySet(req) {
 
 // The published index.html, and with it the set it names. Rejects when a file is missing or is not the one the
 // list means; what has arrived stays, so the next try goes on from there.
-const takePage = () => navigator.locks.request(LOCK, { mode: 'shared' }, fillSet);
+// Async, so that in a browser without navigator.locks it rejects, which stops the install, and does not throw.
+const takePage = async () => navigator.locks.request(LOCK, { mode: 'shared' }, fillSet);
+
+// A try that hung can end after a later one, and must not bring its older version back.
+let started = 0, finished = 0;
 
 async function fillSet() {
+  const turn = ++started;
   const index = await ask('./');
   if (!index.ok) throw new Error(`index.html: ${index.status}`);
   const name = SET + await hashOf(index);
-  if (name === await currentSet()) return;
+  if (name === await currentSet()) {
+    finished = Math.max(finished, turn);
+    return;
+  }
   const files = JSON.parse(FILE_LIST.exec(await index.clone().text())[1]);
   const set = await caches.open(name);
   await Promise.all(Object.entries(files).map(async ([path, hash]) => {
@@ -68,7 +76,10 @@ async function fillSet() {
     await set.put(key, res);
   }));
   await set.put(INDEX, index);
-  await (await caches.open(CACHE)).put(CURRENT, new Response(name));
+  const cache = await caches.open(CACHE);
+  if (turn < finished) return;
+  finished = turn;
+  await cache.put(CURRENT, new Response(name));
 }
 
 // Tabs that open together share one try. A later one starts its own, as the first may hang on a lost connection.
