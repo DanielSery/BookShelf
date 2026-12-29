@@ -34,7 +34,7 @@ The blurb and treasure never take a second sentence. Join with a comma, a dash o
   surname only when the summary does. Render Russian, Ukrainian, Hebrew, Arabic and similar names the Czech way (Sergej,
   Živago), places by their Czech name (Londýn, Benátky).
 - When the summary contradicts the English text on a plain fact, such as a name, an age, a place or somebody's sex,
-  follow the summary.
+  follow the summary. When the summary itself looks wrong, write around the point and report it.
 - An invented term has an established Czech form only if the summary shows it. Otherwise describe the thing in plain
   Czech words, or keep the original term when the text cannot do without it.
 - **Do not copy the summary.** It is somebody's text. Eight words in a row shared with it are refused, and a lightly

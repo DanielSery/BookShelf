@@ -10,8 +10,9 @@
     python tools/texts.py proof [N] [--seed S]                 # random books beside their sources
 
 The Czech texts live in texts-cs/, one JSON object per line, sorted. The English data stays where it is:
-the site build lays these files over it. `merge` refuses a text with a problem; `check` looks for the same
-problems in everything merged, and for missing texts and for keys the English data no longer has.
+the site build lays these files over it. `merge` refuses a text with a problem, but only warns of an unknown name: a person
+decides whether it is wrong or belongs in KNOWN_NAMES. `check` looks for the same problems in everything merged,
+and for missing texts and for keys the English data no longer has.
 """
 import argparse
 import collections
@@ -39,6 +40,7 @@ LIMITS = {"blurb": (40, 330), "pitch": (120, 620), "treasure": (40, 260), "note"
 ONE_SENTENCE = {"blurb", "treasure"}
 MAY_BE_EMPTY = {"note", "text"}
 COPIED_WORDS = 8
+NAMES_WARNING = "names in neither source"
 
 WORD = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)?")
 ENGLISH = {"the", "of", "and", "with", "who", "his", "her", "is", "are", "was", "were", "for", "from", "that",
@@ -58,7 +60,7 @@ Dánsko Dán Norsko Nor Finsko Fin Polsko Polák Rusko Rus Ruska Ukrajina Čína
 Ind Indián Turecko Turek Egypt Egypťan Sýrie Írán Irák Izrael Izraelec Palestina Žid Židovka Arab Alžírsko Maroko Etiopie
 Jihoafrická Afrika Afričan Afghánistán Pákistán Vietnam Austrálie Australan Kanada Kanaďan Mexiko Mexičan Kuba Chile Brazílie
 Argentina Spojené Amerika Američan Američanka Evropa Evropan Asie Asiat Tichý Atlantik Středomoří Karibik Labe Vltava Dunaj
-Temže Rýn Vídeň Mnichov Kolín Lipsko Drážďany Norimberk Varšava Krakov Moskva Petrohrad Kyjev Benátky Florencie Neapol Janov
+Temže Londýn Rýn Vídeň Mnichov Kolín Lipsko Drážďany Norimberk Varšava Krakov Moskva Petrohrad Kyjev Benátky Florencie Neapol Janov
 Milán Řezno Brusel Kodaň Ženeva Curych Lisabon Cařihrad Istanbul Jeruzalém Peking Šanghaj Athény Trója Kartágo Osvětim Terezín
 Čech Češka Čechy Česko Československo Morava Moravan Slezsko Slovensko Slovák Praha Brno Vánoce Velikonoce Bůh Bible Kristus
 Ježíš Panna Slunce Země Měsíc Mars Venuše Viking Normandie Bretaň Kornvall Sicílie Sardinie Korsika Kréta Island Grónsko Sibiř
@@ -169,6 +171,10 @@ def sound(name):
     return re.sub(r"(.)\1+", r"\1", s)
 
 
+ENDINGS = ("ův", "ova", "ovo", "ovy", "ově", "ovu", "in", "ina", "iny", "á", "é", "ý", "í", "ou", "ých", "ým", "ými",
+           "ému", "ého", "ách", "ám", "ami", "ům", "ech", "ě", "e", "i", "y", "u", "a", "o", "em")
+
+
 def related(a, b):
     """Whether two spellings can be one name: Marek and Marka, Zhivago and Živaga, Sergey and Sergejovi."""
     a, b = sound(a), sound(b)
@@ -181,9 +187,15 @@ def common_words():
     """Words the library's summaries write in lower case, so a capital at the start of a sentence is no name."""
     seen = collections.Counter(w for r in rows(SUMMARIES) for w in WORD.findall(r.get("a") or "") if w[0].islower())
     words = {w for w, n in seen.items() if n > 1}
-    # The possessives of common nouns, as vévodova of vévoda, are rare in the summaries themselves.
-    stems = {w[:-1] for w in words if len(w) > 5}
-    return words | {s + e for s in stems for e in ("ův", "ova", "ovo", "ovy", "ově", "ovu", "in", "ina", "iny")}
+    # Other forms of the same words, as vévodova of vévoda and úhledná of úhledný, are rare in the summaries themselves.
+    stems = {w[:-1] for w in words if len(w) > 5} | {w for w in words if len(w) > 4}
+    return words | {s + e for s in stems for e in ENDINGS}
+
+
+@functools.lru_cache(maxsize=1)
+def names_seen():
+    """Words the summaries write with a capital inside a sentence."""
+    return {w for r in rows(SUMMARIES) for w in re.findall(r"(?<=[^\W\d_] )[^\W\d_]+", r.get("a") or "") if w[0].isupper()}
 
 
 def known_text(item):
@@ -191,14 +203,19 @@ def known_text(item):
                                   item.get("author"), *item.get("volumes", [])]))
 
 
-def unknown_names(text, item, common=None):
+def unknown_names(text, item, common=None, names=None):
+    """Capitalised words neither source has. One that opens a sentence counts only when the summaries know it as a name."""
     common = common_words() if common is None else common
+    names = names_seen() if names is None else names
     known = {w for w in WORD.findall(known_text(item)) if w[0].isupper()} | set(KNOWN_NAMES)
-    out = []
-    for w in WORD.findall(text):
-        if w[0].isupper() and len(w) > 1 and w.lower() not in common and not any(related(w, k) for k in known):
-            out.append(w)
-    return sorted(set(out))
+    out = set()
+    for m in WORD.finditer(text):
+        w, before = m.group(0), text[:m.start()].rstrip(" „‚(–")
+        opens = not before or before[-1] in ".!?…:“‘"
+        if (w[0].isupper() and not w.isupper() and w.lower() not in common and not (opens and w not in names)
+                and not any(related(w, k) for k in known)):
+            out.add(w)
+    return sorted(out)
 
 
 def copied(text, summary):
@@ -214,7 +231,7 @@ def tidy(text):
     return re.sub(r" [-—] |(?<=\w)—(?=\w)", " – ", text)
 
 
-def problems(field, text, item, common=None):
+def problems(field, text, item, common=None, names=None):
     """Why a Czech text would be refused, or an empty list."""
     if not isinstance(text, str):
         return ["no text"]
@@ -246,9 +263,9 @@ def problems(field, text, item, common=None):
     run = copied(text, item.get("summary"))
     if run:
         out.append(f"copied from the summary: {run!r}")
-    names = unknown_names(text, item, common)
-    if names:
-        out.append(f"names in neither source: {', '.join(names)}")
+    unknown = unknown_names(text, item, common, names)
+    if unknown:
+        out.append(f"{NAMES_WARNING}: {', '.join(unknown)}")
     return out
 
 
@@ -290,10 +307,10 @@ def record(part, ident, texts, item):
     return r
 
 
-def line_problems(line, item, common=None):
+def line_problems(line, item, common=None, names=None):
     extra = set(line) - {"id"} - set(item["en"])
     out = [f"{f}: not in the English data" for f in sorted(extra) if line[f]]
-    return out + [f"{f}: {p}" for f in item["en"] for p in problems(f, line.get(f), item, common)]
+    return out + [f"{f}: {p}" for f in item["en"] for p in problems(f, line.get(f), item, common, names)]
 
 
 # ---------------------------------------------------------------- commands
@@ -343,7 +360,7 @@ def lint(a):
 
 
 def merge(a):
-    have, bad, kept, done = {p: written(p) for p in PARTS}, [], 0, collections.Counter()
+    have, bad, notes, kept, done = {p: written(p) for p in PARTS}, [], [], 0, collections.Counter()
     for path in a.files:
         for line in rows(path):
             part, ident = deref(line.get("id"))
@@ -352,7 +369,9 @@ def merge(a):
                 bad.append(f"{line.get('id')}: not in the English data")
                 continue
             line = {f: tidy(t) if isinstance(t, str) and f != "id" else t for f, t in line.items()}
-            why = line_problems(line, item)
+            found = line_problems(line, item)
+            why = [p for p in found if NAMES_WARNING not in p]
+            notes += [f"{line['id']}: {p}" for p in found if p not in why]
             if why:
                 bad += [f"{line['id']}: {p}" for p in why]
             elif ident in have[part] and not a.force:
@@ -364,7 +383,7 @@ def merge(a):
     for part in done:
         save(part, have[part])
     print(f"merged {sum(done.values())} {dict(done)}, kept existing {kept}, problems {len(bad)}")
-    print("\n".join("  ! " + b for b in bad))
+    print("\n".join(["  ! " + b for b in bad] + ["  ? merged, " + n for n in notes]))
     return bool(bad)
 
 

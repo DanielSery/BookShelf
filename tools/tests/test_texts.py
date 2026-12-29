@@ -7,13 +7,14 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import texts
 
 COMMON = {"město", "muž", "moře", "hledá", "každý"}
+NAMES = {"Zdislava"}
 ITEM = {"title": "Kronika", "original": "The Chronicle of the Sea", "author": "Jana Nová", "volumes": [],
         "summary": "Mladý Marek Dvořák se po letech vrací do města u moře a hledá tam svého ztraceného bratra Karla.",
         "en": {"blurb": "Marek returns to his town by the sea and looks for his brother.", "treasure": "The sea."}}
 
 
 def found(text, field="blurb", item=ITEM):
-    return texts.problems(field, text, item, COMMON)
+    return texts.problems(field, text, item, COMMON, NAMES)
 
 
 class Problems(unittest.TestCase):
@@ -62,8 +63,12 @@ class Names(unittest.TestCase):
             with self.subTest(a):
                 self.assertFalse(texts.related(a, b))
 
-    def test_word_at_the_start_of_a_sentence_is_no_name(self):
-        self.assertEqual([], texts.unknown_names("Město mlčí.", ITEM, COMMON))
+    def test_word_that_opens_a_sentence(self):
+        self.assertEqual([], texts.unknown_names("Naordinuje mu moře.", ITEM, COMMON, NAMES))
+        self.assertEqual(["Zdislava"], texts.unknown_names("Mlčí. Zdislava čeká.", ITEM, COMMON, NAMES))
+
+    def test_unknown_word_inside_a_sentence(self):
+        self.assertEqual(["Bořivoj"], texts.unknown_names("Potká ho Bořivoj.", ITEM, COMMON, NAMES))
 
 
 class Tidy(unittest.TestCase):
@@ -75,7 +80,7 @@ class Lines(unittest.TestCase):
     def test_field_without_english_is_refused(self):
         line = {"id": "shelf:x", "blurb": "Marek přijíždí po letech domů k moři, aby našel Karla.",
                 "treasure": "Moře, které v každé kapitole vypadá trochu jinak.", "pitch": "Navíc."}
-        self.assertEqual(["pitch: not in the English data"], texts.line_problems(line, ITEM, COMMON))
+        self.assertEqual(["pitch: not in the English data"], texts.line_problems(line, ITEM, COMMON, NAMES))
 
     def test_record_keeps_the_order_of_the_contract(self):
         r = texts.record("shelf", ("x",), {"treasure": "T.", "blurb": "B."}, ITEM)
