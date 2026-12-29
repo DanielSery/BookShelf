@@ -1,0 +1,62 @@
+name: Look up library holdings
+
+on:
+  schedule:
+    - cron: '17 3 1 * *'
+  workflow_dispatch:
+  # Landing this file starts the first lookup.
+  push:
+    branches: [main]
+    paths: [.github/workflows/holdings.yml]
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: holdings
+  cancel-in-progress: false
+
+jobs:
+  look-up:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - run: pip install numpy==2.5.3  # tools/similarity.py imports it
+      - run: python tools/holdings.py run --minutes 300
+      - name: Bring what was looked up to main
+        if: always()
+        run: |
+          git add book-holdings.json
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh the library holdings"
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              pushed=yes
+              break
+            fi
+            sleep 10
+          done
+          [ "$pushed" = yes ]
+          # A push made with the default token starts no workflow; a dispatch does.
+          if [ -f .github/workflows/pages.yml ]; then
+            gh workflow run pages.yml --ref main
+          fi
+      - name: Go on with the rest in another run
+        run: |
+          if [ "$(python tools/holdings.py due)" != 0 ]; then
+            gh workflow run holdings.yml --ref main
+          fi

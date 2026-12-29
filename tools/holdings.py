@@ -1,0 +1,489 @@
+"""Which library connected to Knihovny.cz holds which book on the shelf.
+
+    python tools/holdings.py libraries            # book-libraries.json from the portal's own list
+    python tools/holdings.py run [--minutes 300] [--limit N] [--stale 25]
+    python tools/holdings.py due [--stale 25]     # only the number of books a run would take now
+    python tools/holdings.py status               # what is looked up, and what has no entry yet
+    python tools/holdings.py report               # against the print copies verified in book-cache.json
+
+`run` takes the books without an entry first, then the misses again, then refreshes the libraries
+of known editions, the last two only where the entry is at least --stale days old. It saves after
+every step, so it can be stopped and started again.
+
+book-holdings.json has one line per book. A match is {"r": [record id per edition], "h": [bitset
+per edition, in the order of r], "at": date}; bit i (byte i // 8, value 1 << i % 8) is library i of
+book-libraries.json, which is why that file is only ever appended to. A book without a sure match
+is {"miss": "none" | "unsure", "at": date}. A book not looked up yet has no entry.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+import collections
+import datetime
+import difflib
+import html
+import http.client
+import json
+import os
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+TOOLS = Path(__file__).resolve().parent
+ROOT = TOOLS.parent
+if str(TOOLS) not in sys.path:
+    sys.path.insert(0, str(TOOLS))
+
+from similarity import norm  # noqa: E402
+
+LIBRARIES, HOLDINGS, CACHE = ROOT / "book-libraries.json", ROOT / "book-holdings.json", ROOT / "book-cache.json"
+
+SITE = "https://www.knihovny.cz"
+UA = {"User-Agent": "CoCistDal/1.0 (library holdings lookup)"}
+# robots.txt asks for Crawl-delay: 30. Go faster only if the operator agrees.
+PACE = 30
+RETRY_WAITS = (30, 120, 600)
+
+BATCH = 12         # books in one search
+SEARCH_MAX = 100   # the most records the interface returns for one search
+REFRESH_IDS = 100  # editions in one refresh request; 98 were answered in full
+PRINTED = ("filter[]", 'record_format_facet_mv:"0/BOOKS/"')
+FIELDS = ("id", "title", "authors", "formats", "dedupIds")
+
+
+class LookupFailed(Exception):
+    """The portal does not answer."""
+
+
+class Refused(LookupFailed):
+    """The portal answers other questions, but not this one: some records make it fail with a 500."""
+
+
+_last_request = 0.0
+
+
+def fetch(path: str, params: list[tuple[str, str]]) -> str:
+    """The answer to one request, after waiting for its turn."""
+    global _last_request
+    url = SITE + path + ("?" + urllib.parse.urlencode(params) if params else "")
+    for attempt, retry_wait in enumerate((*RETRY_WAITS, None)):
+        time.sleep(max(0.0, _last_request + PACE - time.monotonic()))
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as answer:
+                return answer.read().decode("utf-8")
+        except (OSError, http.client.HTTPException) as err:
+            code = getattr(err, "code", None)
+            if code in (400, 404, 414) or code == 500 and attempt:
+                raise Refused(f"{path}: {err}") from err
+            if retry_wait is None:
+                raise LookupFailed(f"{path}: {err}") from err
+            print(f"  {path}: {err}; again in {retry_wait} s", file=sys.stderr, flush=True)
+        finally:
+            _last_request = time.monotonic()
+        time.sleep(retry_wait)
+    raise AssertionError("unreachable")
+
+
+def records(path: str, params: list[tuple[str, str]], get=fetch) -> tuple[list[dict], int]:
+    answer = json.loads(get(path, params))
+    if answer.get("status") != "OK":
+        raise LookupFailed(f"{path}: {answer.get('statusMessage') or answer.get('status')}")
+    return answer.get("records", []), answer.get("resultCount", 0)
+
+
+def fields(names) -> list[tuple[str, str]]:
+    return [("field[]", name) for name in names]
+
+
+# --- matching ---------------------------------------------------------------------------------
+
+NOT_A_NAME = {"jr", "ml", "st", "ed", "eds", "editor", "al", "et", "kol", "kolektiv", "ii", "script", "art"}
+
+
+def stem(name: str) -> str:
+    """hawkinsova -> hawkins: the shelf and the catalogue differ in using the Czech feminine form."""
+    return name[:-3] if name.endswith("ova") and len(name) > 6 else name
+
+
+def name_words(name: str) -> list[str]:
+    """The words of one name, normalised, without initials and dates."""
+    plain = re.sub(r"['’ʹ]|\d.*", "", name)
+    return [stem(w) for w in norm(plain).split("-") if len(w) > 1 and w not in NOT_A_NAME]
+
+
+def surnames(author: str) -> list[str]:
+    """The words of our author field that may be a surname: of each person all but the first name."""
+    found = []
+    for person in re.split(r"[,;&()/]| a | et | and | s ", author or ""):
+        words = name_words(person)
+        found += [w for w in words[1:] or words if w not in found]
+    return found
+
+
+def record_people(record: dict) -> list[str]:
+    authors = record.get("authors") or {}
+    # An empty group comes as a list, a filled one as an object keyed by the name.
+    return [name for group in ("primary", "secondary", "corporate") for name in authors.get(group) or ()]
+
+
+TRANSCRIPTIONS = (("kh", "ch"), ("ts", "c"), ("sh", "s"), ("zh", "z"), ("ch", "c"),
+                  ("w", "v"), ("y", "i"), ("j", "i"), ("ii", "i"))
+
+
+def spoken(name: str) -> str:
+    """One spelling for the English and the Czech transcription: strugatsky, strugackij -> strugacki."""
+    for one, other in TRANSCRIPTIONS:
+        name = name.replace(one, other)
+    return name
+
+
+def same_name(ours: str, theirs: str) -> bool:
+    ours, theirs = spoken(ours), spoken(theirs)
+    return ours == theirs or (min(len(ours), len(theirs)) >= 5
+                              and difflib.SequenceMatcher(None, ours, theirs).ratio() >= 0.8)
+
+
+def author_agrees(ours: list[str], record: dict) -> bool | None:
+    """None when the record names nobody."""
+    people = record_people(record)
+    if not people or not ours:
+        return None
+    words = {w for person in people for w in name_words(person)}
+    return any(same_name(a, b) for a in ours for b in words)
+
+
+VOLUME_WORDS = {"kniha", "dil", "svazek", "cast"}
+
+
+def title_words(title: str) -> list[str]:
+    return sorted(w for w in norm(title).split("-") if w not in VOLUME_WORDS)
+
+
+def title_agrees(ours: str, theirs: str) -> str | None:
+    """'sure' for our title alone, with a subtitle or in one volume with others; 'unsure' when other words follow."""
+    want = norm(ours)
+    if not want:
+        return None
+    heads = [theirs[:m.start()] for m in re.finditer(r"[:=/(\[;]", theirs)]
+    if (any(norm(t) == want for t in (theirs, *heads, *theirs.split(" ; ")))
+            or title_words(ours) == title_words(theirs)):
+        return "sure"
+    return "unsure" if norm(theirs).startswith(want + "-") else None
+
+
+def judge(book: dict, record: dict) -> str | None:
+    """'sure', 'unsure' or None: is this record a printed edition of the book?"""
+    if not any("BOOKS" in f for f in record.get("formats") or ()):
+        return None
+    title = max((title_agrees(t, record.get("title") or "") or "" for t in book["titles"]),
+                key=("", "unsure", "sure").index)
+    author = author_agrees(surnames(book["author"]), record)
+    if not title or author is False:
+        return None
+    return "sure" if title == "sure" and author else "unsure"
+
+
+# --- the two files ----------------------------------------------------------------------------
+
+def library_codes(path: Path = LIBRARIES) -> list[str]:
+    return [lib["code"] for lib in json.loads(path.read_text(encoding="utf-8"))["libraries"]]
+
+
+def bitset(held: set[str], codes: list[str]) -> str:
+    bits = bytearray((len(codes) + 7) // 8)
+    for i, code in enumerate(codes):
+        if code in held:
+            bits[i // 8] |= 1 << i % 8
+    return base64.b64encode(bits).decode("ascii")
+
+
+def holders(record: dict) -> set[str]:
+    """The codes before the first dot, union catalogues such as caslin included."""
+    return {i.split(".", 1)[0] for i in record.get("dedupIds") or [record["id"]]}
+
+
+def matched(editions: list[dict], codes: list[str]) -> dict:
+    """An entry; the editions most libraries hold come first."""
+    known = set(codes)
+    unique = {r["id"]: holders(r) & known for r in editions}
+    order = sorted(unique, key=lambda i: (-len(unique[i]), i))
+    return {"r": order, "h": [bitset(unique[i], codes) for i in order], "at": today()}
+
+
+def today() -> str:
+    return datetime.date.today().isoformat()
+
+
+def load() -> dict[str, dict]:
+    return json.loads(HOLDINGS.read_text(encoding="utf-8")) if HOLDINGS.is_file() else {}
+
+
+def save(entries: dict[str, dict], path: Path | None = None) -> None:
+    path = path or HOLDINGS
+    lines = ",\n".join(f"{json.dumps(k, ensure_ascii=False)}: {json.dumps(entries[k], separators=(',', ':'))}"
+                       for k in sorted(entries))
+    part = path.with_name(path.name + ".part")
+    part.write_text("{\n" + lines + "\n}\n", encoding="utf-8", newline="\n")
+    os.replace(part, path)
+
+
+def shelf() -> list[dict]:
+    """The books to look up, those verified in one of the two home libraries first."""
+    books = json.loads(CACHE.read_text(encoding="utf-8"))["books"]
+    books.sort(key=lambda b: (b.get("cz") or {}).get("state") != "verified")
+    return [{"key": b["key"], "author": b.get("author") or "",
+             "titles": [b.get("czTitle") or b["title"], *b.get("czTitleAliases", [])]} for b in books]
+
+
+# --- asking the portal ------------------------------------------------------------------------
+
+def phrase(title: str) -> str:
+    return '"' + " ".join(re.sub(r"[^\w\s]", " ", title).split()) + '"'
+
+
+def batch_query(books: list[dict]) -> list[tuple[str, str]]:
+    """The portal's advanced search: any of the groups, each a title and an author."""
+    query = [("join", "OR")]
+    for n, book in enumerate(books):
+        names = sorted({w for name in surnames(book["author"]) for w in (name, name + "ova")})
+        query += [(f"bool{n}[]", "AND"), (f"type{n}[]", "Title"),
+                  (f"lookfor{n}[]", " OR ".join(phrase(t) for t in book["titles"]))]
+        if names:
+            query += [(f"type{n}[]", "Author"), (f"lookfor{n}[]", " OR ".join(names))]
+    return query
+
+
+def search_batch(books: list[dict], get=fetch) -> list[dict]:
+    """Every printed record with the title and an author of any of the books; one request unless they are many."""
+    search = [*batch_query(books), PRINTED, ("limit", str(SEARCH_MAX)), *fields(FIELDS)]
+    try:
+        found, count = records("/api/v1/search", search, get)
+    except Refused:
+        found, count = [], SEARCH_MAX + 1
+    if count > len(found) and len(books) > 1:
+        half = len(books) // 2
+        return search_batch(books[:half], get) + search_batch(books[half:], get)
+    if found:
+        for page in range(2, -(-count // SEARCH_MAX) + 1):
+            found = found + records("/api/v1/search", [*search, ("page", str(page))], get)[0]
+    return found
+
+
+def search_title(book: dict, get=fetch) -> list[dict]:
+    """The printed records with every word of the title, whoever wrote them and however the name is spelled."""
+    titles = " OR ".join("(" + " AND ".join(re.sub(r"[^\w\s]", " ", t).split()) + ")" for t in book["titles"])
+    return records("/api/v1/search", [
+        ("lookfor", titles), ("type", "Title"), PRINTED, ("limit", str(SEARCH_MAX)), *fields(FIELDS)], get)[0]
+
+
+def look_up(books: list[dict], codes: list[str], get=fetch) -> dict[str, dict]:
+    """Entries for a few books: one search for all, then one each for those it did not settle."""
+    together = search_batch(books, get)
+    entries, refused = {}, set()
+    for book in books:
+        found = [r for r in together if judge(book, r)]
+        if not any(judge(book, r) == "sure" for r in found):
+            try:
+                found += [r for r in search_title(book, get) if judge(book, r)]
+            except Refused as err:
+                print(f"  {book['key']}: {err}", file=sys.stderr, flush=True)
+                refused.add(book["key"])
+        sure = [r for r in found if judge(book, r) == "sure"]
+        if sure:
+            entries[book["key"]] = matched(sure, codes)
+        else:
+            entries[book["key"]] = {"miss": "unsure" if found or book["key"] in refused else "none", "at": today()}
+    if len(refused) == len(books) > 1:
+        raise LookupFailed("the portal refuses every search")
+    return entries
+
+
+def lookup(title: str, author: str) -> dict:
+    """The entry of a book that need not be on the shelf."""
+    return look_up([{"key": "", "titles": [title], "author": author}], library_codes())[""]
+
+
+def refresh(entries: dict[str, dict], keys: list[str], codes: list[str], get=fetch) -> list[str]:
+    """Bring the libraries of known editions up to date; returns the books that lost every edition."""
+    ids = [i for key in keys for i in entries[key]["r"]]
+    try:
+        found, _ = records("/api/v1/record", [*(("id[]", i) for i in ids), *fields(("id", "dedupIds"))], get)
+    except Refused:
+        if len(keys) == 1:
+            return keys
+        half = len(keys) // 2
+        return refresh(entries, keys[:half], codes, get) + refresh(entries, keys[half:], codes, get)
+    if not found and len(keys) > 1:
+        raise LookupFailed("a refresh of known records found none of them")
+    by_id = {i: r for r in found for i in (r["id"], *(r.get("dedupIds") or ()))}
+    lost = []
+    for key in keys:
+        editions = [by_id[i] for i in entries[key]["r"] if i in by_id]
+        if editions:
+            entries[key] = matched(editions, codes)
+        else:
+            lost.append(key)
+    return lost
+
+
+# --- commands ---------------------------------------------------------------------------------
+
+def refresh_groups(entries: dict[str, dict], keys: list[str]):
+    group, size = [], 0
+    for key in keys:
+        count = len(entries[key]["r"])
+        if group and size + count > REFRESH_IDS:
+            yield group
+            group, size = [], 0
+        group.append(key)
+        size += count
+    if group:
+        yield group
+
+
+def due(entries: dict[str, dict], books: dict[str, dict], stale: int) -> tuple[list[str], list[str]]:
+    """The books to search for, those without an entry first, and the ones to refresh, oldest first."""
+    before = (datetime.date.today() - datetime.timedelta(days=stale)).isoformat()
+    old = sorted((k for k in books if k in entries and entries[k]["at"] <= before), key=lambda k: entries[k]["at"])
+    return ([k for k in books if k not in entries] + [k for k in old if "miss" in entries[k]],
+            [k for k in old if "miss" not in entries[k]])
+
+
+def run(minutes: float, limit: int | None, stale: int) -> None:
+    deadline = time.monotonic() + minutes * 60
+    books = {b["key"]: b for b in shelf()}
+    codes = library_codes()
+    entries = {k: v for k, v in load().items() if k in books}
+    ask, known = due(entries, books, stale)
+    if limit is not None:
+        ask = ask[:limit]
+        known = known[:limit - len(ask)]
+
+    def look_up_all(keys: list[str]) -> None:
+        for start in range(0, len(keys), BATCH):
+            if time.monotonic() > deadline:
+                return
+            group = keys[start:start + BATCH]
+            entries.update(look_up([books[k] for k in group], codes))
+            save(entries)
+            print(f"{start + len(group)}/{len(keys)} looked up", flush=True)
+
+    look_up_all(ask)
+    lost, done = [], 0
+    for group in refresh_groups(entries, known):
+        if time.monotonic() > deadline:
+            break
+        lost += refresh(entries, group, codes)
+        save(entries)
+        done += len(group)
+        print(f"{done}/{len(known)} refreshed", flush=True)
+    look_up_all(lost)
+
+
+def status() -> int:
+    """Prints the counts; returns how many books have no entry."""
+    entries, books = load(), shelf()
+    kinds = collections.Counter(entries[b["key"]].get("miss", "matched") if b["key"] in entries else "no entry"
+                                for b in books)
+    print(f"{len(books)} books: {kinds['matched']} matched, {kinds['unsure']} unsure, "
+          f"{kinds['none']} missing, {kinds['no entry']} without an entry")
+    dates = sorted(e["at"] for e in entries.values() if "miss" not in e)
+    if dates:
+        print(f"matched between {dates[0]} and {dates[-1]}")
+    return kinds["no entry"]
+
+
+# The primary library is the one a cache book names no library for.
+HOME = {None: "mkvalmez", "roznov": "knir"}
+
+
+def held_by(entry: dict, codes: list[str]) -> set[str]:
+    return {code for bits in map(base64.b64decode, entry["h"]) for i, code in enumerate(codes)
+            if i // 8 < len(bits) and bits[i // 8] >> i % 8 & 1}
+
+
+def report() -> None:
+    status()
+    entries, codes = load(), library_codes()
+    titles = {b["key"]: b for b in shelf()}
+    seen, wrong = 0, []
+    for book in json.loads(CACHE.read_text(encoding="utf-8"))["books"]:
+        cz, entry = book.get("cz") or {}, entries.get(book["key"])
+        if cz.get("state") != "verified" or not entry:
+            continue
+        seen += 1
+        home = HOME[cz.get("library")]
+        if "miss" in entry or home not in held_by(entry, codes):
+            wrong.append((entry.get("miss") or f"not in {home}", book["key"], titles[book["key"]]))
+    if seen:
+        print(f"{seen - len(wrong)} of {seen} books verified in print at home agree "
+              f"({(seen - len(wrong)) / seen:.1%})")
+    for why, key, book in wrong:
+        print(f"  {why}: {key}: {book['titles'][0]} / {book['author']}")
+
+
+PUBLIC_TYPES = {"městská knihovna", "obecní knihovna", "krajská knihovna", "národní knihovna"}
+
+
+def update_libraries(get=fetch) -> None:
+    """Append the libraries that joined the portal; the ones already listed keep their place."""
+    page = get("/Content/zapojene-knihovny-a-zdroje", [])
+    listed = page[page.index("involved-libraries"):]
+    listed = listed[:listed.index("<h2")]
+    rows, _ = records("/api/v1/libraries/search", [
+        ("filter[]", "cpk_code_search_txt:[* TO *]"), ("limit", "1000"),
+        *fields(("id", "cpkCode", "town", "type"))], get)
+    by_id = {row["id"]: row for row in rows}
+
+    libraries = json.loads(LIBRARIES.read_text(encoding="utf-8"))["libraries"] if LIBRARIES.is_file() else []
+    have = {library["code"] for library in libraries}
+    region = None
+    for heading, record, name in re.findall(r'<h3>(.*?)</h3>|<a href="/LibraryRecord/([^"]+)">(.*?)</a>', listed):
+        if heading:
+            region = html.unescape(heading)
+            continue
+        row = by_id.get(record)
+        if not row:
+            print(f"{html.unescape(name)} has no code yet")
+        elif row["cpkCode"] not in have:
+            have.add(row["cpkCode"])
+            libraries.append({"code": row["cpkCode"], "name": html.unescape(name), "town": row["town"],
+                              "region": region, "public": bool(PUBLIC_TYPES.intersection(row.get("type") or ()))})
+            print(f"new: {html.unescape(name)}")
+    lines = ",\n".join("  " + json.dumps(library, ensure_ascii=False) for library in libraries)
+    LIBRARIES.write_text('{"libraries": [\n' + lines + "\n]}\n", encoding="utf-8", newline="\n")
+
+
+def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8")
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("command", choices=("libraries", "run", "due", "status", "report"))
+    ap.add_argument("--minutes", type=float, default=300)
+    ap.add_argument("--limit", type=int, help="the most books to take")
+    ap.add_argument("--stale", type=int, default=25, metavar="DAYS")
+    args = ap.parse_args()
+    if args.command == "libraries":
+        update_libraries()
+    elif args.command == "status":
+        status()
+    elif args.command == "report":
+        report()
+    elif args.command == "due":
+        ask, known = due(load(), {b["key"]: b for b in shelf()}, args.stale)
+        print(len(ask) + len(known))
+    else:
+        try:
+            run(args.minutes, args.limit, args.stale)
+        except LookupFailed as err:
+            print(f"holdings: {err}", file=sys.stderr)
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
