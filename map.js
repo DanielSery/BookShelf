@@ -521,11 +521,11 @@ function mapWorldNodeHtml(n, at, B) {
   // Read here, not in mapWorldNode: the library can change, and its records come after the map is laid out.
   const word = n.state !== 'shelf' ? n.word
     : accessWords(n.cand) + (n.cand.blocked ? ` · ${TERM.blocked} · ${n.cand.blocked}` : '');
-  const record = n.state === 'shelf' && held(n.cand.key) && borrowRecord(n.cand.key);
+  const url = n.state === 'shelf' && held(n.cand.key) && borrowUrl(n.cand);
   const sub = [word, n.alt, n.year].filter(Boolean).join(' · ');
   const tip = [n.title, n.alt, n.year, word, range, n.note].filter(Boolean).join('\n');
-  const link = record
-    ? `<a href="${esc(recordUrl(record))}" target="_blank" rel="noreferrer" title="Otevřít záznam na Knihovny.cz">${TERM.borrow} ↗</a>` : '';
+  const link = url
+    ? `<a href="${esc(url)}" target="_blank" rel="noreferrer" title="Otevřít záznam ${url.startsWith(recordUrl('')) ? 'na Knihovny.cz' : 'v katalogu knihovny'}">${TERM.borrow} ↗</a>` : '';
   return `<div class="wnode ${n.state} ${tone}${p && p === hl ? ' sel' : ''}" title="${esc(tip)}"
       style="left:${at.x}px;top:${at.y}px;width:${MAP_G.box}px;height:${MAP_G.h}px"${
       p ? ` data-mark="${p.ref}" tabindex="0" role="button"` : ''}>

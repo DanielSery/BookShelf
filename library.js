@@ -179,25 +179,36 @@ function borrowEdition(key) {
   return at < 0 ? undefined : editions.find(e => e.l.includes(at));
 }
 
-const borrowRecord = key => borrowEdition(key)?.r ?? null;
+// The two catalogues whose editions book-cache.json describes, by their codes at Knihovny.cz.
+const EDITION_OF = { valmez: 'mkvalmez', roznov: 'knir' };
+const CATALOGUE = { mkvalmez: 'https://katalog.mekvalmez.cz/records/', knir: 'https://katalog.knir.cz/records/' };
+
+/** The id at Knihovny.cz of the edition book-cache.json describes. Undefined until the details of the book are loaded. */
+const knownRecord = b => b.cz.recordUrl && `${EDITION_OF[b.cz.library || 'valmez']}.${b.cz.recordUrl.split('/').pop()}`;
+
+/** Where the edition the chosen library holds can be borrowed: in its own catalogue when we know the record there, else at Knihovny.cz. */
+function borrowUrl(b) {
+  const edition = borrowEdition(b.key);
+  if (!edition) return null;
+  const code = Library.mine.code, known = knownRecord(b);
+  const ids = CATALOGUE[code] ? (edition.m || []).filter(id => id.startsWith(code + '.')) : [];
+  const id = ids.includes(known) ? known : ids[0];
+  return id ? CATALOGUE[code] + encodeURIComponent(id.slice(code.length + 1)) : recordUrl(edition.r);
+}
 
 function borrowLink(b) {
   if (!held(b.key)) return '';
   return lateFile(whereFile(b.key), () => {
-    const record = borrowRecord(b.key);
-    return record ? `<a class="route borrow" href="${esc(recordUrl(record))}" target="_blank" rel="noreferrer">${TERM.borrow} ↗</a>` : '';
+    const url = borrowUrl(b);
+    return url ? `<a class="route borrow" href="${esc(url)}" target="_blank" rel="noreferrer">${TERM.borrow} ↗</a>` : '';
   }, `<span class="route borrow" aria-hidden="true">${TERM.borrow} ↗</span>`);
 }
-
-// The two catalogues whose editions book-cache.json describes, by their codes at Knihovny.cz.
-const EDITION_OF = { valmez: 'mkvalmez', roznov: 'knir' };
 
 /** draw(year and translator) of the edition the borrow link opens, or its year alone when we know no more of it. */
 function withEdition(b, draw) {
   if (!held(b.key)) return '';
   return lateFile(whereFile(b.key), () => late('c:' + b.key, () => {
-    const known = b.cz.recordUrl && `${EDITION_OF[b.cz.library || 'valmez']}.${b.cz.recordUrl.split('/').pop()}`;
-    const edition = borrowEdition(b.key);
+    const known = knownRecord(b), edition = borrowEdition(b.key);
     if (!edition) return '';
     // Knihovny.cz merges the records of one edition, so its record can stand for the one we know.
     const same = !!known && [edition.r, ...(edition.m || [])].includes(known);

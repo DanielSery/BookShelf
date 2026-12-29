@@ -95,7 +95,27 @@ test('the borrow link opens the first edition the chosen library holds, never si
   await p.run("loadWhere(whereFile('fahrenheit'))");
   assert.match(p.run('borrowLink(D.byBook.fahrenheit)'), /href="https:\/\/www\.knihovny\.cz\/Record\/vkta\.70412"/);
   assert.equal(p.run('borrowLink(D.byBook.solaris)'), '');
-  assert.equal(p.run("borrowRecord('solaris')"), null);
+  assert.equal(p.run('borrowUrl(D.byBook.solaris)'), null);
+});
+
+test('the borrow link opens the own catalogue of the two libraries whose records we know', async () => {
+  const p = await page('mkvalmez'), url = () => p.run('borrowUrl(D.byBook.fahrenheit)');
+  const choose = async code => { await p.run(`readerSetLibrary('${code}')`); await p.settle(); };
+  await p.run("loadWhere(whereFile('fahrenheit'))");
+  p.run("globalThis.edition = WHERE.get(whereFile('fahrenheit')).fahrenheit[1]; WHERE.get(whereFile('fahrenheit')).fahrenheit = [edition]");
+  assert.equal(url(), 'https://www.knihovny.cz/Record/vkta.70412');
+  p.run("edition.m = ['knir.5']");
+  assert.equal(url(), 'https://www.knihovny.cz/Record/vkta.70412');
+  p.run("edition.m = ['knir.5', 'mkvalmez.38ea-1', 'mkvalmez.38ea-2']");
+  assert.equal(url(), 'https://katalog.mekvalmez.cz/records/38ea-1');
+  p.run("Object.assign(D.byBook.fahrenheit.cz, { recordUrl: 'https://katalog.mekvalmez.cz/records/38ea-2' })");
+  assert.equal(url(), 'https://katalog.mekvalmez.cz/records/38ea-2');
+  assert.match(p.run('borrowLink(D.byBook.fahrenheit)'), /href="https:\/\/katalog\.mekvalmez\.cz\/records\/38ea-2"/);
+  await choose('knir');
+  assert.equal(url(), 'https://katalog.knir.cz/records/5');
+  p.run('edition.l.push(1)');
+  await choose('mkp');
+  assert.equal(url(), 'https://www.knihovny.cz/Record/vkta.70412');
 });
 
 test('the labels never call a book of other libraries borrowable', async () => {
@@ -258,13 +278,13 @@ test('the edition follows the borrow link: ours when merged into its record, els
   assert.equal(shown(), undefined);
   p.run("editions[0].y = 1957; editions[1].y = 2015; editions[1].m = ['knir.5', 'mkvalmez.38ea-1']; editions[2].y = 2001");
   assert.equal(shown(), '2015, přel. Jarmila Emmerová');
-  assert.equal(p.run(`borrowRecord('${key}')`), 'vkta.70412');
+  assert.equal(p.run(`borrowUrl(D.byBook.${key})`), 'https://katalog.mekvalmez.cz/records/38ea-1');
   p.run("editions[1].m = ['knir.5']; editions[1].y = 2009");
   assert.equal(shown(), '2009');
   p.run("editions[1].l = [1, 2]");
   await p.run("readerSetLibrary('knir')");
   await p.settle();
-  assert.equal(p.run(`borrowRecord('${key}')`), 'knir.9');
+  assert.equal(p.run(`borrowUrl(D.byBook.${key})`), 'https://www.knihovny.cz/Record/knir.9');
   assert.equal(shown(), '2001');
 });
 
