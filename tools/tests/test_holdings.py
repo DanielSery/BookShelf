@@ -294,6 +294,19 @@ class Refresh(unittest.TestCase):
         # Assert
         self.assertEqual(entries, {"known": {"r": ["mkp.1"], "h": ["AQ=="], "at": h.today()}, "new": miss})
 
+    def test_an_unfinished_lookup_keeps_print_and_ebook_each_on_its_own(self):
+        printed, ebook = {"r": ["mkp.1"], "h": ["AQ=="]}, {"e": "palmknihy.7"}
+        more = {"r": ["mkp.1", "mzk.3"], "h": ["AQ==", "EA=="]}
+        unsure, only_ebook = {"miss": "unsure"}, {"r": [], "h": []} | ebook
+        cases = [(printed, unsure | ebook, printed | ebook), (printed | ebook, more, more | ebook),
+                 (printed | ebook, unsure, printed | ebook), (only_ebook, unsure, only_ebook),
+                 (only_ebook, printed, printed | ebook), (unsure, printed, printed)]
+        for known, found, expected in cases:
+            with self.subTest(known=known, found=found):
+                entries = {"k": known | {"q": "1", "at": "2026-01-01"}}
+                h.take(entries, {"k": found | {"q": "1", "at": h.today()}}, {"k"})
+                self.assertEqual(entries["k"], expected | {"q": "1", "at": h.today()})
+
     def test_a_refused_search_for_a_changed_title_does_not_keep_the_editions_of_the_old_one(self):
         entries = {"k": {"r": ["mkp.1"], "h": ["AQ=="], "q": "old", "at": "2026-01-01"}}
         miss = {"miss": "unsure", "q": "new", "at": h.today()}

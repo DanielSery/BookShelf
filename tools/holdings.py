@@ -390,15 +390,19 @@ def lookup(title: str, author: str) -> dict:
 
 
 def take(entries: dict[str, dict], found: dict[str, dict], unfinished: set[str]) -> None:
-    """Put what a lookup found into entries. An unfinished one does not take known editions of the same title away."""
+    """Put what a lookup found into entries.
+
+    An unfinished one takes neither known editions nor a known e-book of the same title away. The entry
+    is dated today all the same, or the workflow would start itself again for it without end.
+    """
     for key, entry in found.items():
         known = entries.get(key, {})
-        if (key in unfinished and entry.get("q") == known.get("q")
-                and len(record_ids(entry)) < len(record_ids(known))):
-            # Dated today all the same, or the workflow would start itself again for it without end.
-            entries[key]["at"] = entry["at"]
-        else:
-            entries[key] = entry
+        if key in unfinished and entry.get("q") == known.get("q"):
+            if "r" in known and ("miss" in entry or len(entry["r"]) < len(known["r"])):
+                entry = {k: v for k, v in entry.items() if k != "miss"} | {"r": known["r"], "h": known["h"]}
+            if "e" in known:
+                entry = {"e": known["e"]} | entry
+        entries[key] = entry
 
 
 def refresh(entries: dict[str, dict], keys: list[str], codes: list[str], get=fetch) -> list[str]:
