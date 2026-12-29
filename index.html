@@ -1,20 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="cs">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Book shelf</title>
+<title>Co číst dál</title>
+<meta name="description" content="Tipy na knihy, které si můžete půjčit v knihovně, a podobné knihy a autoři k těm, které se vám líbily.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Book shelf">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#f5f0e6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#171411" media="(prefers-color-scheme: dark)">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..600&display=swap">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1d26" media="(prefers-color-scheme: dark)">
+<link rel="preload" href="fonts/source-sans-3.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/zilla-slab-700.woff2" as="font" type="font/woff2" crossorigin>
 <script>
   try { const t = localStorage.getItem('bookshelf.theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
 </script>
@@ -29,64 +28,69 @@
 </head>
 <body>
 <header class="top">
-  <h1>Book shelf</h1>
-  <nav class="tabs" role="tablist">
-    <button class="tab" role="tab" data-view="candidates" aria-selected="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h4v16H4z"/><path d="M10 4h4v16h-4z"/><path d="m16.5 5.2 3.6-1 3.2 14.6-3.6 1z"/></svg>Candidates</button>
-    <button class="tab" role="tab" data-view="read" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>Read</button>
-  </nav>
-  <span class="spacer"></span>
+  <h1><svg class="mark" width="34" height="30" viewBox="5 7 40 35" aria-hidden="true"><path class="s1" d="M6 8h10v32H6z"/><path class="s2" d="M18 12h9v28h-9z"/><path class="s3" d="m34.5 40-6.2-29.3 8.8-1.9 6.2 29.3z"/></svg>Co číst dál</h1>
+  <div class="nav">
+    <nav class="tabs" role="tablist" aria-label="Části stránky">
+      <button class="tab" role="tab" data-view="candidates" aria-selected="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h4v16H4z"/><path d="M10 4h4v16h-4z"/><path d="m16.5 5.2 3.6-1 3.2 14.6-3.6 1z"/></svg>Tipy</button>
+      <button class="tab" role="tab" data-view="plan" aria-selected="false" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>Plán</button>
+      <button class="tab" role="tab" data-view="read" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>Přečtené</button>
+    </nav>
+    <button type="button" class="navbtn" id="account" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>Já</button>
+  </div>
   <details class="pop" id="noticebox" hidden>
     <summary class="icon" id="notices"></summary>
-    <div class="poppanel right" id="noticelist" role="region" aria-label="Notices"></div>
+    <div class="poppanel right" id="noticelist" role="region" aria-label="Upozornění"></div>
   </details>
-  <button id="theme" class="icon" type="button" title="Theme" aria-label="Toggle light or dark theme">
-    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg>
+  <button id="theme" class="icon" type="button" title="Světlý nebo tmavý vzhled" aria-label="Přepnout světlý a tmavý vzhled">
+    <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg>
   </button>
 </header>
 
+<div class="band">
+<div class="mylibrary" id="mylibrary" hidden></div>
 <div class="filters" id="filters">
-  <input id="q" type="search" placeholder="Search" aria-label="Search" autocomplete="off">
-  <button type="button" class="fbtn" id="fbtn" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>Filters<span class="fcount" id="fcount"></span></button>
-  <span class="fbreak"></span>
-  <div class="fsback" data-fs-close></div>
+  <button type="button" class="fbtn" id="fbtn" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="fbtext">Hledat a filtrovat</span><span class="fcount" id="fcount"></span></button>
   <div class="fsheet" id="fsheet" role="dialog" aria-modal="true" aria-labelledby="fstitle">
-    <div class="fshead"><h2 id="fstitle">Filters</h2>
-      <button type="button" class="linkish" data-fs-reset>Reset</button>
-      <button type="button" class="rvclose" data-fs-close aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    <div class="fshead"><h2 id="fstitle">Hledat</h2>
+      <button type="button" class="linkish" data-fs-reset>Zrušit filtry</button>
+      <button type="button" class="rvclose" data-fs-close aria-label="Zavřít"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
     <div class="fsbody">
-      <label class="frow" data-for="candidates similar"><span class="flab">Access</span><select id="access" aria-label="Access"></select></label>
-      <label class="frow" data-for="candidates read similar"><span class="flab">Genre</span><select id="genre" aria-label="Genre"></select></label>
-      <label class="frow" data-for="candidates read similar"><span class="flab">Tag</span><select id="tag" aria-label="Tag"></select></label>
-      <div class="terms insheet" data-for="candidates read similar"></div>
-      <label class="frow" data-for="candidates read similar"><span class="flab">Score</span><select id="minscore" aria-label="Minimum score">
-        <option value="0">Any score</option>
-        <option value="45">Discourage or better</option>
-        <option value="55">Neutral or better</option>
-        <option value="65" selected>Recommend or better</option>
-        <option value="85">Endorse</option>
+      <input id="q" type="search" placeholder="Název, autor, téma" aria-label="Hledat" autocomplete="off">
+      <div class="terms" id="terms" data-for="candidates read similar"></div>
+      <label class="frow" data-for="candidates similar"><span class="flab">Kde ji získat</span><select id="access" aria-label="Kde ji získat"></select></label>
+      <label class="frow" data-for="candidates read similar"><span class="flab">Žánr</span><select id="genre" aria-label="Žánr"></select></label>
+      <label class="frow" data-for="candidates read similar"><span class="flab">Štítek</span><select id="tag" aria-label="Štítek"></select></label>
+      <label class="frow" data-for="candidates read similar"><span class="flab">Hodnocení</span><select id="minscore" aria-label="Nejnižší hodnocení">
+        <option value="0">Jakékoli hodnocení</option>
+        <option value="45">Slabá a lepší</option>
+        <option value="55">Průměrná a lepší</option>
+        <option value="65" selected>Dobrá a lepší</option>
+        <option value="85">Skvělá</option>
       </select></label>
+      <label class="chk" hidden><input type="checkbox" id="elsewhere"> I z jiných knihoven</label>
       <details class="pop" id="more" data-for="candidates read similar">
-        <summary class="field">More</summary>
+        <summary class="field">Další</summary>
         <div class="poppanel">
-          <label class="frow"><span class="flab">Form</span><select id="form" aria-label="Form"></select></label>
-          <label class="frow"><span class="flab">Audience</span><select id="audience" aria-label="Audience"></select></label>
-          <label class="frow"><span class="flab">Origin</span><select id="origin" aria-label="Origin"></select></label>
-          <label class="frow"><span class="flab">Series</span><select id="kind" aria-label="Series">
-            <option value="">Series and singles</option>
-            <option value="series">Series only</option>
-            <option value="single">Singles only</option>
+          <label class="frow"><span class="flab">Forma</span><select id="form" aria-label="Forma"></select></label>
+          <label class="frow"><span class="flab">Pro koho</span><select id="audience" aria-label="Pro koho"></select></label>
+          <label class="frow"><span class="flab">Původ</span><select id="origin" aria-label="Původ"></select></label>
+          <label class="frow"><span class="flab">Série</span><select id="kind" aria-label="Série">
+            <option value="">Série i samostatné knihy</option>
+            <option value="series">Jen série</option>
+            <option value="single">Jen samostatné knihy</option>
           </select></label>
-          <label class="chk" data-for="candidates similar"><input type="checkbox" id="deeponly"> Deep-dived only</label>
-          <label class="chk" data-for="candidates similar"><input type="checkbox" id="showblocked"> Show blocked<span id="nblocked" class="bk-meta"></span></label>
+          <label class="chk" data-for="candidates similar"><input type="checkbox" id="deeponly"> Jen podrobně prověřené</label>
+          <label class="chk" data-for="candidates similar"><input type="checkbox" id="showblocked"> Zobrazit i vyřazené<span id="nblocked" class="bk-meta"></span></label>
         </div>
       </details>
     </div>
-    <div class="fsfoot"><button type="button" class="rvbtn primary" id="fsshow" data-fs-close>Show books</button></div>
+    <div class="fsfoot"><button type="button" class="rvbtn primary" id="fsshow" data-fs-close>Zobrazit knihy</button></div>
   </div>
+  <div class="terms outside" data-for="candidates read similar"></div>
   <span class="spacer"></span>
   <span class="count" id="count"></span>
-  <select id="sort" data-for="candidates read" aria-label="Sort"></select>
-  <div class="terms" id="terms" data-for="candidates read similar"></div>
+  <select id="sort" data-for="candidates read" aria-label="Řazení"></select>
+</div>
 </div>
 
 <main>
@@ -94,9 +98,13 @@
   <div id="simbar"></div>
   <div id="view"></div>
 </main>
+<footer class="foot">
+  <p>Tato stránka je nezávislý projekt zdarma. Neprovozuje ho žádná knihovna ani portál Knihovny.cz.</p>
+  <p>Údaje o tom, co knihovny mají, pocházejí z Knihovny.cz a mohou být zastaralé. Rozhoduje vždy katalog samotné knihovny.</p>
+</footer>
 <div class="authorsheet" id="authorsheet" hidden></div>
 <div class="authorsheet rvsheet" id="reviewsheet" hidden></div>
-<div class="install" id="install" role="region" aria-label="Install the app" hidden></div>
+<div class="install" id="install" role="region" aria-label="Instalace aplikace" hidden></div>
 
 <script src="map.js?v=3"></script>
 <script src="estimate.js"></script>
