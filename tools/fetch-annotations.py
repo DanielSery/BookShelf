@@ -46,6 +46,41 @@ SLICES = ("full.jsonl", "cat.jsonl", "pov.jsonl", "proza.jsonl", "cz.jsonl",
 TRUNC = 500
 TAG = re.compile(r"<[^>]+>")
 
+# Records whose Anotace is wrong in the catalogue: {record id: (what is done, why, the text used)}.
+CORRECTED = {
+    "39e3c2e6-41d0-4400-9574-7ae452635a09":
+        ("not used", "Atlasův komplex: after one sentence it describes another novel, about the jockey Benedikt Juliard", ""),
+    "80156edf-79b6-4e1c-87a8-972eadda57f3":
+        ("not used", "Démon alkohol: one vague line about a farmer, while the book is Jack London's account of his own drinking", ""),
+    "8af323ab-094f-4b58-9bfe-e8409fa22d80":
+        ("not used", "Kapitánova dcera: describes another novel, about the hangman Jakob Kuisl", ""),
+    "a3185338-e7ac-4d94-853b-9ccb60e5266d":
+        ("not used", "Warleggan, volume 4 of Poldark: describes the first volume", ""),
+    "df241898-dbfa-479a-860f-c8465392ea2a":
+        ("not used", "Kuchařka z Castamaru, part 2: describes another novel, set near Olomouc in 1895", ""),
+    "572cf082-a09e-4d10-ab61-b78ac24e8505":
+        ("not used", "Pokání, audiobook: describes another novel, about a band from Glasgow", ""),
+    "b0f1f1ee-decd-4d6c-960e-15bbaf5bbe7e":
+        ("not used", "Strážcové Varadínu, audiobook: describes a book of the author's other series, Stein a Barbarič", ""),
+    "e5e9dac6-94be-4554-bc8c-9439ed6412e2":
+        ("shortened", "Malí bohové: the volume also holds Dámy a pánové, whose text follows",
+         "Malí bohové - Prostý mladík Bruta je vyvolený. Jeho Bůh k němu promluvil, aby svrhl mocnou a zkorumpovanou "
+         "církev a zabránil náboženské válce."),
+    "a5214816-ad41-4b62-a3c7-f5c6826158c5":
+        ("replaced", "In memoriam: names the Second World War, but the book begins in 1914",
+         "Příběh zakázané lásky během první světové války. Dva chlapci, kteří jsou do sebe tajně zamilovaní, narukují "
+         "do války, následováni dalšími spolužáky. Chlapci přemýšlejí, jak naložit se svými city, zatímco je obklopuje "
+         "smrt"),
+    "f221f811-431c-4c4c-a313-a715fbf48afb":
+        ("replaced", "Metro 2034: describes Metro 2033; the text is from d4476ad6-6d2e-431c-b16d-1253fb61c92c, "
+                     "another edition of Metro 2034",
+         "Píše se rok 2034. Před mnoha lety jaderná válka zpustošila převážnou část světa. Lidé přežili jen "
+         "v nepředstavitelně rozlehlých sítích metra ve velkoměstech. Dole v podzemí vytvořili novou jedinečnou "
+         "civilizaci. Existence této civilizace je však nyní ohrožena. Na odlehlé stanici Sevastopolskaja se odehrává "
+         "cosi záhadného. Její obyvatelé jsou zneklidněni, protože ze severního tunelu – jejich jediného spojení "
+         "s vnějším metrem – k nim přestaly pronikat jakékoliv zprávy."),
+}
+
 
 def norm(s):
     s = unicodedata.normalize("NFKD", s or "")
@@ -58,6 +93,8 @@ def workkey(t, a):
 
 
 def anot(rec):
+    if rec.get("id") in CORRECTED:
+        return CORRECTED[rec["id"]][2]
     for row in rec.get("detailTableRows") or []:
         c = row.get("columns") or []
         if len(c) >= 2 and "notac" in (c[0].get("content") or ""):
@@ -70,7 +107,7 @@ def anot(rec):
     return ""
 
 
-FACTS = "book-catalog.jsonl"
+FACTS, CACHE = "book-catalog.jsonl", "book-cache.json"
 # MARC subfield $a of the fields worth having, by the class the catalogue renders.
 SUBA = re.compile(r'<span class="field_a fieldtype-d(\d+)-a"[^>]*>(.*?)</span>', re.S)
 PAGES = re.compile(r"(\d[\d\s]*)\s*(?:s\.|str\.|stran)", re.I)
@@ -212,7 +249,14 @@ def from_triage(out, srcs=None, maxq=0):
             if l.strip():
                 r = json.loads(l)
                 if "_readme" not in r:
-                    have[r["k"]] = r
+                    if r.get("id") in CORRECTED:
+                        r["a"] = CORRECTED[r["id"]][2]
+                    if r["a"]:
+                        have[r["k"]] = r
+    # Volumes of a series can share one title and so one key here: a longer text of another
+    # volume must not replace the one of the record a book is linked to.
+    linked = {(b.get("cz") or {}).get("recordId") for b in json.load(io.open(CACHE, encoding="utf-8"))["books"]}
+    kept = {k for k, r in have.items() if r.get("id") and r["id"] in linked}
     seenfacts = set()
     if os.path.exists(FACTS):
         for l in io.open(FACTS, encoding="utf-8"):
@@ -281,7 +325,7 @@ def from_triage(out, srcs=None, maxq=0):
                         fhit += 1
                     merge_facts(fx[k], f)
                 txt = anot(c)
-                if not txt:
+                if not txt or k in kept:
                     continue
                 if len(txt) > len(store.get(k, {}).get("a", "")):
                     if k not in have:

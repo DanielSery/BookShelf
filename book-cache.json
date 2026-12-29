@@ -7938,11 +7938,20 @@
   {
    "key": "morning-star",
    "title": "Morning Star",
+   "czTitle": "Ranní hvězda",
    "series": "Red Rising #3",
    "author": "Pierce Brown",
    "cz": {
-    "state": "none",
-    "checked": "2026-08-22"
+    "state": "eloan",
+    "checked": "2026-12-29",
+    "publisher": "Host",
+    "year": 2026,
+    "recordId": "01a210fb-cc79-726f-887b-01bec4a8111f",
+    "recordUrl": "https://katalog.mekvalmez.cz/records/01a210fb-cc79-726f-887b-01bec4a8111f",
+    "recordChecked": "2026-12-29",
+    "publisherSource": "katalog",
+    "edition": "eloan",
+    "note": "Held only as a library e-loan, no print copy; the Rožnov library offers the same one."
    },
    "enAudio": {
     "state": "verified",
@@ -12312,7 +12321,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Proklatý Řím",
-   "series": "Rim jsem ja",
+   "series": "Řím jsem já",
    "flags": [
     "Second book of the same Caesar saga as Rim jsem ja (also in this batch).",
     "cz.state is 'unchecked' - Czech print route (Bourdon, 2025) has not been verified by the fetch-editions pass."
@@ -12883,7 +12892,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Řím jsem já",
-   "series": "Rim jsem ja",
+   "series": "Řím jsem já",
    "flags": [
     "First of a planned multi-book Caesar saga by an author already known for two other historical trilogies (Scipio, Trajan) set in ancient Rome.",
     "cz.state is 'unchecked' - Czech print route (Bourdon, 2024) has not been verified by the fetch-editions pass."
@@ -28183,7 +28192,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Nove pribehy se stastnym koncem",
+   "series": "Nové příběhy se šťastným koncem",
    "flags": [
     "Fragment 2020, 126 pages, illustrated by Zuzana Slanska; part of a Czech-authored series marketed as based on true events.",
     "The catalogue record gives no verified Czech print holding (cz.state unchecked)."
@@ -28216,7 +28225,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Nove pribehy se stastnym koncem",
+   "series": "Nové příběhy se šťastným koncem",
    "flags": [
     "Fragment 2020, 128 pages, illustrated by Zuzana Slanska, marketed from age 8 as a two-to-three-hour read; fourth in the series.",
     "The catalogue record gives no verified Czech print holding (cz.state unchecked)."
@@ -29937,7 +29946,7 @@
    "form": "novel",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Kralovny bileho prstenu",
+   "series": "Královny bílého prstenu",
    "flags": [
     "A Czech original from Advent-Orion, an Adventist-affiliated publisher; audience is children.",
     "A sequel exists: Zimni kralovny bileho prstenu, set in the mountains in winter around a moonstone ring.",
@@ -33936,7 +33945,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Jak zlomit draci srdce",
-   "series": "Jak vycvicit draka",
+   "series": "Jak vycvičit draka",
    "flags": [
     "Czech route is unverified - the task line gives Slovart 2016 and the catalogue record was not checked.",
     "Book 8 of How to Train Your Dragon (2009); ages 8-12, 272-299 pages depending on edition, illustrated throughout by the author.",
@@ -34005,7 +34014,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Kdo se boji, nesmi do skoly!",
-   "series": "Emil a upiri",
+   "series": "Emil a upíři",
    "flags": [
     "Czech route is unverified - the task line gives Euromedia Group 2019 and the catalogue record was not checked; retail listings name the Pikola imprint, 64 pages, hardcover, ISBN 978-80-7617-830-4.",
     "Third book in the series Emil a upiri; marketed for readers from age 6.",
@@ -35213,7 +35222,7 @@
    "form": "stories",
    "audience": "adult",
    "audienceSource": "default",
-   "series": "Ctyrlistek",
+   "series": "Čtyřlístek",
    "flags": [
     "Czech route is unverified: publisher and year (Supraphon 2019) are known from the catalogue but the record was not checked.",
     "The Supraphon 2019 holding is an audio dramatisation with a full cast, narrated by Miroslav Taborsky, using dialogue, sound and music taken from the Ctyrlistek film - not a print text, and two steps from the original comics.",
@@ -44545,7 +44554,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Eliáš mezi lidojedy",
-   "series": "Elias",
+   "series": "Eliáš",
    "flags": [
     "The Czech route on this record is unverified - the task line carries cz.state 'unchecked' with no recordId, so Epocha 2022 is asserted from the publisher record only and no library holding was confirmed.",
     "Epocha 2022, 208 pages, hardcover, illustrated by Jana Moskito; retailers file it under children's adventure/detective for the first stage of primary school.",
@@ -49530,7 +49539,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Zlatá grai",
-   "series": "Zlata Grai",
+   "series": "Zlatá Grai",
    "flags": [
     "Book 1 of a planned Zlata Grai tetralogy (17 years in the writing per the publisher); book 2 (dotek-viataru) is also in this batch."
    ]
@@ -68620,7 +68629,7 @@
    "audience": "adult",
    "audienceSource": "default",
    "czTitle": "Tajemství Divokého hvozdu",
-   "series": "Dopis pro krale",
+   "series": "Dopis pro krále",
    "flags": [
     "Sequel to Dopis pro krale (The Letter for the King, 1962); the lead and Piak are introduced there. No excluded predecessor is known.",
     "Czech edition Albatros 2025, tr. Jana Irmannova-Pellarova; catalogue also holds another print edition.",
