@@ -36,6 +36,15 @@ GIRL_ON_TRAIN = [
      "formats": ["0/BOOKS/"], "dedupIds": ["nkp.NKC01-000160786", "mkp.103452"]},
 ]
 
+# Answers of /api/v1/record recorded on 2026-12-29, the lists of merged records shortened.
+ODYSSEY = [
+    {"id": "mkjihlava.490824", "publicationDates": ["2016"],
+     "dedupIds": ["mkjihlava.490824", "nkp.NKC01-002842799", "mkp.4294845",
+                  "mkvalmez.38ea0f34-83d8-4d77-bf91-bdb0e3e994ed", "mzk.MZK01-001550530"]},
+    {"id": "knir.e7e852e9-67c0-4103-9fee-f8394d0a08ac", "publicationDates": ["1959"],
+     "dedupIds": ["knir.e7e852e9-67c0-4103-9fee-f8394d0a08ac"]},
+]
+
 
 def record(title, *people, formats=("0/BOOKS/",), ids=("mkp.1",)):
     return {"id": ids[0], "title": title, "formats": list(formats), "dedupIds": list(ids),
@@ -125,6 +134,19 @@ class LookUp(unittest.TestCase):
         self.assertEqual(entry["r"], ["mkpv.61743", "vkol.SVK01-001527082"])
         self.assertEqual([h.held_by({"h": [bits]}, CODES) for bits in entry["h"]],
                          [{"mkp", "mzk", "vkol", "kjm"}, {"vkol", "nkp"}])
+
+    def test_each_edition_keeps_its_own_year_and_home_records(self):
+        # Arrange: the edition most libraries hold is the last found, and comes twice
+        editions = [record("Trable", "Samantha Towle", ids=ids) | dates for ids, dates in (
+            (("mkp.1",), {}), (("mzk.2", "knir.7", "mkvalmez.8"), {"publicationDates": ["1999"]}),
+            (("knir.3", "mkp.4", "nkp.5", "caslin.6"), {"publicationDates": ["[2016]", "2017"]}))]
+
+        # Act
+        entry = self.look_up([*editions, editions[2]], books=[book("Trable", "Samantha Towle")])["k"]
+
+        # Assert
+        self.assertEqual(list(zip(entry["r"], entry["y"], entry["m"], strict=True)),
+                         [("knir.3", 2016, ["knir.3"]), ("mzk.2", 1999, ["knir.7", "mkvalmez.8"]), ("mkp.1", None, [])])
 
     def test_misses(self):
         cases = [("none", []), ("none", [GIRL_ON_TRAIN[4]]), ("unsure", [record("Dívka ve vlaku")])]
@@ -280,24 +302,60 @@ class Refresh(unittest.TestCase):
         self.assertEqual(search_again, ["b"])
         self.assertEqual(h.held_by(entries["a"], CODES), {"mkp", "knir"})
         self.assertEqual(entries["b"], before)
-        self.assertEqual(entries["c"], {"r": ["mkp.4"], "h": [one], "e": "palmknihy.5", "q": "12345678",
-                                        "at": h.today()})
+        self.assertEqual(entries["c"], {"r": ["mkp.4"], "h": [one], "y": [None], "m": [[]], "e": "palmknihy.5",
+                                        "q": "12345678", "at": h.today()})
+
+    def test_a_refresh_brings_the_years_and_the_home_records(self):
+        # Arrange: the answer comes in another order than the entry has
+        ids = [r["id"] for r in ODYSSEY]
+        entries = {"k": {"r": ids, "h": ["", ""], "at": "2026-01-01"}}
+
+        # Act
+        search_again = h.refresh(entries, ["k"], CODES, answering(ODYSSEY[::-1]))
+
+        # Assert
+        self.assertEqual(search_again, [])
+        by_id = dict(zip(entries["k"]["r"], zip(entries["k"]["y"], entries["k"]["m"], strict=True), strict=True))
+        self.assertEqual(by_id, {
+            "mkjihlava.490824": (2016, ["mkvalmez.38ea0f34-83d8-4d77-bf91-bdb0e3e994ed"]),
+            "knir.e7e852e9-67c0-4103-9fee-f8394d0a08ac": (1959, ["knir.e7e852e9-67c0-4103-9fee-f8394d0a08ac"])})
 
     def test_a_refused_search_keeps_known_editions(self):
         # Arrange
-        entries = {"known": {"r": ["mkp.1"], "h": ["AQ=="], "at": "2026-01-01"}}
+        known = {"r": ["mkp.1"], "h": ["AQ=="], "y": [1999], "m": [["knir.2"]]}
+        entries = {"known": known | {"at": "2026-01-01"}}
         miss = {"miss": "unsure", "at": h.today()}
 
         # Act
         h.take(entries, {"known": miss, "new": dict(miss)}, {"known", "new"})
 
         # Assert
-        self.assertEqual(entries, {"known": {"r": ["mkp.1"], "h": ["AQ=="], "at": h.today()}, "new": miss})
+        self.assertEqual(entries, {"known": known | {"at": h.today()}, "new": miss})
+
+    def test_an_unfinished_lookup_never_pairs_the_years_with_other_editions(self):
+        # Arrange: two known editions, of which the refused search still finds the second
+        old = {"r": ["mkp.1", "mzk.3"], "h": ["AQ==", "EA=="]}
+        fewer = {"r": ["mzk.3"], "h": ["EA=="], "y": [2003], "m": [["knir.9"]]}
+        complete = old | {"y": [1999, None], "m": [["knir.2"], []]}
+        cases = [("known", complete, complete), ("never known", old, old | {"y": [None, None], "m": [[], []]})]
+        for name, known, expected in cases:
+            for found in (fewer, {"miss": "unsure"}):
+                with self.subTest(name, found=found):
+                    wanted = book("Trable", "Samantha Towle")
+                    same = {"q": h.asked_with(wanted), "at": h.today()}
+                    entries = {"k": known | same}
+
+                    # Act
+                    h.take(entries, {"k": found | same}, {"k"})
+
+                    # Assert: and the book is not due again without end
+                    self.assertEqual(entries["k"], expected | same)
+                    self.assertEqual(h.due(entries, {"k": wanted}, stale=25), ([], []))
 
     def test_an_unfinished_lookup_keeps_print_and_ebook_each_on_its_own(self):
-        printed, ebook = {"r": ["mkp.1"], "h": ["AQ=="]}, {"e": "palmknihy.7"}
-        more = {"r": ["mkp.1", "mzk.3"], "h": ["AQ==", "EA=="]}
-        unsure, only_ebook = {"miss": "unsure"}, {"r": [], "h": []} | ebook
+        printed, ebook = {"r": ["mkp.1"], "h": ["AQ=="], "y": [1999], "m": [[]]}, {"e": "palmknihy.7"}
+        more = {"r": ["mkp.1", "mzk.3"], "h": ["AQ==", "EA=="], "y": [1999, 2003], "m": [[], []]}
+        unsure, only_ebook = {"miss": "unsure"}, {"r": [], "h": [], "y": [], "m": []} | ebook
         cases = [(printed, unsure | ebook, printed | ebook), (printed | ebook, more, more | ebook),
                  (printed | ebook, unsure, printed | ebook), (only_ebook, unsure, only_ebook),
                  (only_ebook, printed, printed | ebook), (unsure, printed, printed)]
@@ -325,9 +383,9 @@ class Due(unittest.TestCase):
         # Arrange
         books = {k: book(k, "Jan Hora") for k in ("new", "missed", "newer", "older", "fresh", "ebook")}
         entries = {"missed": {"miss": "none", "at": "2026-01-01"}, "ebook": {"r": [], "h": [], "at": "2026-01-02"},
-                   "newer": {"r": ["mkp.1"], "h": [""], "at": "2026-02-01"},
-                   "older": {"r": ["mkp.2"], "h": [""], "at": "2026-01-01"},
-                   "fresh": {"r": ["mkp.3"], "h": [""], "at": h.today()}}
+                   "newer": {"r": ["mkp.1"], "h": [""], "y": [None], "m": [[]], "at": "2026-02-01"},
+                   "older": {"r": ["mkp.2"], "h": [""], "y": [None], "m": [[]], "at": "2026-01-01"},
+                   "fresh": {"r": ["mkp.3"], "h": [""], "y": [None], "m": [[]], "at": h.today()}}
         for key, entry in entries.items():
             entry["q"] = h.asked_with(books[key])
 
@@ -336,6 +394,40 @@ class Due(unittest.TestCase):
 
         # Assert
         self.assertEqual((ask, known), (["new", "missed", "ebook"], ["older", "newer"]))
+
+    def test_nothing_is_due_after_a_run_over_entries_of_the_older_format(self):
+        # Arrange: without years, one record gone; only an e-book; not found in print
+        books = [book("Dívka ve vlaku", "Paula Hawkinsová", key="girl"), book("Trable", "Samantha Towle", key="gone"),
+                 book("Babička", "Božena Němcová", key="ebook"), book("Host", "Jan Hora", key="missed")]
+        entries = {"girl": {"r": ["mkpv.61743"], "h": [""]}, "gone": {"r": ["mkp.404"], "h": [""]},
+                   "ebook": {"r": [], "h": [], "e": "palmknihy.1"}, "missed": {"miss": "none"}}
+        for one in books:
+            entries[one["key"]] |= {"q": h.asked_with(one), "at": h.today()}
+        girl = GIRL_ON_TRAIN[0] | {"publicationDates": ["2015"]}
+        answer = answering([girl], [record("Trable", "Samantha Towle")])
+
+        look_up, refresh = h.look_up, h.refresh
+
+        def recorded_look_up(books, codes):
+            return look_up(books, codes, answer)
+
+        def recorded_refresh(entries, keys, codes):
+            return refresh(entries, keys, codes, answer)
+
+        self.assertEqual(h.due(entries, {b["key"]: b for b in books}, stale=25), ([], ["girl", "gone"]))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "book-holdings.json"
+            h.save(entries, path)
+            with (mock.patch.object(h, "HOLDINGS", path), mock.patch.object(h, "shelf", lambda: books),
+                  mock.patch.object(h, "library_codes", lambda: CODES), mock.patch.object(h, "look_up", recorded_look_up),
+                  mock.patch.object(h, "refresh", recorded_refresh), mock.patch.object(sys, "stdout", io.StringIO())):
+                # Act
+                h.run(minutes=1, limit=None, stale=25)
+                entries = h.load()
+
+        # Assert
+        self.assertEqual(h.due(entries, {b["key"]: b for b in books}, stale=25), ([], []))
+        self.assertEqual((entries["girl"]["y"], entries["gone"]["r"]), ([2015], ["mkp.1"]))
 
     def test_a_changed_title_is_looked_up_again_before_the_refresh(self):
         # Arrange
@@ -385,6 +477,19 @@ class Site(unittest.TestCase):
                          [{"r": "nkp.1", "l": [0, 3]}, {"r": "knir.2", "l": [0, 2]}])
         self.assertEqual(self.read("libraries")["at"], "2026-12-01")
         self.assertEqual([lib["code"] for lib in self.read("libraries")["libraries"]], CODES)
+
+    def test_years_and_home_records_follow_their_edition_and_unknown_ones_are_left_out(self):
+        # Arrange
+        h.save({"kniha": {"r": ["nkp.1", "mkp.2"], "h": [h.bitset({"nkp"}, CODES), h.bitset({"mkp"}, CODES)],
+                          "y": [None, 2016], "m": [["knir.3"], []], "at": "2026-12-02"}},
+               self.root / "book-holdings.json")
+
+        # Act
+        part.build(self.root / "out", self.root)
+
+        # Assert
+        self.assertEqual(self.read("where/" + bs.chunk("kniha"))["kniha"],
+                         [{"r": "nkp.1", "l": [3], "m": ["knir.3"]}, {"r": "mkp.2", "l": [0], "y": 2016}])
 
     def test_a_library_added_later_is_not_in_older_bitsets(self):
         # Arrange

@@ -4,10 +4,10 @@ on:
   schedule:
     - cron: '17 3 1 * *'
   workflow_dispatch:
-  # Landing this file starts the first lookup.
+  # A change of the tool can need every book asked for again.
   push:
     branches: [main]
-    paths: [.github/workflows/holdings.yml]
+    paths: [.github/workflows/holdings.yml, tools/holdings.py]
 
 permissions:
   contents: write

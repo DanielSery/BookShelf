@@ -8,13 +8,15 @@
 
 `run` takes the books without an entry first, then those whose title or author changed on the shelf,
 then those not found in print again, then refreshes the libraries of known editions, the last two
-only where the entry is at least --stale days old. It saves after every step, so it can be stopped
-and started again.
+only where the entry is at least --stale days old. A known edition without "y" is refreshed at any
+age. It saves after every step, so it can be stopped and started again.
 
 book-holdings.json has one line per book. A match is {"r": [record id per edition], "h": [bitset
 per edition, in the order of r], "at": date}; bit i (byte i // 8, value 1 << i % 8) is library i of
 book-libraries.json, which is why that file is only ever appended to. A book without a sure match
 is {"miss": "none" | "unsure", "at": date}. A book not looked up yet has no entry.
+"y" and "m" have one item per edition too, in the order of r: the year it came out or null, and
+those of the records merged into it that belong to the two home libraries.
 "e" is the record id of the e-book that libraries lend through Palmknihy. A book found only as that
 has empty "r" and "h"; where it is unsure in print, "e" stands beside "miss".
 "q" is a hash of the titles and the author the book was looked up with.
@@ -63,7 +65,8 @@ PRINTED_OR_EBOOK = (("filter[]", '~record_format_facet_mv:"0/BOOKS/"'),
 CZECH = ("filter[]", 'language:"Czech"')
 # Some libraries leave it out. The portal answers 500 to a filter with brackets, so this takes a search of its own.
 NO_LANGUAGE = ("filter[]", "-language:[* TO *]")
-FIELDS = ("id", "title", "authors", "formats", "dedupIds")
+EDITION_FIELDS = ("id", "dedupIds", "publicationDates")
+FIELDS = (*EDITION_FIELDS, "title", "authors", "formats")
 
 
 class LookupFailed(Exception):
@@ -231,12 +234,26 @@ def holders(record: dict) -> set[str]:
     return {i.split(".", 1)[0] for i in record.get("dedupIds") or [record["id"]]}
 
 
+# The primary library is the one a cache book names no library for.
+HOME = {None: "mkvalmez", "roznov": "knir"}
+
+
+def year(record: dict) -> int | None:
+    found = re.search(r"(?<!\d)(?:1[5-9]|20)\d\d(?!\d)", " ".join(record.get("publicationDates") or ()))
+    return int(found[0]) if found else None
+
+
+def home_ids(record: dict) -> list[str]:
+    return [i for i in record.get("dedupIds") or [record["id"]] if i.split(".", 1)[0] in HOME.values()]
+
+
 def matched(editions: list[dict], codes: list[str]) -> dict:
     """An entry; the editions most libraries hold come first."""
     known = set(codes)
-    unique = {r["id"]: holders(r) & known for r in editions}
-    order = sorted(unique, key=lambda i: (-len(unique[i]), i))
-    return {"r": order, "h": [bitset(unique[i], codes) for i in order], "at": today()}
+    held = {r["id"]: holders(r) & known for r in editions}
+    order = sorted({r["id"]: r for r in editions}.values(), key=lambda r: (-len(held[r["id"]]), r["id"]))
+    return {"r": [r["id"] for r in order], "h": [bitset(held[r["id"]], codes) for r in order],
+            "y": [year(r) for r in order], "m": [home_ids(r) for r in order], "at": today()}
 
 
 def asked_with(book: dict) -> str:
@@ -399,7 +416,9 @@ def take(entries: dict[str, dict], found: dict[str, dict], unfinished: set[str])
         known = entries.get(key, {})
         if key in unfinished and entry.get("q") == known.get("q"):
             if "r" in known and ("miss" in entry or len(entry["r"]) < len(known["r"])):
-                entry = {k: v for k, v in entry.items() if k != "miss"} | {"r": known["r"], "h": known["h"]}
+                never_known = {"y": [None] * len(known["r"]), "m": [[] for _ in known["r"]]}
+                entry = ({k: v for k, v in entry.items() if k != "miss"} | never_known
+                         | {k: known[k] for k in ("r", "h", "y", "m") if k in known})
             if "e" in known:
                 entry = {"e": known["e"]} | entry
         entries[key] = entry
@@ -413,7 +432,7 @@ def refresh(entries: dict[str, dict], keys: list[str], codes: list[str], get=fet
     """
     ids = [i for key in keys for i in record_ids(entries[key])]
     try:
-        found, _ = records("/api/v1/record", [*(("id[]", i) for i in ids), *fields(("id", "dedupIds"))], get)
+        found, _ = records("/api/v1/record", [*(("id[]", i) for i in ids), *fields(EDITION_FIELDS)], get)
     except Refused:
         if len(keys) == 1:
             return keys
@@ -450,10 +469,11 @@ def due(entries: dict[str, dict], books: dict[str, dict], stale: int) -> tuple[l
     """The books to search for (new ones, changed ones, old ones not found in print), and the ones to refresh."""
     before = (datetime.date.today() - datetime.timedelta(days=stale)).isoformat()
     changed = [k for k in books if k in entries and entries[k].get("q") != asked_with(books[k])]
-    old = sorted((k for k in books.keys() - set(changed) if k in entries and entries[k]["at"] <= before),
-                 key=lambda k: (entries[k]["at"], k))
-    return ([k for k in books if k not in entries] + changed + [k for k in old if not entries[k].get("r")],
-            [k for k in old if entries[k].get("r")])
+    same = sorted((k for k in books.keys() - set(changed) if k in entries), key=lambda k: (entries[k]["at"], k))
+    old = {k for k in same if entries[k]["at"] <= before}
+    missed = [k for k in same if k in old and not entries[k].get("r")]
+    return ([k for k in books if k not in entries] + changed + missed,
+            [k for k in same if entries[k].get("r") and (k in old or "y" not in entries[k])])
 
 
 def run(minutes: float, limit: int | None, stale: int) -> None:
@@ -500,10 +520,6 @@ def status() -> int:
     if dates:
         print(f"matched between {dates[0]} and {dates[-1]}")
     return kinds["no entry"]
-
-
-# The primary library is the one a cache book names no library for.
-HOME = {None: "mkvalmez", "roznov": "knir"}
 
 
 def held_by(entry: dict, codes: list[str]) -> set[str]:

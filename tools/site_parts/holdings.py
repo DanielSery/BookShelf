@@ -4,7 +4,8 @@
     data/held/<code>.json   [book key, ...] that this library holds in any edition
     data/ebooks.json        {book key: record id of the e-book libraries lend through Palmknihy}
     data/popular.json       {book key: number of libraries that hold it in print}; a key that is not here is unknown
-    data/where/<nn>.json    {book key: [{"r": record id, "l": [index in libraries, ...]}, ...]}
+    data/where/<nn>.json    {book key: [{"r": record id, "l": [index in libraries, ...], "y": year,
+                            "m": [record id at a home library, merged into r, ...]}, ...]}; unknown y or m left out
 
 Standard library only, so it does not import tools/holdings.py.
 """
@@ -30,6 +31,10 @@ def build(out: Path, root: Path = ROOT) -> None:
     popular, where = {}, {f"{n:02d}": {} for n in range(CHUNKS)}
     for key, entry in matched.items():
         editions = [{"r": record, "l": indexes(bits)} for record, bits in zip(entry["r"], entry["h"], strict=True)]
+        for name in ("y", "m"):
+            for edition, value in zip(editions, entry[name], strict=True) if name in entry else ():
+                if value:
+                    edition[name] = value
         anywhere = sorted({i for edition in editions for i in edition["l"]})
         for i in anywhere:
             held[libraries[i]["code"]].append(key)
