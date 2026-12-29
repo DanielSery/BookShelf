@@ -54,7 +54,15 @@ function candidates() {
 const readEntryCard = r => r.isSeries ? readSeriesCard(r) : readCard(r);
 
 function readView() {
-  const kept = groupReadSeries(D.read.rows.concat(D.books.filter(pageReview).map(pageReadRow))).filter(readFilter());
+  if (!ACCOUNTS) return readList();
+  const waits = rvWaits();
+  if (!waits) return `${rvRoundHtml()}<div id="rvown">${readList()}</div>`;
+  setCount('');
+  return waits;
+}
+
+function readList() {
+  const all = groupReadSeries(D.read.rows.concat(D.books.filter(pageReview).map(pageReadRow))), kept = all.filter(readFilter());
   // Put down for lack of interest, not disliked (reader, 2026-10-29): kept apart from the
   // scored books so they never sit among the low scores.
   const unfinished = sortBy(kept.filter(r => r.score == null), 'title');
@@ -62,8 +70,9 @@ function readView() {
   const sliced = state.terms.length || ['form', 'audience', 'origin'].some(id => F(id).value);
   setCount(plural(kept.length, ...TERM.book) +
     (sliced && rows.length ? ` · v průměru: ${band(rows.reduce((s, r) => s + r.score, 0) / rows.length)}` : ''));
-  if (!kept.length) return EMPTY;
-  return grid(rows.map(readEntryCard)) + (unfinished.length
+  const head = ACCOUNTS ? rvListHead(all.length, all.length - kept.length) : '';
+  if (!kept.length) return ACCOUNTS && !all.length ? head : head + EMPTY;
+  return head + grid(rows.map(readEntryCard)) + (unfinished.length
     ? `<h2 class="grouphead">${TERM.noScore}<span>${num(unfinished.length)}</span></h2>${grid(unfinished.map(readEntryCard))}` : '');
 }
 

@@ -1,6 +1,7 @@
-// The review sheet: the reader scores a book, says which markers moved the score, and the page
-// commits the entry to book-reviews.json on main through the GitHub API, then refits in place.
-// Runs against the main script's globals; names are rv-prefixed for the shared scope.
+// The review sheet: the reader says in one word how a book was, with an optional note, and can mark what moved
+// the score. With ACCOUNTS on it saves to the reader's account, else it commits the entry to book-reviews.json on
+// main through the GitHub API. Here too: the first round of ratings and the form for a book that is not on the
+// shelf. Runs against the globals of the other files; names are rv-prefixed for the shared scope.
 
 const RV_REPO = 'DanielSery/BookShelf', RV_BRANCH = 'main', RV_PATH = 'book-reviews.json';
 const RV_TOKEN = 'bookshelf.ghtoken', RV_PENDING = 'bookshelf.rvpending';
@@ -15,14 +16,23 @@ const RV_SCORES = [
 ];
 const RV_RANK = { endorse: 5, recommend: 4, neutral: 3, discourage: 2, oppose: 1 };
 const RV_STRENGTH = ['slabý', 'zřetelný', 'hlavní'];
-const RV_STEPS = ['Hodnocení', 'Rysy', 'Poznámky'];
 const RV_PICK = 'Vyberte hodnocení, nebo Nedočteno.';
 const RV_PENDING_MS = 3600000;
+// What a refused save left in this browser, {book id: draft}, each for the reader who wrote it.
+const RV_DRAFTS = 'bookshelf.rvdrafts', RV_DRAFT_MS = 7 * 86400000;
+// The book to open again when the reader comes back from the sign-in.
+const RV_BACK = 'bookshelf.rvback', RV_BACK_MS = 3600000;
+// Stands for the form for a new book where otherwise the ref of a book is.
+const RV_NEW = '+';
 let RV = null;
+// Whether store.js has said who is signed in; Reader.user alone is null until then too.
+let rvKnown = false;
 
 const rvCap = w => w[0].toUpperCase() + w.slice(1);
 const rvToday = () => new Date().toLocaleDateString('sv');
-const rvPending = () => { try { return JSON.parse(recall(RV_PENDING)) || {}; } catch { return {}; } };
+const rvKept = k => { try { return JSON.parse(recall(k)) || {}; } catch { return {}; } };
+const rvPending = () => rvKept(RV_PENDING);
+const rvReaderId = () => ACCOUNTS && Reader.user ? Reader.user.id : null;
 const rvWord = score => {
   const [id, meaning, tone] = RV_SCORES.find(s => s[0] === (score || ''));
   return { id, label: SCORE_CS[id] || TERM.noScore, meaning, tone };
@@ -49,28 +59,73 @@ function rvApplyPending(doc) {
   return doc;
 }
 
-function rvOpen(ref) {
-  if (!D.taste) return;
-  const id = ref.startsWith('r:') ? ref : 'c:' + ref, rv = D.taste.model.reviews[id] || {}, ticks = {};
-  let who;
+function rvBook(id) {
+  const key = id.slice(2);
   if (id.startsWith('r:')) {
-    if (!('score' in rv) || rv.withdrawn) return;
-    const row = D.read.rows.find(r => r.key === id.slice(2));
-    who = { title: rv.title, alt: '', author: rv.author || '', media: row ? row.media : {}, predicted: null };
-  } else {
-    const b = D.books.find(x => x.key === ref);
-    if (!b) return;
-    const c = b.cache;
-    who = { title: c.czTitle || c.title || b.key, alt: c.czTitle && c.title !== c.czTitle ? c.title : '', author: c.author || '',
-            media: b.media, predicted: b.est ? bandId(b.mid) : null };
+    const rv = D.taste.model.reviews[id], row = D.read.rows.find(r => r.key === key);
+    return rv && 'score' in rv && !rv.withdrawn
+      ? { title: rv.title, alt: '', author: rv.author || '', media: row ? row.media : {}, predicted: null } : null;
   }
+  const b = D.byBook[key];
+  if (!b) return null;
+  const c = b.cache;
+  return { title: c.czTitle || c.title || b.key, alt: c.czTitle && c.title !== c.czTitle ? c.title : '', author: c.author || '',
+           media: b.media, predicted: b.est ? bandId(b.mid) : null };
+}
+
+/** Opens the sheet for a shelf key or an r: id. want: a word picked already, or title and author of a book not known yet. */
+function rvOpen(ref, want = {}) {
+  if (!D) return;
+  const id = ref.startsWith('r:') ? ref : 'c:' + ref, rv = D.taste.model.reviews[id] || {}, reader = rvReaderId();
+  const draft = rvDraft(id), fresh = draft || want;
+  const who = rvBook(id) || (fresh.title && { title: fresh.title, alt: '', author: fresh.author, media: {}, predicted: null });
+  if (!who) return;
+  const editing = 'score' in rv, ticks = {};
   ['helped', 'hurt', 'removed'].forEach(side => (rv[side] || []).forEach(t => { ticks[t] = side; }));
-  const editing = 'score' in rv;
-  RV = { id, ...who, editing, score: editing ? rv.score : undefined, was: rv.score, logged: rv.logged, at: rv.at,
-         notes: rv.notes || '', ticks, added: { ...(rv.added || {}) }, token: '', busy: false, msg: '', err: false,
-         sure: false, step: 1, query: '' };
+  RV = { ref, id, reader, want, ...who, editing, score: editing ? rv.score : undefined, was: rv.score, logged: rv.logged, at: rv.at,
+         notes: rv.notes || '', noted: !!rv.notes, ticks, added: { ...(rv.added || {}) }, token: '', busy: false, msg: '', err: false,
+         sure: false, more: false, query: '', restored: !!draft };
+  if (draft) Object.assign(RV, { score: draft.score, notes: draft.notes, ticks: draft.ticks, added: draft.added });
+  if ('score' in want) RV.score = want.score;
   rvRender();
   F('reviewsheet').querySelector('.rvpanel').focus();
+}
+
+/** Opens the form for a book by title and author. */
+function rvAdd() {
+  if (!D) return;
+  RV = { ref: RV_NEW, id: RV_NEW, adding: true, reader: rvReaderId(), want: {}, title: '', author: '', busy: false, msg: '', err: false, sure: false };
+  rvRender();
+  (F('rvtitle') || F('reviewsheet').querySelector('.rvpanel')).focus();
+}
+
+const rvGated = () => ACCOUNTS && !RV.reader;
+
+function rvDrafts() {
+  const all = rvKept(RV_DRAFTS);
+  return Object.fromEntries(Object.entries(all).filter(([, d]) => Date.now() - d.t < RV_DRAFT_MS));
+}
+function rvDraft(id) {
+  const d = rvReaderId() && rvDrafts()[id];
+  return d && d.reader === Reader.user.id ? d : null;
+}
+function rvDraftKeep({ id, reader, title, author, score, notes, ticks, added }) {
+  store(RV_DRAFTS, JSON.stringify({ ...rvDrafts(), [id]: { reader, title, author, score, notes, ticks, added, t: Date.now() } }));
+}
+function rvDraftDrop(id) {
+  const { [id]: gone, ...rest } = rvDrafts();
+  store(RV_DRAFTS, Object.keys(rest).length ? JSON.stringify(rest) : '');
+}
+
+const rvBackKeep = (ref, want = {}, reader = null) => store(RV_BACK, JSON.stringify({ ref, want, reader, t: Date.now() }));
+
+/** After the sign-in: opens the book the reader left for it. */
+function rvResume() {
+  if (!D || !Reader.user) return;
+  const { ref, want, reader, t } = rvKept(RV_BACK);
+  store(RV_BACK, '');
+  if (!ref || RV || Date.now() - t > RV_BACK_MS || (reader && reader !== Reader.user.id)) return;
+  if (ref === RV_NEW) rvAdd(); else rvOpen(ref, want);
 }
 
 function rvClose() {
@@ -81,13 +136,10 @@ function rvClose() {
   document.body.classList.remove('rv-open');
 }
 
-function rvCompare(short) {
-  if (RV.score === undefined) return short ? '' : 'Pokračujte výběrem hodnocení.';
-  const { meaning } = rvWord(RV.score);
-  const d = RV.score && RV.predicted ? RV_RANK[RV.score] - RV_RANK[RV.predicted] : null;
-  const rel = d == null ? '' : d ? `${d > 0 ? 'lepší' : 'horší'} než odhad` : 'stejně jako odhad';
-  if (short) return !RV.score ? '' : rel;
-  return meaning + (rel ? ', ' + rel : '') + '.';
+function rvCompare() {
+  if (!RV.score || !RV.predicted) return '';
+  const d = RV_RANK[RV.score] - RV_RANK[RV.predicted];
+  return d ? `${d > 0 ? 'Lepší' : 'Horší'} než odhad.` : 'Stejně jako odhad.';
 }
 
 // rvEntry keeps `logged` and `at` only while the word is the one the review was saved with.
@@ -99,17 +151,14 @@ function rvKeepNote() {
     : 'Nové hodnocení dostane dnešní datum.';
 }
 
-function rvStepSubs() {
+function rvMarked() {
   const n = side => Object.values(RV.ticks).filter(v => v === side).length;
-  const h = n('helped'), u = n('hurt'), a = Object.keys(RV.added).length;
-  return [
-    RV.score === undefined ? 'Nevybráno' : rvWord(RV.score).label,
-    [h && 'pomohlo ' + h, u && 'uškodilo ' + u, a && 'přidáno ' + a].filter(Boolean).join(' · ') || 'Nic neoznačeno',
-    RV.notes.trim() ? 'Vyplněno' : 'Nepovinné',
-  ];
+  const h = n('helped'), u = n('hurt'), r = n('removed'), a = Object.keys(RV.added).length;
+  return [h && 'pomohlo ' + h, u && 'uškodilo ' + u, a && 'přidáno ' + a, r && 'v knize není ' + r].filter(Boolean).join(' · ')
+    || 'Co pomohlo a co uškodilo. Zpřesní to vaše tipy.';
 }
 
-function rvScoreStep() {
+function rvWords() {
   const pred = RV.predicted && rvWord(RV.predicted), keep = rvKeepNote();
   const buttons = RV_SCORES.map(([id]) => rvWord(id)).map(({ id, label, meaning, tone }) =>
     `<button type="button" class="rvword ${tone}" data-rv-score="${id}" aria-pressed="${RV.score !== undefined && (RV.score || '') === id}">
@@ -117,7 +166,7 @@ function rvScoreStep() {
   return `<div class="rvh"><h2 id="rvhow">Jaká byla?</h2>${pred
       ? `<span class="rvpred ${pred.tone}"><span class="dot" aria-hidden="true"></span>Odhad <b>${pred.label}</b></span>` : ''}</div>
     <div class="rvwords" role="group" aria-labelledby="rvhow">${buttons}</div>
-    <p class="rvnote">${esc(rvCompare())}</p>
+    ${rvCompare() ? `<p class="rvnote">${rvCompare()}</p>` : ''}
     ${keep ? `<p class="rvkeep${RV.score === RV.was ? '' : ' warn'}">${esc(keep)}</p>` : ''}`;
 }
 
@@ -161,10 +210,9 @@ function rvSuggestions() {
     <p class="bk-meta">${RV_STRENGTH.map((s, i) => `${i + 1} ${s}`).join(' · ')}</p>`;
 }
 
-function rvMarkerStep() {
+function rvMarkers() {
   const marked = !!D.taste.model.taste[RV.id];
-  return `<div class="rvh"><h2>Co ovlivnilo vaše hodnocení?</h2></div>
-    <p class="rvnote">Body říkají, kolik který rys přidává k odhadu. Označte ty, které pomohly nebo uškodily, ostatní nechte být.</p>
+  return `<p class="rvnote">Body říkají, kolik který rys přidává k odhadu. Označte ty, které pomohly nebo uškodily, ostatní nechte být.</p>
     ${marked ? '' : '<p class="rvnote">Tato kniha zatím nemá určené rysy. Přidejte ty, které má, jinak hodnocení odhad nezpřesní.</p>'}
     <ul class="rvmarks">${rvMarkerRows()}</ul>
     <label class="rvsub" for="rvq">Přidejte rys, který kniha má</label>
@@ -173,41 +221,91 @@ function rvMarkerStep() {
     <div id="rvsugg">${rvSuggestions()}</div>`;
 }
 
-function rvSummary() {
-  const { byId } = D.taste.model, side = s => Object.keys(RV.ticks).filter(t => RV.ticks[t] === s && byId[t]).map(t => byId[t].label);
-  const word = RV.score === undefined ? null : rvWord(RV.score), rel = rvCompare(true);
-  const rows = [['Pomohlo', side('helped').join(', ')], ['Uškodilo', side('hurt').join(', ')],
-    ['Přidáno', Object.entries(RV.added).filter(([t]) => byId[t]).map(([t, s]) => `${byId[t].label} ${s}/3`).join(', ')],
-    ['V knize není', side('removed').join(', ')]].filter(([, v]) => v);
-  return `<div class="rvsum"><div class="${word ? word.tone : 'bN'}"><span class="dot" aria-hidden="true"></span>
-      <b>${word ? word.label : 'Zatím bez hodnocení'}</b>${rel ? ' · ' + esc(rel) : ''}</div>
-    ${rows.map(([k, v]) => `<div><b>${k}</b> ${esc(v)}</div>`).join('')}</div>`;
-}
-
-function rvNotesStep() {
-  const token = recall(RV_TOKEN)
+function rvToken() {
+  if (ACCOUNTS) return '';
+  return recall(RV_TOKEN)
     ? `<p class="bk-meta">Ukládá se do vašeho záznamu na GitHubu pomocí tokenu v tomto prohlížeči · <button type="button" class="linkish" data-rv-forget>Zapomenout token</button></p>`
     : `<label class="rvsub" for="rvtoken">Token pro GitHub</label>
        <input id="rvtoken" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" value="${esc(RV.token)}">
        <p class="bk-meta">Token typu <i lang="en">fine-grained</i> s právem <i lang="en">Contents: read and write</i> pro ${RV_REPO} a s ničím dalším.
        Zůstane v tomto prohlížeči, kde ho může přečíst každá stránka na ${esc(location.hostname)}.</p>`;
-  return `<label class="rvh" for="rvnotes"><h2>Co si chcete zapamatovat?</h2></label>
-    <textarea id="rvnotes" rows="6" placeholder="Co se povedlo a co ne">${esc(RV.notes)}</textarea>
-    ${rvSummary()}
-    ${token}`;
+}
+
+function rvReviewBody() {
+  return `${RV.restored ? `<p class="rvkeep">Vrátili jsme, co se posledně neuložilo. <button type="button" class="linkish" data-rv-discard>Zahodit</button></p>` : ''}
+    ${rvWords()}
+    <label class="rvsub" for="rvnotes">Poznámka <span class="bk-meta">nepovinná</span></label>
+    <textarea id="rvnotes" rows="4" placeholder="Co se povedlo a co ne"${RV.busy ? ' readonly' : ''}>${esc(RV.notes)}</textarea>
+    <details class="rvmore"${RV.more ? ' open' : ''}><summary><b>Upřesnit</b><span class="bk-meta">${rvMarked()}</span></summary>${rvMarkers()}</details>
+    ${rvToken()}`;
+}
+
+/** What stands in place of the ratings while the account loads or when it could not; '' when neither is so. */
+function rvWaits() {
+  if (!rvKnown) return '<div class="acbody rvgate"><p role="status">Účet se načítá…</p></div>';
+  if (Reader.user || !readerFault) return '';
+  return `<div class="acbody rvgate"><p class="acmsg" role="status">${esc(readerFault)}</p>
+    <button type="button" class="rvbtn" data-rv-retry>Zkusit znovu</button></div>`;
+}
+
+const rvSignIn = why => `<div class="acbody rvgate"><p>${why}</p>
+  <button type="button" class="rvbtn acgoogle" data-rv-signin>${ACCOUNT_GOOGLE}Přihlásit se přes Google</button>
+  <p class="acprivacy"><a href="soukromi.html">Co o vás uložíme a jak to smažete</a></p></div>`;
+
+const rvGate = () => rvWaits()
+  || rvSignIn('Hodnocení se ukládá k vašemu účtu, proto se nejdřív přihlaste. Potom se vrátíte sem a můžete psát.');
+
+function rvAddBody() {
+  return `<label class="rvsub" for="rvtitle">Název</label>
+    <input id="rvtitle" class="rvline" maxlength="300" autocomplete="off" value="${esc(RV.title)}">
+    <label class="rvsub" for="rvauthor">Autor</label>
+    <input id="rvauthor" class="rvline" maxlength="300" autocomplete="off" value="${esc(RV.author)}">
+    <div id="rvfound">${rvFound()}</div>`;
+}
+
+const RV_FOUND = 5;
+// Shelf books and the reader's own ones that fit what is typed: [{ref, title, author}].
+function rvMatches() {
+  const title = plain(RV.title.trim()), author = plain(RV.author.trim());
+  if (title.length < 2) return [];
+  const has = (text, q) => q.split(/\s+/).every(w => text.includes(w));
+  return [...D.books.map(b => ({ ref: b.key, title: b.cache.czTitle || b.cache.title || b.key, other: b.cache.title || '', author: b.cache.author || '' })),
+          ...D.read.rows.map(r => ({ ref: 'r:' + r.key, title: r.title, other: '', author: r.author }))]
+    .map(x => ({ ...x, names: [plain(x.title), plain(x.other)], by: plain(x.author) }))
+    .filter(x => x.names.some(n => has(n, title)) && has(x.by, author))
+    .map(x => ({ ...x, exact: x.names.includes(title), starts: x.names.some(n => n.startsWith(title)) }))
+    .sort((a, b) => b.exact - a.exact || b.starts - a.starts || byCzech(a.title, b.title));
+}
+
+function rvFound() {
+  const hits = rvMatches().slice(0, RV_FOUND);
+  return hits.length ? `<p class="rvsub">Je to některá z těchto?</p><ul class="rvsugg">${hits.map(x =>
+    `<li><button type="button" class="rvhit" data-rv-found="${esc(x.ref)}"><b>${esc(x.title)}</b><span class="bk-meta">${esc(x.author)}</span></button></li>`).join('')}</ul>` : '';
+}
+
+const RV_ID_MAX = 150;
+function rvNewId(title, author) {
+  const slug = plain(`${title} ${author}`).replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+  return 'r:' + [...slug].slice(0, RV_ID_MAX).join('');
+}
+
+function rvAddNext() {
+  const title = RV.title.trim(), author = RV.author.trim();
+  if (!title || !author) {
+    rvSay(title ? 'Napište i autora.' : 'Napište název knihy.', true);
+    return F(title ? 'rvauthor' : 'rvtitle').focus();
+  }
+  const same = rvMatches().find(x => x.exact && x.by === plain(author));
+  rvOpen(same ? same.ref : rvNewId(title, author), { title, author });
 }
 
 function rvFoot() {
-  const off = RV.busy ? ' disabled' : '', last = RV.step === 3;
-  const back = RV.step > 1 ? `<button type="button" class="rvbtn rvback" data-rv-back${off}>Zpět</button>` : '';
-  if (!RV.editing) {
-    return `${back}<span class="spacer"></span>${last
-      ? `<button type="button" class="rvbtn primary" data-rv-save${off}>Uložit hodnocení</button>`
-      : `<button type="button" class="rvbtn primary" data-rv-next>Další</button>`}`;
-  }
+  if (rvGated()) return '';
+  if (RV.adding) return '<span class="spacer"></span><button type="button" class="rvbtn primary" data-rv-next>Pokračovat</button>';
+  const off = RV.busy ? ' disabled' : '';
+  if (!RV.editing) return `<span class="spacer"></span><button type="button" class="rvbtn primary" data-rv-save${off}>Uložit hodnocení</button>`;
   return `<button type="button" class="rvbtn danger" data-rv-delete${off}>${RV.sure ? 'Opravdu smazat' : 'Smazat'}</button>
-    <span class="spacer"></span>${back}${last ? '' : '<button type="button" class="rvbtn" data-rv-next>Další</button>'}
-    <button type="button" class="rvbtn primary" data-rv-save${off}>Uložit</button>`;
+    <span class="spacer"></span><button type="button" class="rvbtn primary" data-rv-save${off}>Uložit</button>`;
 }
 
 // Keyboard focus and the scroll position survive a re-render; the selector names the control
@@ -221,29 +319,26 @@ function rvFocusKey(el) {
 
 // The header is drawn once per sheet: redrawing it would reload the cover on every tap.
 function rvShell() {
-  const { title, alt } = RV;
-  const chips = RV.id.startsWith('r:')
-    ? `<div class="rvchips"><span>Přečteno dřív, než šlo hodnotit na stránce</span>${RV.logged != null ? `<span>Původní známka ${esc(rvLogged(RV.logged))}</span>` : ''}</div>` : '';
-  return `<div class="rvpanel" data-id="${esc(RV.id)}" role="dialog" aria-modal="true" aria-label="${esc('Hodnocení: ' + title)}" tabindex="-1">
+  const { alt } = RV, title = RV.adding ? 'Přidat přečtenou knihu' : RV.title;
+  const chips = RV.id.startsWith('r:') ? [!ACCOUNTS && 'Přečteno dřív, než šlo hodnotit na stránce',
+    RV.logged != null && 'Původní známka ' + rvLogged(RV.logged)].filter(Boolean) : [];
+  return `<div class="rvpanel" data-id="${esc(RV.id)}" role="dialog" aria-modal="true" aria-label="${esc(RV.adding ? title : 'Hodnocení: ' + title)}" tabindex="-1">
     <div class="rvgrab" aria-hidden="true"></div>
-    <div class="rvhead"><div class="rvthumb">${cover(RV.media || {}, '')}</div>
+    <div class="rvhead">${RV.adding ? '' : `<div class="rvthumb">${cover(RV.media, '')}</div>`}
       <div class="rvwho"><div class="bk-title">${esc(title)}${alt ? ` <span class="bk-alt">(${esc(alt)})</span>` : ''}</div>
-        <div class="bk-author">${esc(RV.author)}</div>${chips}</div>
+        ${RV.adding ? '' : `<div class="bk-author">${esc(RV.author)}</div>`}
+        ${chips.length ? `<div class="rvchips">${chips.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : ''}</div>
       <button type="button" class="rvclose" data-rv-close aria-label="${TERM.close}">${RV_ICON.x}</button></div>
-    <nav class="rvsteps" aria-label="Kroky"></nav><div class="rvbody"></div><div class="rvfoot"></div></div>`;
+    <div class="rvbody"></div><div class="rvfoot"></div></div>`;
 }
 
 function rvRender() {
   const el = F('reviewsheet');
   if (!el.querySelector(`.rvpanel[data-id="${CSS.escape(RV.id)}"]`)) el.innerHTML = rvShell();
-  const body = el.querySelector('.rvbody'), scroll = +body.dataset.step === RV.step ? body.scrollTop : 0;
+  const body = el.querySelector('.rvbody'), scroll = body.scrollTop, more = body.querySelector('.rvmore');
   const focus = el.contains(document.activeElement) ? rvFocusKey(document.activeElement) : null;
-  const subs = rvStepSubs();
-  el.querySelector('.rvsteps').innerHTML = RV_STEPS.map((label, i) =>
-    `<button type="button" data-rv-step="${i + 1}"${i + 1 === RV.step ? ' aria-current="step"' : ''} class="${i + 1 <= RV.step ? 'done' : ''}">
-      <span class="bar" aria-hidden="true"></span><b>${i + 1} ${label}</b><span class="sub" id="rvsub${i + 1}">${esc(subs[i])}</span></button>`).join('');
-  body.dataset.step = RV.step;
-  body.innerHTML = [rvScoreStep, rvMarkerStep, rvNotesStep][RV.step - 1]();
+  if (more) RV.more = more.open;
+  body.innerHTML = rvGated() ? rvGate() : RV.adding ? rvAddBody() : rvReviewBody();
   el.querySelector('.rvfoot').innerHTML = (RV.msg ? `<p class="rvmsg${RV.err ? ' err' : ''}" role="status">${esc(RV.msg)}</p>` : '') + rvFoot();
   body.scrollTop = scroll;
   const back = focus && el.querySelector(focus);
@@ -256,12 +351,6 @@ function rvSay(msg, err = false) {
   RV.msg = msg;
   RV.err = err;
   rvRender();
-}
-
-function rvGo(step) {
-  Object.assign(RV, { step, msg: '', err: false, sure: false });
-  rvRender();
-  F('reviewsheet').querySelector('.rvpanel').focus({ preventScroll: true });
 }
 
 // Updates the sheet in place: a full render would take the caret out of the notes.
@@ -318,36 +407,73 @@ async function rvCommit(token, id, entry, message) {
   throw new Error('Mezitím se ukládaly jiné změny, takže se nic neuložilo. Zkuste to znovu.');
 }
 
+/** Saves to the reader's account; null deletes. Resolves once the server confirmed it. */
+async function rvStore(id, entry) {
+  await readerSaveReview(id, entry);
+  rvDraftDrop(id);
+  if (entry) document.dispatchEvent(new CustomEvent('review-saved', { detail: { id, entry } }));
+}
+
 async function rvSave(remove) {
-  if (!remove && RV.score === undefined) { RV.step = 1; return rvSay(RV_PICK, true); }
-  const token = recall(RV_TOKEN) || RV.token.trim();
-  if (!token) { RV.step = 3; return rvSay('Pro uložení vložte níže token pro GitHub.', true); }
+  if (!remove && RV.score === undefined) return rvSay(RV_PICK, true);
+  const token = ACCOUNTS ? '' : recall(RV_TOKEN) || RV.token.trim();
+  if (!ACCOUNTS && !token) { rvSay('Pro uložení vložte níže token pro GitHub.', true); return F('rvtoken').focus(); }
   const at = RV, entry = remove ? null : rvEntry(), title = at.title;
   at.busy = true;
   rvSay(remove ? 'Maže se…' : 'Ukládá se…');
   try {
-    await rvCommit(token, at.id, entry, `${remove ? 'Review deleted' : 'Review'}: ${title}`);
+    if (ACCOUNTS) await rvStore(at.id, entry);
+    else await rvCommit(token, at.id, entry, `${remove ? 'Review deleted' : 'Review'}: ${title}`);
   } catch (e) {
+    at.busy = false;
+    if (ACCOUNTS) {
+      if (!remove) rvDraftKeep(at);
+      if (e.signIn) rvBackKeep(at.ref, {}, at.reader);
+      if (RV === at) rvSay(e.signIn && !remove ? 'Pro uložení se přihlaste. Co jste napsali, vám po přihlášení vrátíme.' : e.message, true);
+      return;
+    }
     const refused = /\(401\)/.test(e.message);
     if (refused) store(RV_TOKEN, '');
-    at.busy = false;
     if (RV === at) {
-      if (refused) RV.step = 3;
       rvSay(e instanceof TypeError ? 'GitHub neodpovídá, nic se neuložilo.' : e.message, true);
+      if (refused) F('rvtoken').focus();
     }
     return;
   }
-  store(RV_TOKEN, token);
-  store(RV_PENDING, JSON.stringify({ ...rvPending(), [at.id]: { e: entry, t: Date.now() } }));
-  const reviews = D.taste.model.reviews;
-  if (entry) reviews[at.id] = entry; else delete reviews[at.id];
-  if (at.id.startsWith('r:')) readSync(at.id, entry);
-  tasteRefresh();
-  rvClose();
-  render();
+  // An account's reviews are on the page already: rvReader heard of the change.
+  if (!ACCOUNTS) rvCommitted(token, at.id, entry);
+  if (RV === at) rvClose();
   rvToast(remove ? `Hodnocení knihy ${title} je smazané.`
-    : `Hodnocení knihy ${title} je uložené. Najdete ji mezi přečtenými, na webu se změna projeví za pár minut.`);
+    : `Hodnocení knihy ${title} je uložené. Najdete ji mezi přečtenými${ACCOUNTS ? '' : ', na webu se změna projeví za pár minut'}.`);
 }
+
+function rvCommitted(token, id, entry) {
+  store(RV_TOKEN, token);
+  store(RV_PENDING, JSON.stringify({ ...rvPending(), [id]: { e: entry, t: Date.now() } }));
+  const reviews = D.taste.model.reviews;
+  if (entry) reviews[id] = entry; else delete reviews[id];
+  readFill(reviews);
+  render();
+}
+
+// Every change of the account arrives here, also a save made on this page and a sign-in in another tab.
+function rvReader() {
+  rvKnown = true;
+  if (!D) return;
+  if (RV && RV.reader && Reader.user && Reader.user.id !== RV.reader) rvClose();
+  const changed = D.taste.model.reviews !== Reader.reviews;
+  if (changed) readFill(Reader.reviews);
+  if (changed && SORTS[state.view]) fillFacets(state.view);
+  if (!rvRoundPatch() && (changed || state.view === 'read')) render();
+  if (RV && rvGated()) {
+    if (!Reader.user) rvRender();
+    else if (RV.adding) rvAdd();
+    else rvOpen(RV.ref, RV.want);
+  }
+  rvResume();
+}
+// config.js, which sets ACCOUNTS, loads after this file.
+document.addEventListener('app-start', () => { if (ACCOUNTS) readerOn(rvReader); });
 
 function rvToast(text) {
   let el = F('rvtoast');
@@ -369,15 +495,11 @@ document.addEventListener('click', e => {
   const sheet = F('reviewsheet');
   if (e.target === sheet || e.target.closest('[data-rv-close]')) { if (!RV.busy) rvClose(); return; }
   if (RV.busy) return;
+  if (e.target.closest('[data-rv-discard]')) { rvDraftDrop(RV.id); rvOpen(RV.ref, RV.want); return; }
+  if (e.target.closest('[data-rv-next]')) { rvAddNext(); return; }
+  const found = e.target.closest('[data-rv-found]');
+  if (found) { rvOpen(found.dataset.rvFound); return; }
   if (e.target.closest('[data-rv-score], [data-rv-tick], [data-rv-drop], [data-rv-add]')) rvDisarm();
-  const step = e.target.closest('[data-rv-step]');
-  if (step) { rvGo(+step.dataset.rvStep); return; }
-  if (e.target.closest('[data-rv-back]')) { rvGo(RV.step - 1); return; }
-  if (e.target.closest('[data-rv-next]')) {
-    if (RV.step === 1 && RV.score === undefined) rvSay(RV_PICK, true);
-    else rvGo(RV.step + 1);
-    return;
-  }
   const score = e.target.closest('[data-rv-score]');
   if (score) { RV.score = score.dataset.rvScore || null; RV.msg = ''; rvRender(); return; }
   const tick = e.target.closest('[data-rv-tick]');
@@ -401,10 +523,11 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-rv-forget]')) { store(RV_TOKEN, ''); rvRender(); return; }
   if (e.target.closest('[data-rv-save]')) rvSave(false);
   else if (e.target.closest('[data-rv-delete]')) {
-    // An old read's notes exist nowhere else.
-    if (RV.id.startsWith('r:') && !RV.sure) {
+    const book = RV.id.startsWith('r:');
+    // An old read's notes, and any note in an account, exist nowhere else.
+    if ((book || (ACCOUNTS && RV.noted)) && !RV.sure) {
       RV.sure = true;
-      rvSay('Smazáním zmizí kniha i její poznámky z vašeho záznamu. Potvrďte tlačítkem Opravdu smazat.', true);
+      rvSay(`Smazáním zmizí ${book ? 'kniha i její poznámky' : 'hodnocení i poznámka'} z vašeho záznamu. Potvrďte tlačítkem Opravdu smazat.`, true);
     } else rvSave(true);
   }
 });
@@ -413,12 +536,163 @@ document.addEventListener('input', e => {
   if (!RV) return;
   if (e.target.id === 'rvnotes') {
     RV.notes = e.target.value;
-    F('rvsub3').textContent = rvStepSubs()[2];
     rvDisarm();
   } else if (e.target.id === 'rvtoken') RV.token = e.target.value;
-  else if (e.target.id === 'rvq') { RV.query = e.target.value; F('rvsugg').innerHTML = rvSuggestions(); }
+  else if (e.target.id === 'rvtitle' || e.target.id === 'rvauthor') {
+    RV[e.target.id.slice(2)] = e.target.value;
+    F('rvfound').innerHTML = rvFound();
+  } else if (e.target.id === 'rvq') { RV.query = e.target.value; F('rvsugg').innerHTML = rvSuggestions(); }
 });
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && RV) { e.stopImmediatePropagation(); if (!RV.busy) rvClose(); }
+  if (e.key === 'Enter' && RV && ['rvtitle', 'rvauthor'].includes(e.target.id)) rvAddNext();
 }, true);
+
+// The first round: widely held books of every genre, one tap a word. ROUND.on once the reader opened it by hand,
+// ROUND.keys once the books are chosen, so that a rated one stays in its place.
+const RV_ROUND = 'bookshelf.rvround', RV_ROUND_GOAL = 5, RV_ROUND_STEP = 8;
+let ROUND = null;
+
+const rvRoundWho = () => rvReaderId() || '-';
+const rvRated = () => D.read.rows.filter(r => r.score != null).length + D.books.filter(b => (pageReview(b) || {}).score).length;
+
+function rvRoundNow() {
+  const who = rvRoundWho();
+  if (!ROUND || ROUND.who !== who) ROUND = { who, on: false, keys: null, shown: RV_ROUND_STEP, busy: new Set(), failed: false };
+  // Once shown it stays until the reader ends it, also past the fifth book.
+  ROUND.on ||= rvRated() < RV_ROUND_GOAL && recall(RV_ROUND) !== who;
+  return ROUND;
+}
+
+// The genres take turns, each from its most widely held book down. Of a series only the first volume counts.
+function rvRoundPick(popular) {
+  const first = b => !D.seriesOf[b.key] || D.series[D.seriesOf[b.key]].members[0].key === b.key, genres = new Map();
+  D.books.filter(b => popular[b.key] && first(b) && !pageReview(b)).sort((a, b) => popular[b.key] - popular[a.key])
+    .forEach(b => genres.set(b.genre, [...(genres.get(b.genre) || []), b.key]));
+  const lists = [...genres.values()], longest = Math.max(0, ...lists.map(l => l.length));
+  return Array.from({ length: longest }, (_, i) => lists.map(l => l[i]).filter(Boolean)).flat();
+}
+
+function rvRoundLoad(round) {
+  round.failed = false;
+  dataFile('popular.json').then(popular => { round.keys = rvRoundPick(popular); }, () => { round.failed = true; })
+    .then(() => { if (ROUND === round && state.view === 'read') render(); });
+}
+
+function rvProgress() {
+  const n = rvRated(), of = `${num(n)} z ${RV_ROUND_GOAL}`;
+  return n > RV_ROUND_GOAL ? `<div class="rvprogress"><b>Ohodnoceno: ${num(n)}</b></div>`
+    : `<div class="rvprogress" role="img" aria-label="Ohodnoceno ${of}">${Array.from({ length: RV_ROUND_GOAL }, (_, i) =>
+      `<span class="${i < n ? 'on' : ''}"></span>`).join('')}<b>${of}</b></div>`;
+}
+
+function rvRoundBook(key) {
+  const { title, author, media } = rvBook('c:' + key), rv = pageReview(D.byBook[key]);
+  return `<li data-rv-book="${esc(key)}">${cover(media, title)}<div><b class="rvname">${esc(title)}</b><span class="bk-author">${esc(author)}</span>
+    <div class="rvquick" role="group" aria-label="${esc('Hodnocení: ' + title)}">${RV_SCORES.filter(([id]) => id).map(([id]) =>
+      `<button type="button" data-rv-quick="${esc(key)}|${id}" aria-pressed="${!!rv && rv.score === id}">${SCORE_CS[id]}</button>`).join('')}</div></div></li>`;
+}
+
+function rvRoundActs(round) {
+  const done = rvRated() >= RV_ROUND_GOAL;
+  return `${round.keys && round.keys.length > round.shown ? '<button type="button" class="rvbtn" data-rv-more>Další knihy</button>' : ''}
+    <button type="button" class="rvbtn" data-rv-new>Přidat jinou knihu</button>
+    <button type="button" class="rvbtn${done ? ' primary' : ''}" data-rv-skip>${done ? 'Hotovo, ukázat tipy' : 'Přeskočit, ukázat oblíbené knihy'}</button>`;
+}
+
+function rvRoundHtml() {
+  const round = rvRoundNow();
+  if (!round.on) return '';
+  if (!round.keys && !round.failed) rvRoundLoad(round);
+  const books = round.failed ? '<p class="err">Knihy se nepodařilo načíst. <button type="button" class="linkish" data-rv-more>Zkusit znovu</button></p>'
+    : !round.keys ? '<p role="status">Knihy se načítají…</p>'
+      : `<ul>${round.keys.slice(0, round.shown).map(rvRoundBook).join('')}</ul>`;
+  return `<section class="rvround" id="rvround" aria-labelledby="rvroundh"><h2 id="rvroundh">Co už jste četli?</h2>
+    <p>Ohodnoťte aspoň pět knih a tipy začnou být podle vás.${Reader.user ? '' : ' K uložení se přihlásíte účtem Google.'}</p>
+    ${rvProgress()}${books}<div class="rvacts">${rvRoundActs(round)}</div></section>`;
+}
+
+// After a rating only what it changed is drawn, so the covers do not blink and the focus stays. False when the
+// round is not on the page.
+function rvRoundPatch() {
+  const el = F('rvround');
+  if (!el || !Reader.user || !ROUND || ROUND.who !== rvRoundWho()) return false;
+  el.querySelector('.rvprogress').outerHTML = rvProgress();
+  el.querySelectorAll('[data-rv-quick]').forEach(b => {
+    const [key, score] = b.dataset.rvQuick.split('|'), rv = pageReview(D.byBook[key]);
+    b.setAttribute('aria-pressed', String(!!rv && rv.score === score));
+  });
+  el.querySelector('.rvacts').innerHTML = rvRoundActs(ROUND);
+  F('rvown').innerHTML = readList();
+  markClips([F('rvown')]);
+  cardsDrawn(F('rvown'));
+  return true;
+}
+
+/** Shows the first round, also to a reader who skipped it. */
+function rvRoundOpen() {
+  rvRoundNow().on = true;
+  scrollTo(0, 0);
+  setView('read');
+}
+
+function rvRoundEnd() {
+  store(RV_ROUND, rvRoundWho());
+  ROUND = null;
+  scrollTo(0, 0);
+  setView('candidates');
+}
+
+// A second tap on the word takes it back; what the reader wrote about the book is never deleted by a tap.
+async function rvQuick(key, score) {
+  if (!Reader.user) return rvOpen(key, { score });
+  const id = 'c:' + key, round = ROUND, had = D.taste.model.reviews[id] || {}, { logged, withdrawn, ...kept } = had;
+  if (round.busy.has(id)) return;
+  const same = had.score === score && !withdrawn;
+  const more = had.notes || ['helped', 'hurt', 'removed'].some(side => (had[side] || []).length) || Object.keys(had.added || {}).length;
+  if (rvDraft(id) || (same && more)) return rvOpen(key, { score });
+  const { title, author } = rvBook(id), reader = Reader.user.id;
+  round.busy.add(id);
+  try {
+    await rvStore(id, same ? null : { notes: '', helped: [], hurt: [], removed: [], added: {}, ...kept, title, author, score, at: rvToday() });
+  } catch (e) {
+    if (e.signIn) rvBackKeep(key, { score }, reader);
+    rvToast(e.message);
+  } finally {
+    round.busy.delete(id);
+  }
+}
+
+/** The head of the reader's own books: ways to add one, and how many the filters hide. */
+function rvListHead(total, hidden) {
+  const round = ROUND && ROUND.on;
+  const acts = round ? '' : `<div class="rvacts"><button type="button" class="rvbtn primary" data-rv-new>Přidat přečtenou knihu</button>
+    <button type="button" class="rvbtn" data-rv-round>Ohodnotit oblíbené knihy</button></div>`;
+  return `${round && total ? '<h2 class="grouphead">Vaše přečtené knihy</h2>' : ''}${acts}
+    ${total || round ? '' : '<p class="empty">Zatím tu nemáte žádnou knihu.</p>'}
+    ${hidden ? `<p class="rvhidden">Filtry skrývají další knihy: ${num(hidden)}. <button type="button" class="linkish" data-rv-showall>Zobrazit všechny</button></p>` : ''}`;
+}
+
+function rvShowAll() {
+  F('q').value = '';
+  fsReset();
+  const least = F('minscore');
+  if (least) least.value = '0';
+  render();
+  saveView();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const { rvQuick: tap } = b.dataset, is = name => b.hasAttribute('data-rv-' + name);
+  if (tap) rvQuick(...tap.split('|'));
+  else if (is('new')) rvAdd();
+  else if (is('round')) rvRoundOpen();
+  else if (is('skip')) rvRoundEnd();
+  else if (is('more')) { if (ROUND.keys) ROUND.shown += RV_ROUND_STEP; else rvRoundLoad(ROUND); render(); }
+  else if (is('showall')) rvShowAll();
+  else if (is('retry')) { rvKnown = false; if (RV) rvRender(); if (state.view === 'read') render(); accountAct('retry'); }
+  else if (is('signin')) { if (RV) rvBackKeep(RV.ref, RV.want); accountAct('in'); }
+});

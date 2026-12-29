@@ -29,19 +29,19 @@ function readDecorate(r, { RM, RF, PT, PW }) {
   return r;
 }
 
-// After the review sheet saves or deletes an r: review. Rows are updated in place because
-// D.readSeries holds the same objects.
-function readSync(id, entry) {
-  const key = id.slice(2), row = D.read.rows.find(r => r.key === key);
-  if (!row) return;
-  if (entry) { Object.assign(row, readDecorate(readRows({ reviews: { [id]: entry } })[0], D.readCtx)); return; }
-  D.read.rows.splice(D.read.rows.indexOf(row), 1);
-  const sid = D.readSeriesOf[key];
-  if (!sid) return;
-  delete D.readSeriesOf[key];
-  const s = D.readSeries[sid];
-  s.reads = s.reads.filter(r => r !== row);
-  if (!s.reads.length) delete D.readSeries[sid];
+/** Puts the reader's reviews into the page in place of the ones it had. Whoever calls it draws the view again. */
+function readFill(reviews) {
+  const rows = readRows({ reviews }).map(r => readDecorate(r, D.readCtx));
+  const byTitle = Object.fromEntries(rows.map(r => [r.title, r])), readSeries = {}, readSeriesOf = {};
+  Object.entries(D.seriesDoc).forEach(([id, s]) => {
+    const reads = s.kind === 'series' ? s.read.map(t => byTitle[t]).filter(Boolean) : [];
+    if (!reads.length) return;
+    readSeries[id] = { ...s, reads };
+    reads.forEach(r => { readSeriesOf[r.key] = id; });
+  });
+  D.taste.model.reviews = reviews;
+  Object.assign(D, { read: { rows }, readSeries, readSeriesOf });
+  tasteRefresh();
 }
 
 const state = { view: 'candidates', terms: [] };
@@ -111,7 +111,7 @@ const weights = (names, pairs) => Object.fromEntries((pairs || []).map(x => [nam
 
 async function load() {
   const get = path => getJson(path, { cache: 'no-cache' });
-  const [list, reviewsDoc] = await Promise.all([dataFile('list.json'), get('book-reviews.json')]);
+  const [list, reviewsDoc] = await Promise.all([dataFile('list.json'), ACCOUNTS ? null : get('book-reviews.json')]);
   const shelf = listRows(list.books), readList = listRows(list.read);
   const tagIds = list.tags.map(t => t[0]), markerIds = list.markers.map(m => m.id);
 
@@ -149,39 +149,32 @@ async function load() {
   });
 
   const markers = list.markers.map(m => ({ ...m, label: MARKER_CS[m.id] || m.label }));
-  const reviews = rvApplyPending(reviewsDoc);
+  const reviews = ACCOUNTS ? { reviews: Reader.reviews } : rvApplyPending(reviewsDoc);
   const RF = Object.fromEntries(readList.map(x => [x.key, x]));
   const RM = Object.fromEntries(readList.map(x => [x.key, { cover: coverUrl(x.cover), coverOL: coverUrl(x.coverOL) }]));
   const readCtx = { RM, RF, PT, PW };
-  const read = { rows: readRows(reviews).map(r => readDecorate(r, readCtx)) };
 
   const byBook = Object.fromEntries(books.map(b => [b.key, b]));
-  const byReadTitle = Object.fromEntries(read.rows.map(r => [r.title, r]));
   const seriesDoc = Object.fromEntries(listRows(list.series).map(s =>
     [s.id, { ...s, members: s.members.map(([key, n]) => ({ key, n })) }]));
-  const series = {}, seriesOf = {}, readSeries = {}, readSeriesOf = {};
+  const series = {}, seriesOf = {};
   Object.entries(seriesDoc).forEach(([id, s]) => {
     if (s.kind !== 'series') return;
     const members = s.members.filter(m => byBook[m.key]);
-    if (members.length) {
-      series[id] = { ...s, members: members.map(m => ({ ...m, book: byBook[m.key] })) };
-      members.forEach(m => { seriesOf[m.key] = id; });
-    }
-    const reads = s.read.map(t => byReadTitle[t]).filter(Boolean);
-    if (reads.length) {
-      readSeries[id] = { ...s, reads };
-      reads.forEach(r => { readSeriesOf[r.key] = id; });
-    }
+    if (!members.length) return;
+    series[id] = { ...s, members: members.map(m => ({ ...m, book: byBook[m.key] })) };
+    members.forEach(m => { seriesOf[m.key] = id; });
   });
 
   // sim and worlds stay null until mapReady() loads them.
-  D = { profileTags: profileTagInfo(list.tags, profiles), profiles, books, byBook, read, readCtx, sim: null, worlds: null,
-        series, seriesOf, readSeries, readSeriesOf, seriesMedia: {}, seriesDoc,
+  D = { profileTags: profileTagInfo(list.tags, profiles), profiles, books, byBook, readCtx, sim: null, worlds: null,
+        series, seriesOf, seriesMedia: {}, seriesDoc,
         taste: { model: tasteModel(markers, taste, profiles, reviews), fit: null } };
-  tasteRefresh();
+  readFill(D.taste.model.reviews);
   fillAccess();
   // Also without a search, so that descriptions can be searched offline later.
   setTimeout(loadSearch, SEARCH_AFTER);
+  if (ACCOUNTS) rvResume();
 }
 
 // The details file of a map id: c:<key>, r:<key>, s:<series> or rs:<series>. A whole series is in one file.
