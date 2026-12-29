@@ -53,8 +53,36 @@ class RealSite(unittest.TestCase):
 
     def test_copies_are_the_same_as_the_sources(self):
         # Assert
-        for name in ("index.html", "sw.js", "manifest.webmanifest", *bs.PAGE_DATA):
+        for name in ("sw.js", "map.js", "manifest.webmanifest", *bs.PAGE_DATA):
             self.assertEqual((self.out / name).read_bytes(), (bs.ROOT / name).read_bytes(), name)
+
+    def test_index_html_differs_from_its_source_only_by_the_hashes(self):
+        # Act
+        html = (self.out / "index.html").read_bytes().decode("utf-8")
+        plain = re.sub(r'<script type="application/json" id="page-files">.*?</script>\n', "", html)
+        plain = re.sub(r'\?v=[0-9a-f]{10}"', '"', plain)
+
+        # Assert
+        self.assertEqual(plain.encode("utf-8"), (bs.ROOT / "index.html").read_bytes())
+
+    def test_the_page_lists_every_file_of_its_version_with_its_hash(self):
+        # Act
+        html = (self.out / "index.html").read_text(encoding="utf-8")
+        # The same pattern as in sw.js.
+        listed = json.loads(re.search(
+            r'<script type="application/json" id="page-files">(.*?)</script>', html, re.S)[1])
+        links = dict(re.findall(r'(?:src|href)="([\w./-]+)\?v=([0-9a-f]{10})"', html))
+
+        # Assert
+        self.assertEqual(set(listed), {f for f in self.files if not f.startswith("data/")}
+                         - {"index.html", "sw.js", *bs.PAGE_DATA})
+        for name, digest in listed.items():
+            self.assertEqual(digest, bs.content_hash(self.out / name), name)
+        self.assertEqual(links, {name: listed[name] for name in links})
+        self.assertEqual(set(links), set(re.findall(
+            r'<(?:script|link)\b[^>]*?(?:src|href)="([\w./-]+\.(?:js|css))', html)))
+        self.assertIn("app.js", links)
+        self.assertIn("css/base.css", links)
 
     def test_every_data_file_the_page_loads_is_published(self):
         # Act
@@ -132,6 +160,33 @@ class Generated(TempFolder):
 
         # Assert
         self.assertEqual(listing(self.out), before)
+
+
+class HashLinks(TempFolder):
+    def site(self, **pages):
+        (self.tmp / "a.js").write_text("1", encoding="utf-8")
+        for name, body in pages.items():
+            (self.tmp / f"{name}.html").write_text(f"<head></head>{body}", encoding="utf-8")
+
+    def test_another_page_gets_the_hashes_too_and_its_own_is_listed(self):
+        # Arrange
+        self.site(index="", more='<script src="a.js"></script>')
+
+        # Act
+        bs.hash_links(self.tmp)
+
+        # Assert
+        more = self.tmp / "more.html"
+        self.assertIn(f'src="a.js?v={bs.content_hash(self.tmp / "a.js")}"', more.read_text(encoding="utf-8"))
+        self.assertIn(f'"more.html": "{bs.content_hash(more)}"', (self.tmp / "index.html").read_text(encoding="utf-8"))
+
+    def test_a_link_to_a_missing_script_stops_the_build(self):
+        # Arrange
+        self.site(index='<script src="gone.js"></script>')
+
+        # Act, Assert
+        with self.assertRaisesRegex(bs.BuildError, "gone.js"):
+            bs.hash_links(self.tmp)
 
 
 class Chunk(unittest.TestCase):

@@ -4,7 +4,8 @@
 
 Copies the page's own files and the data files it loads, lets each module in tools/site_parts/
 write its files under data/, then puts a content hash into the name of every file there and
-lists them in data/manifest.json. Python standard library only: the Pages workflow installs nothing.
+lists them in data/manifest.json. The page's own files keep their names; index.html gets their
+hashes, for sw.js to keep files of one version together. Python standard library only: the Pages workflow installs nothing.
 """
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ import importlib
 import json
 import os
 import pkgutil
+import re
 import shutil
 import sys
 import tempfile
@@ -33,6 +35,10 @@ import site_parts  # noqa: E402
 PAGE_FILES = ("*.html", "*.js", "manifest.webmanifest")
 PAGE_FOLDERS = ("icons", "css", "fonts", "vendor")
 PAGE_DATA = ("book-reviews.json",)
+
+# sw.js is fetched by the browser itself, and the data files change without the page.
+NOT_IN_PAGE_SET = ("index.html", "sw.js", *PAGE_DATA)
+LINKED = re.compile(r'(<(?:script|link)\b[^>]*?\b(?:src|href)=")([\w./-]+\.(?:js|css))"')
 
 MANIFEST = "manifest.json"
 CHUNKS = 64
@@ -74,6 +80,31 @@ def site_modules() -> list:
     return [importlib.import_module(f"site_parts.{name}") for name in names]
 
 
+def content_hash(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:10]
+
+
+def hash_links(site: Path) -> None:
+    """Write the hash of each script and stylesheet into its links, and the page's file list into index.html."""
+    def stamp(page: Path, file_list: str = "") -> None:
+        def link(m: re.Match) -> str:
+            if not (site / m[2]).is_file():
+                raise BuildError(f"{page.name} links {m[2]}, which is not published")
+            return f'{m[1]}{m[2]}?v={content_hash(site / m[2])}"'
+        html = LINKED.sub(link, page.read_bytes().decode("utf-8"))
+        page.write_bytes(html.replace("</head>", file_list + "</head>", 1).encode("utf-8"))
+
+    index = site / "index.html"
+    for page in site.glob("*.html"):
+        if page != index:
+            stamp(page)
+    names = {p.relative_to(site).as_posix(): content_hash(p) for p in sorted(site.rglob("*"))
+             if p.is_file() and site / "data" not in p.parents}
+    listed = {name: digest for name, digest in names.items() if name not in NOT_IN_PAGE_SET}
+    # sw.js reads this element, and takes the hash of the whole index.html as the page's version.
+    stamp(index, f'<script type="application/json" id="page-files">{json.dumps(listed)}</script>\n')
+
+
 def hash_names(data: Path) -> dict[str, str]:
     """Rename every file under data/ to carry its content hash, and write the manifest."""
     if (data / MANIFEST).exists():
@@ -81,7 +112,7 @@ def hash_names(data: Path) -> dict[str, str]:
     data.mkdir(parents=True, exist_ok=True)
     names = {}
     for path in sorted(p for p in data.rglob("*") if p.is_file()):
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()[:10]
+        digest = content_hash(path)
         hashed = path.with_name(f"{path.stem}.{digest}{path.suffix}")
         names[path.relative_to(data).as_posix()] = hashed.relative_to(data).as_posix()
         path.rename(hashed)
@@ -139,6 +170,7 @@ def build_site(out: Path, root: Path = ROOT, modules: list | None = None) -> Non
         for module in site_modules() if modules is None else modules:
             module.build(built)
         hash_names(built / "data")
+        hash_links(built)
         sync(built, out)
 
 
