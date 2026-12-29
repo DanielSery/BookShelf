@@ -60,7 +60,7 @@ test('the minimum score hides nothing but blocked books until there are estimate
   // Arrange
   const element = id => ({ value: id === 'minscore' ? '65' : '', checked: false, addEventListener() {} });
   const list = vm.createContext({ location: { hostname: 'x' }, TextEncoder, console, document: { getElementById: element, addEventListener() {} }, addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) });
-  vm.runInContext(['labels', 'estimate', 'data', 'map', 'filters', 'cards'].map(f => read(f + '.js')).join('\n'), list);
+  vm.runInContext(['labels', 'estimate', 'data', 'map', 'filters', 'cards', 'library'].map(f => read(f + '.js')).join('\n'), list);
   const books = [{ key: 'good', it: 3 }, { key: 'bad', it: 1 }, { key: 'unmarked' }, { key: 'stopped', never: 3 }];
   const rated = [...Array(6).keys()].map(n => ({ key: String(n), score: n % 2 ? 92 : 30 }));
   list.given = { rated, books: books.map(b => ({ key: b.key, tags: [], hay: '' })),

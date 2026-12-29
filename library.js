@@ -11,7 +11,7 @@ const LOAN_NOTE = 'Meziknihovní výpůjčka je placená, cenu určuje vaše kni
 let libraryTurn = 0;
 // The availability choice that opened the picker, for the library to come.
 let libraryWants = null;
-// Whether the list also shows the books we know no way to get. It holds until the availability choice changes.
+// Whether the list also shows the books we know no way to get.
 let unsureShown = false;
 
 async function libraryLoad() {
@@ -71,13 +71,16 @@ function accessOn() {
 
 /** The test of the availability filter. With nothing chosen every book passes. */
 function accessRoute() {
-  const on = accessOn(), ways = Object.keys(on).filter(way => on[way]);
-  return b => { if (!ways.length) return true; const a = accessOf(b); return ways.some(way => a[way]) || (unsureShown && a.unsure); };
+  const on = accessOn(), ways = Object.keys(on).filter(way => on[way]), unsure = unsureShown && (on.mine || on.loan);
+  return b => { if (!ways.length) return true; const a = accessOf(b); return ways.some(way => a[way]) || (unsure && a.unsure); };
 }
+
+// While much of the shelf is not looked up yet, a list without its unknown books would look half empty.
+const unsureFirst = () => !!D && !!Library.mine && D.books.filter(b => held(b.key) === null).length > D.books.length / 5;
 
 // Without a library its two choices have nothing to show, so they stay off.
 function accessSync() {
-  unsureShown = false;
+  unsureShown = unsureFirst();
   if (noLibrary()) F(ACCESS_BOX.mine).checked = F(ACCESS_BOX.loan).checked = false;
 }
 
@@ -307,7 +310,7 @@ document.addEventListener('click', e => {
   }
 });
 // These run before the listener of the filter bar, which draws the list.
-for (const id of Object.values(ACCESS_BOX)) F(id).addEventListener('input', () => { unsureShown = false; });
+for (const id of Object.values(ACCESS_BOX)) F(id).addEventListener('input', () => { unsureShown = unsureFirst(); });
 for (const way of ['mine', 'loan']) {
   F(ACCESS_BOX[way]).addEventListener('input', e => {
     if (!noLibrary()) return;

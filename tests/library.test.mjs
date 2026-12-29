@@ -156,6 +156,7 @@ test('books we know no way to get are counted under the list, and shown on reque
 test('a book lent as an e-book is still counted when nobody knows who has it in print', async () => {
   const { solaris, ...popular } = HOLDINGS['popular.json'];
   const p = await page('mkvalmez', { ...HOLDINGS, 'popular.json': popular });
+  p.run('unsureShown = false');
   assert.match(p.run('unsureCount(D.books.filter(b => !accessRoute()(b)))'), /<b>3<\/b>/);
   p.run('unsureShown = true');
   assert.deepEqual(p.pass(), ['fahrenheit', 'solaris', 'nikde', 'neznama', 'dil1']);
@@ -164,9 +165,21 @@ test('a book lent as an e-book is still counted when nobody knows who has it in 
   assert.match(p.run('unsureCount(D.books.filter(b => !accessRoute()(b)))'), /<b>2<\/b>/);
 });
 
+test('while much of the shelf is not looked up, unknown books stand below the held ones without asking', async () => {
+  const p = await page('mkvalmez', { ...HOLDINGS, 'popular.json': { fahrenheit: 3, dil1: 2, volano: 0 } });
+  assert.deepEqual(p.pass(), ['fahrenheit', 'solaris', 'nikde', 'neznama', 'dil1', 'dil2']);
+  const rows = p.run('accessGroups(D.books.filter(accessRoute()))');
+  assert.deepEqual([...rows].map(b => b.head ? b.head.match(/>([^<]+)</)[1] : b.key),
+    ['fahrenheit', 'dil1', 'Nevíme, zda je vaše knihovna má', 'solaris', 'nikde', 'neznama', 'dil2']);
+  assert.equal(p.run('unsureCount([])') + p.run('unsureNote()'), '');
+  p.tick('getebook');
+  assert.deepEqual(p.pass(), ['solaris', 'volano']);
+  assert.equal((await page('mkvalmez')).run('unsureShown'), false);
+});
+
 test('the similar list speaks of unknown books only when the choice leaves some out', async () => {
   const p = await page('mkvalmez', { ...HOLDINGS, 'popular.json': { fahrenheit: 3, volano: 0, dil1: 2, dil2: 1 } });
-  p.run("D.books = D.books.filter(b => !['nikde', 'neznama'].includes(b.key))");
+  p.run("D.books = D.books.filter(b => !['nikde', 'neznama'].includes(b.key)); unsureShown = false");
   assert.match(p.run('unsureNote()'), /data-unsure-show/);
   p.tick('getmine', 'getebook');
   assert.equal(p.run('unsureNote()'), '');
