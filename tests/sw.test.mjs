@@ -199,6 +199,7 @@ test('a reload after a connection that hung gets the new version', async () => {
   await b.open();
   publish(site, 'v2');
   assert.deepEqual((await b.open()).versions, ['v2']);
+  assert.equal(b.asked.findLast(a => a.url.startsWith(AT + 'map.js')).cache, 'no-store');
 });
 
 test('a load that hung and ends after a later one does not bring its older version back', async () => {

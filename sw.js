@@ -22,7 +22,7 @@ const FILE_LIST = /<script type="application\/json" id="page-files">(.*?)<\/scri
 const PATIENCE_MS = 3000;
 // Ends a request that hangs, and leaves a slow one time to finish.
 const REQUEST_LIMIT_MS = 60000;
-const ask = path => fetch(path, { cache: 'no-cache', signal: AbortSignal.timeout(REQUEST_LIMIT_MS) });
+const ask = (path, cache) => fetch(path, { cache, signal: AbortSignal.timeout(REQUEST_LIMIT_MS) });
 // Held shared while a set is filled and exclusive while old ones are deleted, as a worker that is being installed
 // fills one beside the active worker.
 const LOCK = 'page-sets';
@@ -56,7 +56,9 @@ let started = 0, finished = 0;
 
 async function fillSet() {
   const turn = ++started;
-  const index = await ask('./');
+  // Chrome lets a request wait for a hanging one to the same address, unless it stays out of the browser's cache.
+  const caching = turn > finished + 1 ? 'no-store' : 'no-cache';
+  const index = await ask('./', caching);
   if (!index.ok) throw new Error(`index.html: ${index.status}`);
   const name = SET + await hashOf(index);
   if (name === await currentSet()) {
@@ -70,7 +72,7 @@ async function fillSet() {
     if (await set.match(key)) return;
     let res = await inAnySet(key);
     if (!res) {
-      res = await ask(key);
+      res = await ask(key, caching);
       if (!res.ok || await hashOf(res) !== hash) throw new Error(`${path} is not of this version`);
     }
     await set.put(key, res);
