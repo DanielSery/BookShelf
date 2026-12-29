@@ -96,12 +96,13 @@ async function page({ server = null, kept = {}, tab = new Map(), site = SITE, gi
   });
   for (const name of files) vm.runInContext(read(name), scope, { filename: name });
   const run = code => vm.runInContext(code, scope);
-  run('var realFacets = fillFacets; fillAccess = fillFacets = render = rvToast = () => {}');
+  run('var realFacets = fillFacets; fillAccess = fillFacets = render = () => {}; var toasts = []; rvToast = text => toasts.push(text)');
   // Only the one of review.js: account.js would open the real sign-in.
   listeners['app-start'][0]();
   scope.server = server;
   const b = {
     run, saved, tab, requests, get: code => { const v = run(code); return v === undefined ? undefined : plain(v); },
+    send: (type, target) => listeners[type].forEach(fn => fn({ target })),
     connect: () => run('readerConnect(Promise.resolve(server))'),
     signIn: user => { server.user = user; return run('readerLoad()'); },
     reviews: () => events.filter(e => e.type === 'review-saved').map(e => plain(e.detail)),
@@ -240,6 +241,7 @@ test('a save pressed while another reader is signing in does not land in their a
   const loading = b.signIn(JAN), saving = b.run('rvSave(false)');
   await Promise.all([loading, saving]);
   assert.deepEqual(b.server.rows, []);
+  assert.deepEqual(b.get('[RV, toasts]'), [null, ['Mezitím se přihlásil někdo jiný, nic se neuložilo.']]);
   await b.signIn(EVA);
   b.run("rvOpen('duna')");
   assert.equal(b.run('RV.notes'), 'Text Evy');
@@ -349,6 +351,17 @@ test('the saved filters of Přečtené wait for the account', async () => {
   assert.equal(JSON.parse(b.saved.get('bookshelf.view')).form, 'novel');
   await b.connect();
   assert.equal(b.run("F('form').value"), 'novel');
+});
+
+test('a filter of Přečtené cleared before the account is known stays cleared', async () => {
+  const b = await page({ server: fakeServer() }), stored = () => JSON.parse(b.saved.get('bookshelf.view'));
+  b.run("fillFacets = realFacets; setView('read', { form: 'novel', audience: 'kids' }); F('audience').value = ''");
+  b.send('input', { id: 'audience', closest: () => null });
+  b.run('saveView()');
+  assert.deepEqual([stored().form, stored().audience], ['novel', '']);
+  b.send('click', { closest: selector => selector === '[data-fs-reset]' ? {} : null });
+  b.run('saveView()');
+  assert.equal(stored().form, '');
 });
 
 test('the first round takes turns between genres and leaves out later volumes, rated books and unknown holdings', async () => {

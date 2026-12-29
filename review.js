@@ -447,6 +447,7 @@ async function rvSave(remove) {
       if (!remove) rvDraftKeep(at);
       if (e.signIn) rvBackKeep(at.ref, { title, author: at.author }, at.reader);
       if (RV === at) rvSay(e.signIn && !remove ? 'Pro uložení se přihlaste. Co jste napsali, vám po přihlášení vrátíme.' : e.message, true);
+      else rvToast(e.message);
       return;
     }
     const refused = /\(401\)/.test(e.message);

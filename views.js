@@ -86,6 +86,9 @@ function viewFacets(want = {}) {
   facetsWait = ACCOUNTS && read && rvWaits() ? picked : {};
   fillFacets(read ? 'read' : 'candidates', picked);
 }
+// In the capture phase, so that a filter the reader clears is gone from here before the view is saved.
+document.addEventListener('input', e => { delete facetsWait[e.target.id]; }, true);
+document.addEventListener('click', e => { if (e.target.closest('[data-fs-reset]')) facetsWait = {}; }, true);
 
 function setView(v, want = {}) {
   state.view = v;
