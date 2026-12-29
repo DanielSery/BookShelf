@@ -114,8 +114,11 @@ function unsureCount(left) {
   return n ? unsureOffer(`Další knihy, u kterých nevíme, zda je vaše knihovna má: <b>${num(n)}</b>.`) : '';
 }
 
-const unsureNote = () => offersUnsure() && D.books.some(b => accessOf(b).unsure)
-  ? unsureOffer('Knihy, u kterých nevíme, zda je vaše knihovna má, tu neukazujeme.') : '';
+function unsureNote() {
+  const route = accessRoute();
+  return offersUnsure() && D.books.some(b => !route(b) && accessOf(b).unsure)
+    ? unsureOffer('Knihy, u kterých nevíme, zda je vaše knihovna má, tu neukazujeme.') : '';
+}
 
 const recordUrl = id => 'https://www.knihovny.cz/Record/' + encodeURIComponent(id);
 const HELD_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';

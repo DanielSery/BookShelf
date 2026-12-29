@@ -164,6 +164,14 @@ test('a book lent as an e-book is still counted when nobody knows who has it in 
   assert.match(p.run('unsureCount(D.books.filter(b => !accessRoute()(b)))'), /<b>2<\/b>/);
 });
 
+test('the similar list speaks of unknown books only when the choice leaves some out', async () => {
+  const p = await page('mkvalmez', { ...HOLDINGS, 'popular.json': { fahrenheit: 3, volano: 0, dil1: 2, dil2: 1 } });
+  p.run("D.books = D.books.filter(b => !['nikde', 'neznama'].includes(b.key))");
+  assert.match(p.run('unsureNote()'), /data-unsure-show/);
+  p.tick('getmine', 'getebook');
+  assert.equal(p.run('unsureNote()'), '');
+});
+
 test('without a library only the e-book choice works', async () => {
   const p = await page(null);
   assert.deepEqual(p.run('[F("getmine").checked, F("getloan").checked]').join(), 'false,false');
