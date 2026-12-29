@@ -153,6 +153,17 @@ test('books we know no way to get are counted under the list, and shown on reque
   assert.equal(offer(), '');
 });
 
+test('a book lent as an e-book is still counted when nobody knows who has it in print', async () => {
+  const { solaris, ...popular } = HOLDINGS['popular.json'];
+  const p = await page('mkvalmez', { ...HOLDINGS, 'popular.json': popular });
+  assert.match(p.run('unsureCount(D.books.filter(b => !accessRoute()(b)))'), /<b>3<\/b>/);
+  p.run('unsureShown = true');
+  assert.deepEqual(p.pass(), ['fahrenheit', 'solaris', 'nikde', 'neznama', 'dil1']);
+  p.run('unsureShown = false');
+  p.tick('getmine', 'getebook');
+  assert.match(p.run('unsureCount(D.books.filter(b => !accessRoute()(b)))'), /<b>2<\/b>/);
+});
+
 test('without a library only the e-book choice works', async () => {
   const p = await page(null);
   assert.deepEqual(p.run('[F("getmine").checked, F("getloan").checked]').join(), 'false,false');

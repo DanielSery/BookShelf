@@ -56,10 +56,11 @@ function accessOf(b) {
   if (b.isSeries) {
     const vols = b.vols.map(accessOf), volumes = {};
     for (const way of Object.keys(ACCESS_BOX)) volumes[way] = vols.filter(v => v[way]).length;
-    return { mine: volumes.mine > 0, loan: !volumes.mine && volumes.loan > 0, ebook: volumes.ebook > 0, volumes };
+    return { mine: volumes.mine > 0, loan: !volumes.mine && volumes.loan > 0, ebook: volumes.ebook > 0, volumes,
+      unsure: !volumes.mine && !volumes.loan && vols.some(v => v.unsure) };
   }
-  const has = held(b.key);
-  return { mine: has === true, loan: has === false && Library.popular[b.key] > 0, ebook: Object.hasOwn(Library.ebooks, b.key) };
+  const has = held(b.key), loan = has === false && Library.popular[b.key] > 0, ebook = Object.hasOwn(Library.ebooks, b.key);
+  return { mine: has === true, loan, ebook, unsure: has === null || (!has && !loan && !ebook) };
 }
 
 function accessOn() {
@@ -68,12 +69,10 @@ function accessOn() {
   return on;
 }
 
-const isUnsure = a => !a.mine && !a.loan && !a.ebook;
-
 /** The test of the availability filter. With nothing chosen every book passes. */
 function accessRoute() {
   const on = accessOn(), ways = Object.keys(on).filter(way => on[way]);
-  return b => { if (!ways.length) return true; const a = accessOf(b); return ways.some(way => a[way]) || (unsureShown && isUnsure(a)); };
+  return b => { if (!ways.length) return true; const a = accessOf(b); return ways.some(way => a[way]) || (unsureShown && a.unsure); };
 }
 
 // Without a library its two choices have nothing to show, so they stay off.
@@ -111,11 +110,11 @@ const unsureOffer = text => `<div class="loanoffer"><p>${text}</p><button type="
 
 // Under the list: how many more books fit, of which we do not know whether the library holds them.
 function unsureCount(left) {
-  const n = offersUnsure() ? left.filter(b => isUnsure(accessOf(b))).length : 0;
+  const n = offersUnsure() ? left.filter(b => accessOf(b).unsure).length : 0;
   return n ? unsureOffer(`Další knihy, u kterých nevíme, zda je vaše knihovna má: <b>${num(n)}</b>.`) : '';
 }
 
-const unsureNote = () => offersUnsure() && D.books.some(b => isUnsure(accessOf(b)))
+const unsureNote = () => offersUnsure() && D.books.some(b => accessOf(b).unsure)
   ? unsureOffer('Knihy, u kterých nevíme, zda je vaše knihovna má, tu neukazujeme.') : '';
 
 const recordUrl = id => 'https://www.knihovny.cz/Record/' + encodeURIComponent(id);
