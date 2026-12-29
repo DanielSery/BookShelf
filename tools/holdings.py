@@ -52,6 +52,9 @@ BATCH = 12         # books in one search
 SEARCH_MAX = 100   # the most records the interface returns for one search
 REFRESH_IDS = 100  # editions in one refresh request; 98 were answered in full
 PRINTED = ("filter[]", 'record_format_facet_mv:"0/BOOKS/"')
+# The records do not show their language, but a search can be limited to one.
+CZECH = [("filter[]", 'language:"Czech"')]
+CZECH_OR_SLOVAK = [("filter[]", '~language:"Czech"'), ("filter[]", '~language:"Slovak"')]
 FIELDS = ("id", "title", "authors", "formats", "dedupIds")
 
 
@@ -101,12 +104,13 @@ def fields(names) -> list[tuple[str, str]]:
 
 # --- matching ---------------------------------------------------------------------------------
 
-NOT_A_NAME = {"jr", "ml", "st", "ed", "eds", "editor", "al", "et", "kol", "kolektiv", "ii", "script", "art"}
+NOT_A_NAME = {"jr", "ml", "st", "ed", "eds", "editor", "al", "et", "kol", "kolektiv", "ii", "script", "art",
+              "de", "del", "der", "di", "da", "du", "dos", "la", "le", "el", "van", "von", "ten", "ibn"}
 
 
 def stem(name: str) -> str:
     """hawkinsova -> hawkins: the shelf and the catalogue differ in using the Czech feminine form."""
-    return name[:-3] if name.endswith("ova") and len(name) > 6 else name
+    return name[:-3] if name.endswith("ova") and len(name) > 5 else name
 
 
 def name_words(name: str) -> list[str]:
@@ -117,6 +121,9 @@ def name_words(name: str) -> list[str]:
 
 def surnames(author: str) -> list[str]:
     """The words of our author field that may be a surname: of each person all but the first name."""
+    surname_first = re.fullmatch(r"([^\s,]+), [^,]+", author or "")
+    if surname_first:
+        return name_words(surname_first[1])
     found = []
     for person in re.split(r"[,;&()/]| a | et | and | s ", author or ""):
         words = name_words(person)
@@ -235,7 +242,7 @@ def shelf() -> list[dict]:
     """The books to look up, those verified in one of the two home libraries first."""
     books = json.loads(CACHE.read_text(encoding="utf-8"))["books"]
     books.sort(key=lambda b: (b.get("cz") or {}).get("state") != "verified")
-    return [{"key": b["key"], "author": b.get("author") or "",
+    return [{"key": b["key"], "author": b.get("author") or "", "translated": bool(b.get("czTitle")),
              "titles": [b.get("czTitle") or b["title"], *b.get("czTitleAliases", [])]} for b in books]
 
 
@@ -258,8 +265,11 @@ def batch_query(books: list[dict]) -> list[tuple[str, str]]:
 
 
 def search_batch(books: list[dict], get=fetch) -> list[dict]:
-    """Every printed record with the title and an author of any of the books; one request unless they are many."""
-    search = [*batch_query(books), PRINTED, ("limit", str(SEARCH_MAX)), *fields(FIELDS)]
+    """Every Czech printed record with the title and an author of any of the books.
+
+    One request, unless the books have more records than one answer holds.
+    """
+    search = [*batch_query(books), PRINTED, *CZECH, ("limit", str(SEARCH_MAX)), *fields(FIELDS)]
     try:
         found, count = records("/api/v1/search", search, get)
     except Refused:
@@ -269,26 +279,45 @@ def search_batch(books: list[dict], get=fetch) -> list[dict]:
         return search_batch(books[:half], get) + search_batch(books[half:], get)
     if found:
         for page in range(2, -(-count // SEARCH_MAX) + 1):
-            found = found + records("/api/v1/search", [*search, ("page", str(page))], get)[0]
+            try:
+                found = found + records("/api/v1/search", [*search, ("page", str(page))], get)[0]
+            except Refused as err:
+                print(f"  {books[0]['key']}, page {page}: {err}", file=sys.stderr, flush=True)
     return found
 
 
-def search_title(book: dict, get=fetch) -> list[dict]:
-    """The printed records with every word of the title, whoever wrote them and however the name is spelled."""
+def search_title(book: dict, get=fetch) -> tuple[list[dict], bool]:
+    """The printed records with every word of the title, however the author is spelled; and whether that is all.
+
+    A book without a Czech title may be on the shelf in another language, so any will do for it.
+    """
     titles = " OR ".join("(" + " AND ".join(re.sub(r"[^\w\s]", " ", t).split()) + ")" for t in book["titles"])
-    return records("/api/v1/search", [
-        ("lookfor", titles), ("type", "Title"), PRINTED, ("limit", str(SEARCH_MAX)), *fields(FIELDS)], get)[0]
+    found, count = records("/api/v1/search", [
+        ("lookfor", titles), ("type", "Title"), PRINTED, *(CZECH_OR_SLOVAK if book.get("translated") else []),
+        ("limit", str(SEARCH_MAX)), *fields(FIELDS)], get)
+    return found, count <= len(found)
 
 
-def look_up(books: list[dict], codes: list[str], get=fetch) -> dict[str, dict]:
-    """Entries for a few books: one search for all, then one each for those it did not settle."""
+def portal_answers(get=fetch) -> bool:
+    try:
+        return records("/api/v1/search", [("lookfor", "Babička"), ("limit", "1"), *fields(("id",))], get)[1] > 0
+    except Refused:
+        return False
+
+
+def look_up(books: list[dict], codes: list[str], get=fetch) -> tuple[dict[str, dict], set[str]]:
+    """Entries for a few books: one search for all, then one each for those it did not settle.
+
+    Also returns the books the portal refused to search for; they are unsure.
+    """
     together = search_batch(books, get)
     entries, refused = {}, set()
     for book in books:
-        found = [r for r in together if judge(book, r)]
+        found, complete = [r for r in together if judge(book, r)], True
         if not any(judge(book, r) == "sure" for r in found):
             try:
-                found += [r for r in search_title(book, get) if judge(book, r)]
+                more, complete = search_title(book, get)
+                found += [r for r in more if judge(book, r)]
             except Refused as err:
                 print(f"  {book['key']}: {err}", file=sys.stderr, flush=True)
                 refused.add(book["key"])
@@ -296,19 +325,34 @@ def look_up(books: list[dict], codes: list[str], get=fetch) -> dict[str, dict]:
         if sure:
             entries[book["key"]] = matched(sure, codes)
         else:
-            entries[book["key"]] = {"miss": "unsure" if found or book["key"] in refused else "none", "at": today()}
-    if len(refused) == len(books) > 1:
+            settled = complete and not found and book["key"] not in refused
+            entries[book["key"]] = {"miss": "none" if settled else "unsure", "at": today()}
+    if len(refused) == len(books) and not portal_answers(get):
         raise LookupFailed("the portal refuses every search")
-    return entries
+    return entries, refused
 
 
 def lookup(title: str, author: str) -> dict:
     """The entry of a book that need not be on the shelf."""
-    return look_up([{"key": "", "titles": [title], "author": author}], library_codes())[""]
+    return look_up([{"key": "", "titles": [title], "author": author}], library_codes())[0][""]
+
+
+def take(entries: dict[str, dict], found: dict[str, dict], refused: set[str]) -> None:
+    """Put what a lookup found into entries. A refused one says nothing new about a book with known editions."""
+    for key, entry in found.items():
+        if key in refused and "miss" not in entries.get(key, entry):
+            # Dated today all the same, or the workflow would start itself again for it without end.
+            entries[key]["at"] = entry["at"]
+        else:
+            entries[key] = entry
 
 
 def refresh(entries: dict[str, dict], keys: list[str], codes: list[str], get=fetch) -> list[str]:
-    """Bring the libraries of known editions up to date; returns the books that lost every edition."""
+    """Bring the libraries of known editions up to date.
+
+    Returns the books with a record that is gone, unchanged: the edition may live on under the id of
+    another library, which only a new search finds.
+    """
     ids = [i for key in keys for i in entries[key]["r"]]
     try:
         found, _ = records("/api/v1/record", [*(("id[]", i) for i in ids), *fields(("id", "dedupIds"))], get)
@@ -319,15 +363,14 @@ def refresh(entries: dict[str, dict], keys: list[str], codes: list[str], get=fet
         return refresh(entries, keys[:half], codes, get) + refresh(entries, keys[half:], codes, get)
     if not found and len(keys) > 1:
         raise LookupFailed("a refresh of known records found none of them")
-    by_id = {i: r for r in found for i in (r["id"], *(r.get("dedupIds") or ()))}
-    lost = []
+    by_id = {r["id"]: r for r in found}
+    search_again = []
     for key in keys:
-        editions = [by_id[i] for i in entries[key]["r"] if i in by_id]
-        if editions:
-            entries[key] = matched(editions, codes)
+        if all(i in by_id for i in entries[key]["r"]):
+            entries[key] = matched([by_id[i] for i in entries[key]["r"]], codes)
         else:
-            lost.append(key)
-    return lost
+            search_again.append(key)
+    return search_again
 
 
 # --- commands ---------------------------------------------------------------------------------
@@ -368,20 +411,20 @@ def run(minutes: float, limit: int | None, stale: int) -> None:
             if time.monotonic() > deadline:
                 return
             group = keys[start:start + BATCH]
-            entries.update(look_up([books[k] for k in group], codes))
+            take(entries, *look_up([books[k] for k in group], codes))
             save(entries)
             print(f"{start + len(group)}/{len(keys)} looked up", flush=True)
 
     look_up_all(ask)
-    lost, done = [], 0
+    search_again, done = [], 0
     for group in refresh_groups(entries, known):
         if time.monotonic() > deadline:
             break
-        lost += refresh(entries, group, codes)
+        search_again += refresh(entries, group, codes)
         save(entries)
         done += len(group)
         print(f"{done}/{len(known)} refreshed", flush=True)
-    look_up_all(lost)
+    look_up_all(search_again)
 
 
 def status() -> int:

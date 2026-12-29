@@ -79,6 +79,12 @@ class Matching(unittest.TestCase):
             ("sure", "Protektorát I: Rychlostní zbraň", "Megan E. O'Keefe",
              record("Protektorát. Kniha I, Rychlostní zbraň", "Megan E. O'Keefe, 1985-")),
             ("unsure", "Wynd", "James Tynion IV", record("Wynd. Kniha první, Princův let", "James Tynion, IV")),
+            ("sure", "Nefritové město", "Fonda Leeová", record("Nefritové město", "Fonda Lee")),
+            ("sure", "Bajky", "Jean de La Fontaine", record("Bajky", "Jean de La Fontaine, 1621-1695")),
+            (None, "Bajky", "Jean de La Fontaine", record("Bajky", "Félix María de Samaniego, 1745-1801")),
+            ("sure", "Melissa", "Gino, Alex", record("Melissa", "Alex Gino, 1977-")),
+            (None, "Melissa", "Gino, Alex", record("Melissa", "Jan Novák", "Alex Kučera")),
+            ("sure", "Železný král", "Holly Blacková, Cassandra Clareová", record("Železný král", "Cassandra Clare")),
             ("unsure", "Duna", "Frank Herbert", record("Duna Spasitel Duny", "Frank Herbert, 1920-1986")),
             ("unsure", "Trable", "Samantha Towle", record("Trable")),
             (None, "Trable", "Samantha Towle", record("Trable", "Jan Novák")),
@@ -101,7 +107,7 @@ class LookUp(unittest.TestCase):
         self.addCleanup(quiet.stop)
 
     def look_up(self, *answers, books=None):
-        return h.look_up(books or [book("Dívka ve vlaku", "Paula Hawkinsová")], CODES, answering(*answers))
+        return h.look_up(books or [book("Dívka ve vlaku", "Paula Hawkinsová")], CODES, answering(*answers))[0]
 
     def test_every_printed_edition_keeps_its_own_libraries(self):
         # Act
@@ -128,7 +134,7 @@ class LookUp(unittest.TestCase):
             return json.dumps({"resultCount": 130, "records": pages[page - 1], "status": "OK"})
 
         # Act
-        entry = h.look_up([book("Babička", "Božena Němcová")], CODES, get)["k"]
+        entry = h.look_up([book("Babička", "Božena Němcová")], CODES, get)[0]["k"]
 
         # Assert
         self.assertEqual(len(entry["r"]), 130)
@@ -136,6 +142,43 @@ class LookUp(unittest.TestCase):
     def test_a_name_spelled_another_way_is_found_by_the_title(self):
         entry = self.look_up([], [record("Dívka ve vlaku", "Paula Hawkins", ids=("knir.5",))])["k"]
         self.assertEqual(entry["r"], ["knir.5"])
+
+    def test_a_refused_later_page_keeps_the_others(self):
+        # Arrange
+        first = [record("Babička", "Božena Němcová", ids=(f"mkp.{n}",)) for n in range(100)]
+
+        def get(path, params):
+            if dict(params).get("page"):
+                raise h.Refused("500")
+            return json.dumps({"resultCount": 130, "records": first, "status": "OK"})
+
+        # Act
+        entry = h.look_up([book("Babička", "Božena Němcová")], CODES, get)[0]["k"]
+
+        # Assert
+        self.assertEqual(len(entry["r"]), 100)
+
+    def test_more_records_with_the_title_than_were_read_leave_the_book_unsure(self):
+        def get(path, params):
+            return json.dumps({"resultCount": 300, "records": [record("Host", "Jan Novák")], "status": "OK"})
+        with mock.patch.object(h, "search_batch", return_value=[]):
+            self.assertEqual(h.look_up([book("Host", "Karel Dvořák")], CODES, get)[0]["k"]["miss"], "unsure")
+
+    def test_the_first_search_is_for_czech_editions_and_the_second_only_for_a_book_with_a_czech_title(self):
+        # Arrange
+        asked = []
+
+        def get(path, params):
+            asked.append([value for name, value in params if name == "filter[]" and "language" in value])
+            return json.dumps({"resultCount": 0, "records": [], "status": "OK"})
+
+        # Act
+        h.look_up([book("Cizinec", "Albert Camus") | {"translated": True}], CODES, get)
+        h.look_up([book("Alone on a Mountaintop", "Jack Kerouac") | {"translated": False}], CODES, get)
+
+        # Assert
+        self.assertEqual(asked, [['language:"Czech"'], ['~language:"Czech"', '~language:"Slovak"'],
+                                 ['language:"Czech"'], []])
 
     def test_a_refused_search_is_split_and_spares_the_other_books(self):
         # Arrange
@@ -151,26 +194,50 @@ class LookUp(unittest.TestCase):
 
     def test_no_entry_is_written_while_the_portal_is_down(self):
         books = [book("Dívka ve vlaku", "Paula Hawkinsová"), book("Trable", "Samantha Towle", key="t")]
-        for down in ([h.LookupFailed("503")], [h.Refused("500")] * 5):
+        for down in ([h.LookupFailed("503")], [h.Refused("500")] * 6):
             with self.subTest(down=down), self.assertRaises(h.LookupFailed):
                 self.look_up(*down, books=books)
 
-
-class Refresh(unittest.TestCase):
-    def test_libraries_change_and_a_book_without_records_is_reported(self):
+    def test_books_the_portal_cannot_search_for_are_unsure_while_it_answers_others(self):
         # Arrange
-        entries = {"a": {"r": ["mkp.1", "nkp.2"], "h": [h.bitset({"mkp"}, CODES)] * 2, "at": "2026-01-01"},
-                   "b": {"r": ["mzk.3"], "h": [h.bitset({"mzk"}, CODES)], "at": "2026-01-01"}}
-        answer = [{"id": "mkp.1", "dedupIds": ["mkp.1", "knir.9", "caslin.7"]}]
+        books = [book("Dívka ve vlaku", "Paula Hawkinsová"), book("Trable", "Samantha Towle", key="t")]
+        known = [record("Babička", "Božena Němcová")]
 
         # Act
-        lost = h.refresh(entries, ["a", "b"], CODES, answering(answer))
+        entries = self.look_up(*[h.Refused("500")] * 5, known, books=books)
 
         # Assert
-        self.assertEqual(lost, ["b"])
-        self.assertEqual(entries["a"]["r"], ["mkp.1"])
+        self.assertEqual({k: e["miss"] for k, e in entries.items()}, {"k": "unsure", "t": "unsure"})
+
+
+class Refresh(unittest.TestCase):
+    def test_libraries_change_and_a_book_with_a_record_gone_is_searched_again(self):
+        # Arrange
+        one, two = h.bitset({"mkp"}, CODES), h.bitset({"mzk"}, CODES)
+        entries = {"a": {"r": ["mkp.1"], "h": [one], "at": "2026-01-01"},
+                   "b": {"r": ["mzk.3", "mkp.4"], "h": [two, one], "at": "2026-01-01"}}
+        before = dict(entries["b"])
+        answer = [{"id": "mkp.1", "dedupIds": ["mkp.1", "knir.9", "caslin.7"]},
+                  {"id": "mkp.4", "dedupIds": ["mkp.4"]}]
+
+        # Act
+        search_again = h.refresh(entries, ["a", "b"], CODES, answering(answer))
+
+        # Assert
+        self.assertEqual(search_again, ["b"])
         self.assertEqual(h.held_by(entries["a"], CODES), {"mkp", "knir"})
-        self.assertEqual(entries["b"]["at"], "2026-01-01")
+        self.assertEqual(entries["b"], before)
+
+    def test_a_refused_search_keeps_known_editions(self):
+        # Arrange
+        entries = {"known": {"r": ["mkp.1"], "h": ["AQ=="], "at": "2026-01-01"}}
+        miss = {"miss": "unsure", "at": h.today()}
+
+        # Act
+        h.take(entries, {"known": miss, "new": dict(miss)}, {"known", "new"})
+
+        # Assert
+        self.assertEqual(entries, {"known": {"r": ["mkp.1"], "h": ["AQ=="], "at": h.today()}, "new": miss})
 
     def test_an_empty_answer_changes_nothing(self):
         entries = {k: {"r": ["mzk.3"], "h": [""], "at": "2026-01-01"} for k in "ab"}

@@ -48,9 +48,14 @@ jobs:
               pushed=yes
               break
             fi
+            git rebase --abort || true
             sleep 10
           done
-          [ "$pushed" = yes ]
+          if [ "$pushed" != yes ]; then
+            git push origin "HEAD:refs/heads/holdings-$GITHUB_RUN_ID"
+            echo "::error::main did not take the holdings; they are on the branch holdings-$GITHUB_RUN_ID"
+            exit 1
+          fi
           # A push made with the default token starts no workflow; a dispatch does.
           if [ -f .github/workflows/pages.yml ]; then
             gh workflow run pages.yml --ref main
