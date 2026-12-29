@@ -130,7 +130,9 @@ function renderNotices() {
 
 // Shared by the Candidates tab and the similar list.
 function candidateFilter() {
-  const words = queryWords(), min = +F('minscore').value, frm = F('form').value, aud = F('audience').value;
+  // Before the reader has rated enough books nothing has an estimate, and a minimum would hide every book.
+  const min = D.taste && tasteReady(D.taste.fit) ? +F('minscore').value : 0;
+  const words = queryWords(), frm = F('form').value, aud = F('audience').value;
   const org = F('origin').value, kind = F('kind').value;
   const blocked = F('showblocked').checked;
   const route = (ACCESS.find(([v]) => v === F('access').value) || [])[2] || (() => true);

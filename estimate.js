@@ -99,6 +99,8 @@ function tasteFit(model, scored) {
   return { base: theta[0], w, wt, n: rows.length, ticked: Object.fromEntries(cols.map((c, i) => [c, ticked[i + 1]])) };
 }
 
+const tasteReady = fit => !!fit && fit.n >= TASTE_MIN_RATED;
+
 // null when the reader has rated too few books or the markers' strengths add up to too little evidence: such
 // a book would otherwise come out near the baseline, which is the average of books the reader chose to read and
 // looks like a recommendation.
@@ -106,7 +108,7 @@ function tasteEstimate(model, fit, id) {
   const m = model.taste[id] || {};
   const veto = tasteVeto(model, m);
   if (veto) return { veto };
-  if (fit.n < TASTE_MIN_RATED || Object.values(m).reduce((a, s) => a + s, 0) < TASTE_MIN_EVIDENCE) return null;
+  if (!tasteReady(fit) || Object.values(m).reduce((a, s) => a + s, 0) < TASTE_MIN_EVIDENCE) return null;
   const all = Object.entries(m).filter(([t]) => fit.w[t] != null)
     .map(([t, s]) => ({ id: t, label: model.byId[t].label, s, points: fit.w[t] * tasteValue(model, t, s) }));
   const parts = all.filter(p => Math.abs(p.points) >= 0.5).sort((a, b) => Math.abs(b.points) - Math.abs(a.points));

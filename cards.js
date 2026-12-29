@@ -134,7 +134,7 @@ function tasteRefresh() {
   const scored = D.read.rows.map(r => ({ id: 'r:' + r.key, score: r.score }))
     .concat(D.books.filter(pageReview).map(b => ({ id: 'c:' + b.key, score: WORD[pageReview(b).score] ?? null })));
   const fit = D.taste.fit = tasteFit(model, scored);
-  D.books.forEach(b => applyTaste(b, model, fit && tasteEstimate(model, fit, 'c:' + b.key)));
+  D.books.forEach(b => applyTaste(b, model, tasteEstimate(model, fit, 'c:' + b.key)));
   MAP.built = MAP.wix = null;
 }
 
@@ -173,7 +173,9 @@ function candidateCard(b) {
     author: [b.cache.author, seriesName(b.cache.series)].filter(Boolean).join(' · '),
     badges: [
       beliefBadge(b.belief),
-      D.taste && !b.taste && !b.blocked && badge('', 'málo údajů', 'O této knize toho víme příliš málo, abychom odhadli hodnocení'),
+      D.taste && !b.taste && !b.blocked && (tasteReady(D.taste.fit)
+        ? badge('', 'málo údajů', 'O této knize toho víme příliš málo, abychom odhadli hodnocení')
+        : badge('', 'zatím bez odhadu', `Odhad ukážeme, až ohodnotíte aspoň ${TASTE_MIN_RATED} přečtených knih`)),
       b.blocked && badge('blocked', `${TERM.blocked} · ${b.blocked}`),
       ...gaps.map(g => badge('risk high', 'nejdřív ' + g, NEEDS_EARLIER)),
       ...b.stale.map(s => badge('stale', s)),

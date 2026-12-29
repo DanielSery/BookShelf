@@ -51,7 +51,27 @@ test('no estimate before five rated books, but a blocked book is blocked at once
   // Act / Assert
   assert.equal(page.tasteEstimate(model, after(4), 'c:6'), null);
   assert.equal(page.tasteEstimate(model, after(4), 'c:7').veto, 'never');
+  assert.equal(page.tasteEstimate(model, after(0), 'c:6'), null);
+  assert.equal(page.tasteEstimate(model, after(0), 'c:7').veto, 'never');
   assert.equal(page.tasteEstimate(model, after(5), 'c:6').points, 92);
+});
+
+test('the minimum score hides nothing but blocked books until there are estimates', () => {
+  // Arrange
+  const element = id => ({ value: id === 'minscore' ? '65' : '', checked: false, addEventListener() {} });
+  const list = vm.createContext({ location: { hostname: 'x' }, TextEncoder, console, document: { getElementById: element, addEventListener() {} }, addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) });
+  vm.runInContext(['labels', 'estimate', 'data', 'map', 'filters', 'cards'].map(f => read(f + '.js')).join('\n'), list);
+  const books = [{ key: 'good', it: 3 }, { key: 'bad', it: 1 }, { key: 'unmarked' }, { key: 'stopped', never: 3 }];
+  const rated = [...Array(6).keys()].map(n => ({ key: String(n), score: n % 2 ? 92 : 30 }));
+  list.given = { rated, books: books.map(b => ({ key: b.key, tags: [], hay: '' })),
+    markers: [{ ...graded('it'), shape: [0, 0, 1] }, { id: 'never', kind: 'veto', label: 'never' }],
+    taste: Object.fromEntries([...rated.map((r, n) => ['r:' + r.key, n % 2 ? { it: 3 } : {}]),
+      ...books.map(({ key, ...m }) => ['c:' + key, m])]) };
+  const shown = n => vm.runInContext(`D = { books: given.books, read: { rows: given.rated.slice(0, ${n}) }, taste: { model: tasteModel(given.markers, given.taste, {}, {}) } };
+    tasteRefresh(); JSON.stringify(D.books.filter(candidateFilter()).map(b => b.key))`, list);
+  // Act / Assert
+  for (const n of [0, 1, 4]) assert.equal(shown(n), '["good","bad","unmarked"]', `${n} ratings`);
+  assert.equal(shown(6), '["good"]');
 });
 
 test('the points of the tag groups add up to the points of all tags', () => {
