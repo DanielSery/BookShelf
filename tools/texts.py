@@ -64,7 +64,7 @@ Temže Londýn Rýn Vídeň Mnichov Kolín Lipsko Drážďany Norimberk Varšava
 Milán Řezno Brusel Kodaň Ženeva Curych Lisabon Cařihrad Istanbul Jeruzalém Peking Šanghaj Athény Trója Kartágo Osvětim Terezín
 Čech Češka Čechy Česko Československo Morava Moravan Slezsko Slovensko Slovák Praha Brno Vánoce Velikonoce Bůh Bible Kristus
 Ježíš Panna Slunce Země Měsíc Mars Venuše Viking Normandie Bretaň Kornvall Sicílie Sardinie Korsika Kréta Island Grónsko Sibiř
-Achab Cvi Bělehrad Elánius Zuzana Zlopočasná Mlok Středozemě Smrť Pchjongjang Apalačských Nízkých Gdaňsk Tutanchamonovy Dobyvatelových Thajsko Popelka Popelce Kopule Škyťák Bezzubka Strugackých Východoindická Bombaj Alžběta Délský Káhira Amsterodam Hořejší Piemont Bagdád Vergilius Dostojevskij Kavkaz Balkán Srbsko Chorvatsko Bosna Rumunsko Bulharsko Albánie Litva Lotyšsko Estonsko Gruzie Arménie Katalánsko
+Achab Cvi Apoštol Genetička Kalkata Kalkaty Šifra Bělehrad Elánius Zuzana Zlopočasná Mlok Středozemě Smrť Pchjongjang Apalačských Nízkých Gdaňsk Tutanchamonovy Dobyvatelových Thajsko Popelka Popelce Kopule Škyťák Bezzubka Strugackých Východoindická Bombaj Alžběta Délský Káhira Amsterodam Hořejší Piemont Bagdád Vergilius Dostojevskij Kavkaz Balkán Srbsko Chorvatsko Bosna Rumunsko Bulharsko Albánie Litva Lotyšsko Estonsko Gruzie Arménie Katalánsko
 Flandry Osmanská Sovětský Trojan Peršan Persie Babylon Mongol Tatar Sas Sasko Prusko Bavorsko Halič Pobaltí Skandinávie Seveřan Jižan
 """.split()
 
@@ -164,6 +164,7 @@ SOUNDS = (("zh", "z"), ("sh", "s"), ("ch", "c"), ("kh", "c"), ("ck", "k"), ("ph"
           ("x", "ks"), ("w", "v"), ("y", "i"), ("j", "i"), ("c", "k"))
 
 
+@functools.lru_cache(maxsize=None)
 def sound(name):
     s = re.sub(r"[^a-z]", "", plain(name))
     for a, b in SOUNDS:
@@ -207,13 +208,12 @@ def unknown_names(text, item, common=None, names=None):
     """Capitalised words neither source has. One that opens a sentence counts only when the summaries know it as a name."""
     common = common_words() if common is None else common
     names = names_seen() if names is None else names
-    known = {w for w in WORD.findall(known_text(item)) if w[0].isupper()} | set(KNOWN_NAMES)
-    out = set()
+    known, out = {k for k in WORD.findall(known_text(item)) if k[0].isupper()}, set()
     for m in WORD.finditer(text):
         w, before = m.group(0), text[:m.start()].rstrip(" „‚(–")
         opens = not before or before[-1] in ".!?…:“‘"
         if (w[0].isupper() and not w.isupper() and w.lower() not in common and not (opens and w not in names)
-                and not any(related(w, k) for k in known)):
+                and not any(related(w, k) for group in (known, KNOWN_NAMES) for k in group)):
             out.add(w)
     return sorted(out)
 
