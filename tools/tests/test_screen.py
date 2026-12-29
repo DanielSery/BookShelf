@@ -145,6 +145,13 @@ class PopularBatches(Folder):
         sent = [json.loads(l)["id"] for l in Path("out/screen_000.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual([self.love], sent)
 
+    def test_says_what_the_pick_does_not_cover(self):
+        write("book-catalog.jsonl", {"k": self.crime, "kw": ["detektivní"]}, {"k": self.love, "gf": ["milostné romány"]})
+        write("book-popularity.jsonl", {"k": self.love, "miss": "unsure", "tries": 1})
+        out = self.run_it(dry=True)
+        self.assertIn("1 titles left out that have no genre heading", out)
+        self.assertIn("1 candidates whose records the portal did not all give", out)
+
     def test_dry_writes_the_list_only(self):
         write("book-popularity.jsonl", {"k": self.love, "n": 9})
         self.assertIn("3 candidates not looked up yet", self.run_it(dry=True))
@@ -154,12 +161,12 @@ class PopularBatches(Folder):
 class Popularity(Folder):
     def setUp(self):
         super().setUp()
-        self.asked = []
+        self.asked, self.unfinished = [], set()
 
         def look_up(books, codes):
             self.asked += [b["key"] for b in books]
             return {b["key"]: {"miss": "none", "at": "2026-12-30", "q": "1"} if b["key"] == self.fear else
-                    holdings.matched([{"id": "mkp.1", "dedupIds": ["mkp.1", "knir.2"]}], codes) | {"q": "1"} for b in books}, set()
+                    holdings.matched([{"id": "mkp.1", "dedupIds": ["mkp.1", "knir.2"]}], codes) | {"q": "1"} for b in books}, self.unfinished
 
         for name, value in (("status", lambda: 0), ("library_codes", lambda: ["mkp", "knir", "nkp"]), ("look_up", look_up)):
             patch = mock.patch.object(holdings, name, value)
@@ -175,6 +182,21 @@ class Popularity(Folder):
         self.assertEqual(2, rows[self.love]["n"])
         self.assertEqual({"k", "n", "r", "h", "at", "q"}, set(rows[self.love]))
         self.assertEqual({"k": self.fear, "miss": "none", "at": "2026-12-30", "q": "1"}, rows[self.fear])
+
+    def test_a_title_the_portal_did_not_answer_in_full_is_asked_for_again_a_few_times(self):
+        self.unfinished = {self.love}
+        with mock.patch.object(screen, "lookup_running", lambda: False):
+            for _ in range(5):
+                quiet(screen.popularity, types.SimpleNamespace(minutes=1))
+        self.assertEqual(screen.MAX_TRIES, self.asked.count(self.love))
+        self.assertEqual(1, self.asked.count(self.crime))
+
+    def test_a_full_answer_ends_the_tries(self):
+        with mock.patch.object(screen, "lookup_running", lambda: False):
+            for self.unfinished in ({self.love}, set(), set()):
+                quiet(screen.popularity, types.SimpleNamespace(minutes=1))
+        self.assertEqual(2, self.asked.count(self.love))
+        self.assertNotIn("tries", {r["k"]: r for r in screen.jsonl("book-popularity.jsonl")}[self.love])
 
     def test_waits_while_github_looks_up(self):
         answers = [True, False]
@@ -210,7 +232,7 @@ class Add(Folder):
             self.addCleanup(patch.stop)
 
     def add(self, **more):
-        quiet(screen.add, types.SimpleNamespace(**{"ids": [], "min": 65, "dry": False, "all": False, "picked": None, **more}))
+        self.out = quiet(screen.add, types.SimpleNamespace(**{"ids": [], "min": 65, "dry": False, "all": False, "picked": None, **more}))
         return {b["czTitle"] if "czTitle" in b else b["title"]: b
                 for b in json.loads(Path("book-cache.json").read_text(encoding="utf-8"))["books"]}
 
@@ -224,6 +246,15 @@ class Add(Folder):
     def test_the_owners_way_keeps_its_floor_and_its_blocks(self):
         self.assertEqual({}, self.add())
         self.assertEqual(["Vrah"], [r["entity"] for r in screen.jsonl("book-rejects.jsonl")])
+
+    def test_names_the_series_a_blocked_volume_hides_from_the_owner(self):
+        Path("book-cache.json").write_text(json.dumps({"books": [{"key": "prvni", "title": "První", "author": "Jan Novák"}]}),
+                                           encoding="utf-8")
+        Path("book-series.json").write_text(json.dumps(
+            {"series": {"pripady": {"name": "Případy", "members": [{"key": "prvni", "n": 1}]}}}), encoding="utf-8")
+        write("book-screened.jsonl", self.screened(self.crime, {"detective-plot": 3}, series="Případy", n=2))
+        self.add(all=True)
+        self.assertIn("1 series on the shelf get a first blocked volume, so the owner no longer sees them: Případy", self.out)
 
     def test_picked_takes_only_the_listed_ones(self):
         Path("popular.tsv").write_text(f"genre\tlibraries\tid\nromance\t9\t{self.love}\n", encoding="utf-8")

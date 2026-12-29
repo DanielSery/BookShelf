@@ -58,8 +58,9 @@ README = {"_readme": "Every library title an agent has screened, by work key: ta
                      "tools/screen.py merge; its `add` puts the good ones on the shelf.", "schema": 1}
 POPULARITY_README = {
     "_readme": "How many libraries hold a title that is not on the shelf, by work key: `n`, beside the whole entry of "
-               "the lookup in the shape of book-holdings.json (`r`, `h`, `e`, `q`, `at`, or `miss`). Written by "
-               "tools/screen.py popularity, which asks for each title once.", "schema": 1}
+               "the lookup in the shape of book-holdings.json (`r`, `h`, `e`, `q`, `at`, or `miss`). `tries`: how often "
+               "the portal did not give all records, so the entry may be wrong. Written by tools/screen.py "
+               "popularity, which asks for each title once, and again only for those.", "schema": 1}
 # By the librarian's genre heading; the first that fits counts, so a detective story for children is a children's book.
 POPULAR = {g: re.compile(rx, re.I) for g, rx in (
     ("childrens", r"pro děti"), ("ya", r"pro mládež|young adult|dívčí"), ("detective", r"detektiv|krimin"),
@@ -72,6 +73,7 @@ _SOUND = re.compile(r"audiokni|kompaktní d|mluvené slovo|zvukov", re.I)
 CHILDRENS_NOVEL_PAGES = 150  # shorter ones are mostly picture books and first readers
 WORKFLOW_RUNS = "https://api.github.com/repos/DanielSery/BookShelf/actions/workflows/holdings.yml/runs?per_page=1"
 REFRESH_CHECK = 600
+MAX_TRIES = 3  # the portal never gives all records of some titles
 _SF = re.compile(r"sci|v[ěe]deckofant|fantastick|robot|kosmick|utopi|dystop", re.I)
 _FANTASY = re.compile(r"fantasy|poh[áa]dk|magi|[čc]arod[ěe]j|draci|dr[áa][čc]|mytolog", re.I)
 
@@ -159,9 +161,10 @@ def popular_genre(facts):
     return genre
 
 
-def candidates():
+def candidates(no_heading=None):
     """Titles in the popular genres that are not on the shelf, read or dropped, whatever the owner's taste says of them.
-    Of a title under two keys the marked one stays, else the one with a print copy on record."""
+    Of a title under two keys the marked one stays, else the one with a print copy on record. The list `no_heading`
+    receives the titles that only a keyword puts in one of the genres."""
     markers, _ = taste.vocabulary()
     decided, works = Decided(any_reader=True), ai_rank.load_works()
     facts = {r["k"]: r for r in jsonl(ai_rank.CATALOG)}
@@ -172,8 +175,13 @@ def candidates():
     for k, w in works.items():
         f, r, cz = facts.get(k, {}), screened.get(k), editions.get(k)
         genre = popular_genre(f)
-        if (not genre or (r or {}).get("drop") or not (r or summaries.get(k)) or (cz and not print_here(cz))
-                or (not cz and (w["cls"].startswith("edition-") or _SOUND.search(" ".join(f["gf"]))))):
+        by_keyword = no_heading is not None and not f.get("gf") and popular_genre({**f, "gf": f.get("kw")})
+        if (not (genre or by_keyword) or (r or {}).get("drop") or not (r or summaries.get(k)) or (cz and not print_here(cz))
+                or (not cz and (w["cls"].startswith("edition-") or _SOUND.search(" ".join(f.get("gf") or f["kw"]))))):
+            continue
+        if by_keyword:
+            if not decided.has(w["t"], w["a"]):
+                no_heading.append(k)
             continue
         out.append({"id": k, "genre": genre, "title": w["t"], "author": w["a"], "cz": cz, "facts": f,
                     "summary": summaries.get(k), "marked": bool(r and not missing(r, markers))})
@@ -208,8 +216,10 @@ def popularity(a):
     if holdings.status():
         sys.exit("The first lookup of the shelf is not finished; pull main when it is, then start this again.")
     rows, codes = {r["k"]: r for r in jsonl(POPULARITY)}, holdings.library_codes()
-    todo = [c for c in candidates() if c["id"] not in rows]
-    print(f"{len(todo)} titles to look up, {len(rows)} known", flush=True)
+    pool = candidates()
+    again = [c for c in pool if 0 < rows.get(c["id"], {}).get("tries", 0) < MAX_TRIES]
+    todo = [c for c in pool if c["id"] not in rows] + again
+    print(f"{len(todo)} titles to look up, {len(again)} of them again; {len(rows)} known", flush=True)
     deadline, checked, failed, at = time.monotonic() + a.minutes * 60, None, 0, 0
     while at < len(todo) and time.monotonic() < deadline:
         if checked is None or time.monotonic() - checked >= REFRESH_CHECK:
@@ -220,8 +230,8 @@ def popularity(a):
             checked = time.monotonic()
         group = todo[at:at + holdings.BATCH]
         try:
-            found, _ = holdings.look_up([{"key": c["id"], "titles": [c["title"]], "author": c["author"]} for c in group],
-                                        codes)
+            found, unfinished = holdings.look_up([{"key": c["id"], "titles": [c["title"]], "author": c["author"]} for c in group],
+                                                 codes)
         except holdings.LookupFailed as err:
             failed += 1
             if failed == 5:
@@ -230,8 +240,11 @@ def popularity(a):
             time.sleep(REFRESH_CHECK)
             continue
         failed, at = 0, at + len(group)
-        for k, entry in found.items():
-            rows[k] = {"k": k, **({"n": len(holdings.held_by(entry, codes))} if "h" in entry else {}), **entry}
+        entries = {k: {f: v for f, v in rows[k].items() if f not in ("k", "n", "tries")} for k in found if k in rows}
+        holdings.take(entries, found, unfinished)
+        for k, entry in entries.items():
+            tries = {"tries": rows.get(k, {}).get("tries", 0) + 1} if k in unfinished else {}
+            rows[k] = {"k": k, **({"n": len(holdings.held_by(entry, codes))} if "h" in entry else {}), **entry, **tries}
         save_popularity(rows)
         print(f"{at}/{len(todo)} looked up", flush=True)
 
@@ -265,12 +278,13 @@ def write_batches(rows, outdir, size):
 
 
 def popular_batches(a):
-    held = {r["k"]: r["n"] for r in jsonl(POPULARITY) if r.get("n")}
-    asked = {r["k"] for r in jsonl(POPULARITY)}
+    known = {r["k"]: r for r in jsonl(POPULARITY)}
+    held = {k: r["n"] for k, r in known.items() if r.get("n")}
     by_genre = {g: [] for g in POPULAR}
-    waiting = 0
-    for c in candidates():
-        waiting += c["id"] not in asked
+    waiting, unsure, no_heading = 0, 0, []
+    for c in candidates(no_heading):
+        waiting += c["id"] not in known
+        unsure += "tries" in known.get(c["id"], {})
         if c["id"] in held:
             by_genre[c["genre"]].append(c)
     share = shares(a.popular, {g: len(cs) for g, cs in by_genre.items()})
@@ -296,6 +310,9 @@ def popular_batches(a):
           f"{sum(state(c).startswith('no') for c in picks)} without a print edition in {EDITIONS}")
     if waiting:
         print(f"{waiting} candidates not looked up yet, so this is not the final pick")
+    if unsure:
+        print(f"{unsure} candidates whose records the portal did not all give: their count is missing or may be too low")
+    print(f"{len(no_heading)} titles left out that have no genre heading, only a keyword of one of these genres")
 
 
 def batches(a):
@@ -442,8 +459,10 @@ def add(a):
     origin = json.load(io.open(ORIGIN, encoding="utf-8"))
     doc = json.load(io.open(SERIES, encoding="utf-8"))
     marks, profiles = taste.load_taste(), similarity.load_profiles()
+    veto_of = lambda m: any(markers.get(t, {}).get("kind") == "veto" for t in m)
 
     authors = {b["key"]: b["author"] for b in cache["books"]}
+    open_before, now_blocked = {k for k in authors if not veto_of(marks.get("c:" + k, {}).get("m", {}))}, set()
 
     def left_out(r):
         if not print_here(editions.get(r["id"], {})):
@@ -487,6 +506,10 @@ def add(a):
             s = series_of(doc, r, authors) or doc["series"].setdefault(
                 next(i for i in [flat(r["series"]), f"{flat(r['series'])}-{by}"] if i not in doc["series"]), {"name": r["series"], "nameEn": r["series"], "kind": "series", "members": [], "read": [],
                                     "rejected": [], "volumes": r.get("volumes"), "note": ""})
+            before = [m["key"] for m in s["members"] if m["key"] in authors and m["key"] != key]
+            if veto_of(r["m"]) and any(k in open_before for k in before) and not any(
+                    veto_of(marks.get("c:" + k, {}).get("m", {})) for k in before):
+                now_blocked.add(s["name"])
             if all(m["key"] != key for m in s["members"]):
                 s["members"].append({"key": key, "n": r.get("n")})
             s["members"].sort(key=lambda m: (m["n"] is None, m["n"] or 0))
@@ -495,6 +518,9 @@ def add(a):
     for r, p in vetoed:
         print(f"  x {r['title']}: {markers[p['veto']]['label']}")
     print(f"{added} added, {len(vetoed)} rejected, {len(rows) - len(good) - len(vetoed)} below {a.min}")
+    if now_blocked:
+        print(f"{len(now_blocked)} series on the shelf get a first blocked volume, so the owner no longer sees them: "
+              + ", ".join(sorted(now_blocked)))
     if a.dry:
         return
     doc["series"] = dict(sorted(doc["series"].items()))
