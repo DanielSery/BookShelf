@@ -119,13 +119,16 @@ function mapReady() {
 
 // Runs show() once load() is done, unless the reader has pressed another link or left the view meanwhile.
 let mapWaiting = 0;
+// The label is kept from the first press: on a second one the button already says that it is loading.
+const mapLabels = new WeakMap();
 async function mapAfter(button, load, show) {
-  const turn = ++mapWaiting, view = state.view, label = button.textContent;
+  const turn = ++mapWaiting, view = state.view;
+  if (!mapLabels.has(button)) mapLabels.set(button, button.textContent);
   const slow = setTimeout(() => { button.textContent = 'Načítá se…'; }, 150);
   let failed = false;
   try { await load(); } catch { failed = true; }
   clearTimeout(slow);
-  button.textContent = label;
+  button.textContent = mapLabels.get(button);
   if (turn !== mapWaiting || view !== state.view) return;
   if (failed) rvToast('Podobné knihy a mapu autora se nepodařilo načíst. Zkuste to znovu.');
   else show();

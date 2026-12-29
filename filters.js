@@ -186,7 +186,10 @@ function fsReset() {
 }
 
 F('fbtn').onclick = () => fsOpen(true);
-F('q').addEventListener('focus', () => { if (D) loadSearch(); });
+F('q').addEventListener('focus', () => {
+  searchTold = false;
+  if (D) loadSearch();
+});
 PHONE.addEventListener('change', () => fsOpen(false));
 document.addEventListener('click', e => {
   if (e.target.closest('[data-fs-close]')) fsOpen(false);

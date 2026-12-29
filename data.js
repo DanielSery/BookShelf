@@ -213,7 +213,7 @@ function loadDetails(file) {
   return DETAILS.loading.get(file);
 }
 
-let searchWords = null;
+let searchWords = null, searchTold = false;
 
 /** Adds the words of the descriptions to what the search field looks through. */
 function loadSearch() {
@@ -225,7 +225,13 @@ function loadSearch() {
     // The rows of the similar list copy the text of their volumes.
     MAP.built = null;
     if (queryWords().length) render();
-  }).catch(() => { searchWords = null; });
+  }, () => {
+    searchWords = null;
+    // Every key press tries again, so the reader is told once until the field gets the focus again.
+    if (searchTold || !queryWords().length) return;
+    searchTold = true;
+    rvToast('Popisy knih se nepodařilo načíst. Hledá se jen v názvech, autorech, žánrech a štítcích.');
+  });
   return searchWords;
 }
 
