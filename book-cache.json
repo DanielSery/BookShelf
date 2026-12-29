@@ -42997,10 +42997,10 @@
    ],
    "prereq": [
     {
-     "ref": "(Sirotčinec slečny Peregrinové #2-6, not on the shelf)",
+     "ref": "(Sirotčinec slečny Peregrinové #2-4 and #6, not on the shelf)",
      "kind": "absent",
      "need": "hard",
-     "note": "Earlier volume of this series, not held in Czech print or not screened yet (audit 2026-10-29)."
+     "note": "Podivné město, Knihovna duší, Mapa dní and Zkáza Ďáblova akru; volume 5 is on the shelf."
     }
    ]
   },
@@ -111367,6 +111367,12 @@
    "czTitle": "Sirotčinec slečny Peregrinové: Ptačí sněm",
    "series": "Sirotčinec slečny Peregrinové #5",
    "prereq": [
+    {
+     "ref": "sirotcinec-slecny-peregrinove",
+     "kind": "candidate",
+     "need": "hard",
+     "note": "Sirotčinec slečny Peregrinové #1."
+    },
     {
      "ref": "(Sirotčinec slečny Peregrinové #2-4, not on the shelf)",
      "kind": "absent",
