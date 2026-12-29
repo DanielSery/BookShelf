@@ -335,36 +335,53 @@ def by_ids(SL, ids, base):
 
 
 def by_title(SL, title, author, base):
-    # Diacritics must go, as in fill().
-    q = re.sub(r"[^a-z0-9 ]+", " ", T.strip(title))[:70].strip()
-    d = answer("/api/search", {"q": q, "pageSize": 100, "pageNumber": 1}, base)
-    if d is None:
-        raise NoAnswer(f"{base}: the search is gone")
-    same = lambda r: (norm(r["t"] or "")[:48] == norm(title)[:48]
-                      and (not T.surname(author) or T.surname(SL.author_of(r)) == T.surname(author)))
-    return [e for e in (edition(SL, r) for r in (d.get("result") or {}).get("content") or [] if r.get("id")) if same(e["row"])]
+    """The records of the work a title search finds, those without an author only for a work without one."""
+    plain = lambda x: re.sub(r"[^a-z0-9 ]+", " ", T.strip(x)).strip()  # diacritics must go, as in fill()
+    found = {}
+    printed = lambda: any(e["kind"] == "print" for e in found.values())
+
+    def search(words, page=1, last=1):
+        """Whether every hit for these words was read, up to the last page."""
+        d = answer("/api/search", {"q": words, "pageSize": 100, "pageNumber": page}, base)
+        if d is None:
+            raise NoAnswer(f"{base}: the search is gone")
+        recs = d["result"]["content"]
+        for e in (edition(SL, r) for r in recs if r.get("id")):
+            if (norm(e["row"]["t"] or "")[:48] == norm(title)[:48]
+                    and T.surname(SL.author_of(e["row"])) == T.surname(author)):
+                found[e["id"]] = e
+        if d["result"].get("totalElements", 0) <= 100 * (page - 1) + len(recs):
+            return True
+        return page < last and search(words, page + 1, last)
+
+    words = plain(title)[:70].strip()
+    if not search(words) and not printed():
+        # The catalogues write both Hawkins and Hawkinsová, and find only the form asked for.
+        names = {plain(author).split()[-1], plain(T.surname(author))} if plain(author) else ()
+        read_all = [search(f"{words} {n}", last=10) for n in sorted(names)]
+        if not printed() and not (names and all(read_all)):
+            raise NoAnswer(f"{base}: too many hits for {title!r}")
+    return list(found.values())
 
 
-def find(SL, title, author, primary_ids, second_ids):
+def find(SL, title, author, own, primary_ids, second_ids):
     """The row of one work: the primary's print copy, else one that can be borrowed in Rožnov, else what the primary has.
-    The records known by id come first; a work gets a row without a print copy only after a title search in both."""
+    The record `own`, which the summary was taken from, goes before newer ones: volumes can share a title and an author.
+    The primary is searched by title before Rožnov is, as the ids of its records are older than its newest books."""
     primary_base = BASE.removesuffix("/api/search")
     is_print = lambda eds: [e for e in eds if e["kind"] == "print"]
     lent = lambda eds: SL.route_for([e["row"] for e in is_print(eds)])
     eds = by_ids(SL, primary_ids, primary_base)
-    searched = not is_print(eds) and bool(primary_ids or not second_ids)
-    if searched:
+    if not is_print(eds):
         eds += by_title(SL, title, author, primary_base)
     if not is_print(eds):
-        route = lent(by_ids(SL, second_ids, SL.BASE)) if second_ids else None
-        if not route and not searched:
-            eds += by_title(SL, title, author, primary_base)
-        if not is_print(eds):
-            route = route or lent(by_title(SL, title, author, SL.BASE))
-            if route:
-                return {"cz": {k: v for k, v in route.items() if k != "branches"}}
+        known = by_ids(SL, second_ids, SL.BASE)
+        route = (lent([e for e in known if e["id"] == own]) or lent(known)
+                 or lent(by_title(SL, title, author, SL.BASE)))
+        if route:
+            return {"cz": route}
     eds = list({e["id"]: e for e in eds}.values())
-    route = resolve(eds)
+    route = resolve([e for e in is_print(eds) if e["id"] == own] or eds)
     others = alts(eds, route)
     return {"cz": route, **({"alts": others} if others else {})}
 
@@ -389,7 +406,7 @@ def works(path, out):
     SL = second_library()
     rows = lambda p: [r for r in (json.loads(l) for l in io.open(p, encoding="utf-8") if l.strip()) if "_readme" not in r]
     known, titles = {r["k"] for r in rows(out)}, A.load_works()
-    primary, second = collections.defaultdict(list), collections.defaultdict(list)
+    primary, second, own = collections.defaultdict(list), collections.defaultdict(list), {}
     for r in rows(SL.TRIAGE):
         k = workkey(r["t"], r["a"])
         primary[k] += [r["primary"]] if r.get("primary") else []
@@ -397,13 +414,15 @@ def works(path, out):
     for r in rows(SL.ANNOT):
         if r.get("id"):
             (second if r.get("lib") == SL.LIBRARY else primary)[r["k"]].append(r["id"])
+            own[r["k"]] = r["id"]
     keys = [k for k in dict.fromkeys(io.open(path, encoding="utf-8").read().split()) if k in titles]
     todo = [k for k in keys if k not in known]
     print(f"{len(keys)} works, {len(todo)} without a row", flush=True)
 
     def one(k):
         try:
-            return find(SL, titles[k]["t"], titles[k]["a"], list(dict.fromkeys(primary[k])), list(dict.fromkeys(second[k])))
+            return find(SL, titles[k]["t"], titles[k]["a"], own.get(k), list(dict.fromkeys(primary[k])),
+                        list(dict.fromkeys(second[k])))
         except NoAnswer as err:
             print(f"  ! {k}: {err}", flush=True)
             return None
@@ -419,7 +438,7 @@ def works(path, out):
                         for r in found.values())
             print(f"  {n + len(group)}/{len(todo)}  {dict(stat)}", flush=True)
             if not found:
-                sys.exit("the catalogues do not answer; start it again later")
+                sys.exit("no title of this group could be settled; start it again later")
     print(f"{sum(stat.values())} rows added; {failed} works not answered for, which the next run asks for again")
 
 

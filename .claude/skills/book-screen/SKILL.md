@@ -81,6 +81,8 @@ The steps above use what earlier sweeps pulled (`book-triage.jsonl`, `book-annot
 `book-catalog.jsonl`). Sweep again when those run dry or the last `sweeps` entry in `book-cache.json` is older than
 about two months: pull, `python tools/triage.py`, `python tools/fetch-annotations.py --from-triage`,
 `python tools/fetch-editions.py <scratchdir>`, and add a `sweeps` entry with the queries, counts and what was not reached.
+That last sweep writes `book-editions.jsonl` anew from Valašské Meziříčí only: put the rows it lost back from git, all of
+Rožnov's among them.
 
 ## Triage — every pulled record gets a row
 

@@ -111,7 +111,46 @@ class Works(unittest.TestCase):
         key = self.work("Pasažér 23", "Sebastian Fitzek", knir=PASSENGER, note=PASSENGER, lib="roznov")
         self.has(SECOND, PASSENGER, copy())
         self.assertEqual({"state": "verified", "library": "roznov", "publisher": "ANAG", "year": 2021,
-                          "translator": "Martina Nováková", "recordId": PASSENGER, "edition": "print"}, self.run_it()[key]["cz"])
+                          "translator": "Martina Nováková", "recordId": PASSENGER, "edition": "print", "branches": ["Rožnov"]},
+                         self.run_it()[key]["cz"])
+
+    def test_the_branch_that_lends_the_only_copy_is_kept(self):
+        key = self.work("Pasažér 23", "Sebastian Fitzek", knir=PASSENGER)
+        self.has(SECOND, PASSENGER, copy("Hutisko Solanec"))
+        self.assertEqual(["Hutisko Solanec"], self.run_it()[key]["cz"]["branches"])
+
+    def test_the_primary_is_searched_before_a_copy_in_roznov_counts(self):
+        key = self.work("100 přání", "Erica Bertelegniová", knir=PASSENGER)
+        self.has(SECOND, PASSENGER, copy())
+        self.answers[f"{PRIMARY}/api/search"] = {"result": {"content": [RECORDS[WISHES]]}}
+        cz = self.run_it()[key]["cz"]
+        self.assertEqual((None, WISHES), (cz.get("library"), cz["recordId"]))
+
+    def test_the_record_of_the_summary_goes_before_a_newer_one_of_the_same_title(self):
+        newer = {**RECORDS[WISHES], "id": "newer", "publicationStartYear": {"value": 2020}}
+        key = self.work("100 přání", "Erica Bertelegniová", primary="newer", note=WISHES)
+        self.has(PRIMARY, WISHES)
+        self.answers[f"{PRIMARY}/api/records/newer"] = newer
+        row = self.run_it()[key]
+        self.assertEqual(WISHES, row["cz"]["recordId"])
+        self.assertIn("another print edition: Jota 2020", row["alts"][0])
+
+    def test_a_work_without_an_author_does_not_take_the_book_of_one(self):
+        key = self.work("100 přání", "")
+        self.answers["/api/search"] = {"result": {"content": [RECORDS[WISHES]]}}
+        self.assertEqual("none", self.run_it()[key]["cz"]["state"])
+
+    def test_more_hits_than_one_answer_holds_are_narrowed_by_the_author(self):
+        key = self.work("Pasažér 23", "Sebastian Fitzek")
+        self.answers[f"{SECOND}/api/search?q=pasazer 23 fitzek&"] = {"result": {"content": [RECORDS[PASSENGER]]}}
+        self.answers[f"{SECOND}/api/search?q=pasazer 23&"] = {"result": {"content": [RECORDS[LESSONS]], "totalElements": 300}}
+        self.answers[f"{SECOND}/api/exemplars"] = copy()
+        self.assertEqual(PASSENGER, self.run_it()[key]["cz"]["recordId"])
+
+    def test_hits_that_stay_too_many_leave_no_row(self):
+        key = self.work("Pasažér 23", "Sebastian Fitzek")
+        self.answers["/api/search"] = {"result": {"content": [RECORDS[LESSONS]], "totalElements": 3000}}
+        self.assertNotIn(key, self.run_it(stops=True))
 
     def test_a_printed_copy_in_roznov_beats_an_e_loan(self):
         key = self.work("Lekce randění", "Karla Sorensenová", note=LESSONS_LOAN)
