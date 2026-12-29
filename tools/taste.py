@@ -37,8 +37,8 @@ for _s in (sys.stdout, sys.stderr):
 
 MARKERS, TASTE = "book-markers.json", "book-taste.jsonl"
 DEFAULT_SHAPE = [0.33, 0.67, 1.0]
-# Must match TASTE_LAM, TASTE_LAM_TAGS, TASTE_RELAX and TASTE_MIN_EVIDENCE in estimate.js.
-LAM, LAM_TAGS, RELAX, MIN_EVIDENCE = 10, 12.5, 1, 2
+# Must match TASTE_LAM, TASTE_LAM_TAGS, TASTE_RELAX, TASTE_MIN_EVIDENCE and TASTE_MIN_RATED in estimate.js.
+LAM, LAM_TAGS, RELAX, MIN_EVIDENCE, MIN_RATED = 10, 12.5, 1, 2, 5
 
 
 def vocabulary():
@@ -212,9 +212,8 @@ def design(markers, profiles, taste, reviews):
         if any(markers[t]["kind"] == "veto" for t in seen):
             continue
         tagw = profiles.get(k, {}).get("tags", {})
-        ticked = set(rv.get("helped", [])) | set(rv.get("hurt", []))
         rows.append({"id": k, "y": float(y), "blind": row(blind, tagw), "seen": row(seen, tagw),
-                     "ticked": {cols.index(t) for t in ticked if t in cols}})
+                     **{side: {cols.index(t) for t in rv.get(side, []) if t in cols} for side in ("helped", "hurt")}})
     return cols, prior, is_tag, rows
 
 
@@ -222,17 +221,26 @@ def solve(rows, prior, lam, relax):
     """Ridge toward the priors.
 
     A marker the reader has ticked on n books is pulled toward its prior 1 + relax*n times
-    more weakly: he has said it matters, so his scores may move it further.
+    more weakly: he has said it matters, so his scores may move it further. One only ever ticked
+    as hurting never adds points, and one only ever ticked as helping never takes any.
     """
     X = np.array([r["seen"] for r in rows])
     y = np.array([r["y"] for r in rows])
     A = np.c_[np.ones(len(y)), X]
-    n = np.zeros(len(lam))
+    n, up, down = np.zeros((3, len(lam)))
     for r in rows:
-        for c in r["ticked"]:
+        for c in r["helped"] | r["hurt"]:
             n[c] += 1
-    pull = np.r_[0.0, lam / (1 + relax * n)]
-    return np.linalg.solve(A.T @ A + np.diag(pull), A.T @ y + pull * np.r_[0.0, prior])
+        up[list(r["helped"])] = down[list(r["hurt"])] = 1
+    side = np.r_[0.0, up - down]
+    pinned = np.zeros(len(side), bool)
+    while True:
+        pull = np.where(pinned, 1e9, np.r_[0.0, lam / (1 + relax * n)])
+        theta = np.linalg.solve(A.T @ A + np.diag(pull), A.T @ y + np.where(pinned, 0.0, pull * np.r_[0.0, prior]))
+        wrong = (side * theta < 0) & ~pinned
+        if not wrong.any():
+            return theta
+        pinned |= wrong
 
 
 def fit(a):
@@ -274,12 +282,12 @@ def predictor():
     """A function (markers, profile tags) -> {"score", "veto", "parts"}, the page's tasteEstimate()."""
     markers, _ = vocabulary()
     cols, prior, is_tag, rows = design(markers, similarity.load_profiles(), load_taste(), load_reviews()["reviews"])
-    theta = solve(rows, prior, np.where(is_tag, LAM_TAGS, LAM), RELAX)
+    theta = solve(rows, prior, np.where(is_tag, LAM_TAGS, LAM), RELAX) if rows else np.zeros(len(cols) + 1)
     weight = dict(zip(cols, theta[1:]))
 
     def predict(m, tags):
         veto = next((t for t in m if markers[t]["kind"] == "veto"), None)
-        if veto or sum(m.values()) < MIN_EVIDENCE:
+        if veto or len(rows) < MIN_RATED or sum(m.values()) < MIN_EVIDENCE:
             return {"score": None, "veto": veto, "parts": []}
         parts = [(t, weight[t] * markers[t].get("shape", DEFAULT_SHAPE)[s - 1]) for t, s in m.items() if t in weight]
         raw = theta[0] + sum(p for _, p in parts) + sum(weight.get("tag:" + t, 0) * w / 3 for t, w in tags.items())

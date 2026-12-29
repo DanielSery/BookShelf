@@ -6,6 +6,7 @@
 const TASTE_LAM = 10, TASTE_LAM_TAGS = 12.5, TASTE_RELAX = 1;
 const TASTE_SHAPE = [0.33, 0.67, 1];
 const TASTE_MIN_EVIDENCE = 2;
+const TASTE_MIN_RATED = 5;
 
 // taste and tags: {id: {marker or tag: strength 1-3}}; a book nobody has marked is missing from taste.
 // groups: {tag: group}, for the points of each tag group.
@@ -62,14 +63,19 @@ function tasteFit(model, scored) {
   const cols = [...graded.map(m => m.id), ...tagIds.map(t => 'tag:' + t)];
   const P = cols.length + 1;
   const prior = [0, ...graded.map(m => m.prior), ...tagIds.map(() => 0)];
-  const ticked = new Array(P).fill(0);
+  const ticked = new Array(P).fill(0), helped = new Set(), hurt = new Set();
   rows.forEach(r => {
     const rv = model.reviews[r.id] || {};
+    (rv.helped || []).forEach(t => helped.add(t));
+    (rv.hurt || []).forEach(t => hurt.add(t));
     new Set([...(rv.helped || []), ...(rv.hurt || [])]).forEach(t => {
       const c = cols.indexOf(t);
       if (c >= 0) ticked[c + 1]++;
     });
   });
+  // A marker the reader only ever ticked as hurting must not add points, nor the other way round: without
+  // this, a tick on a book rated against it would, as ticks weaken the pull.
+  const side = [0, ...cols.map(t => helped.has(t) - hurt.has(t))];
   const lam = [0, ...graded.map(() => TASTE_LAM), ...tagIds.map(() => TASTE_LAM_TAGS)]
     .map((l, i) => l / (1 + TASTE_RELAX * ticked[i]));
   const row = r => [1, ...graded.map(m => r.m[m.id] ? tasteValue(model, m.id, r.m[m.id]) : 0),
@@ -79,20 +85,27 @@ function tasteFit(model, scored) {
     A.reduce((s, a) => s + a[i] * a[j], 0)));
   const Aty = Float64Array.from({ length: P }, (_, i) => A.reduce((s, a, k) => s + a[i] * rows[k].score, 0));
 
-  const theta = tasteSolve(AtA.map((r, i) => { const c = Float64Array.from(r); c[i] += lam[i]; return c; }),
-    Aty.map((x, i) => x + lam[i] * prior[i]));
+  const pinned = new Array(P).fill(false);
+  let theta = null;
+  for (let more = true; more;) {
+    theta = tasteSolve(AtA.map((r, i) => { const c = Float64Array.from(r); c[i] += pinned[i] ? 1e9 : lam[i]; return c; }),
+      Aty.map((x, i) => x + (pinned[i] ? 0 : lam[i] * prior[i])));
+    more = false;
+    for (let i = 0; i < P; i++) if (!pinned[i] && side[i] * theta[i] < 0) pinned[i] = more = true;
+  }
   const w = {}, wt = {};
   cols.forEach((c, i) => { if (c.startsWith('tag:')) wt[c.slice(4)] = theta[i + 1]; else w[c] = theta[i + 1]; });
   return { base: theta[0], w, wt, n: rows.length, ticked: Object.fromEntries(cols.map((c, i) => [c, ticked[i + 1]])) };
 }
 
-// null when the markers' strengths add up to too little evidence: such a book would otherwise come
-// out at the baseline, which is the average of books the reader chose to read and looks like a recommendation.
+// null when the reader has rated too few books or the markers' strengths add up to too little evidence: such
+// a book would otherwise come out near the baseline, which is the average of books the reader chose to read and
+// looks like a recommendation.
 function tasteEstimate(model, fit, id) {
   const m = model.taste[id] || {};
   const veto = tasteVeto(model, m);
   if (veto) return { veto };
-  if (Object.values(m).reduce((a, s) => a + s, 0) < TASTE_MIN_EVIDENCE) return null;
+  if (fit.n < TASTE_MIN_RATED || Object.values(m).reduce((a, s) => a + s, 0) < TASTE_MIN_EVIDENCE) return null;
   const all = Object.entries(m).filter(([t]) => fit.w[t] != null)
     .map(([t, s]) => ({ id: t, label: model.byId[t].label, s, points: fit.w[t] * tasteValue(model, t, s) }));
   const parts = all.filter(p => Math.abs(p.points) >= 0.5).sort((a, b) => Math.abs(b.points) - Math.abs(a.points));

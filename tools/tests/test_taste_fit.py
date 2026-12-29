@@ -36,7 +36,9 @@ def made_up(seed):
     marks = {i: some([m["id"] for m in markers[:-1]], r.randint(0, 5)) for i in ids}
     for i in r.sample(ids, 6):
         marks[i]["never"] = 2
-    reviews = {i: {"helped": r.sample(list(marks[i]), min(1, len(marks[i]))), "hurt": [], "added": some(["m1", "m2"], 1), "removed": ["m5"]}
+    graded = {i: sorted(set(m) - {"never"}) for i, m in marks.items()}
+    ticks = lambda i: dict(zip(("helped", "hurt"), [[t] for t in r.sample(graded[i], min(2, len(graded[i])))]))
+    reviews = {i: {"helped": [], "hurt": [], **ticks(i), "added": some(["m1", "m2"], 1), "removed": ["m5"]}
                for i in r.sample(ids[:40], 15)}
     return {"markers": markers, "taste": marks, "tags": {i: some(tags, r.randint(0, 9)) for i in ids}, "reviews": reviews,
             "scored": [{"id": i, "score": r.choice([92, 75, 60, 50, 30, None])} for i in ids[:40]]}
@@ -70,12 +72,23 @@ class Fit(unittest.TestCase):
                     self.assertEqual((p.get("points"), p.get("veto")), (t["score"], t["veto"]))
                     self.assertEqual({x["id"] for x in p.get("parts", [])}, {x[0] for x in t["parts"]})
 
+    def test_the_tool_gives_no_estimate_before_five_rated_books(self):
+        for rated, some in [(0, False), (4, False), (5, True)]:
+            with self.subTest(rated=rated):
+                # Arrange
+                given = made_up(0)
+                open_books = [i for i, m in given["taste"].items() if "never" not in m]
+                given["reviews"], given["scored"] = {}, [{"id": i, "score": 75} for i in open_books[:rated]]
+                # Act / Assert
+                self.assertEqual(any(t["score"] is not None for t in tool_scores(given).values()), some)
+
     def test_the_settings_are_the_same(self):
         # Act
         page = (ROOT / "estimate.js").read_text(encoding="utf-8")
         # Assert
         self.assertIn(f"TASTE_LAM = {taste.LAM}, TASTE_LAM_TAGS = {taste.LAM_TAGS}, TASTE_RELAX = {taste.RELAX};", page)
         self.assertIn(f"TASTE_MIN_EVIDENCE = {taste.MIN_EVIDENCE};", page)
+        self.assertIn(f"TASTE_MIN_RATED = {taste.MIN_RATED};", page)
 
     def test_a_sensitive_topic_never_counts(self):
         # Act

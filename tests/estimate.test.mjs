@@ -26,12 +26,38 @@ test("a reader's own ratings can move a marker either way, whatever it starts wi
   assert.ok(weightOf(-2, 20) > 2);
 });
 
+test('a marker the reader ticked only one way never counts the other way', () => {
+  // Arrange: the one book with the marker is rated against its tick
+  const ids = [...Array(12).keys()].map(n => 'c:' + n);
+  const weight = (score, ticks) => {
+    const model = page.tasteModel([graded('it')], Object.fromEntries(ids.map((id, n) => [id, n ? {} : { it: 3 }])), {}, { reviews: ticks });
+    return page.tasteFit(model, ids.map((id, n) => ({ id, score: n ? 60 : score }))).w.it;
+  };
+  // Act / Assert
+  assert.ok(weight(92, {}) > 1);
+  assert.ok(Math.abs(weight(92, { 'c:0': { hurt: ['it'] } })) < 1e-3);
+  assert.ok(Math.abs(weight(30, { 'c:0': { helped: ['it'] } })) < 1e-3);
+  assert.ok(weight(92, { 'c:0': { hurt: ['it'] }, 'c:1': { helped: ['it'] } }) > 1);
+});
+
+test('no estimate before five rated books, but a blocked book is blocked at once', () => {
+  // Arrange
+  const ids = [...Array(8).keys()].map(n => 'c:' + n);
+  const markers = [graded('it'), { id: 'never', kind: 'veto', label: 'never' }];
+  const model = page.tasteModel(markers, { ...Object.fromEntries(ids.map(id => [id, { it: 3 }])), 'c:7': { never: 3 } }, {}, { reviews: {} });
+  const after = n => page.tasteFit(model, ids.slice(0, n).map(id => ({ id, score: 92 })));
+  // Act / Assert
+  assert.equal(page.tasteEstimate(model, after(4), 'c:6'), null);
+  assert.equal(page.tasteEstimate(model, after(4), 'c:7').veto, 'never');
+  assert.equal(page.tasteEstimate(model, after(5), 'c:6').points, 92);
+});
+
 test('the points of the tag groups add up to the points of all tags', () => {
   // Arrange
-  const tags = { 'c:a': { sea: 3, war: 2, love: 1 }, 'c:b': { sea: 1 }, 'c:c': { war: 3, love: 2 } };
+  const tags = { 'c:a': { sea: 3, war: 2, love: 1 }, 'c:b': { sea: 1 }, 'c:c': { war: 3, love: 2 }, 'c:d': {}, 'c:e': {} };
   const taste = Object.fromEntries(Object.keys(tags).map((id, n) => [id, { it: n ? 3 : 2 }]));
   const groups = page.tagGroups([['sea', 'moře', 'Setting'], ['war', 'válka', 'Theme'], ['love', 'láska', 'Theme']]);
-  const scored = [{ id: 'c:a', score: 92 }, { id: 'c:b', score: 60 }, { id: 'c:c', score: 30 }];
+  const scored = [{ id: 'c:a', score: 92 }, { id: 'c:b', score: 60 }, { id: 'c:c', score: 30 }, { id: 'c:d', score: 75 }, { id: 'c:e', score: 60 }];
   const estimate = given => {
     const model = page.tasteModel([graded('it')], taste, tags, { reviews: {} }, given), fit = page.tasteFit(model, scored);
     return { fit, found: page.tasteEstimate(model, fit, 'c:c'), a: page.tasteEstimate(model, fit, 'c:a') };
