@@ -528,9 +528,12 @@ class Revalidate(BaseHTTPMiddleware):
 class Site:
     """Keeps _site/ up to date with the repository."""
 
+    RETRY_S = 10
+
     def __init__(self) -> None:
         self.rebuild = True
         self.built_from: dict[str, tuple[int, int]] | None = None
+        self.retry_at = float("inf")
         self.lock = asyncio.Lock()
 
     @staticmethod
@@ -538,13 +541,13 @@ class Site:
         """Every file of the repository, since a module in tools/site_parts may read any."""
         found, folders = {}, [str(REPO)]
         while folders:
-            with os.scandir(folders.pop()) as entries:
+            # A tool may delete or replace what was just listed, here and at stat() below.
+            with contextlib.suppress(FileNotFoundError), os.scandir(folders.pop()) as entries:
                 for e in entries:
                     if e.is_dir(follow_symlinks=False):
                         if not e.name.startswith((".", "_")) and e.name != "node_modules":
                             folders.append(e.path)
                     else:
-                        # A tool may replace or delete the file between the listing and this.
                         with contextlib.suppress(FileNotFoundError):
                             stat = e.stat()
                             found[e.path] = (stat.st_mtime_ns, stat.st_size)
@@ -563,9 +566,16 @@ class Site:
         if not self.rebuild:
             return
         async with self.lock:
-            if self.sources() != self.built_from and not await asyncio.to_thread(self.build):
-                print("the site was not rebuilt; still serving the last good build",
-                      file=sys.stderr)
+            if self.sources() == self.built_from and time.monotonic() < self.retry_at:
+                return
+            if await asyncio.to_thread(self.build):
+                self.retry_at = float("inf")
+                return
+            # The cause may pass without a source change, such as a file that is still being
+            # sent and so cannot be replaced. The wait keeps one page load to one try.
+            self.retry_at = time.monotonic() + self.RETRY_S
+            print(f"the site was not fully rebuilt; a request after {self.RETRY_S} s or a "
+                  f"changed file tries again", file=sys.stderr)
 
 
 SITE_BUILD = Site()
