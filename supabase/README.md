@@ -20,6 +20,47 @@ Once per project, on a database without these tables:
 
 A migration that has been applied is never edited; a change is a new file, `0002_….sql`.
 
+## Google sign-in
+
+As set up on 2026-12-29. The client secret is only at Google and in Supabase.
+
+1. **Google Cloud console, Google Auth Platform**: one OAuth client of the type *Web application*. Its authorized redirect
+   address is Supabase's, `https://czkliztxaeyvxhaadwky.supabase.co/auth/v1/callback`, never the page's. While the app is
+   in testing, only the test users listed there can sign in.
+2. **Supabase, Authentication, Providers, Google**: on, with the client's ID and secret.
+3. **Supabase, Authentication, URL Configuration**: the Site URL is `https://danielsery.github.io/BookShelf/`. A sign-in may
+   return anywhere on that host. For the page run on this computer, `http://localhost:8777/` and what is under it is allowed
+   too. An address that is not allowed gets no error: the sign-in ends on the Site URL instead.
+
+The tools return to `http://127.0.0.1:47823/`. Supabase accepts every port of 127.0.0.1 without an entry.
+
+## Tools
+
+`tools/account.py` reads and writes the owner's account from their computer, with the Python standard library only. It signs in
+as the owner, so the same row-level security holds, and uses the publishable key from `config.js`.
+
+| Command | What it does |
+| --- | --- |
+| `python tools/account.py login` | Signs in with Google in the browser, once |
+| `python tools/account.py import` | Sends `book-reviews.json`, the books of `book-reading.json` and the veto markers of `book-markers.json`. Asks about each row that differs, deletes nothing, and can run again |
+| `python tools/account.py check` | Compares every field with the account; any difference is an error |
+| `python tools/account.py pull` | Renews the private copy |
+| `python tools/account.py logout` | Ends the session on the server and deletes it here; the private copy stays |
+
+The session and the private copy are in `.bookshelf` in the user's home folder, or in `BOOKSHELF_HOME`; never in the
+repository. `session.json` gives access to the account, so only its own user can read it.
+
+| File | Content |
+| --- | --- |
+| `reviews.json` | The reviews, in the shape of `book-reviews.json` |
+| `plan.json` | The reading plan by book id |
+| `hidden.json` | The hidden topics, without the `consent:` entries, which belong to the page |
+| `backup/` | The files `import` read, each version. The `progress` and `notes` of `book-reading.json` are only here |
+
+The other tools read reviews through `tools/readlog.py`. Its `SOURCE` says from where: `'repository'` until accounts open,
+then `'account'`, the private copy, renewed when it is over an hour old. Offline or signed out they use the old copy and
+warn with its date; without any copy they stop.
+
 ## Limits
 
 A save over a limit fails with error code `23514`, so the page should check first.

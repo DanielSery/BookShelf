@@ -26,6 +26,7 @@ import sys
 
 import numpy as np
 
+import readlog
 import similarity
 
 for _s in (sys.stdout, sys.stderr):
@@ -34,7 +35,7 @@ for _s in (sys.stdout, sys.stderr):
     except AttributeError:
         pass
 
-MARKERS, TASTE, REVIEWS = "book-markers.json", "book-taste.jsonl", "book-reviews.json"
+MARKERS, TASTE = "book-markers.json", "book-taste.jsonl"
 DEFAULT_SHAPE = [0.33, 0.67, 1.0]
 # Must match TASTE_LAM, TASTE_LAM_TAGS, TASTE_RELAX and TASTE_MIN_EVIDENCE in estimate.js.
 LAM, LAM_TAGS, RELAX, MIN_EVIDENCE = 10, 50, 1, 2
@@ -70,14 +71,7 @@ def save_taste(taste):
 
 
 def load_reviews():
-    try:
-        return json.load(io.open(REVIEWS, encoding="utf-8"))
-    except FileNotFoundError:
-        return {
-            "_readme": "The reader's log: every book the reader has read, keyed like book-taste.jsonl.",
-            "schema": 1,
-            "reviews": {},
-        }
+    return readlog.doc()
 
 
 def status(a):
@@ -159,7 +153,7 @@ def merge_ticks(a):
     markers, _ = vocabulary()
     ids = {i["id"] for i in similarity.shelf() if i["id"].startswith("r:")}
     doc = load_reviews()
-    ok, bad = 0, []
+    ok, bad, changed = 0, [], {}
     for path in a.files:
         for line in io.open(path, encoding="utf-8"):
             if not line.strip():
@@ -169,16 +163,20 @@ def merge_ticks(a):
             if k not in ids:
                 bad.append(f"{k}: not a read book")
                 continue
-            r = doc["reviews"].setdefault(k, {})
+            r = changed[k] = doc["reviews"][k]
             for side in ("helped", "hurt"):
                 unknown = [t for t in d.get(side) or [] if t not in markers]
                 bad += [f"{k}: unknown marker {t}" for t in unknown]
                 r[side] = sorted(t for t in d.get(side) or [] if t in markers)
             r["added"] = dict(sorted(_check_markers(d.get("added"), markers, k, bad).items()))
             ok += 1
-    with io.open(REVIEWS, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(doc, f, ensure_ascii=False, indent=1)
-        f.write("\n")
+    if readlog.SOURCE == "account":
+        import account
+        bad += [f"{k}: no longer in the account" for k in account.save_ticks(changed)]
+    else:
+        with io.open(readlog.REVIEWS, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(doc, f, ensure_ascii=False, indent=1)
+            f.write("\n")
     print(f"merged ticks for {ok}")
     for b in bad:
         print("  !", b)

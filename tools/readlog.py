@@ -1,4 +1,8 @@
-"""The reader's log in book-reviews.json: every book read, the one reader every tool goes through.
+"""The reader's log: every book read, the one reader every tool goes through.
+
+It comes from book-reviews.json while SOURCE is 'repository', and from the private copy of the owner's
+account (tools/account.py) once it is 'account'; the repository file is then never read. A log that cannot
+be read is an error, never an empty list: the tools would offer read books again.
 
 The reader scores in five words (since 2026-11-09), and every tool, rule and estimate works
 on 0-100, so a word becomes its value in WORDS here and nowhere else. Books scored before the
@@ -17,7 +21,8 @@ import json
 import math
 import sys
 
-REVIEWS = "book-reviews.json"
+SOURCE = "repository"
+REVIEWS, MARKERS = "book-reviews.json", "book-markers.json"
 # Bands as the reader drew them in the 2026-11-09 rerank; a word counts as a typical score in its band.
 WORDS = {"endorse": 92, "recommend": 75, "neutral": 60, "discourage": 50, "oppose": 30}
 BANDS = [(85, "Endorse"), (65, "Recommend"), (55, "Neutral"), (45, "Discourage"), (0, "Oppose")]
@@ -42,14 +47,31 @@ def score100(rv):
     return WORDS.get(rv.get("score"))
 
 
+def _account(name):
+    import account
+    return account.copy(name)
+
+
+def doc(path=REVIEWS):
+    """The whole log in the shape of book-reviews.json; `path` counts only for the repository."""
+    if SOURCE == "account":
+        return _account("reviews.json")
+    with io.open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def hidden():
+    """Ids of the topics the reader never wants to be offered."""
+    if SOURCE == "account":
+        return _account("hidden.json")
+    with io.open(MARKERS, encoding="utf-8") as f:
+        return [m["id"] for m in json.load(f)["markers"] if m["kind"] == "veto"]
+
+
 def rows(path=REVIEWS, kind=None, withdrawn=False):
-    """Every read book in log order; kind 'c' or 'r' keeps only that kind of id."""
-    try:
-        reviews = json.load(io.open(path, encoding="utf-8")).get("reviews", {})
-    except FileNotFoundError:
-        return []
+    """Every read book, in log order as far as it is known; kind 'c' or 'r' keeps only that kind of id."""
     out = []
-    for k, rv in reviews.items():
+    for k, rv in doc(path)["reviews"].items():
         if "score" not in rv or (kind and not k.startswith(kind + ":")) or (rv.get("withdrawn") and not withdrawn):
             continue
         out.append({"id": k, "key": k[2:], "title": rv.get("title", ""), "author": rv.get("author", ""),
