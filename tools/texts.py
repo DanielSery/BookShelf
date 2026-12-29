@@ -64,7 +64,7 @@ Temže Londýn Rýn Vídeň Mnichov Kolín Lipsko Drážďany Norimberk Varšava
 Milán Řezno Brusel Kodaň Ženeva Curych Lisabon Cařihrad Istanbul Jeruzalém Peking Šanghaj Athény Trója Kartágo Osvětim Terezín
 Čech Češka Čechy Česko Československo Morava Moravan Slezsko Slovensko Slovák Praha Brno Vánoce Velikonoce Bůh Bible Kristus
 Ježíš Panna Slunce Země Měsíc Mars Venuše Viking Normandie Bretaň Kornvall Sicílie Sardinie Korsika Kréta Island Grónsko Sibiř
-Achab Cvi Bombaj Alžběta Délský Káhira Amsterodam Hořejší Piemont Bagdád Vergilius Dostojevskij Kavkaz Balkán Srbsko Chorvatsko Bosna Rumunsko Bulharsko Albánie Litva Lotyšsko Estonsko Gruzie Arménie Katalánsko
+Achab Cvi Thajsko Popelka Popelce Kopule Škyťák Bezzubka Strugackých Východoindická Bombaj Alžběta Délský Káhira Amsterodam Hořejší Piemont Bagdád Vergilius Dostojevskij Kavkaz Balkán Srbsko Chorvatsko Bosna Rumunsko Bulharsko Albánie Litva Lotyšsko Estonsko Gruzie Arménie Katalánsko
 Flandry Osmanská Sovětský Trojan Peršan Persie Babylon Mongol Tatar Sas Sasko Prusko Bavorsko Halič Pobaltí Skandinávie Seveřan Jižan
 """.split()
 
