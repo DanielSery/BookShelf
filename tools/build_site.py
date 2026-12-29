@@ -32,12 +32,7 @@ import site_parts  # noqa: E402
 # personal notes, so a new file stays private until it is added.
 PAGE_FILES = ("*.html", "*.js", "manifest.webmanifest")
 PAGE_FOLDERS = ("icons", "css", "fonts", "vendor")
-PAGE_DATA = (
-    "book-cache.json", "book-media.json", "book-read-facets.json",
-    "book-origin.json", "book-deep.jsonl", "book-similarity.json", "book-series.json",
-    "book-worlds.json", "book-markers.json", "book-taste.jsonl", "book-reviews.json",
-    "book-profiles.jsonl",
-)
+PAGE_DATA = ("book-reviews.json",)
 
 MANIFEST = "manifest.json"
 CHUNKS = 64

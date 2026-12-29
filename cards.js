@@ -21,10 +21,47 @@ const badge = (cls, text, title = '') =>
   `<span class="badge ${cls}"${title ? ` title="${esc(title)}"` : ''}>${esc(text)}</span>`;
 const pitchOf = m => m.pitch ? `<p class="pitch">${esc(m.pitch)}</p>` : m.blurb ? `<p class="blurb">${esc(m.blurb)}</p>` : '';
 const tipsOf = (m = {}) => m.treasure ? `<p class="treasure"><b>Co v knize najdete</b>${esc(m.treasure)}</p>` : '';
-const seriesTips = id => tipsOf(D.seriesMedia[id]);
 // Drawn twice: under the cover on a card in the grid, in the text column on a phone and in
 // the map panel, where the side column is too narrow to read. CSS shows one of the two.
-const inlineTips = tips => tips ? `<div class="tips inline">${tips}</div>` : '';
+const inlineTips = (has, mapId, draw) => has ? `<div class="tips inline">${late(mapId, draw)}</div>` : '';
+
+// The parts of the drawn cards that wait for a details file: {number: [file, draw]}.
+const LATE = new Map();
+const LATE_RETRY = 5000;
+let lateCount = 0;
+
+/** draw() once the details of mapId are loaded; until then a stand-in that fillLate() replaces with it. */
+function late(mapId, draw, meanwhile = '') {
+  const file = detailsFile(mapId);
+  if (DETAILS.ready.has(file)) return draw();
+  LATE.set(String(++lateCount), [file, draw]);
+  return `<span data-late="${lateCount}">${meanwhile}</span>`;
+}
+
+function fillLate(file) {
+  const roots = new Set();
+  document.querySelectorAll('[data-late]').forEach(el => {
+    const [of, draw] = LATE.get(el.dataset.late) || [];
+    if (of !== file) return;
+    LATE.delete(el.dataset.late);
+    roots.add(el.closest('.authorsheet') || F('view'));
+    el.outerHTML = draw();
+  });
+  roots.forEach(cardsDrawn);
+}
+
+// A card asks for its details file about a screen before it is scrolled into view.
+let nearCards = null;
+document.addEventListener('cards-drawn', e => {
+  nearCards ||= new IntersectionObserver(seen => seen.filter(x => x.isIntersecting).forEach(({ target }) => {
+    nearCards.unobserve(target);
+    const files = [...target.querySelectorAll('[data-late]')].map(el => (LATE.get(el.dataset.late) || [])[0]);
+    const again = () => setTimeout(() => { if (target.isConnected) nearCards.observe(target); }, LATE_RETRY);
+    Promise.all([...new Set(files.filter(Boolean))].map(loadDetails)).catch(again);
+  }), { rootMargin: '100% 0px' });
+  new Set([...e.detail.querySelectorAll('[data-late]')].map(el => el.closest('.card')))
+    .forEach(card => { if (card) nearCards.observe(card); });
+});
 
 // On a phone the side column is too narrow for the map links, so the action row repeats them
 // behind a ⋯ menu and CSS shows one of the two.
@@ -36,9 +73,9 @@ function cardActions(o) {
 }
 
 function shell(o) {
-  return `<article class="card ${o.tone || 'bN'}${o.dim ? ' dim' : ''}${o.tips ? ' has-tips' : ''}" data-key="${esc(o.key)}">
+  return `<article class="card ${o.tone || 'bN'}${o.dim ? ' dim' : ''}${o.hasTips ? ' has-tips' : ''}" data-key="${esc(o.key)}">
     <div class="colside">${cover(o.media, o.fallback)}${o.mapId && mapHas(o.mapId) ? mapCardLinks(o.mapId) : ''}${
-      o.tips ? `<div class="tips side">${o.tips}</div>` : ''}</div>
+      o.hasTips ? `<div class="tips side">${late(o.mapId, o.tips)}</div>` : ''}</div>
     <div>
       <div class="bk-title">${esc(o.title)}${o.alt ? ` <span class="bk-alt">(${esc(o.alt)})</span>` : ''}</div>
       ${o.author ? `<div class="bk-author">${esc(o.author)}</div>` : ''}
@@ -79,9 +116,7 @@ function accessLine(b) {
   return bits.join('<br>') || '<em>Zatím nedostupné</em>';
 }
 
-const missingBefore = b => (b.cache.prereq || [])
-  .filter(p => p.need === 'hard' && ['absent', 'rejected'].includes(p.kind))
-  .map(p => p.ref.replace(/^\((.*)\)$/, '$1').replace(/, not on the shelf$/, ''));
+const missingBefore = b => b.before.map(ref => ref.replace(/^\((.*)\)$/, '$1').replace(/, not on the shelf$/, ''));
 
 function applyTaste(b, model, te) {
   b.taste = te;
@@ -129,9 +164,10 @@ const seriesName = s => s && s.replace(/,? \(?(?:book|volume) (\d+)[^)]*\)?$/i, 
 const NEEDS_EARLIER = 'Navazuje na knihu, která v nabídce není';
 
 function candidateCard(b) {
-  const gaps = missingBefore(b), czt = b.cache.czTitle, en = b.cache.title, tips = tipsOf(b.media);
+  const gaps = missingBefore(b), czt = b.cache.czTitle, en = b.cache.title, mapId = 'c:' + b.key;
+  const hasTips = !!(b.flags & FLAG.tips), tips = () => tipsOf(b.media);
   return shell({
-    key: b.key, media: b.media, fallback: b.cache.author || '', dim: !!b.blocked, mapId: 'c:' + b.key,
+    key: b.key, media: b.media, fallback: b.cache.author || '', dim: !!b.blocked, mapId,
     tone: b.est ? tone(b.mid) : 'bN', score: b.est ? rng(b.est[0], b.est[1]) : '—',
     title: czt || en, alt: czt && en && czt !== en ? en : '',
     author: [b.cache.author, seriesName(b.cache.series)].filter(Boolean).join(' · '),
@@ -142,9 +178,9 @@ function candidateCard(b) {
       ...gaps.map(g => badge('risk high', 'nejdřív ' + g, NEEDS_EARLIER)),
       ...b.stale.map(s => badge('stale', s)),
     ].filter(Boolean),
-    tips, actions: reviewButton(b.key),
-    body: `${pitchOf(b.media)}${inlineTips(tips)}
-      <div class="access">${accessLine(b)}</div>
+    hasTips, tips, actions: reviewButton(b.key),
+    body: `${late(mapId, () => pitchOf(b.media))}${inlineTips(hasTips, mapId, tips)}
+      <div class="access">${late(mapId, () => accessLine(b), accessLine(b))}</div>
       ${b.taste ? `<details class="scoring"><summary>Proč</summary>${tasteBlock(b)}</details>` : ''}`,
   });
 }
@@ -200,13 +236,15 @@ const volumeList = s => `<ol class="vols">${s.members.map(m =>
   `<li${m.n ? ` value="${+m.n}"` : ''}>${volumeLine(m.book)}</li>`).join('')}</ol>`;
 
 function seriesCard(e) {
-  const s = e.s, gapped = e.vols.some(b => missingBefore(b).length), tips = seriesTips(s.id);
+  const s = e.s, gapped = e.vols.some(b => missingBefore(b).length), mapId = 's:' + s.id;
+  const hasTips = !!(s.flags & FLAG.tips), tips = () => tipsOf(D.seriesMedia[s.id]);
+  const note = () => { const m = D.seriesMedia[s.id]; return m && m.note ? `<div class="leaned">${esc(m.note)}</div>` : ''; };
   const done = s.read.map(t => `${TERM.read}: ${t}`);
   // A member numbered past the count (a companion collection) fills no counted volume.
   const missing = s.volumes ? s.volumes - s.members.filter(m => !(m.n > s.volumes)).length - s.read.length : 0;
   if (missing > 0) done.push(`${plural(missing, ...TERM.moreVolumes)} ${TERM.outside}`);
   return shell({
-    key: e.key, media: e.media, fallback: e.cache.author, dim: !!e.blocked, mapId: 's:' + s.id,
+    key: e.key, media: e.media, fallback: e.cache.author, dim: !!e.blocked, mapId,
     tone: e.est ? tone(e.mid) : 'bN', score: e.est ? rng(e.est[0], e.est[1]) : '—',
     title: s.name, alt: s.nameEn && s.nameEn !== s.name ? s.nameEn : '', author: e.cache.author,
     badges: [
@@ -214,11 +252,11 @@ function seriesCard(e) {
       e.blocked && badge('blocked', `${TERM.blocked} · ${e.blocked} · ${e.blockedVol.cache.czTitle || e.blockedVol.cache.title}`),
       gapped && badge('risk high', 'nejdřív předchozí svazky', NEEDS_EARLIER),
     ].filter(Boolean),
-    tips,
-    body: `${pitchOf(e.media)}${inlineTips(tips)}
+    hasTips, tips,
+    body: `${late(mapId, () => pitchOf(e.media))}${inlineTips(hasTips, mapId, tips)}
       ${done.length ? `<div class="vols-done">${done.map(esc).join(' · ')}</div>` : ''}
-      ${volumeList(s)}
-      ${s.note ? `<div class="leaned">${esc(s.note)}</div>` : ''}`,
+      ${late(mapId, () => volumeList(s), volumeList(s))}
+      ${late(mapId, note)}`,
   });
 }
 
@@ -266,17 +304,18 @@ function readVolumes(vols) {
 const readScore = x => x.score == null ? '—' : band(x.score);
 
 function readSeriesCard(e) {
-  const s = e.s, n = e.vols.length, tips = seriesTips(s.id);
+  const s = e.s, n = e.vols.length, mapId = e.mapId || 'rs:' + s.id;
+  const hasTips = !!(s.flags & FLAG.tips), tips = () => tipsOf(D.seriesMedia[s.id]);
   const left = D.series[s.id] ? D.series[s.id].members.filter(m => !pageReview(m.book)).length : 0;
   return shell({
-    key: e.key, media: e.media, fallback: e.author, title: e.title, alt: e.alt, author: e.author, mapId: e.mapId || 'rs:' + s.id,
+    key: e.key, media: e.media, fallback: e.author, title: e.title, alt: e.alt, author: e.author, mapId,
     tone: e.score == null ? 'bN' : tone(e.score), score: readScore(e),
     badges: [
       badge('series', `${TERM.series} · ${s.readWhole ? 'celá přečtená' : `${TERM.read} ${num(n)}${s.volumes ? ' z ' + num(s.volumes) : ''}`}`),
       left && badge('', `zbývá přečíst: ${num(left)}`),
     ].filter(Boolean),
-    tips, actions: n > 1 ? '' : reviewButton(editRef(e.vols[0]), 'edit'),
-    body: inlineTips(tips) + (n > 1 ? readVolumes(e.vols) : e.notes ? whyBlock(esc(e.notes)) : ''),
+    hasTips, tips, actions: n > 1 ? '' : reviewButton(editRef(e.vols[0]), 'edit'),
+    body: inlineTips(hasTips, mapId, tips) + (n > 1 ? readVolumes(e.vols) : e.notes ? whyBlock(esc(e.notes)) : ''),
   });
 }
 
@@ -286,7 +325,7 @@ function pageReadRow(b) {
   return {
     title: b.cache.czTitle || b.cache.title || b.key, author: b.cache.author || '', key: b.key, ref: 'c:' + b.key,
     book: b, at: rv.at, score: rv.score ? WORD[rv.score] : null, notes: rv.notes || '',
-    media: b.media, genre: b.genre, tags: b.tags, belief: b.belief, form: b.form, audience: b.audience, origin: b.origin,
+    media: b.media, flags: b.flags, genre: b.genre, tags: b.tags, belief: b.belief, form: b.form, audience: b.audience, origin: b.origin,
     hay: [b.hay, rv.notes || ''].join(' ').toLowerCase(),
   };
 }
@@ -294,12 +333,12 @@ function pageReadRow(b) {
 // Unscored books already sit under a heading of their own.
 function readCard(r) {
   const dnf = r.score != null && /(^|[^A-Za-z])DNF([^A-Za-z]|$)|abandon|unfinished/i.test(r.notes);
-  const tips = tipsOf(r.media);
+  const mapId = r.ref || 'r:' + r.key, hasTips = !!(r.flags & FLAG.tips), tips = () => tipsOf(r.media);
   return shell({
-    key: r.key, media: r.media, fallback: r.author, title: r.title, author: r.author, mapId: r.ref || 'r:' + r.key,
+    key: r.key, media: r.media, fallback: r.author, title: r.title, author: r.author, mapId,
     tone: r.score == null ? 'bN' : tone(r.score), score: readScore(r),
     badges: [beliefBadge(r.belief), dnf && badge('', TERM.unfinished), r.at && badge('', 'hodnoceno ' + day(r.at))].filter(Boolean),
-    tips, actions: reviewButton(editRef(r), 'edit'),
-    body: inlineTips(tips) + (r.notes ? whyBlock(esc(r.notes)) : ''),
+    hasTips, tips, actions: reviewButton(editRef(r), 'edit'),
+    body: inlineTips(hasTips, mapId, tips) + (r.notes ? whyBlock(esc(r.notes)) : ''),
   });
 }

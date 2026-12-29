@@ -47,7 +47,6 @@ function mapBuild() {
     bySimIdx[i] = p;
     books.push(p);
   });
-  const profiled = books.length;
   // A series is one entry (reader, 2026-10-25: he reads a series whole) with its volumes'
   // summed profile, so it is matched as the one thing he would pick up. Read volumes of a
   // series group apart from its unread ones, scored by what he gave them.
@@ -88,9 +87,8 @@ function mapBuild() {
     authors.push(au);
   });
   const tagIndex = Object.fromEntries(sim.tags.map(([id], i) => [id, i]));
-  MAP.built = { D, NT, books, authors, tagIndex, ids: new Set(aliases.keys()), byId: aliases,
-                tagIds: sim.tags.map(t => t[0]), tagLabel: sim.tags.map(t => t[2]), tagGroup: sim.tags.map(t => t[3]),
-                unmapped: D.books.length + D.read.rows.length - profiled };
+  MAP.built = { D, NT, books, authors, tagIndex, byId: aliases,
+                tagIds: sim.tags.map(t => t[0]), tagLabel: sim.tags.map(t => t[2]), tagGroup: sim.tags.map(t => t[3]) };
   const again = list => list.map(s => s.members ? authors.find(a => a.name === s.name) : books.find(b => b.id === s.id)).filter(Boolean);
   MAP.seeds = again(MAP.seeds);
   MAP.bookSeeds = again(MAP.bookSeeds);
@@ -98,7 +96,40 @@ function mapBuild() {
   return MAP.built;
 }
 
-const mapHas = id => !!(D && D.sim && mapBuild().ids.has(id));
+// What a card's links need, from the flags of list.json, so that no card waits for similar.json.
+function mapFlags(mapId) {
+  const at = mapId.indexOf(':'), kind = mapId.slice(0, at), id = mapId.slice(at + 1);
+  if (kind === 's') return (D.series[id] || {}).flags || 0;
+  if (kind === 'rs') return (D.readSeries[id] || {}).readFlags || 0;
+  return ((kind === 'c' ? D.byBook[id] : D.readCtx.RF[id]) || {}).flags || 0;
+}
+const mapHas = mapId => !!(mapFlags(mapId) & FLAG.similar);
+
+let mapLoading = null;
+
+// The profile vectors and the worlds, which the similar lists and the author map need and nothing else does.
+function mapReady() {
+  mapLoading ||= Promise.all([dataFile('similar.json'), dataFile('worlds.json')]).then(([sim, worlds]) => {
+    Object.assign(D, { sim, worlds });
+    MAP.built = MAP.wix = null;
+  });
+  mapLoading.catch(() => { mapLoading = null; });
+  return mapLoading;
+}
+
+// Runs show() once load() is done, unless the reader has pressed another link or left the view meanwhile.
+let mapWaiting = 0;
+async function mapAfter(button, load, show) {
+  const turn = ++mapWaiting, view = state.view, label = button.textContent;
+  const slow = setTimeout(() => { button.textContent = 'Načítá se…'; }, 150);
+  let failed = false;
+  try { await load(); } catch { failed = true; }
+  clearTimeout(slow);
+  button.textContent = label;
+  if (turn !== mapWaiting || view !== state.view) return;
+  if (failed) rvToast('Podobné knihy a mapu autora se nepodařilo načíst. Zkuste to znovu.');
+  else show();
+}
 const mapByRef = (B, ref) => ref[0] === 'a' ? B.authors[+ref.slice(1)] : B.books[+ref.slice(1)];
 
 function mapMatches(B) {
@@ -154,18 +185,19 @@ const MAP_GROUPS = [['Kind', 'Druh'], ['Setting', 'Prostředí'], ['Theme', 'Mot
 
 const mapBestFirst = (a, b) => (b.score ?? -1) - (a.score ?? -1);
 
-// A book with no profile has no tags, so any tag excludes it.
+// A series has the tags of all its volumes. A book with no profile has no tags, so any tag excludes it.
 function mapTagged(mapId, tag) {
-  if (!D.sim) return false;
-  const B = mapBuild(), p = B.byId.get(mapId), f = B.tagIndex[tag];
-  return !!p && f != null && p.d[f] > 0;
+  const at = mapId.indexOf(':'), kind = mapId.slice(0, at), id = mapId.slice(at + 1);
+  const ids = kind === 's' ? D.series[id].members.map(m => 'c:' + m.key)
+    : kind === 'rs' ? D.readSeries[id].reads.map(r => 'r:' + r.key) : [mapId];
+  return ids.some(x => !!(D.profiles[x] || {})[tag]);
 }
 
 function mapCardLinks(mapId) {
-  const au = mapAuthorOf(mapBuild().byId.get(mapId));
+  const has = mapFlags(mapId);
   return `<button type="button" class="tomap" data-similar="books:${esc(mapId)}">${TERM.similarBooks}</button>${
-    au ? `<button type="button" class="tomap" data-similar="authors:${esc(mapId)}">${TERM.similarAuthors}</button>` : ''}${
-    mapAuthorLink(mapId)}`;
+    has & FLAG.similarAuthors ? `<button type="button" class="tomap" data-similar="authors:${esc(mapId)}">${TERM.similarAuthors}</button>` : ''}${
+    has & FLAG.authorMap ? `<button type="button" class="tomap" data-toauthor="${esc(mapId)}">${TERM.authorMap}</button>` : ''}`;
 }
 
 function mapStart(mode, mapId) {
@@ -261,8 +293,8 @@ function similarView() {
 }
 
 // The author map: every book of an author as a reading graph, one box per series or shared
-// world. book-worlds.json holds the researched worlds and their recommended reading order;
-// any other series is drawn from book-series.json, which knows only the shelf, the read rows
+// world. worlds.json holds the researched worlds and their recommended reading order;
+// any other series is drawn from list.json, which knows only the shelf, the read rows
 // and a volume count.
 
 const MAP_G = { box: 220, lane: 256, h: 40, row: 72, top: 30, head: 36, wrap: 6 };
@@ -298,12 +330,6 @@ function mapWorldIdOf(p) {
 }
 
 const mapAuthorOf = p => p ? (p.members ? p : p.authorRef || null) : null;
-
-function mapAuthorLink(mapId) {
-  const au = mapHas(mapId) && mapAuthorOf(mapBuild().byId.get(mapId));
-  return au && mapAuthorMap(au.name).size > 1
-    ? `<button type="button" class="tomap" data-toauthor="${esc(mapId)}">${TERM.authorMap}</button>` : '';
-}
 
 // One box per world, so boxes never connect to each other; books in no series share one
 // box of standalones.
@@ -358,7 +384,7 @@ function mapWorldFromSeries(sid) {
       n = to;
     }
   }
-  return { name: s.name, nameEn: s.nameEn && s.nameEn !== s.name ? s.nameEn : '', note: s.note, synthetic: true,
+  return { name: s.name, nameEn: s.nameEn && s.nameEn !== s.name ? s.nameEn : '', synthetic: true,
            universe: uni, volumes: s.volumes, lines: [{ id: sid, name: s.name, nameEn: s.nameEn, standalone: uni }],
            books, links: [], arcs: [] };
 }
@@ -388,7 +414,7 @@ function mapWorldNode(b, w, X) {
           word: cand.blocked ? `${TERM.offered}, ${TERM.blocked} · ${cand.blocked}` : TERM.offered });
     n.title ||= cand.cache.czTitle || cand.cache.title;
     n.alt ||= cand.cache.czTitle && cand.cache.title !== cand.cache.czTitle ? cand.cache.title : '';
-    if (cand.hasCz && cand.cz.recordUrl) n.href = cand.cz.recordUrl;
+    n.cand = cand;
   } else if (b.gap) {
     const k = b.count;
     Object.assign(n, { state: 'gap', word: 'název neznáme', title: b.n == null
@@ -491,8 +517,10 @@ function mapWorldNodeHtml(n, at, B) {
   const tone = n.score == null ? 'bN' : mapTone(n);
   const sub = [n.word, n.alt, n.year].filter(Boolean).join(' · ');
   const tip = [n.title, n.alt, n.year, n.word, range, n.note].filter(Boolean).join('\n');
-  const link = n.href && n.state !== 'read'
-    ? `<a href="${esc(n.href)}" target="_blank" rel="noreferrer" title="Otevřít záznam v katalogu">${TERM.borrow} ↗</a>` : '';
+  // Read here, not in mapWorldNode: the record link comes with the details, after the map is laid out.
+  const href = n.cand && n.cand.hasCz && n.cand.cz.recordUrl || n.href;
+  const link = href && n.state !== 'read'
+    ? `<a href="${esc(href)}" target="_blank" rel="noreferrer" title="Otevřít záznam v katalogu">${TERM.borrow} ↗</a>` : '';
   return `<div class="wnode ${n.state} ${tone}${p && p === hl ? ' sel' : ''}" title="${esc(tip)}"
       style="left:${at.x}px;top:${at.y}px;width:${MAP_G.box}px;height:${MAP_G.h}px"${
       p ? ` data-mark="${p.ref}" tabindex="0" role="button"` : ''}>
@@ -562,10 +590,21 @@ function mapAuthorHtml(m, B) {
     </div>`;
 }
 
+const mapAuthorNamed = (B, v) => v.startsWith('a:') ? B.authors.find(a => a.name === v.slice(2)) : mapAuthorOf(B.byId.get(v));
+
+// The boxes link to the catalogue and open cards, so the details of every drawn book come first. Without them the map still works.
+async function mapAuthorReady(v) {
+  await mapReady();
+  const au = mapAuthorNamed(mapBuild(), v);
+  if (!au) return;
+  const refs = mapAuthorMap(au.name).blocks.flatMap(w => w.nodes).map(n => n.ref).filter(Boolean);
+  await Promise.allSettled([...new Set(refs.map(detailsFile))].map(loadDetails));
+}
+
 // v is a book's map id, which also marks that book, or 'a:' + an author's name.
 function mapOpenAuthor(v) {
   const B = mapBuild(), p = v.startsWith('a:') ? null : B.byId.get(v);
-  const au = p ? mapAuthorOf(p) : B.authors.find(a => a.name === v.slice(2));
+  const au = mapAuthorNamed(B, v);
   if (!au) return;
   MAP.world = 'a:' + au.name;
   MAP.hl = p ? p.ref : null;
@@ -606,11 +645,11 @@ document.addEventListener('click', e => {
   const sim = e.target.closest('[data-similar]');
   if (sim) {
     const v = sim.dataset.similar, at = v.indexOf(':');
-    mapStart(v.slice(0, at), v.slice(at + 1));
+    mapAfter(sim, mapReady, () => mapStart(v.slice(0, at), v.slice(at + 1)));
     return;
   }
   const to = e.target.closest('[data-toauthor]');
-  if (to) { mapOpenAuthor(to.dataset.toauthor); return; }
+  if (to) { const v = to.dataset.toauthor; mapAfter(to, () => mapAuthorReady(v), () => mapOpenAuthor(v)); return; }
   const sheet = F('authorsheet');
   if (sheet && !sheet.hidden) {
     if (e.target === sheet || e.target.closest('[data-world-close]')) { mapCloseAuthor(); return; }
@@ -638,8 +677,10 @@ document.addEventListener('input', e => {
     F('minsimval').textContent = opt.value + ' %';
   } else o[name] = opt.checked;
   mapSaveOpts();
+  LATE.clear();
   F('view').innerHTML = similarView();
   markClips();
+  cardsDrawn(F('view'));
 });
 
 document.addEventListener('keydown', e => {

@@ -1,22 +1,15 @@
 // The no-agent estimate: a baseline plus each taste marker's effect, fitted from the read books'
 // scores and pulled toward the rulebook priors in book-markers.json. A port of solve() in
-// tools/taste.py; the constants below must match its chosen settings. Loaded before the main
-// script and run against its globals (jsonl); names are taste-prefixed because every top-level
-// declaration shares one scope with index.html.
+// tools/taste.py; the constants below must match its chosen settings. Names are
+// taste-prefixed because every top-level declaration shares one scope with index.html.
 
 const TASTE_LAM = 10, TASTE_LAM_TAGS = 50, TASTE_RELAX = 1;
 const TASTE_SHAPE = [0.33, 0.67, 1];
 const TASTE_MIN_EVIDENCE = 2;
 
-function tasteModel(markersDoc, tasteText, reviewsDoc, profilesText) {
-  const markers = markersDoc.markers || [];
-  return {
-    markers,
-    byId: Object.fromEntries(markers.map(m => [m.id, m])),
-    taste: Object.fromEntries(jsonl(tasteText).slice(1).filter(t => t.id).map(t => [t.id, t.m || {}])),
-    tags: Object.fromEntries(jsonl(profilesText).slice(1).filter(p => p.id).map(p => [p.id, p.tags || {}])),
-    reviews: reviewsDoc.reviews || {},
-  };
+// taste and tags: {id: {marker or tag: strength 1-3}}; a book nobody has marked is missing from taste.
+function tasteModel(markers, taste, tags, reviewsDoc) {
+  return { markers, byId: Object.fromEntries(markers.map(m => [m.id, m])), taste, tags, reviews: reviewsDoc.reviews || {} };
 }
 
 // What training sees: screening's markers, corrected by the reader's review.

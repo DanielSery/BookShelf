@@ -33,13 +33,8 @@ const rng = (a, b) => band(a) === band(b) ? band(a) : `${band(a)}–${band(b)}`;
 const TONE = { endorse: 'bS', recommend: 'bA', neutral: 'bB', discourage: 'bC', oppose: 'bF' };
 const tone = s => TONE[bandId(s)];
 
-// A coverNote means the two-pass lookup already ran and Open Library had nothing, so
-// the row is settled and re-running fetch-media.py cannot clear it. Only a row nothing
-// has looked up yet is a gap worth naming.
-const NO_COVER = m => !m.cover && !m.coverNote;
 const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const daysSince = iso => { const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? null : Math.round((Date.now() - d) / 86400000); };
-const jsonl = text => text.split('\n').filter(l => l.trim()).map(l => JSON.parse(l));
 const F = id => document.getElementById(id);
 
 const GENRE = {
@@ -108,18 +103,9 @@ const isIntrospective = (on, form) => !!on && on('psychological', 2) &&
   (on('inner-life') || (form !== 'nonfiction' && !NOT_INTROSPECTIVE.some(t => on(t))));
 const allTags = (own, profiled, genre, on, form) => [...new Set([...(own || []), ...(profiled || []), GENRE_TAGS[genre],
   isIntrospective(on, form) && 'introspective'].filter(Boolean))];
-// id -> on(tag, least weight) over that book's profile.
-const profileWeights = sim => {
-  const out = {};
-  if (!sim) return out;
-  const at = new Map(sim.tags.map((x, i) => [x[0], i]));
-  sim.books.forEach(p => {
-    // A cached book-similarity.json from before weights were written passes every weight test.
-    const w = new Map(p.v.map(([i, , wt]) => [i, wt ?? 3]));
-    out[p.id] = (t, least = 1) => (w.get(at.get(t)) || 0) >= least;
-  });
-  return out;
-};
+// {id: on(tag, least weight)} over the books' profiles.
+const profileWeights = profiles => Object.fromEntries(Object.entries(profiles)
+  .map(([id, w]) => [id, (t, least = 1) => (w[t] || 0) >= least]));
 const profileTags = PW => {
   const out = {};
   for (const [id, on] of Object.entries(PW)) {

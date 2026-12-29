@@ -21,18 +21,18 @@ const grid = cards => `<div class="grid">${cards.join('')}</div>`;
 // Laying out all 800+ cards froze a phone for seconds on every tab switch, so the long lists
 // draw a first batch and the rest as the reader scrolls near the end.
 const LIST_STEP = 40;
-let listRest = [];
+let listRest = { rows: [], draw: null };
 
-function longGrid(cards) {
-  listRest = cards.slice(LIST_STEP);
-  return `<div class="grid" id="longgrid">${cards.slice(0, LIST_STEP).join('')}</div>`;
+function longGrid(rows, draw) {
+  listRest = { rows: rows.slice(LIST_STEP), draw };
+  return `<div class="grid" id="longgrid">${rows.slice(0, LIST_STEP).map(draw).join('')}</div>`;
 }
 
 function growList(y = scrollY) {
   const g = F('longgrid');
-  while (g && listRest.length && g.getBoundingClientRect().bottom + scrollY < y + 3 * innerHeight) {
+  while (g && listRest.rows.length && g.getBoundingClientRect().bottom + scrollY < y + 3 * innerHeight) {
     const t = document.createElement('template');
-    t.innerHTML = listRest.splice(0, LIST_STEP).join('');
+    t.innerHTML = listRest.rows.splice(0, LIST_STEP).map(listRest.draw).join('');
     const cards = [...t.content.children];
     g.append(t.content);
     markClips(cards);
@@ -48,7 +48,7 @@ function candidates() {
   const rows = sortBy(groupSeries(D.books.filter(b => !pageReview(b))).filter(candidateFilter()), F('sort').value);
   setCount(plural(rows.length, ...TERM.book));
   if (!rows.length) return EMPTY;
-  return longGrid(rows.map(b => b.isSeries ? seriesCard(b) : candidateCard(b)));
+  return longGrid(rows, b => b.isSeries ? seriesCard(b) : candidateCard(b));
 }
 
 const readEntryCard = r => r.isSeries ? readSeriesCard(r) : readCard(r);
@@ -120,13 +120,15 @@ const savedView = () => { try { return JSON.parse(recall('bookshelf.view')) || {
 const cardsDrawn = el => document.dispatchEvent(new CustomEvent('cards-drawn', { detail: el }));
 
 function render() {
+  if (queryWords().length) loadSearch();
   renderNotices();
   renderTerms();
   const bar = F('simbar');
   bar.innerHTML = state.view === 'similar' ? mapBar() : '';
   bar.style.setProperty('--headh', document.querySelector('header.top').offsetHeight + 'px');
   const y = scrollY;
-  listRest = [];
+  listRest = { rows: [], draw: null };
+  LATE.clear();
   F('view').innerHTML = VIEWS[state.view]();
   markClips([F('view')]);
   growList(y);

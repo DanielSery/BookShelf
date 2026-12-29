@@ -107,12 +107,11 @@ function notices() {
   const noOrigin = D.books.filter(b => !b.origin).map(b => b.key).concat(D.read.rows.filter(r => !r.origin).map(r => r.key));
   if (noOrigin.length) add(false, `<b>Bez původu: ${plural(noOrigin.length, ...TERM.book)}</b> — filtr původu je nenajde.
     Doplňte je do <code>book-origin.json</code>, nebo spusťte <code>python tools/fetch-origin.py</code>.`, noOrigin);
-  const nc = D.books.filter(b => NO_COVER(b.media)).length
-           + D.read.rows.filter(r => NO_COVER(r.media)).length;
-  const nb = D.books.filter(b => !b.media.blurb).length;
+  const lacking = (rows, flag) => rows.filter(x => x.flags & flag).length;
+  const nc = lacking(D.books, FLAG.noCover) + lacking(D.read.rows, FLAG.noCover), nb = lacking(D.books, FLAG.noBlurb);
   if (nc || nb) add(false, `<b>${[nc && 'Bez obálky: ' + plural(nc, ...TERM.book), nb && 'Bez popisu: ' + plural(nb, ...TERM.book)]
     .filter(Boolean).join(', ')}</b> — spusťte <code>python tools/fetch-media.py &lt;today&gt;</code>.`);
-  const unmapped = D.sim ? mapBuild().unmapped : 0;
+  const unmapped = [...D.books, ...D.read.rows].filter(x => !(x.flags & FLAG.similar)).length;
   if (unmapped) add(false, `<b>Bez profilu podobnosti: ${plural(unmapped, ...TERM.book)}</b> — podobné knihy
     ani štítky je nenajdou. Doplňte je pomocí <code>python tools/similarity.py</code>.`);
   return LOOPBACK ? out : out.filter(n => n.crit);
@@ -187,6 +186,7 @@ function fsReset() {
 }
 
 F('fbtn').onclick = () => fsOpen(true);
+F('q').addEventListener('focus', () => { if (D) loadSearch(); });
 PHONE.addEventListener('change', () => fsOpen(false));
 document.addEventListener('click', e => {
   if (e.target.closest('[data-fs-close]')) fsOpen(false);
