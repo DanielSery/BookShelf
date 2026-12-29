@@ -63,6 +63,17 @@ class Names(unittest.TestCase):
             with self.subTest(a):
                 self.assertFalse(texts.related(a, b))
 
+    def test_known_names_in_other_cases(self):
+        for name in ("Dánové", "Dána", "Němce", "Řekové", "Říma", "Labem", "Marsu", "Amerikou", "Praze"):
+            with self.subTest(name):
+                self.assertTrue(texts.known_form(name))
+
+    def test_names_that_only_begin_like_a_known_one(self):
+        for name in ("David", "Daniel", "Richard", "Laura", "Magda", "Martin", "Norbert"):
+            with self.subTest(name):
+                self.assertFalse(texts.known_form(name))
+                self.assertEqual([name], texts.unknown_names(f"Potká ho {name}.", {**ITEM, "summary": None, "en": {}}, COMMON, NAMES))
+
     def test_word_that_opens_a_sentence(self):
         self.assertEqual([], texts.unknown_names("Naordinuje mu moře.", ITEM, COMMON, NAMES))
         self.assertEqual(["Zdislava"], texts.unknown_names("Mlčí. Zdislava čeká.", ITEM, COMMON, NAMES))
@@ -86,6 +97,31 @@ class Lines(unittest.TestCase):
         r = texts.record("shelf", ("x",), {"treasure": "T.", "blurb": "B."}, ITEM)
         self.assertEqual(["key", "blurb", "treasure", "src"], list(r))
         self.assertEqual("en+library", r["src"])
+
+
+class Summaries(unittest.TestCase):
+    RECORDS = [{"id": "1", "k": "beh-o-zivot~stephen-king", "a": "Běh."},
+               {"id": "2", "k": "hrrr-na-ne~terry-pratchett", "a": "Dvojkniha."},
+               {"k": "posledni-kontinent~terry-pratchett", "a": "Kontinent."},
+               {"id": "3", "k": "divoke-labute~jung-changova", "a": "Labutě."},
+               {"k": "divoke-labute~jung-chang", "a": "Mao."}, {"id": "4", "k": "erik~terry-pratchett"}]
+
+    def found(self, *books):
+        books = [{"key": k, "title": t, "author": a, "cz": {"recordId": r}} for k, t, a, r in books]
+        return texts.summaries(books, self.RECORDS)
+
+    def test_books_that_share_a_record_all_get_its_summary(self):
+        self.assertEqual({"a": "Běh.", "b": "Běh."}, self.found(
+            ("a", "Beh o zivot", "Richard Bachman", "1"), ("b", "Běh o život", "Stephen King", "1")))
+
+    def test_own_summary_wins_over_the_record_of_another_volume(self):
+        self.assertEqual({"a": "Kontinent."}, self.found(("a", "Poslední kontinent", "Terry Pratchett", "2")))
+
+    def test_linked_record_of_the_same_title_wins(self):
+        self.assertEqual({"a": "Labutě."}, self.found(("a", "Divoké labutě", "Jung Chang", "3")))
+
+    def test_record_without_a_summary(self):
+        self.assertEqual({}, self.found(("a", "Erik", "Terry Pratchett", "4")))
 
 
 class Worlds(unittest.TestCase):

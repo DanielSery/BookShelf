@@ -66,6 +66,8 @@ Milán Řezno Brusel Kodaň Ženeva Curych Lisabon Cařihrad Istanbul Jeruzalém
 Ježíš Panna Slunce Země Měsíc Mars Venuše Viking Normandie Bretaň Kornvall Sicílie Sardinie Korsika Kréta Island Grónsko Sibiř
 Achab Cvi Jihoameričan Aljaška Aljašce Furlansko Tunguzka Tasmánec Tasmáncům Abbé Holanďan Apoštol Genetička Kalkata Kalkaty Šifra Bělehrad Elánius Zuzana Zlopočasná Mlok Středozemě Smrť Pchjongjang Apalačských Nízkých Gdaňsk Tutanchamonovy Dobyvatelových Thajsko Popelka Popelce Kopule Škyťák Bezzubka Strugackých Východoindická Bombaj Alžběta Délský Káhira Amsterodam Hořejší Piemont Bagdád Vergilius Dostojevskij Kavkaz Balkán Srbsko Chorvatsko Bosna Rumunsko Bulharsko Albánie Litva Lotyšsko Estonsko Gruzie Arménie Katalánsko
 Flandry Osmanská Sovětský Trojan Peršan Persie Babylon Mongol Tatar Sas Sasko Prusko Bavorsko Halič Pobaltí Skandinávie Seveřan Jižan
+Alžír Angličanka Ardeny Aristeidés Aristeidem Arktida Australanka Bukurešť Češi Dálném Francouzka Cheirón Ježíšových Ježíšovým Jihem Jindřich
+Kos Praze Ládinově Litevka Londýňan Mlynář Osman Pánduovce Sicilan Sicilanka Sověti Světakraje Šabtaj Tichomoří Turkyně Vergiliem Zéland Zeměploše
 """.split()
 
 
@@ -102,19 +104,26 @@ def world_texts(world):
     return out
 
 
-def summaries(books):
-    """{cache key: the library's summary}, by the record the book is linked to, else by title and author."""
-    by_id = {b.get("cz", {}).get("recordId"): b["key"] for b in books if b.get("cz", {}).get("recordId")}
-    by_work = {}
+def title_words(work):
+    return {w for w in work.split("~")[0].split("-") if len(w) > 3}
+
+
+def summaries(books, records):
+    """{cache key: the library's summary}, by the record the book is linked to, else by title and author.
+
+    Some books are linked to the record of another volume, so a linked record whose title has no long word
+    in common with the book's gives way to a record that has the book's own title and author."""
+    records = [r for r in records if r.get("a")]
+    by_id, by_work = {r["id"]: r for r in records if r.get("id")}, {r["k"]: r for r in records}
+    out = {}
     for b in books:
-        by_work.setdefault(workkey(b.get("czTitle") or b["title"], b["author"]), b["key"])
-    linked, matched = {}, {}
-    for r in rows(SUMMARIES):
-        if r.get("id") in by_id:
-            linked[by_id[r["id"]]] = r["a"]
-        if r.get("k") in by_work:
-            matched[by_work[r["k"]]] = r["a"]
-    return {**matched, **linked}
+        work = workkey(b.get("czTitle") or b["title"], b["author"])
+        linked, own = by_id.get((b.get("cz") or {}).get("recordId")), by_work.get(work)
+        if linked and own and not title_words(linked["k"]) & title_words(work):
+            linked = None
+        if linked or own:
+            out[b["key"]] = (linked or own)["a"]
+    return out
 
 
 @functools.lru_cache(maxsize=1)
@@ -123,7 +132,7 @@ def sources():
     books, media = load(CACHE)["books"], load(MEDIA)
     series, worlds = load(SERIES)["series"], load(WORLDS)["worlds"]
     accented = {r["key"]: r for r in rows(f"{OUT}/titles.jsonl")} if os.path.exists(f"{OUT}/titles.jsonl") else {}
-    summary, cache = summaries(books), {b["key"]: {**b, **accented.get(b["key"], {})} for b in books}
+    summary, cache = summaries(books, rows(SUMMARIES)), {b["key"]: {**b, **accented.get(b["key"], {})} for b in books}
     out = {p: {} for p in PARTS}
 
     def about(b):
@@ -145,7 +154,7 @@ def sources():
                 "title": s.get("name"), "original": s.get("nameEn"), "author": volumes[0]["author"] if volumes else None,
                 "volumes": [" / ".join(filter(None, (v.get("czTitle"), v["title"]))) for v in volumes],
                 "numbers": [m.get("n") for m in members], "en": en,
-                "summary": "\n".join(summary[v["key"]] for v in volumes[:4] if v["key"] in summary) or None}
+                "summary": "\n".join(dict.fromkeys(summary[v["key"]] for v in volumes[:4] if v["key"] in summary)) or None}
     for wid, w in worlds.items():
         titles = [" / ".join(filter(None, (b.get("cz"), b.get("en")))) for b in w["books"]]
         titles += [" / ".join(filter(None, (x.get("name"), x.get("nameEn")))) for x in w["lines"] + (w.get("arcs") or [])]
@@ -183,6 +192,24 @@ def related(a, b):
     return same >= 2 and same >= min(len(a), len(b)) - 2
 
 
+CASES = {sound(e) for e in (*ENDINGS, "ovi", "ové", "ích", "ím", "ími", "emi")}
+
+
+@functools.lru_cache(maxsize=1)
+def known_stems():
+    out = set()
+    for s in map(sound, KNOWN_NAMES):
+        out |= {s, re.sub(r"[aeiou]$", "", s), re.sub(r"e([^aeiou])$", r"\1", s)}
+    return out
+
+
+@functools.lru_cache(maxsize=None)
+def known_form(name):
+    """Whether the name is a case of one in KNOWN_NAMES: Dánové of Dán, Němce of Němec, but not David or Daniel."""
+    s = sound(name)
+    return any(s[:n] in known_stems() and (n == len(s) or s[n:] in CASES) for n in range(2, len(s) + 1))
+
+
 @functools.lru_cache(maxsize=1)
 def common_words():
     """Words the library's summaries write in lower case, so a capital at the start of a sentence is no name."""
@@ -213,7 +240,7 @@ def unknown_names(text, item, common=None, names=None):
         w, before = m.group(0), text[:m.start()].rstrip(" „‚(–")
         opens = not before or before[-1] in ".!?…:“‘"
         if (w[0].isupper() and not w.isupper() and w.lower() not in common and not (opens and w not in names)
-                and not any(related(w, k) for group in (known, KNOWN_NAMES) for k in group)):
+                and not known_form(w) and not any(related(w, k) for k in known)):
             out.add(w)
     return sorted(out)
 
