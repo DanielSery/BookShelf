@@ -283,7 +283,6 @@ function mapWorldIndex() {
     D, ofLine, ofKey, ofRead, worlds: new Map(), authors: new Map(),
     cand: Object.fromEntries(D.books.map(b => [b.key, b])),
     read: Object.fromEntries(D.read.rows.map(r => [r.title, r])),
-    rej: Object.fromEntries(D.rejects.map(r => [r.entity, r])),
   };
   return MAP.wix;
 }
@@ -345,7 +344,6 @@ function mapWorldFromSeries(sid) {
     if (uni || !m || !own.includes(m[1].toLowerCase())) return books.push({ id: 'r:' + t, line: sid, n: null, read: t });
     for (let n = +m[2]; n <= +(m[3] || m[2]); n++) books.push({ id: `r${n}:${t}`, line: sid, n, read: t });
   });
-  (s.rejected || []).forEach(t => books.push({ id: 'x:' + t, line: sid, n: null, rejectedText: t }));
   if (!uni && books.some(b => b.n == null)) {
     const more = (s.volumes || 0) - books.length;
     if (more > 0) books.push({ id: 'g', line: sid, n: null, count: more, gap: true });
@@ -377,8 +375,6 @@ function mapWorld(id) {
 
 function mapWorldNode(b, w, X) {
   const cand = b.key && X.cand[b.key], row = b.read && X.read[b.read];
-  const rt = b.rejected || b.rejectedText;
-  const rej = rt ? X.rej[rt] || X.rej[rt.replace(/\s*\(.*\)$/, '')] : null;
   const n = { ...b, title: b.cz || b.en || '', alt: b.cz && b.en && b.cz !== b.en ? b.en : '', href: b.recordUrl || '' };
   if (row) {
     Object.assign(n, { state: 'read', score: row.score, author: row.author, ref: 'r:' + row.key,
@@ -393,9 +389,6 @@ function mapWorldNode(b, w, X) {
     n.title ||= cand.cache.czTitle || cand.cache.title;
     n.alt ||= cand.cache.czTitle && cand.cache.title !== cand.cache.czTitle ? cand.cache.title : '';
     if (cand.hasCz && cand.cz.recordUrl) n.href = cand.cz.recordUrl;
-  } else if (rt) {
-    Object.assign(n, { state: 'rejected', word: 'rejected' + (rej ? ` · ${nice(rej.filter)}` : '') });
-    n.title ||= rt;
   } else if (b.gap) {
     const k = b.count;
     Object.assign(n, { state: 'gap', word: 'title not recorded', title: b.n == null
@@ -514,8 +507,7 @@ const MAP_W_DEFS = `<svg width="0" height="0" style="position:absolute" aria-hid
     markerWidth="7" markerHeight="7" orient="auto"><path class="${cls}" d="M0,0 L8,4 L0,8 z"/></marker>`).join('')}</defs></svg>`;
 
 function mapTally(nodes) {
-  const LABEL = { read: 'read', shelf: 'on the shelf', library: 'in the library', rejected: 'rejected',
-                  gap: 'not on the shelf' };
+  const LABEL = { read: 'read', shelf: 'on the shelf', library: 'in the library', gap: 'not on the shelf' };
   const tally = new Map(Object.values(LABEL).map(k => [k, 0]));
   nodes.forEach(n => { const k = LABEL[n.state] || n.word; tally.set(k, (tally.get(k) || 0) + mapNodeSize(n)); });
   const total = nodes.reduce((t, n) => t + mapNodeSize(n), 0);

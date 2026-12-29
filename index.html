@@ -483,8 +483,8 @@
   .wnode[data-mark] { cursor: pointer; }
   .wnode[data-mark]:hover { border-color: var(--ink-muted); }
   .wnode.sel { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
-  .wnode.absent, .wnode.gap, .wnode.rejected { background: var(--plane); }
-  .wnode.absent .wt, .wnode.gap .wt, .wnode.rejected .wt { color: var(--ink-2); }
+  .wnode.absent, .wnode.gap { background: var(--plane); }
+  .wnode.absent .wt, .wnode.gap .wt { color: var(--ink-2); }
   .wnode .wt, .wnode .ws { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .wnode .wt { font-weight: 560; }
   .wnode .wt i { font-style: normal; color: var(--ink-muted); font-weight: 600; margin-right: 4px; }
@@ -495,9 +495,8 @@
   .wm { width: 10px; height: 10px; border-radius: 50%; background: var(--bandcolor); }
   .wm.read { border-radius: 1px; transform: rotate(45deg) scale(0.9); }
   .wm.library { background: none; border: 2px solid var(--accent); }
-  .wm.absent, .wm.rejected { background: none; border: 1.5px solid var(--ink-muted); }
+  .wm.absent { background: none; border: 1.5px solid var(--ink-muted); }
   .wm.gap { background: none; border: 1.5px dashed var(--ink-muted); }
-  .wm.rejected { border-radius: 2px; }
   ul.wplinks { margin: 0; padding-left: 18px; color: var(--ink-2); }
   ul.wplinks li { margin-bottom: 4px; }
   ul.wplinks .wk { font-size: 10.5px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ink-muted); margin-right: 4px; }
@@ -581,7 +580,6 @@
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" data-view="candidates" aria-selected="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h4v16H4z"/><path d="M10 4h4v16h-4z"/><path d="m16.5 5.2 3.6-1 3.2 14.6-3.6 1z"/></svg>Candidates</button>
     <button class="tab" role="tab" data-view="read" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg>Read</button>
-    <button class="tab" role="tab" data-view="rejected" aria-selected="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></svg>Rejected</button>
   </nav>
   <span class="spacer"></span>
   <details class="pop" id="noticebox" hidden>
@@ -614,8 +612,6 @@
         <option value="65" selected>Recommend or better</option>
         <option value="85">Endorse</option>
       </select></label>
-      <label class="frow" data-for="rejected"><span class="flab">Filter</span><select id="rfilter" aria-label="Filter"></select></label>
-      <label class="frow" data-for="rejected"><span class="flab">Scope</span><select id="rscope" aria-label="Scope"></select></label>
       <details class="pop" id="more" data-for="candidates read similar">
         <summary class="field">More</summary>
         <div class="poppanel">
@@ -636,7 +632,7 @@
   </div>
   <span class="spacer"></span>
   <span class="count" id="count"></span>
-  <select id="sort" data-for="candidates read rejected" aria-label="Sort"></select>
+  <select id="sort" data-for="candidates read" aria-label="Sort"></select>
   <div class="terms" id="terms" data-for="candidates read similar"></div>
 </div>
 
@@ -667,10 +663,6 @@ const rng = (a, b) => band(a) === band(b) ? band(a) : `${band(a)}–${band(b)}`;
 const TONE = { Endorse: 'bS', Recommend: 'bA', Neutral: 'bB', Discourage: 'bC', Oppose: 'bF' };
 const tone = s => TONE[band(s)];
 
-// A bulk exclusion written from the catalogue's own genre heading by tools/screen-headings.py:
-// ~1,200 rows nobody read, so the Rejected tab leaves them out. The author maps still mark them.
-const HEADING_VETO = r => String(r.source || '').startsWith('catalogue-heading');
-
 // A coverNote means the two-pass lookup already ran and Open Library had nothing, so
 // the row is settled and re-running fetch-media.py cannot clear it. Only a row nothing
 // has looked up yet is a gap worth naming.
@@ -679,11 +671,6 @@ const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;
 const nice = id => String(id).replace(/^(axis|author|series):/, '').replace(/-/g, ' ');
 const daysSince = iso => { const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? null : Math.round((Date.now() - d) / 86400000); };
 const jsonl = text => text.split('\n').filter(l => l.trim()).map(l => JSON.parse(l));
-
-// Must match slug() in tools/fetch-media.py — this is the join key for the
-// rejected tab, which has no book key of its own.
-const slug = s => s.normalize('NFKD').replace(/[̀-ͯ]/g, '')
-  .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
 
 const GENRE = {
   sf: 'science fiction', fantasy: 'fantasy', litfic: 'literary fiction',
@@ -789,7 +776,6 @@ const SORTS = {
   candidates: [['mid','By prediction'],['high','By best case'],['low','By safest floor'],
                ['title','By title'],['author','By author']],
   read:       [['score','By score'],['title','By title'],['author','By author']],
-  rejected:   [['filter','By filter'],['entity','By name'],['author','By author'],['level','By scope']],
 };
 
 // Must match score100() in tools/readlog.py: a book scored before the five words keeps its number.
@@ -851,9 +837,9 @@ async function load() {
     if (!r.ok) throw new Error(p + ' → HTTP ' + r.status);
     return kind === 'text' ? r.text() : r.json();
   };
-  const [cache, media, rejText, readFacets, originDoc, deepText, sim, seriesDoc, worldsDoc,
+  const [cache, media, readFacets, originDoc, deepText, sim, seriesDoc, worldsDoc,
          markersDoc, tasteText, reviewsDoc, profilesText] = await Promise.all([
-    get('book-cache.json'), get('book-media.json'), get('book-rejects.jsonl', 'text'),
+    get('book-cache.json'), get('book-media.json'),
     // A missing facets file is survivable: the notices list the orphans.
     get('book-read-facets.json').catch(() => ({ facets: {} })),
     get('book-origin.json').catch(() => ({ books: {}, read: {} })),
@@ -868,7 +854,7 @@ async function load() {
   ]);
 
   const ttl = cache._ttlDays || {};
-  const M = media.media || {}, RM = media.readMedia || {}, JM = media.rejectMedia || {}, SM = media.seriesMedia || {};
+  const M = media.media || {}, RM = media.readMedia || {}, SM = media.seriesMedia || {};
   const OB = originDoc.books || {}, OR = originDoc.read || {};
   const DEEP = Object.fromEntries(jsonl(deepText).filter(d => d.key).map(d => [d.key, d]));
   const PW = profileWeights(sim), PT = profileTags(PW);
@@ -907,11 +893,6 @@ async function load() {
   const readCtx = { RM, RF: readFacets.facets || {}, PT, PW, OR };
   const read = { rows: readRows(reviews).map(r => readDecorate(r, readCtx)) };
 
-  const rejects = jsonl(rejText).slice(1).map(r => ({
-    ...r, author: r.author || '', media: JM[slug(r.entity + '-' + (r.author || ''))] || {},
-    hay: [r.entity, r.author || '', r.why, r.filter, r.level].join(' ').toLowerCase(),
-  }));
-
   const byBook = Object.fromEntries(books.map(b => [b.key, b]));
   const byReadTitle = Object.fromEntries(read.rows.map(r => [r.title, r]));
   const series = {}, seriesOf = {}, readSeries = {}, readSeriesOf = {};
@@ -929,13 +910,10 @@ async function load() {
     }
   });
 
-  D = { profileTags: profileTagInfo(sim), cache, books, read, readCtx, rejects, sim, series, seriesOf, readSeries, readSeriesOf, seriesMedia: SM,
+  D = { profileTags: profileTagInfo(sim), cache, books, read, readCtx, sim, series, seriesOf, readSeries, readSeriesOf, seriesMedia: SM,
         seriesDoc: seriesDoc.series || {}, worlds: worldsDoc.worlds || {},
         taste: markersDoc && { model: tasteModel(markersDoc, tasteText, reviews, profilesText), fit: null } };
   if (D.taste) tasteRefresh();
-  const shown = rejects.filter(r => !HEADING_VETO(r));
-  fillSelect('rfilter', 'All filters', [...new Set(shown.map(r => r.filter))].sort().map(f => [f, nice(f)]));
-  fillSelect('rscope', 'All scopes', [...new Set(shown.map(r => r.level))].sort().map(l => [l, l]));
   fillAccess();
 }
 
@@ -1060,8 +1038,7 @@ function notices() {
   if (noOrigin.length) add(false, `<b>${plural(noOrigin.length, 'book')} with no origin</b> — invisible to the
     Origin filter. Add them to <code>book-origin.json</code> or run <code>python tools/fetch-origin.py</code>.`, noOrigin);
   const nc = D.books.filter(b => NO_COVER(b.media)).length
-           + D.read.rows.filter(r => NO_COVER(r.media)).length
-           + D.rejects.filter(r => NO_COVER(r.media) && !HEADING_VETO(r)).length;
+           + D.read.rows.filter(r => NO_COVER(r.media)).length;
   const nb = D.books.filter(b => !b.media.blurb).length;
   if (nc || nb) add(false, `<b>${[nc && plural(nc, 'row') + ' without a cover', nb && plural(nb, 'candidate') +
     ' without a blurb'].filter(Boolean).join(', ')}</b> — run <code>python tools/fetch-media.py &lt;today&gt;</code>.`);
@@ -1178,10 +1155,9 @@ function accessLine(b) {
   return bits.join('<br>') || '<em>No route yet</em>';
 }
 
-// A rejected predecessor that does not pass its exclusion on (an access reject) is still unreachable.
 const missingBefore = b => (b.cache.prereq || [])
-  .filter(p => p.need === 'hard' && (p.kind === 'absent' || (p.kind === 'rejected' && p.inherits === false)))
-  .map(p => p.kind === 'absent' ? p.ref.replace(/^\(|\)$/g, '') : `${p.ref}, rejected`);
+  .filter(p => p.need === 'hard' && ['absent', 'rejected'].includes(p.kind))
+  .map(p => p.ref.replace(/^\((.*)\)$/, '$1'));
 
 function applyTaste(b, model, te) {
   b.taste = te;
@@ -1300,8 +1276,9 @@ const volumeList = s => `<ol class="vols">${s.members.map(m =>
 
 function seriesCard(e) {
   const s = e.s, gapped = e.vols.some(b => missingBefore(b).length), tips = seriesTips(s.id);
-  const done = [...s.read.map(t => 'read: ' + t), ...s.rejected.map(t => 'rejected: ' + t)];
-  const missing = s.volumes ? s.volumes - e.vols.length - s.read.length - s.rejected.length : 0;
+  const done = s.read.map(t => 'read: ' + t);
+  // A member numbered past the count (a companion collection) fills no counted volume.
+  const missing = s.volumes ? s.volumes - s.members.filter(m => !(m.n > s.volumes)).length - s.read.length : 0;
   if (missing > 0) done.push(`${missing} more not on the shelf`);
   return shell({
     key: e.key, media: e.media, fallback: e.cache.author, dim: !!e.blocked, mapId: 's:' + s.id,
@@ -1402,27 +1379,13 @@ function readCard(r) {
   });
 }
 
-function rejectCard(r) {
-  return shell({
-    key: r.entity, media: r.media, fallback: r.level === 'category' ? '' : r.author,
-    title: r.entity, author: r.author,
-    badges: [badge('blocked', nice(r.filter)), r.level !== 'title' && badge('', 'whole ' + r.level)].filter(Boolean),
-    body: whyBlock(esc(r.why)),
-  });
-}
-
 function sortBy(rows, key) {
   const k = {
     mid: b => -b.mid, high: b => -(b.est ? b.est[1] : -1), low: b => -(b.est ? b.est[0] : -1),
-    // title/author are shared across all three tabs, whose rows have different
-    // shapes: candidates nest the title under .cache, read rows carry it flat,
-    // rejects call it .entity.
-    title: b => ((b.cache ? b.cache.czTitle || b.cache.title : b.title || b.entity) || '').toLowerCase(),
+    // Candidates nest title and author under .cache, read rows carry them flat.
+    title: b => ((b.cache ? b.cache.czTitle || b.cache.title : b.title) || '').toLowerCase(),
     author: b => ((b.cache && b.cache.author) || b.author || '').toLowerCase(),
     score: r => -r.score,
-    filter: r => r.filter + ' ' + r.entity,
-    entity: r => r.entity.toLowerCase(),
-    level: r => r.level + ' ' + r.entity,
   }[key];
   return rows.slice().sort((a, b) => { const x = k(a), y = k(b); return x < y ? -1 : x > y ? 1 : 0; });
 }
@@ -1520,15 +1483,6 @@ function readView() {
     ? `<h2 class="grouphead">Not finished<span>${unfinished.length}</span></h2>${grid(unfinished.map(readEntryCard))}` : '');
 }
 
-function rejectedView() {
-  const words = queryWords(), f = F('rfilter').value, sc = F('rscope').value;
-  const rows = sortBy(D.rejects.filter(r => !HEADING_VETO(r) && wordsMatch(words, r) &&
-    (!f || r.filter === f) && (!sc || r.level === sc)), F('sort').value);
-  setCount(`${rows.length} rejected`);
-  if (!rows.length) return EMPTY;
-  return longGrid(rows.map(rejectCard));
-}
-
 function setView(v, want = {}) {
   state.view = v;
   history.replaceState(null, '', '#' + v);
@@ -1543,17 +1497,16 @@ function setView(v, want = {}) {
     // Explicit, not the browser's option 0: sortBy() looks the key up, so '' would crash.
     sel.value = SORTS[v].some(([k]) => k === keep) ? keep : SORTS[v][0][0];
   }
-  // Filled on every tab: a restore straight onto Rejected would otherwise lose the saved form.
   fillFacets(v === 'read' ? 'read' : 'candidates', want);
   render();
   saveView();
 }
 
-const VIEWS = { candidates, read: readView, rejected: rejectedView, similar: similarView };
+const VIEWS = { candidates, read: readView, similar: similarView };
 // The similar list starts from a card, so a reload or a link cannot land on it.
 const canOpen = v => !!VIEWS[v] && v !== 'similar';
 
-const PREF_SELECTS = ['access', 'form', 'audience', 'origin', 'kind', 'minscore', 'rfilter', 'rscope', 'sort'];
+const PREF_SELECTS = ['access', 'form', 'audience', 'origin', 'kind', 'minscore', 'sort'];
 const PREF_CHECKS = ['deeponly', 'showblocked'];
 
 function captureView() {
