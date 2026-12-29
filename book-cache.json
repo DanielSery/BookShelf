@@ -3927,7 +3927,15 @@
     "The opening chapter structure was not sourced; reception sources describe the Syracuse siege frame only."
    ],
    "audience": "adult",
-   "audienceSource": "default"
+   "audienceSource": "default",
+   "prereq": [
+    {
+     "ref": "(Hannibal #1-2, not on the shelf)",
+     "kind": "absent",
+     "need": "hard",
+     "note": "Nepřítel Říma and Krvavá pole; the same heroes from the start."
+    }
+   ]
   },
   {
    "key": "hedvabne-oci",
@@ -15017,14 +15025,22 @@
    },
    "genre": "historical",
    "form": "novel",
-   "czTitle": "Stret imperii",
+   "czTitle": "Střet impérií: Triumf Říma",
    "series": "Střet impérií #2",
    "flags": [
-    "Two Vysehrad records share the Czech title Stret imperii: 2019 is Clash of Empires and this 2020 record is The Falling Sword; a third, undated record with the same title also exists (fd19783e-064f-424c-aea7-345964447371).",
+    "Volume 2, Triumf Říma (Vyšehrad 2020). The library also holds volume 1, Střet impérií (2019, Clash of Empires).",
     "Opening structure not sourced."
    ],
    "audience": "adult",
-   "audienceSource": "default"
+   "audienceSource": "default",
+   "prereq": [
+    {
+     "ref": "(Střet impérií #1, not on the shelf)",
+     "kind": "absent",
+     "need": "hard",
+     "note": "Střet impérií (2019, Clash of Empires), the first half of the story."
+    }
+   ]
   },
   {
    "key": "stribrny-sen",
@@ -22447,6 +22463,14 @@
    "series": "Tom Neave trilogy",
    "flags": [
     "Second book of the Tom Neave trilogy; the preceding book, Plague Child, is in the catalogue."
+   ],
+   "prereq": [
+    {
+     "ref": "(Tom Neave #1, not on the shelf)",
+     "kind": "absent",
+     "need": "hard",
+     "note": "Dítě moru, the first volume."
+    }
    ]
   },
   {
@@ -23169,7 +23193,15 @@
     "Third book of the Maxmilian trilogy, following Namornik and Valka na zkousku.",
     "The catalogue holds two separate print listings of this same 2020 Nase vojsko edition."
    ],
-   "czTitle": "Maxmilián: Deklarace závislosti"
+   "czTitle": "Maxmilián: Deklarace závislosti",
+   "prereq": [
+    {
+     "ref": "(Maxmilián #1-2, not on the shelf)",
+     "kind": "absent",
+     "need": "hard",
+     "note": "Námořník and Válka na zkoušku; the story runs on."
+    }
+   ]
   },
   {
    "key": "mazel",
@@ -23817,6 +23849,14 @@
    "series": "Propast času #3",
    "flags": [
     "Third and closing book of the Propast casu trilogy; the catalogue also holds earlier print editions of the series (Knizni klub 2015, 2016)."
+   ],
+   "prereq": [
+    {
+     "ref": "(Propast času #1-2, not on the shelf)",
+     "kind": "absent",
+     "need": "hard",
+     "note": "Propast času and Císařovna; this volume ends the story."
+    }
    ]
   },
   {
@@ -30126,6 +30166,14 @@
     "Graphic novel, not prose - about 250 pages of comics, illustrated by the author.",
     "Second volume of the Lightfall series; the preceding book is Lightfall: The Girl & the Galdurian (2020) and a third volume exists.",
     "The catalogue signal flagged 'detective'; nothing in the book is investigation-shaped, it is a quest."
+   ],
+   "prereq": [
+    {
+     "ref": "(Lightfall #1, not on the shelf)",
+     "kind": "absent",
+     "need": "hard",
+     "note": "Poslední paprsek světla; the journey runs on."
+    }
    ]
   },
   {
@@ -30212,10 +30260,10 @@
    ],
    "prereq": [
     {
-     "ref": "(Chodská trilogie #1, not on the shelf)",
+     "ref": "(Chodská trilogie #2, not on the shelf)",
      "kind": "absent",
      "need": "hard",
-     "note": "Earlier volume of this series, not held in Czech print or not screened yet (audit 2026-10-29)."
+     "note": "Osmačtyřicátníci, the second volume."
     }
    ]
   },
@@ -30840,14 +30888,6 @@
     "Baar was a Catholic priest and a figure of the Katolická moderna, so axis:faith is live.",
     "Occult status unexamined - this exit precedes that gate; axis:occult stays in deps.",
     "The 1965 SNKLU holding is a collected edition of the trilogy."
-   ],
-   "prereq": [
-    {
-     "ref": "(Chodská trilogie #1, not on the shelf)",
-     "kind": "absent",
-     "need": "hard",
-     "note": "Earlier volume of this series, not held in Czech print or not screened yet (audit 2026-10-29)."
-    }
    ]
   },
   {
@@ -33133,6 +33173,14 @@
    "flags": [
     "Follows straight on from volume 2, Pohřešovaný profesor.",
     "The series runs to twelve volumes plus short stories; this title is the third of the first season."
+   ],
+   "prereq": [
+    {
+     "ref": "(Šeptající les #1-2, not on the shelf)",
+     "kind": "absent",
+     "need": "hard",
+     "note": "Dobrodružství začíná and Pohřešovaný profesor; follows straight on from the second."
+    }
    ]
   },
   {
@@ -39733,6 +39781,26 @@
     "About 190 pages, illustrated by Pasi Pitkanen; catalogued as a publication for children, with an age recommendation of 9+ given for the first volume.",
     "A reviewer singles out the detailed description of the neurotuning process as unpleasant and reports aggression among the children themselves.",
     "The catalogue also holds another print edition: Host 2018."
+   ],
+   "prereq": [
+    {
+     "ref": "kepler62-sorland",
+     "kind": "candidate",
+     "need": "hard",
+     "note": "Kepler62 #1; one continuous story."
+    },
+    {
+     "ref": "(Kepler62 #2-4, not on the shelf)",
+     "kind": "absent",
+     "need": "hard",
+     "note": "Odpočítávání, Cesta and Průkopníci."
+    },
+    {
+     "ref": "kepler62-sortland",
+     "kind": "candidate",
+     "need": "hard",
+     "note": "Kepler62 #5."
+    }
    ]
   },
   {
@@ -39797,6 +39865,20 @@
     "Illustrated throughout by Pasi Pitkanen; publisher guidance from age nine.",
     "Czech translation by Michal Svec and Jitka Jindrichova, made with reference to the Norwegian text.",
     "The Czech text renders the native people as travni lid; the English edition calls them the Whisperers."
+   ],
+   "prereq": [
+    {
+     "ref": "kepler62-sorland",
+     "kind": "candidate",
+     "need": "hard",
+     "note": "Kepler62 #1; one continuous story."
+    },
+    {
+     "ref": "(Kepler62 #2-4, not on the shelf)",
+     "kind": "absent",
+     "need": "hard",
+     "note": "Odpočítávání, Cesta and Průkopníci."
+    }
    ]
   },
   {
@@ -44280,6 +44362,14 @@
     "The catalogue also holds other print printings: Computer Press 2015 and 2014, both translated by Marcel Goliaš.",
     "English series naming is inconsistent - retailers file the same volumes as Minecraft Adventures and as Herobrine's Quest.",
     "Catalogued as a publication for children."
+   ],
+   "prereq": [
+    {
+     "ref": "(Dobrodružství Minecraftu #1-2, not on the shelf)",
+     "kind": "absent",
+     "need": "hard",
+     "note": "Povstání Herobrina and Portál; the hunt for Herobrin runs through the series."
+    }
    ]
   },
   {
@@ -46391,6 +46481,20 @@
     "S.D. Stuart is a pen name of Steve DeWinter; unofficial fan fiction, not licensed by Mojang.",
     "The catalogue also holds another Computer Press 2015 printing, same translator.",
     "Catalogued as a publication for children."
+   ],
+   "prereq": [
+    {
+     "ref": "(Dobrodružství Minecraftu #1-2, not on the shelf)",
+     "kind": "absent",
+     "need": "hard",
+     "note": "Povstání Herobrina and Portál; the hunt for Herobrin runs through the series."
+    },
+    {
+     "ref": "dobrodruzstvi-minecraftu",
+     "kind": "candidate",
+     "need": "hard",
+     "note": "Dobrodružství Minecraftu #3."
+    }
    ]
   },
   {
@@ -111261,7 +111365,15 @@
    "audience": "ya",
    "audienceSource": "hand",
    "czTitle": "Sirotčinec slečny Peregrinové: Ptačí sněm",
-   "series": "Sirotčinec slečny Peregrinové #5"
+   "series": "Sirotčinec slečny Peregrinové #5",
+   "prereq": [
+    {
+     "ref": "(Sirotčinec slečny Peregrinové #2-4, not on the shelf)",
+     "kind": "absent",
+     "need": "hard",
+     "note": "Podivné město, Knihovna duší and Mapa dní."
+    }
+   ]
   },
   {
    "key": "solo",

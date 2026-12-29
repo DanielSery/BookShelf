@@ -23,7 +23,9 @@ exactly the queries that built book-triage.jsonl and the join cannot drift. Its
 weakness: those pull files do not survive a session, so a slice pulled earlier can
 never be re-swept — and two never were, leaving `ceska-proza` at 8.8% annotation
 coverage and `povidky` at 14.7% against 90-99% elsewhere. `--from-triage` derives the
-queries from book-triage.jsonl instead and MERGES rather than rewriting.
+queries from book-triage.jsonl instead and MERGES rather than rewriting. Both forms follow
+CORRECTED, but only `--from-triage` keeps the summary of a record a book is linked to; the
+first form drops the rows of the second library and those added by hand.
 
 It also writes `book-catalog.jsonl`: page count, genre/form heading, subject keywords,
 series statement and original title, all from the SAME response as the Anotace. Before
@@ -79,6 +81,10 @@ CORRECTED = {
          "civilizaci. Existence této civilizace je však nyní ohrožena. Na odlehlé stanici Sevastopolskaja se odehrává "
          "cosi záhadného. Její obyvatelé jsou zneklidněni, protože ze severního tunelu – jejich jediného spojení "
          "s vnějším metrem – k nim přestaly pronikat jakékoliv zprávy."),
+    "019ad28c-4e6f-4ea1-aeb0-bc34e9592e0a":
+        ("replaced", "Tři mušketýři, part 1 of 2: says \"další osudy\", as if it were a sequel",
+         "První díl historického románu popisuje osudy čtyř nerozlučných přátel - královských mušketýrů - d'Artagnana, "
+         "Athose, Porthose a Aramise."),
 }
 
 
