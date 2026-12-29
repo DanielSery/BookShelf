@@ -18,9 +18,10 @@ const RV_RANK = { endorse: 5, recommend: 4, neutral: 3, discourage: 2, oppose: 1
 const RV_STRENGTH = ['slabý', 'zřetelný', 'hlavní'];
 const RV_PICK = 'Vyberte hodnocení, nebo Nedočteno.';
 const RV_PENDING_MS = 3600000;
-// What a refused save left in this browser, {book id: draft}, each for the reader who wrote it.
+// What a refused save left in this browser, {'<reader id> <book id>': draft}.
 const RV_DRAFTS = 'bookshelf.rvdrafts', RV_DRAFT_MS = 7 * 86400000;
-// The book to open again when the reader comes back from the sign-in.
+// The book to open again when the reader comes back from the sign-in. In sessionStorage, which lasts through the
+// redirect, as another open tab could otherwise take it.
 const RV_BACK = 'bookshelf.rvback', RV_BACK_MS = 3600000;
 // Stands for the form for a new book where otherwise the ref of a book is.
 const RV_NEW = '+';
@@ -30,7 +31,8 @@ let rvKnown = false;
 
 const rvCap = w => w[0].toUpperCase() + w.slice(1);
 const rvToday = () => new Date().toLocaleDateString('sv');
-const rvKept = k => { try { return JSON.parse(recall(k)) || {}; } catch { return {}; } };
+const rvJson = text => { try { return JSON.parse(text) || {}; } catch { return {}; } };
+const rvKept = k => rvJson(recall(k));
 const rvPending = () => rvKept(RV_PENDING);
 const rvReaderId = () => ACCOUNTS && Reader.user ? Reader.user.id : null;
 const rvWord = score => {
@@ -101,29 +103,36 @@ function rvAdd() {
 
 const rvGated = () => ACCOUNTS && !RV.reader;
 
+const rvDraftKey = (id, reader) => `${reader} ${id}`;
 function rvDrafts() {
   const all = rvKept(RV_DRAFTS);
   return Object.fromEntries(Object.entries(all).filter(([, d]) => Date.now() - d.t < RV_DRAFT_MS));
 }
-function rvDraft(id) {
-  const d = rvReaderId() && rvDrafts()[id];
-  return d && d.reader === Reader.user.id ? d : null;
-}
+const rvDraftsStore = all => store(RV_DRAFTS, Object.keys(all).length ? JSON.stringify(all) : '');
+const rvDraft = id => rvReaderId() && rvDrafts()[rvDraftKey(id, rvReaderId())] || null;
 function rvDraftKeep({ id, reader, title, author, score, notes, ticks, added }) {
-  store(RV_DRAFTS, JSON.stringify({ ...rvDrafts(), [id]: { reader, title, author, score, notes, ticks, added, t: Date.now() } }));
+  rvDraftsStore({ ...rvDrafts(), [rvDraftKey(id, reader)]: { title, author, score, notes, ticks, added, t: Date.now() } });
 }
-function rvDraftDrop(id) {
-  const { [id]: gone, ...rest } = rvDrafts();
-  store(RV_DRAFTS, Object.keys(rest).length ? JSON.stringify(rest) : '');
+function rvDraftDrop(id, reader) {
+  const { [rvDraftKey(id, reader)]: gone, ...rest } = rvDrafts();
+  rvDraftsStore(rest);
 }
 
-const rvBackKeep = (ref, want = {}, reader = null) => store(RV_BACK, JSON.stringify({ ref, want, reader, t: Date.now() }));
+function rvBackKeep(ref, want = {}, reader = null) {
+  try { sessionStorage.setItem(RV_BACK, JSON.stringify({ ref, want, reader, t: Date.now() })); } catch {}
+}
+function rvBackTake() {
+  try {
+    const text = sessionStorage.getItem(RV_BACK);
+    sessionStorage.removeItem(RV_BACK);
+    return rvJson(text);
+  } catch { return {}; }
+}
 
 /** After the sign-in: opens the book the reader left for it. */
 function rvResume() {
   if (!D || !Reader.user) return;
-  const { ref, want, reader, t } = rvKept(RV_BACK);
-  store(RV_BACK, '');
+  const { ref, want, reader, t } = rvBackTake();
   if (!ref || RV || Date.now() - t > RV_BACK_MS || (reader && reader !== Reader.user.id)) return;
   if (ref === RV_NEW) rvAdd(); else rvOpen(ref, want);
 }
@@ -295,7 +304,11 @@ function rvAddNext() {
     rvSay(title ? 'Napište i autora.' : 'Napište název knihy.', true);
     return F(title ? 'rvauthor' : 'rvtitle').focus();
   }
-  const same = rvMatches().find(x => x.exact && x.by === plain(author));
+  const known = rvMatches().filter(x => x.exact), same = known.find(x => x.by === plain(author)), typed = `${title}|${author}`;
+  if (known.length && !same && RV.asked !== typed) {
+    RV.asked = typed;
+    return rvSay('Knihu s tímto názvem už tu máme. Vyberte ji ze seznamu, nebo znovu stiskněte Pokračovat a přidáte jinou.');
+  }
   rvOpen(same ? same.ref : rvNewId(title, author), { title, author });
 }
 
@@ -407,10 +420,14 @@ async function rvCommit(token, id, entry, message) {
   throw new Error('Mezitím se ukládaly jiné změny, takže se nic neuložilo. Zkuste to znovu.');
 }
 
-/** Saves to the reader's account; null deletes. Resolves once the server confirmed it. */
-async function rvStore(id, entry) {
+/** Saves to the account of this reader; null deletes. Resolves once the server confirmed it. */
+async function rvStore(id, entry, reader = rvReaderId()) {
+  // store.js compares the readers only when one is known at the call, which is not so while an account loads.
+  await readerRun(() => {});
+  readerNeeded();
+  if (Reader.user.id !== reader) throw new Error('Mezitím se přihlásil někdo jiný, nic se neuložilo.');
   await readerSaveReview(id, entry);
-  rvDraftDrop(id);
+  rvDraftDrop(id, reader);
   if (entry) document.dispatchEvent(new CustomEvent('review-saved', { detail: { id, entry } }));
 }
 
@@ -422,13 +439,13 @@ async function rvSave(remove) {
   at.busy = true;
   rvSay(remove ? 'Maže se…' : 'Ukládá se…');
   try {
-    if (ACCOUNTS) await rvStore(at.id, entry);
+    if (ACCOUNTS) await rvStore(at.id, entry, at.reader);
     else await rvCommit(token, at.id, entry, `${remove ? 'Review deleted' : 'Review'}: ${title}`);
   } catch (e) {
     at.busy = false;
     if (ACCOUNTS) {
       if (!remove) rvDraftKeep(at);
-      if (e.signIn) rvBackKeep(at.ref, {}, at.reader);
+      if (e.signIn) rvBackKeep(at.ref, { title, author: at.author }, at.reader);
       if (RV === at) rvSay(e.signIn && !remove ? 'Pro uložení se přihlaste. Co jste napsali, vám po přihlášení vrátíme.' : e.message, true);
       return;
     }
@@ -463,7 +480,7 @@ function rvReader() {
   if (RV && RV.reader && Reader.user && Reader.user.id !== RV.reader) rvClose();
   const changed = D.taste.model.reviews !== Reader.reviews;
   if (changed) readFill(Reader.reviews);
-  if (changed && SORTS[state.view]) fillFacets(state.view);
+  if (changed && SORTS[state.view]) viewFacets();
   if (!rvRoundPatch() && (changed || state.view === 'read')) render();
   if (RV && rvGated()) {
     if (!Reader.user) rvRender();
@@ -473,7 +490,10 @@ function rvReader() {
   rvResume();
 }
 // config.js, which sets ACCOUNTS, loads after this file.
-document.addEventListener('app-start', () => { if (ACCOUNTS) readerOn(rvReader); });
+document.addEventListener('app-start', () => {
+  if (recall(RV_DRAFTS)) rvDraftsStore(rvDrafts());
+  if (ACCOUNTS) readerOn(rvReader);
+});
 
 function rvToast(text) {
   let el = F('rvtoast');
@@ -495,7 +515,14 @@ document.addEventListener('click', e => {
   const sheet = F('reviewsheet');
   if (e.target === sheet || e.target.closest('[data-rv-close]')) { if (!RV.busy) rvClose(); return; }
   if (RV.busy) return;
-  if (e.target.closest('[data-rv-discard]')) { rvDraftDrop(RV.id); rvOpen(RV.ref, RV.want); return; }
+  if (e.target.closest('[data-rv-discard]')) {
+    const { ref, id, reader, want } = RV;
+    rvDraftDrop(id, reader);
+    // Closed first: rvOpen leaves an open sheet as it is when it cannot name the book.
+    rvClose();
+    rvOpen(ref, want);
+    return;
+  }
   if (e.target.closest('[data-rv-next]')) { rvAddNext(); return; }
   const found = e.target.closest('[data-rv-found]');
   if (found) { rvOpen(found.dataset.rvFound); return; }
@@ -687,6 +714,8 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   const { rvQuick: tap } = b.dataset, is = name => b.hasAttribute('data-rv-' + name);
+  // Only these two are in the sheet; the others stand behind it, where the keyboard can still reach them.
+  if (RV && !is('retry') && !is('signin')) return;
   if (tap) rvQuick(...tap.split('|'));
   else if (is('new')) rvAdd();
   else if (is('round')) rvRoundOpen();

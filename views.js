@@ -76,6 +76,17 @@ function readList() {
     ? `<h2 class="grouphead">${TERM.noScore}<span>${num(unfinished.length)}</span></h2>${grid(unfinished.map(readEntryCard))}` : '');
 }
 
+const FACETS = ['form', 'audience', 'origin'];
+// What was picked in the filters of Přečtené, whose options come from the reader's own books, until the account is known.
+let facetsWait = {};
+
+/** Fills the filters of the open tab. want: what to pick in them, else what is picked now. */
+function viewFacets(want = {}) {
+  const read = state.view === 'read', picked = Object.fromEntries(FACETS.map(id => [id, want[id] ?? (F(id).value || facetsWait[id])]));
+  facetsWait = ACCOUNTS && read && rvWaits() ? picked : {};
+  fillFacets(read ? 'read' : 'candidates', picked);
+}
+
 function setView(v, want = {}) {
   state.view = v;
   history.replaceState(null, '', '#' + v);
@@ -90,7 +101,7 @@ function setView(v, want = {}) {
     // Explicit, not the browser's option 0: sortBy() looks the key up, so '' would crash.
     sel.value = SORTS[v].some(([k]) => k === keep) ? keep : SORTS[v][0][0];
   }
-  fillFacets(v === 'read' ? 'read' : 'candidates', want);
+  viewFacets(want);
   render();
   saveView();
 }
@@ -104,7 +115,7 @@ const PREF_CHECKS = ['showblocked'];
 
 function captureView() {
   const was = { view: state.view === 'similar' && MAP.from ? MAP.from.view : state.view, terms: state.terms };
-  PREF_SELECTS.forEach(id => { was[id] = F(id).value; });
+  PREF_SELECTS.forEach(id => { was[id] = F(id).value || facetsWait[id] || ''; });
   PREF_CHECKS.forEach(id => { was[id] = F(id).checked; });
   return was;
 }

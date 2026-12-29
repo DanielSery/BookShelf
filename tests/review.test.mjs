@@ -68,8 +68,9 @@ function fakeServer() {
   return server;
 }
 
-/** The page after its start. kept: what localStorage held. Without a server the preview of accounts is off. */
-async function page({ server = null, kept = {}, site = SITE, github = null } = {}) {
+/** The page after its start. kept: what localStorage held; tab: what sessionStorage did. Without a server the preview of
+    accounts is off. */
+async function page({ server = null, kept = {}, tab = new Map(), site = SITE, github = null } = {}) {
   const saved = new Map(Object.entries({ ...(server ? { 'bookshelf.accounts': '1' } : {}), ...kept }));
   const listeners = {}, events = [], requests = [], fields = {};
   const document = new Proxy({}, {
@@ -83,6 +84,7 @@ async function page({ server = null, kept = {}, site = SITE, github = null } = {
   const scope = vm.createContext({
     document, navigator: { userAgent: '' }, location: { hostname: 'x', hash: '', href: 'https://x/' }, history: anything(), matchMedia: anything(),
     localStorage: { getItem: k => saved.get(k) ?? null, setItem: (k, v) => saved.set(k, String(v)) },
+    sessionStorage: { getItem: k => tab.get(k) ?? null, setItem: (k, v) => tab.set(k, v), removeItem: k => tab.delete(k) },
     addEventListener() {}, scrollTo() {}, setTimeout() {}, clearTimeout() {}, CSS: { escape: s => s }, console: { error: e => errors.push(e) },
     IntersectionObserver: class { observe() {} },
     Event, CustomEvent, URL, TextEncoder, TextDecoder, AbortSignal, atob, btoa,
@@ -94,12 +96,12 @@ async function page({ server = null, kept = {}, site = SITE, github = null } = {
   });
   for (const name of files) vm.runInContext(read(name), scope, { filename: name });
   const run = code => vm.runInContext(code, scope);
-  run('fillAccess = fillFacets = render = rvToast = () => {}');
+  run('var realFacets = fillFacets; fillAccess = fillFacets = render = rvToast = () => {}');
   // Only the one of review.js: account.js would open the real sign-in.
   listeners['app-start'][0]();
   scope.server = server;
   const b = {
-    run, saved, requests, get: code => { const v = run(code); return v === undefined ? undefined : plain(v); },
+    run, saved, tab, requests, get: code => { const v = run(code); return v === undefined ? undefined : plain(v); },
     connect: () => run('readerConnect(Promise.resolve(server))'),
     signIn: user => { server.user = user; return run('readerLoad()'); },
     reviews: () => events.filter(e => e.type === 'review-saved').map(e => plain(e.detail)),
@@ -213,6 +215,37 @@ test('a restored text can be thrown away', async () => {
   assert.equal(b.run('RV.score'), undefined);
 });
 
+test('the kept text of one reader survives what another one saves for the same book', async () => {
+  const b = await signedIn();
+  b.run("rvOpen('duna'); RV.score = 'recommend'; RV.notes = 'Text Evy'; rvDraftKeep(RV); rvClose()");
+  await b.signIn(JAN);
+  await b.run("rvStore('c:duna', { title: 'Duna', score: 'neutral' })");
+  b.run("rvOpen('duna'); RV.notes = 'Text Jana'; rvDraftKeep(RV); rvClose()");
+  await b.signIn(EVA);
+  b.run("rvOpen('duna')");
+  assert.equal(b.run('RV.notes'), 'Text Evy');
+});
+
+test('a kept text older than seven days leaves the browser at the next start', async () => {
+  const draft = days => ({ title: 'Duna', author: '', score: null, notes: 'x', ticks: {}, added: {}, t: Date.now() - days * 86400000 });
+  const kept = { 'bookshelf.rvdrafts': JSON.stringify({ 'eva c:duna': draft(8), 'eva c:hobit': draft(6) }) };
+  const b = await page({ server: fakeServer(), kept });
+  assert.deepEqual(Object.keys(JSON.parse(b.saved.get('bookshelf.rvdrafts'))), ['eva c:hobit']);
+});
+
+test('a save pressed while another reader is signing in does not land in their account', async () => {
+  const b = await signedIn();
+  b.run("rvOpen('duna'); RV.score = 'endorse'; RV.notes = 'Text Evy'");
+  await b.signIn(null);
+  const loading = b.signIn(JAN), saving = b.run('rvSave(false)');
+  await Promise.all([loading, saving]);
+  assert.deepEqual(b.server.rows, []);
+  await b.signIn(EVA);
+  b.run("rvOpen('duna')");
+  assert.equal(b.run('RV.notes'), 'Text Evy');
+});
+
+
 test('signed out, the sheet asks to sign in before anything can be typed and opens the book again afterwards', async () => {
   const server = fakeServer(), b = await page({ server });
   b.run("rvOpen('duna')");
@@ -225,12 +258,14 @@ test('signed out, the sheet asks to sign in before anything can be typed and ope
   b.press('signin');
 
   server.user = EVA;
-  const back = await page({ server, kept: Object.fromEntries(b.saved) });
+  const elsewhere = await signedIn(EVA, { server, kept: Object.fromEntries(b.saved) });
+  assert.equal(elsewhere.run('RV'), null);
+  const back = await page({ server, kept: Object.fromEntries(b.saved), tab: b.tab });
   assert.equal(back.run('RV'), null);
   await back.connect();
   assert.deepEqual(back.get('[RV.id, rvGated()]'), ['c:duna', false]);
   assert.match(back.run('rvReviewBody()'), /<textarea/);
-  const reload = await signedIn(EVA, { server, kept: Object.fromEntries(back.saved) });
+  const reload = await signedIn(EVA, { server, kept: Object.fromEntries(back.saved), tab: back.tab });
   assert.equal(reload.run('RV'), null);
 });
 
@@ -242,10 +277,12 @@ test('a save refused because nobody is signed in comes back with its text after 
   assert.match(b.run('RV.msg'), /přihlaste/);
   assert.equal(b.run('RV.notes'), 'Napsané');
 
-  const other = await signedIn(JAN, { kept: Object.fromEntries(b.saved) });
+  const other = await signedIn(JAN, { kept: Object.fromEntries(b.saved), tab: new Map(b.tab) });
   assert.equal(other.run('RV'), null);
-  const back = await signedIn(EVA, { kept: Object.fromEntries(b.saved) });
+  const back = await signedIn(EVA, { kept: Object.fromEntries(b.saved), tab: b.tab });
   assert.deepEqual(back.get('[RV.id, RV.title, RV.author, RV.score, RV.notes]'), ['r:nova-autor', 'Nová', 'Autor', 'endorse', 'Napsané']);
+  back.press('discard');
+  assert.deepEqual(back.get('[RV.id, RV.title, RV.author, RV.notes, RV.restored]'), ['r:nova-autor', 'Nová', 'Autor', '', false]);
 });
 
 test('the sheet of one reader closes when another one signs in', async () => {
@@ -272,6 +309,46 @@ test('a book is added by title and author, but one that is known opens as it is'
   b.run("RV.title = 'duna'; RV.author = 'frank herbert'");
   b.press('next');
   assert.equal(b.run('RV.id'), 'c:duna');
+});
+
+test('an exact title with only a part of the author asks once before it becomes another book', async () => {
+  const b = await signedIn();
+  b.run("rvAdd(); RV.title = 'Duna'; RV.author = 'Herbert'");
+  b.press('next');
+  assert.deepEqual(b.get('[RV.id, RV.adding]'), ['+', true]);
+  assert.match(b.run('RV.msg'), /už tu máme/);
+  b.press('next');
+  assert.equal(b.run('RV.id'), 'r:duna-herbert');
+});
+
+test('a button behind an open sheet leaves the typed text alone', async () => {
+  const b = await signedIn();
+  b.run("rvRoundHtml(); rvOpen('duna'); RV.notes = 'Rozepsané'");
+  ['new', 'round', 'skip', 'more', 'showall'].forEach(name => b.press(name));
+  b.press('quick', 'hobit|endorse');
+  assert.deepEqual(b.get('[RV.id, RV.notes]'), ['c:duna', 'Rozepsané']);
+  assert.equal(b.server.saves, 0);
+});
+
+test('a series names only the volumes this reader has read', async () => {
+  const b = await signedIn();
+  const card = "seriesCard(seriesEntry(D.series.nadace))";
+  assert.doesNotMatch(b.run(card), /Nadace #3/);
+  await b.run("rvStore('r:nadace-3', { title: 'Nadace #3', author: 'Isaac Asimov', score: 'recommend' })");
+  assert.match(b.run(card), /přečteno: Nadace #3/);
+});
+
+test('the saved filters of Přečtené wait for the account', async () => {
+  const server = fakeServer();
+  server.user = EVA;
+  server.rows = [{ user_id: 'eva', book_id: 'r:stara-kniha', title: 'Stará kniha', author: 'A', score: 'neutral', notes: '', helped: [], hurt: [], removed: [], added: {} }];
+  const books = { ...LIST, read: { key: ['stara-kniha'], genre: ['litfic'], form: ['novel'] } };
+  const b = await page({ server, site: { ...SITE, 'data/list.json': books } });
+  b.run("fillFacets = realFacets; setView('read', { form: 'novel' })");
+  assert.equal(b.run("F('form').value"), '');
+  assert.equal(JSON.parse(b.saved.get('bookshelf.view')).form, 'novel');
+  await b.connect();
+  assert.equal(b.run("F('form').value"), 'novel');
 });
 
 test('the first round takes turns between genres and leaves out later volumes, rated books and unknown holdings', async () => {

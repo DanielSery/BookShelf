@@ -239,9 +239,11 @@ function seriesCard(e) {
   const s = e.s, gapped = e.vols.some(b => missingBefore(b).length), mapId = 's:' + s.id;
   const hasTips = !!(s.flags & FLAG.tips), tips = () => tipsOf(D.seriesMedia[s.id]);
   const note = () => { const m = D.seriesMedia[s.id]; return m && m.note ? `<div class="leaned">${esc(m.note)}</div>` : ''; };
-  const done = s.read.map(t => `${TERM.read}: ${t}`);
+  // s.read is what the owner of the page has read.
+  const read = ACCOUNTS ? ((D.readSeries[s.id] || {}).reads || []).map(r => r.title) : s.read;
+  const done = read.map(t => `${TERM.read}: ${t}`);
   // A member numbered past the count (a companion collection) fills no counted volume.
-  const missing = s.volumes ? s.volumes - s.members.filter(m => !(m.n > s.volumes)).length - s.read.length : 0;
+  const missing = s.volumes ? s.volumes - s.members.filter(m => !(m.n > s.volumes)).length - read.length : 0;
   if (missing > 0) done.push(`${plural(missing, ...TERM.moreVolumes)} ${TERM.outside}`);
   return shell({
     key: e.key, media: e.media, fallback: e.cache.author, dim: !!e.blocked, mapId,
