@@ -152,6 +152,26 @@ class Works(unittest.TestCase):
         self.answers["/api/search"] = {"result": {"content": [RECORDS[LESSONS]], "totalElements": 3000}}
         self.assertNotIn(key, self.run_it(stops=True))
 
+    def test_a_name_the_catalogue_spells_with_another_letter_is_the_same_author(self):
+        spelled = {**RECORDS[WISHES], "responsibilityStatement": {"text": "Jo Nesbø ; z norštiny přeložila Kateřina Krištůfková"}}
+        for ours in ("Jo Nesbo", "Jo Nesbø"):
+            with self.subTest(ours):
+                key = self.work("100 přání", ours, knir=PASSENGER)
+                self.has(SECOND, PASSENGER, copy())
+                self.answers[f"{PRIMARY}/api/search?q=100 prani nesbo&"] = {"result": {"content": [spelled]}}
+                self.answers[f"{PRIMARY}/api/search?q=100 prani&"] = {"result": {"content": [], "totalElements": 300}}
+                cz = self.run_it()[key]["cz"]
+                self.assertEqual((None, WISHES), (cz.get("library"), cz["recordId"]))
+
+    def test_a_print_nobody_lends_does_not_end_the_search_in_roznov(self):
+        key = self.work("Pasažér 23", "Sebastian Fitzek")
+        lost = {**RECORDS[PASSENGER], "id": "lost"}
+        self.answers[f"{SECOND}/api/search?q=pasazer 23 fitzek&"] = {"result": {"content": [lost, RECORDS[PASSENGER]]}}
+        self.answers[f"{SECOND}/api/search?q=pasazer 23&"] = {"result": {"content": [lost], "totalElements": 300}}
+        self.answers[f"{SECOND}/api/exemplars?document=lost"] = copy("Středisko, ztracené knihy")
+        self.answers[f"{SECOND}/api/exemplars?document={PASSENGER}"] = copy()
+        self.assertEqual(PASSENGER, self.run_it()[key]["cz"]["recordId"])
+
     def test_a_printed_copy_in_roznov_beats_an_e_loan(self):
         key = self.work("Lekce randění", "Karla Sorensenová", note=LESSONS_LOAN)
         self.has(PRIMARY, LESSONS_LOAN)

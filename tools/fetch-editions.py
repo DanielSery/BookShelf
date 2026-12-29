@@ -311,6 +311,12 @@ def answer(path, params=None, base=BASE.removesuffix("/api/search")):
         time.sleep(wait)
 
 
+def fold(s):
+    """Nesbø as Nesbo: the catalogues write both. T.strip() keeps such letters, and the stored keys depend on that."""
+    return T.strip(s).translate(str.maketrans(
+        {"ø": "o", "ł": "l", "đ": "d", "ð": "d", "þ": "th", "æ": "ae", "œ": "oe", "ß": "ss"}))
+
+
 def second_library():
     SL = importlib.import_module("second-library")
     # Its own api() turns a failed answer into None, which route_for() reads as "no copy".
@@ -334,11 +340,11 @@ def by_ids(SL, ids, base):
     return [edition(SL, r) for r in recs if r and not r.get("deleted")]
 
 
-def by_title(SL, title, author, base):
-    """The records of the work a title search finds, those without an author only for a work without one."""
-    plain = lambda x: re.sub(r"[^a-z0-9 ]+", " ", T.strip(x)).strip()  # diacritics must go, as in fill()
+def by_title(SL, title, author, base, enough):
+    """The records of the work a title search finds, those without an author only for a work without one.
+    Hits are left unread only when `enough` accepts the records found so far."""
+    plain = lambda x: re.sub(r"[^a-z0-9 ]+", " ", fold(x)).strip()  # diacritics must go, as in fill()
     found = {}
-    printed = lambda: any(e["kind"] == "print" for e in found.values())
 
     def search(words, page=1, last=1):
         """Whether every hit for these words was read, up to the last page."""
@@ -347,19 +353,19 @@ def by_title(SL, title, author, base):
             raise NoAnswer(f"{base}: the search is gone")
         recs = d["result"]["content"]
         for e in (edition(SL, r) for r in recs if r.get("id")):
-            if (norm(e["row"]["t"] or "")[:48] == norm(title)[:48]
-                    and T.surname(SL.author_of(e["row"])) == T.surname(author)):
+            if (norm(fold(e["row"]["t"]))[:48] == norm(fold(title))[:48]
+                    and T.surname(fold(SL.author_of(e["row"]))) == T.surname(fold(author))):
                 found[e["id"]] = e
         if d["result"].get("totalElements", 0) <= 100 * (page - 1) + len(recs):
             return True
         return page < last and search(words, page + 1, last)
 
     words = plain(title)[:70].strip()
-    if not search(words) and not printed():
+    if not search(words) and not enough(found.values()):
         # The catalogues write both Hawkins and Hawkinsová, and find only the form asked for.
-        names = {plain(author).split()[-1], plain(T.surname(author))} if plain(author) else ()
+        names = {plain(author).split()[-1], plain(T.surname(fold(author)))} if plain(author) else ()
         read_all = [search(f"{words} {n}", last=10) for n in sorted(names)]
-        if not printed() and not (names and all(read_all)):
+        if not (names and all(read_all)) and not enough(found.values()):
             raise NoAnswer(f"{base}: too many hits for {title!r}")
     return list(found.values())
 
@@ -373,11 +379,11 @@ def find(SL, title, author, own, primary_ids, second_ids):
     lent = lambda eds: SL.route_for([e["row"] for e in is_print(eds)])
     eds = by_ids(SL, primary_ids, primary_base)
     if not is_print(eds):
-        eds += by_title(SL, title, author, primary_base)
+        eds += by_title(SL, title, author, primary_base, is_print)
     if not is_print(eds):
         known = by_ids(SL, second_ids, SL.BASE)
         route = (lent([e for e in known if e["id"] == own]) or lent(known)
-                 or lent(by_title(SL, title, author, SL.BASE)))
+                 or lent(by_title(SL, title, author, SL.BASE, lent)))
         if route:
             return {"cz": route}
     eds = list({e["id"]: e for e in eds}.values())
