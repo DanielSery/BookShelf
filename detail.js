@@ -1,6 +1,6 @@
 // The page of one book. Its address decides whether it is drawn: #kniha-<key> draws the book in place of the open list,
 // whose state.view stays as it was, so whatever draws the view again draws the book again too.
-const DETAIL_SIMILAR = 6, DETAIL_HOLDERS = 5;
+const DETAIL_SIMILAR = 6, DETAIL_HOLDERS = 5, DETAIL_SCROLLED = 300;
 let detailDrawn = false, detailStarting = null, detailRestoring = false, detailNear = null;
 // The book whose spoilers the reader asked for.
 let detailTold = null;
@@ -74,7 +74,7 @@ function detailHold(y) {
     detailHeld = null;
   };
   const taken = e => {
-    // The key that reloads the page must not give up the place, which is stored only after it.
+    // The key that reloads the page is not the reader taking over.
     if (e.type === 'keydown' && (e.ctrlKey || e.metaKey || e.altKey || !/^(Arrow|Page|Home$|End$|Tab$|Enter$| $)/.test(e.key))) return;
     // The browser itself scrolls when a part above grows, so only a scroll at the same height is the reader's.
     if (e.type === 'scroll' && (scrollY === at || height() !== high)) return;
@@ -85,9 +85,15 @@ function detailHold(y) {
   grown.observe(F('view'));
 }
 
-addEventListener('pagehide', () => {
-  if (detailDrawn) history.replaceState({ ...history.state, y: detailHeld ? detailHeld.y : scrollY }, '');
-});
+// Not on pagehide: Chrome drops a change of the history made there when the page reloads.
+let detailScrolled = 0;
+addEventListener('scroll', () => {
+  clearTimeout(detailScrolled);
+  detailScrolled = setTimeout(() => {
+    // An entry without a state is one detailOpen() has not seen yet, and it tells by that where the book was opened from.
+    if (detailDrawn && !detailHeld && history.state) history.replaceState({ ...history.state, y: scrollY }, '');
+  }, DETAIL_SCROLLED);
+}, { passive: true });
 
 /** Draws the book of the address, or the list again when a book was open. False when neither is the case. */
 function detailOpen(hash) {

@@ -319,8 +319,8 @@ test('a similar list opened from a book is told so before it is drawn', async ()
 // A book opened at 700 while the page is only as high as max allows; grow(max) is a late part that makes it higher.
 async function heldPage() {
   const p = await page();
-  p.run(`globalThis.max = 200; globalThis.watching = false; globalThis.late = [{ closest: () => null }];
-    document.querySelectorAll = selector => selector.includes('data-late') ? late : [];
+  p.run(`globalThis.max = 200; globalThis.watching = false; globalThis.lateParts = [{ closest: () => null }];
+    document.querySelectorAll = selector => selector.includes('data-late') ? lateParts : [];
     document.documentElement = { get scrollHeight() { return max; } };
     scrollTo = (x, y) => { scrollY = Math.min(y, max); };
     ResizeObserver = class { constructor(fn) { globalThis.resized = fn; } observe() { watching = true; } disconnect() { watching = false; } };`);
@@ -337,14 +337,14 @@ test('a book returns to its stored place as its late parts come, and stops once 
   assert.equal(p.run('scrollY'), 500);
   p.grow(900);
   assert.deepEqual([p.run('scrollY'), p.run('watching')], [700, true]);
-  p.run('late = []');
+  p.run('lateParts = []');
   p.grow(1000);
   assert.equal(p.run('watching'), false);
 });
 
 test('similar books that wait below the reached place do not hold it', async () => {
   const p = await heldPage();
-  p.run("late = [{ closest: selector => selector === '#dtsimilar' ? {} : null }]");
+  p.run("lateParts = [{ closest: selector => selector === '#dtsimilar' ? {} : null }]");
   p.grow(500);
   assert.equal(p.run('watching'), true);
   p.grow(900);
@@ -376,21 +376,27 @@ test('a scroll of the reader gives the stored place up, one that comes with a ne
 test('a reload by keyboard keeps the place not reached yet', async () => {
   const p = await heldPage();
   for (const event of [{ key: 'F5' }, { key: 'Control', ctrlKey: true }, { key: 'r', ctrlKey: true }]) p.fire('keydown', event);
-  p.fire('pagehide');
-  assert.equal(p.history.state.y, 700);
+  p.grow(900);
+  assert.equal(p.run('scrollY'), 700);
 });
 
-test('a book stores its place when the page goes away, also one not reached yet; a list does not', async () => {
-  const p = await heldPage();
-  p.fire('pagehide');
+test('a book stores its place once the reader stops scrolling, but not while it is still brought to one; a list does not', async () => {
+  const p = await heldPage(), scrolled = async () => {
+    p.fire('scroll');
+    await new Promise(done => setTimeout(done, 350));
+  };
+  await scrolled();
   assert.equal(p.history.state.y, 700);
-  p.fire('wheel');
   p.run('scrollY = 50');
-  p.fire('pagehide');
+  await scrolled();
   assert.deepEqual([p.history.state.y, p.history.state.app], [50, true]);
-  p.run("setView('candidates')");
-  p.fire('pagehide');
+  p.history.state = null;
+  await scrolled();
   assert.equal(p.history.state, null);
+  p.run("setView('candidates')");
+  p.history.state = { app: true };
+  await scrolled();
+  assert.equal(p.history.state.y, undefined);
 });
 
 test('the focus stays in the review sheet that opened again after a sign-in', async () => {
