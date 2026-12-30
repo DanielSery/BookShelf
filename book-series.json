@@ -127,20 +127,20 @@
      "n": 1
     },
     {
-     "key": "pribeh-lily",
+     "key": "pribeh-baileyho",
      "n": 2
     },
     {
-     "key": "pribeh-baileyho",
-     "n": null
+     "key": "pribeh-molly",
+     "n": 3
     },
     {
      "key": "pribeh-tobyho",
-     "n": null
+     "n": 6
     },
     {
-     "key": "pribeh-molly",
-     "n": null
+     "key": "pribeh-lily",
+     "n": 7
     }
    ],
    "read": [],
@@ -201,8 +201,7 @@
    "from": [
     "https://www.bookseriesinorder.com/w-bruce-cameron/",
     "https://www.fantasticfiction.com/c/w-bruce-cameron/puppy-tale/"
-   ],
-   "open": true
+   ]
   },
   "a-thousand-boy-kisses": {
    "name": "A Thousand Boy Kisses",
@@ -400,20 +399,20 @@
    "kind": "series",
    "members": [
     {
-     "key": "podhoubi-smrti",
-     "n": 1
-    },
-    {
-     "key": "dlouhy-cerny-usvit",
+     "key": "neni-krve-bez-ohne",
      "n": 2
     },
     {
-     "key": "neni-krve-bez-ohne",
-     "n": 3
+     "key": "podhoubi-smrti",
+     "n": 11
     },
     {
      "key": "stin-legendy",
-     "n": null
+     "n": 12
+    },
+    {
+     "key": "dlouhy-cerny-usvit",
+     "n": 27
     }
    ],
    "read": [],
@@ -720,8 +719,7 @@
    ],
    "from": [
     "https://cs.wikipedia.org/wiki/Agent_John_Francis_Kov%C3%A1%C5%99"
-   ],
-   "open": true
+   ]
   },
   "agnes": {
    "name": "Agnes",
@@ -730,7 +728,7 @@
    "members": [
     {
      "key": "agnes-a-ostrov-stinu",
-     "n": 1
+     "n": 2
     }
    ],
    "read": [],
@@ -740,7 +738,7 @@
    "others": [
     {
      "id": "agnes-a-zakazana-hora-veronika-hurdova",
-     "n": 0,
+     "n": 1,
      "title": "Agnes a Zakázaná hora",
      "author": "Veronika Hurdová",
      "year": 2020,
@@ -749,8 +747,7 @@
    ],
    "from": [
     "https://www.databazeknih.cz/serie/agnes-11407"
-   ],
-   "open": true
+   ]
   },
   "alcatraz": {
    "name": "Alcatraz",
@@ -1997,7 +1994,7 @@
    "members": [
     {
      "key": "atomove-selmy",
-     "n": 1
+     "n": 3
     }
    ],
    "read": [],
@@ -2033,8 +2030,7 @@
    "from": [
     "https://cs.wikipedia.org/wiki/Franti%C5%A1ek_Kotleta",
     "https://www.databazeknih.cz/search?q=Atomov%C3%A9+%C5%A1elmy"
-   ],
-   "open": true
+   ]
   },
   "bamboo-kingdom": {
    "name": "Bambusová říše",
@@ -5033,7 +5029,7 @@
    "members": [
     {
      "key": "chlapec-ktery-letal-s-dracky",
-     "n": 2
+     "n": 3
     }
    ],
    "read": [],
@@ -5078,8 +5074,7 @@
    ],
    "from": [
     "https://www.fantasticfiction.com/s/andy-shepherd/boy-who-grew-dragons/"
-   ],
-   "open": true
+   ]
   },
   "boys-of-avix": {
    "name": "Boys of Avix",
@@ -6360,11 +6355,11 @@
    "kind": "series",
    "members": [
     {
-     "key": "cisar-v-exilu",
+     "key": "hranice-imperia",
      "n": 1
     },
     {
-     "key": "hranice-imperia",
+     "key": "cisar-v-exilu",
      "n": 2
     },
     {
@@ -7117,11 +7112,11 @@
    "members": [
     {
      "key": "zeme-v-troskach",
-     "n": 1
+     "n": 2
     },
     {
      "key": "svet-v-bouri",
-     "n": 2
+     "n": 3
     }
    ],
    "read": [],
@@ -7140,8 +7135,7 @@
    ],
    "from": [
     "https://cs.wikipedia.org/wiki/Krist%C3%BDna_Sn%C4%9Bgo%C5%88ov%C3%A1"
-   ],
-   "open": true
+   ]
   },
   "cities-of-the-weft": {
    "name": "Cities of the Weft",
@@ -8233,7 +8227,7 @@
    "members": [
     {
      "key": "dalajlamova-kocka",
-     "n": null
+     "n": 6
     }
    ],
    "read": [],
@@ -8290,8 +8284,7 @@
    "from": [
     "https://www.databazeknih.cz/search?q=Dalajlamova+ko%C4%8Dka&in=books",
     "https://www.davidmichie.com/"
-   ],
-   "open": true
+   ]
   },
   "dance-of-thieves": {
    "name": "Dance of Thieves",
@@ -10068,7 +10061,7 @@
    "members": [
     {
      "key": "draci-boure",
-     "n": 1
+     "n": 2
     }
    ],
    "read": [],
@@ -10130,8 +10123,7 @@
     "https://www.fantasticfiction.com/c/alastair-chisholm/dragon-storm/",
     "https://www.fictiondb.com/series/dragon-storm-alastair-chisholm~77942.htm",
     "https://nosycrow.com/book-series/dragon-storm/"
-   ],
-   "open": true
+   ]
   },
   "dragons-egg": {
    "name": "Dračí vejce",
@@ -10818,7 +10810,7 @@
     },
     {
      "key": "kdo-se-boji-nesmi-do-skoly",
-     "n": 2
+     "n": 3
     }
    ],
    "read": [],
@@ -10856,8 +10848,7 @@
    ],
    "from": [
     "https://www.knihydobrovsky.cz/knihy/serie/emil-a-upiri-2633"
-   ],
-   "open": true
+   ]
   },
   "emily-of-new-moon": {
    "name": "Emily of New Moon",
@@ -11113,7 +11104,7 @@
    "members": [
     {
      "key": "nova-gaia",
-     "n": 1
+     "n": 2
     }
    ],
    "read": [],
@@ -11123,7 +11114,7 @@
    "others": [
     {
      "id": "astronaut-samuel-isaacson",
-     "n": 0,
+     "n": 1,
      "title": "Astronaut",
      "orig": "Altimer",
      "author": "Samuel Isaacson",
@@ -11132,7 +11123,7 @@
     },
     {
      "id": "bitva-o-slunecni-soustavu-samuel-isaacson",
-     "n": 2,
+     "n": 3,
      "title": "Bitva o Sluneční soustavu",
      "orig": "Solar War",
      "author": "Samuel Isaacson",
@@ -11143,8 +11134,7 @@
    "from": [
     "https://www.databazeknih.cz/serie/entram-13346",
     "https://openlibrary.org/search.json?author=Samuel+Isaacson"
-   ],
-   "open": true
+   ]
   },
   "erectus-trilogy": {
    "name": "Erectus",
@@ -11377,7 +11367,7 @@
     },
     {
      "key": "zastup-vzpominek",
-     "n": 10
+     "n": null
     }
    ],
    "read": [],
@@ -11399,8 +11389,7 @@
    ],
    "from": [
     "https://www.wikidata.org/wiki/Q19610143"
-   ],
-   "open": true
+   ]
   },
   "expert-system": {
    "name": "Expert System",
@@ -12233,7 +12222,7 @@
    "members": [
     {
      "key": "filix-wood",
-     "n": 1
+     "n": 2
     }
    ],
    "read": [],
@@ -12243,7 +12232,7 @@
    "others": [
     {
      "id": "prezije-jen-ten-nejslabsi-petrus-dahlin",
-     "n": 0.5,
+     "n": 1,
      "title": "Přežije jen ten nejslabší",
      "orig": "Bara den svagaste överlever",
      "author": "Petrus Dahlin",
@@ -12262,8 +12251,7 @@
    "from": [
     "https://www.rabensjogren.se/118851-petrus-dahlin",
     "https://www.storytel.com/se/series/filix-wood-43489"
-   ],
-   "open": true
+   ]
   },
   "final-architecture": {
    "name": "Architekti světů",
@@ -13752,11 +13740,11 @@
    "members": [
     {
      "key": "chapadla-ohne",
-     "n": 1
+     "n": 7
     },
     {
      "key": "uder-tornada",
-     "n": 2
+     "n": 8
     }
    ],
    "read": [],
@@ -13856,8 +13844,7 @@
    "from": [
     "https://www.databazeknih.cz/serie/go-gang-odvaznych-7328",
     "https://www.brezinova.cz/go-unos-za-svitu-blesku/"
-   ],
-   "open": true
+   ]
   },
   "gods-and-warriors": {
    "name": "Gods and Warriors",
@@ -14023,7 +14010,7 @@
    "members": [
     {
      "key": "grandhotel-schwarzenberg",
-     "n": 1
+     "n": 3
     }
    ],
    "read": [],
@@ -14053,8 +14040,7 @@
    "from": [
     "https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=oai_dc&maximumRecords=20&query=tit%3DGrandhotel+Schwarzenberg",
     "https://www.databazeknih.cz/prehled-knihy/grandhotel-schwarzenberg-zacatek-novych-casu-484558"
-   ],
-   "open": true
+   ]
   },
   "gravekeeper": {
    "name": "Gravekeeper",
@@ -14075,7 +14061,7 @@
     },
     {
      "key": "mstivi-mrtvi",
-     "n": null
+     "n": 5
     }
    ],
    "read": [],
@@ -14095,8 +14081,7 @@
    ],
    "from": [
     "https://www.fantasticfiction.com/c/darcy-coates/gravekeeper/"
-   ],
-   "open": true
+   ]
   },
   "great-cities": {
    "name": "Great Cities",
@@ -14366,11 +14351,11 @@
    "members": [
     {
      "key": "h2o-a-poklad-sileneho-oka",
-     "n": 1
+     "n": 2
     },
     {
      "key": "h2o-a-zahada-zlate-slzy",
-     "n": 2
+     "n": 4
     }
    ],
    "read": [],
@@ -14413,8 +14398,7 @@
    ],
    "from": [
     "https://cs.wikipedia.org/wiki/Petr_Stan%C4%8D%C3%ADk"
-   ],
-   "open": true
+   ]
   },
   "hainish-cycle": {
    "name": "Hainský cyklus",
@@ -15372,7 +15356,7 @@
    "members": [
     {
      "key": "mezi-truny-lvu",
-     "n": 3
+     "n": 6
     }
    ],
    "read": [],
@@ -15445,8 +15429,7 @@
    "from": [
     "https://en.wikipedia.org/wiki/The_House_of_Niccol%C3%B2",
     "https://www.fantasticfiction.com/d/dorothy-dunnett/house-of-niccolo/"
-   ],
-   "open": true
+   ]
   },
   "house-of-shadows": {
    "name": "House of Shadows",
@@ -16146,6 +16129,10 @@
      "n": 6
     },
     {
+     "key": "doktore-poplach-jde-o-vsecko",
+     "n": 9
+    },
+    {
      "key": "doktore-vy-jste-se-zamiloval",
      "n": 11
     },
@@ -16158,16 +16145,12 @@
      "n": 13
     },
     {
+     "key": "doktore-to-bude-bolet",
+     "n": 15
+    },
+    {
      "key": "doktore-to-byla-jizda",
      "n": 16
-    },
-    {
-     "key": "doktore-poplach-jde-o-vsecko",
-     "n": null
-    },
-    {
-     "key": "doktore-to-bude-bolet",
-     "n": null
     }
    ],
    "read": [],
@@ -16241,8 +16224,7 @@
    ],
    "from": [
     "https://en.wikipedia.org/wiki/Patrick_Taylor_(author)"
-   ],
-   "open": true
+   ]
   },
   "iron-widow": {
    "name": "Železná vdova",
@@ -16357,12 +16339,12 @@
    "kind": "series",
    "members": [
     {
-     "key": "odpocivej-v-pokoji",
-     "n": 20
+     "key": "pomsta",
+     "n": 19
     },
     {
-     "key": "pomsta",
-     "n": 21
+     "key": "odpocivej-v-pokoji",
+     "n": 20
     },
     {
      "key": "pulnocni-linka",
@@ -16552,12 +16534,12 @@
      "cs": true
     },
     {
-     "id": "pomsta-lee-child",
-     "n": 19,
-     "title": "Pomsta",
-     "orig": "Personal",
+     "id": "vecerni-skola-lee-child",
+     "n": 21,
+     "title": "Večerní škola",
+     "orig": "Night School",
      "author": "Lee Child",
-     "year": 2014,
+     "year": 2016,
      "cs": true
     },
     {
@@ -19359,7 +19341,7 @@
    "members": [
     {
      "key": "tygrik-v-nesnazich",
-     "n": 1
+     "n": 4
     }
    ],
    "read": [],
@@ -19415,8 +19397,7 @@
    ],
    "from": [
     "https://www.fantasticfiction.com/d/rachel-delahaye/little-animal-rescue/"
-   ],
-   "open": true
+   ]
   },
   "little-beach-street-bakery": {
    "name": "Little Beach Street Bakery",
@@ -20163,11 +20144,11 @@
    "members": [
     {
      "key": "lucinka-a-kouzelny-oslik",
-     "n": 1
+     "n": 4
     },
     {
      "key": "lucinka-a-ztracene-stenatko",
-     "n": 2
+     "n": 6
     }
    ],
    "read": [],
@@ -20177,7 +20158,7 @@
    "others": [
     {
      "id": "lucinka-a-uzdraveny-sobik-anne-booth",
-     "n": 3,
+     "n": 1,
      "title": "Lucinka a uzdravený sobík",
      "orig": "Lucy's Secret Reindeer",
      "author": "Anne Booth",
@@ -20186,7 +20167,7 @@
     },
     {
      "id": "lucinka-a-zraneny-kralicek-anne-booth",
-     "n": 4,
+     "n": 2,
      "title": "Lucinka a zraněný králíček",
      "orig": "Lucy's Magic Snow Globe",
      "author": "Anne Booth",
@@ -20195,7 +20176,7 @@
     },
     {
      "id": "lucinka-a-zachranena-vydricka-anne-booth",
-     "n": 5,
+     "n": 3,
      "title": "Lucinka a zachráněná vydřička",
      "orig": "Lucy's Winter Rescue",
      "author": "Anne Booth",
@@ -20204,7 +20185,7 @@
     },
     {
      "id": "lucinka-a-zatoulane-kotatko-anne-booth",
-     "n": 6,
+     "n": 5,
      "title": "Lucinka a zatoulané koťátko",
      "orig": "Lucy's Search for Little Star",
      "author": "Anne Booth",
@@ -21463,7 +21444,7 @@
     },
     {
      "key": "povidky-podivnych",
-     "n": 7
+     "n": null
     }
    ],
    "read": [],
@@ -21511,8 +21492,7 @@
    "from": [
     "https://www.wikidata.org/wiki/Q60725835",
     "https://en.wikipedia.org/wiki/Miss_Peregrine%27s_Home_for_Peculiar_Children"
-   ],
-   "open": true
+   ]
   },
   "mission-earth": {
    "name": "Mise na Zemi",
@@ -22584,21 +22564,21 @@
    "members": [
     {
      "key": "theatre-macabre",
-     "n": 1
+     "n": 2
     },
     {
      "key": "okovy-osudu",
-     "n": 2
+     "n": 3
     }
    ],
    "read": [],
    "rejected": [],
-   "volumes": 3,
+   "volumes": 4,
    "note": "",
    "others": [
     {
      "id": "jako-sama-smrt-jakub-hoza",
-     "n": 0,
+     "n": 1,
      "title": "Jako sama smrt",
      "author": "Jakub Hoza",
      "year": 2022,
@@ -22606,7 +22586,7 @@
     },
     {
      "id": "sochari-masa-jakub-hoza",
-     "n": 3,
+     "n": 4,
      "title": "Sochaři masa",
      "author": "Jakub Hoza",
      "year": 2023,
@@ -22677,11 +22657,11 @@
    "members": [
     {
      "key": "starostliva-veverka",
-     "n": 1
+     "n": 2
     },
     {
      "key": "nezbedny-myval",
-     "n": 2
+     "n": 8
     }
    ],
    "read": [],
@@ -22810,8 +22790,7 @@
    "from": [
     "https://www.databazeknih.cz/serie/nove-pribehy-se-stastnym-koncem-9812",
     "https://www.cbdb.cz/knizni-serie-5023-nove-pribehy-se-stastnym-koncem"
-   ],
-   "open": true
+   ]
   },
   "nibelungen-saga": {
    "name": "Nibelungové",
@@ -23033,11 +23012,11 @@
     },
     {
      "key": "ti-co-se-nevratili",
-     "n": null
+     "n": 5
     },
     {
      "key": "ti-co-tusi-smrt",
-     "n": null
+     "n": 6
     }
    ],
    "read": [],
@@ -23082,8 +23061,7 @@
    "from": [
     "https://www.fantasticfiction.com/e/j-r-erickson/",
     "https://www.jrericksonauthor.com/asylum-series"
-   ],
-   "open": true
+   ]
   },
   "noumena": {
    "name": "Noumena",
@@ -24421,7 +24399,7 @@
    "members": [
     {
      "key": "draci-usvit",
-     "n": null
+     "n": 9
     }
    ],
    "read": [],
@@ -24643,8 +24621,7 @@
    "from": [
     "https://en.wikipedia.org/wiki/Dragonriders_of_Pern",
     "https://www.wikidata.org/wiki/Q1254342"
-   ],
-   "open": true
+   ]
   },
   "pet": {
    "name": "Mazel",
@@ -24777,7 +24754,7 @@
     },
     {
      "key": "pisecnici-a-volani-tesakody",
-     "n": 2
+     "n": 3
     }
    ],
    "read": [],
@@ -24797,8 +24774,7 @@
    "from": [
     "https://www.cbdb.cz/knizni-serie-6401-pisecnici",
     "https://www.goodreads.com/series/350676-p-se-n-ci"
-   ],
-   "open": true
+   ]
   },
   "planetfall": {
    "name": "Planetfall",
@@ -25289,7 +25265,7 @@
    "members": [
     {
      "key": "pomnenka",
-     "n": 1
+     "n": 2
     }
    ],
    "read": [],
@@ -25319,8 +25295,7 @@
     "https://www.fischerverlage.de/buch/reihe/vergissmeinnicht",
     "https://www.pagro.at/kerstin-gier-vergissmeinnicht-was-die-welt-zusammenhaelt-gebunden-9783949465192.html",
     "https://www.kulturkaufhaus.de/en/detail/ISBN-9783949465192/Gier-Kerstin/Vergissmeinnicht---Was-die-Welt-zusammenh%C3%A4lt"
-   ],
-   "open": true
+   ]
   },
   "pony-club-rivals": {
    "name": "Pony Club Rivals",
@@ -27509,7 +27484,7 @@
    "members": [
     {
      "key": "posledni-bitva",
-     "n": 2
+     "n": 3
     }
    ],
    "read": [],
@@ -27538,8 +27513,7 @@
    ],
    "from": [
     "https://en.wikipedia.org/wiki/Rondo_(series)"
-   ],
-   "open": true
+   ]
   },
   "roots-of-chaos": {
    "name": "Kořeny chaosu",
@@ -27620,7 +27594,7 @@
    "members": [
     {
      "key": "rostak-oliver-a-marica-carodejka",
-     "n": 1
+     "n": 2
     }
    ],
    "read": [],
@@ -27630,7 +27604,7 @@
    "others": [
     {
      "id": "rostak-oliver-petra-braunova",
-     "n": 2,
+     "n": 1,
      "title": "Rošťák Oliver",
      "author": "Petra Braunová",
      "year": 2003,
@@ -28515,7 +28489,7 @@
     },
     {
      "key": "sesterstvo-a-sila-moci",
-     "n": 2
+     "n": 5
     }
    ],
    "read": [],
@@ -28550,8 +28524,7 @@
    ],
    "from": [
     "https://www.databazeknih.cz/serie/sesterstvo-bara-misa-ela-9839"
-   ],
-   "open": true
+   ]
   },
   "seven-brides-for-seven-scotsmen": {
    "name": "Seven Brides for Seven Scotsmen",
@@ -29110,11 +29083,11 @@
     },
     {
      "key": "sharpova-pomsta",
-     "n": 19
+     "n": 21
     },
     {
      "key": "sharpovo-waterloo",
-     "n": 20
+     "n": 22
     }
    ],
    "read": [],
@@ -29275,14 +29248,14 @@
     },
     {
      "id": "sharpe-s-storm-bernard-cornwell",
-     "n": 18.3,
+     "n": 19,
      "title": "Sharpe's Storm",
      "author": "Bernard Cornwell",
      "year": 2025
     },
     {
      "id": "sharpovo-oblezeni-bernard-cornwell",
-     "n": 18.6,
+     "n": 20,
      "title": "Sharpovo obležení",
      "orig": "Sharpe's Siege",
      "author": "Bernard Cornwell",
@@ -29311,8 +29284,7 @@
    "from": [
     "https://en.wikipedia.org/wiki/Sharpe_(novel_series)",
     "https://en.wikipedia.org/wiki/Sharpe%27s_Storm"
-   ],
-   "open": true
+   ]
   },
   "shattered-sea": {
    "name": "Shattered Sea",
@@ -29693,11 +29665,11 @@
    "members": [
     {
      "key": "o-pande-ktera-mela-vsi",
-     "n": 1
+     "n": 13
     },
     {
      "key": "o-ropuse-ktera-nechtela-vstavat",
-     "n": 2
+     "n": 18
     }
    ],
    "read": [],
@@ -29967,8 +29939,7 @@
    ],
    "from": [
     "https://fr.wikipedia.org/wiki/Christine_Beigel"
-   ],
-   "open": true
+   ]
   },
   "small-spaces": {
    "name": "Small Spaces",
@@ -30575,7 +30546,7 @@
     },
     {
      "key": "synteza",
-     "n": 5
+     "n": 6
     }
    ],
    "read": [],
@@ -30652,8 +30623,7 @@
    "from": [
     "https://en.wikipedia.org/wiki/Star_Trek:_Titan",
     "https://en.wikipedia.org/wiki/Andy_Mangels"
-   ],
-   "open": true
+   ]
   },
   "star-trek-typhon-pact": {
    "name": "Star Trek: Typhonský pakt",
@@ -31048,7 +31018,7 @@
     },
     {
      "key": "ve-stinu-hory",
-     "n": null
+     "n": 2
     }
    ],
    "read": [],
@@ -31059,8 +31029,7 @@
    "from": [
     "https://quillandshadow.com/stolen-tongues-review-felix-blackwell/",
     "https://us.amazon.com/Church-Beneath-Roots-Stolen-Tongues/dp/B0D9PKKTMD"
-   ],
-   "open": true
+   ]
   },
   "stoleti-olomouce": {
    "name": "Století Olomouce",
@@ -31689,7 +31658,7 @@
    "members": [
     {
      "key": "oddelene-duse",
-     "n": 15
+     "n": 14
     }
    ],
    "read": [],
@@ -31832,7 +31801,7 @@
     },
     {
      "id": "valecne-srdce-terry-goodkind",
-     "n": 16,
+     "n": 15,
      "title": "Válečné srdce",
      "orig": "Warheart",
      "author": "Terry Goodkind",
@@ -31842,8 +31811,7 @@
    ],
    "from": [
     "https://www.wikidata.org/wiki/Q8539013"
-   ],
-   "open": true
+   ]
   },
   "takeshi-kovacs": {
    "name": "Takeshi Kovacs",
@@ -33070,7 +33038,7 @@
    "members": [
     {
      "key": "pani-rima",
-     "n": 1
+     "n": 2
     }
    ],
    "read": [],
@@ -33114,8 +33082,7 @@
    "from": [
     "https://www.katequinnauthor.com/books/page/2/",
     "https://en.wikipedia.org/wiki/Kate_Quinn"
-   ],
-   "open": true
+   ]
   },
   "the-faithful-and-the-fallen": {
    "name": "Věrní a padlí",
@@ -36490,7 +36457,7 @@
    "members": [
     {
      "key": "toto-kocici-nindza-a-syrova-loupez-stoleti",
-     "n": 1
+     "n": 2
     }
    ],
    "read": [],
@@ -36698,7 +36665,7 @@
    "members": [
     {
      "key": "jak-tukoni-zachranili-strom",
-     "n": 1
+     "n": 3
     }
    ],
    "read": [],
@@ -36736,8 +36703,7 @@
    ],
    "from": [
     "https://www.goodreads.com/series/250498"
-   ],
-   "open": true
+   ]
   },
   "twist-of-fate": {
    "name": "Twist of Fate",
@@ -37922,7 +37888,7 @@
    "members": [
     {
      "key": "aiden",
-     "n": null
+     "n": 2
     }
    ],
    "read": [],
@@ -37989,8 +37955,7 @@
    ],
    "from": [
     "https://melaniemoreland.com/books/all-books/vested-interest-series/"
-   ],
-   "open": true
+   ]
   },
   "vip": {
    "name": "VIP",
@@ -38360,7 +38325,7 @@
     },
     {
      "key": "cas-novych-zacatku",
-     "n": 5
+     "n": 6
     }
    ],
    "read": [],
@@ -38402,15 +38367,6 @@
      "orig": "Till the Boys Come Home",
      "author": "Cynthia Harrod-Eagles",
      "year": 2017,
-     "cs": true
-    },
-    {
-     "id": "cas-novych-zacatku-cynthia-harrod-eagles",
-     "n": 6,
-     "title": "Čas nových začátků",
-     "orig": "Pack Up Your Troubles",
-     "author": "Cynthia Harrod-Eagles",
-     "year": 2019,
      "cs": true
     }
    ],
@@ -39520,16 +39476,16 @@
      "n": 1
     },
     {
-     "key": "polibek-maintre",
-     "n": null
-    },
-    {
      "key": "dotek-viataru",
-     "n": null
+     "n": 2
     },
     {
      "key": "otisky-chribdy",
-     "n": null
+     "n": 3
+    },
+    {
+     "key": "polibek-maintre",
+     "n": 4
     }
    ],
    "read": [],
@@ -39539,8 +39495,7 @@
    "others": [],
    "from": [
     "https://www.databazeknih.cz/search?q=Zlat%C3%A1+grai"
-   ],
-   "open": true
+   ]
   },
   "zones-of-thought": {
    "name": "Zones of Thought",
