@@ -379,6 +379,8 @@ document.addEventListener('click', e => {
       history.pushState(null, '', location.hash);
       mapStart(similar.dataset.detailSimilar, 'c:' + key, true);
       detailKeep();
+      // A tab pressed here draws its list into this entry.
+      history.scrollRestoration = 'auto';
     });
   } else if (e.target.closest('[data-detail-back]')) {
     if (history.state?.app) history.back();
