@@ -60,18 +60,21 @@ function shelfPending() {
   return D && n > D.books.length * 0.05 ? n : 0;
 }
 
-/** The ways to get a shelf book or a series; `volumes` says how many volumes of a series each way gives. */
+/** The ways to get a shelf book or a series; `volumes` says how many volumes of a series each way gives, and of how many we know none. */
 function accessOf(b) {
   if (b.isSeries) {
     const vols = b.vols.map(accessOf), volumes = {};
-    for (const way of Object.keys(ACCESS_BOX)) volumes[way] = vols.filter(v => v[way]).length;
+    for (const way of [...Object.keys(ACCESS_BOX), 'unsure']) volumes[way] = vols.filter(v => v[way]).length;
     return { mine: volumes.mine > 0, loan: !volumes.mine && volumes.loan > 0, ebook: volumes.ebook > 0, volumes,
-      unsure: !volumes.mine && !volumes.loan && vols.some(v => v.unsure),
-      pending: !volumes.mine && !volumes.loan && vols.some(v => v.pending) };
+      unsure: !volumes.mine && volumes.unsure > 0, pending: !volumes.mine && vols.some(v => v.pending) };
   }
   const has = held(b.key), loan = has === false && Library.popular[b.key] > 0, ebook = Object.hasOwn(Library.ebooks, b.key);
   return { mine: has === true, loan, ebook, unsure: has === null || (!has && !loan && !ebook), pending: isPending(b.key) };
 }
+
+// A series can be both on loan and unsure. It belongs to the loans, unless the chosen library may still turn out to hold the rest.
+const isLoan = a => a.loan && !a.pending;
+const isUnsure = a => a.unsure && !isLoan(a);
 
 function accessOn() {
   const on = {};
@@ -83,8 +86,8 @@ function accessOn() {
 function accessRoute() {
   const on = accessOn(), ways = Object.keys(on).filter(way => on[way]);
   // While much of the shelf is not looked up yet, a list without those books would look half empty.
-  const more = !(on.mine || on.loan) ? null : unsureShown ? 'unsure' : shelfPending() ? 'pending' : null;
-  return b => { if (!ways.length) return true; const a = accessOf(b); return ways.some(way => a[way]) || (!!more && a[more]); };
+  const more = !(on.mine || on.loan) ? () => false : unsureShown ? isUnsure : shelfPending() ? a => a.pending : () => false;
+  return b => { if (!ways.length) return true; const a = accessOf(b); return ways.some(way => a[way]) || more(a); };
 }
 
 // Without a library its two choices have nothing to show, so they stay off.
@@ -100,7 +103,7 @@ function accessGroups(rows) {
   if (!Library.mine) return rows;
   const on = accessOn(), all = !Object.values(on).includes(true), groups = [[], [], [], []], order = ['mine', 'ebook', 'loan'];
   rows.forEach(b => {
-    const a = accessOf(b), at = order.findIndex(way => a[way] && (all || on[way]));
+    const a = accessOf(b), at = order.findIndex(way => (way === 'loan' ? isLoan(a) : a[way]) && (all || on[way]));
     groups[at < 0 ? 3 : at].push(b);
   });
   const headed = (list, title, note = '') => list.length
@@ -112,7 +115,7 @@ function accessGroups(rows) {
 // Under the list: how many more books an interlibrary loan would bring.
 function loanOffer(left) {
   const on = accessOn();
-  const n = on.mine && !on.loan ? left.filter(b => accessOf(b).loan).length : 0;
+  const n = on.mine && !on.loan ? left.filter(b => isLoan(accessOf(b))).length : 0;
   return n ? `<div class="loanoffer"><p>Další knihy, které vaše knihovna nemá: <b>${num(n)}</b>. Může je objednat meziknihovní výpůjčkou.
     Ta je placená, cenu určuje vaše knihovna.</p><button type="button" class="rvbtn" data-loan-show>Ukázat i tyto</button></div>` : '';
 }
@@ -122,7 +125,7 @@ const unsureOffer = text => `<div class="loanoffer"><p>${text}</p><button type="
 
 // Under the list: how many more books fit, of which we do not know whether the library holds them.
 function unsureCount(left) {
-  const n = offersUnsure() ? left.filter(b => accessOf(b).unsure).length : 0;
+  const n = offersUnsure() ? left.filter(b => isUnsure(accessOf(b))).length : 0;
   return n ? unsureOffer(`Další knihy, u kterých nevíme, zda je vaše knihovna má: <b>${num(n)}</b>.`) : '';
 }
 
@@ -141,6 +144,7 @@ function accessLabels(b) {
   const a = accessOf(b), n = way => b.isSeries ? `: ${plural(a.volumes[way], ...TERM.volume)}` : '', out = [];
   if (a.mine) out.push(`<span class="badge held">${HELD_ICON}${ACCESS_LABEL.mine}${n('mine')}</span>`);
   if (a.loan) out.push(`<span class="badge elsewhere" title="${LOAN_NOTE}">${LOAN_ICON}${ACCESS_LABEL.loan}</span>`);
+  if (a.loan && a.unsure) out.push(`<span class="unsurevols">u ${plural(a.volumes.unsure, ...TERM.ofVolumes)} nevíme</span>`);
   if (a.ebook) {
     out.push(b.isSeries ? `<span class="badge">${ACCESS_LABEL.ebook}${n('ebook')}</span>`
       : `<a class="badge ebook" href="${esc(recordUrl(Library.ebooks[b.key]))}" target="_blank" rel="noreferrer">${ACCESS_LABEL.ebook} ↗</a>`);

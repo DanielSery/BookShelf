@@ -237,6 +237,62 @@ test('a book looked up without a sure match is only in the hint, also while the 
   assert.deepEqual(p.pass(), ['solaris', 'volano']);
 });
 
+test('a series on loan in part says of how many volumes we do not know, and stands in one place only', async () => {
+  // Of five volumes the first two are in other libraries, unless the case says otherwise.
+  const LOAN = { popular: ['v0', 'v1'] }, REST = ['v2', 'v3', 'v4'];
+  const cases = [
+    { name: 'the others not looked up', ...LOAN, missed: [], group: /Nevíme, zda/, loan: true, count: 3, offer: 'unsure' },
+    { name: 'one not looked up, two without a match', ...LOAN, missed: ['v2', 'v3'], group: /Nevíme, zda/, loan: true, count: 3, offer: 'unsure' },
+    { name: 'the others without a match', ...LOAN, missed: REST, group: /Jen meziknihovní/, loan: true, count: 3, offer: 'loan' },
+    { name: 'data without missed', ...LOAN, missed: null, group: /Jen meziknihovní/, loan: true, count: 3, offer: 'loan' },
+    { name: 'all held elsewhere', popular: ['v0', 'v1', ...REST], missed: [], group: /Jen meziknihovní/, loan: true, count: 0, offer: 'loan' },
+    { name: 'one held', ...LOAN, held: ['v0'], missed: [], group: null, loan: false, count: 0, offer: null },
+  ];
+  for (const { name, popular, held = [], missed, group, loan, count, offer } of cases) for (const pending of [0, 20]) {
+    // Arrange: 100 single books, of which the last ones are not looked up, and the series
+    const at = `${name}, ${pending} other books not looked up`, p = await page('mkvalmez');
+    p.run(`globalThis.vols = [...Array(5).keys()].map(n => book('v' + n)); globalThis.five = { isSeries: true, vols };
+      D.books = [...[...Array(100).keys()].map(n => book('k' + n)), ...vols]; Library.ebooks = {};
+      Library.held = new Set(${JSON.stringify(held)}); Library.missed = ${missed ? `new Set(${JSON.stringify(missed)})` : null};
+      Library.popular = Object.fromEntries([...[...Array(${100 - pending}).keys()].map(n => 'k' + n), ...${JSON.stringify(popular)}].map(key => [key, 1]))`);
+    const listed = () => p.run('accessRoute()(five)');
+    const headOf = () => { const rows = [...p.run('accessGroups([five])')]; return rows.length > 1 ? rows[0].head : null; };
+    const offers = () => p.run('(left => [loanOffer(left) && "loan", unsureCount(left) && "unsure"].filter(Boolean).join())([five].filter(b => !accessRoute()(b)))');
+    const grouped = () => group ? assert.match(headOf(), group, at) : assert.equal(headOf(), null, at);
+
+    // Act and assert: the card
+    const labels = p.run('accessLabels(five)');
+    assert.equal(labels.includes('Meziknihovní výpůjčka, placená'), loan, at);
+    assert.equal(/u (\d+) svazků nevíme/.exec(labels)?.[1], count ? String(count) : undefined, at);
+
+    // Nothing chosen, then loans, then both
+    p.tick();
+    grouped();
+    p.tick('getloan');
+    assert.equal(listed(), loan, at);
+    if (loan) grouped();
+    p.tick('getmine', 'getloan');
+    assert.equal(listed(), true, at);
+    grouped();
+    assert.equal(offers(), '', at);
+
+    // Only what the library holds: in the list, or in one offer
+    p.tick('getmine');
+    const waits = offer === 'unsure' && pending > 0;
+    assert.equal(listed(), !offer || waits, at);
+    assert.equal(offers(), offer && !waits ? offer : '', at);
+    if (listed()) grouped();
+    p.run('unsureShown = true');
+    assert.equal(listed(), offer !== 'loan', at);
+    assert.equal(offers(), offer === 'loan' ? 'loan' : '', at);
+  }
+});
+
+test('the number of unknown volumes is in the right Czech form', async () => {
+  const p = await page('mkvalmez', { ...HOLDINGS, 'popular.json': { fahrenheit: 3, dil2: 1 }, 'held/mkvalmez.json': ['fahrenheit'] });
+  assert.match(p.run('accessLabels(series)'), /placená.*>u 1 svazku nevíme</s);
+});
+
 test('the similar list speaks of unknown books only when the choice leaves some out', async () => {
   const p = await page('mkvalmez', { ...HOLDINGS, 'popular.json': { fahrenheit: 3, volano: 0, dil1: 2, dil2: 1 } });
   p.run("D.books = D.books.filter(b => !['nikde', 'neznama'].includes(b.key))");
