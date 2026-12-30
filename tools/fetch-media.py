@@ -260,7 +260,7 @@ def fit(b, doc):
     for by_edition, record in [(0, e) for e in editions] + [(1, doc)]:
         for theirs in full_titles(record):
             for n, ours in enumerate(map(same_form, b["titles"])):
-                exact = holdings.norm(ours) == holdings.norm(theirs)
+                exact = holdings.norm(ours) == holdings.norm(theirs) != ""
                 # What follows the name of a series is the title of any of its volumes.
                 if exact or (holdings.norm(ours) != series and holdings.title_agrees(ours, theirs) == "sure"):
                     ranks.append((not exact, n, by_edition))

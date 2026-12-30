@@ -123,6 +123,11 @@ class MatchingTest(unittest.TestCase):
 
         self.assertEqual([2], [cover for cover, _ in fm.pictures(ours, [volume, whole])])
 
+    def test_titles_without_latin_letters_are_not_all_the_same(self):
+        other = {"author_name": ["Vladimir Sorokin"], "cover_i": 1, "title": "День опричника"}
+
+        self.assertEqual([], fm.pictures(fm.book(["Метель (The Blizzard)"], "Vladimir Sorokin"), [other]))
+
     def test_letters_that_do_not_decompose_do_not_break_a_name(self):
         for author, clause in (("Nesbø, Jo", "nesb*"), ("Czesław Miłosz", "milo*"), ("Leszek Kołakowski", "kola*")):
             with self.subTest(author):
