@@ -214,7 +214,6 @@ test('books not looked up yet stand below the held ones while they are more than
     p.run(`D.books = [...Array(100).keys()].map(n => book('k' + n)); Library.held = new Set(['k0']); Library.ebooks = {};
       Library.popular = Object.fromEntries([...Array(${matched}).keys()].map(n => ['k' + n, 1]));
       Library.missed = ${field} ? new Set([...Array(${missed}).keys()].map(n => 'k' + (${matched} + n))) : null; accessSync(); libraryDraw()`);
-    const line = () => p.element('mylibrary').innerHTML.replace(/\s/g, ' ');
 
     // Act
     const rows = [...p.run('accessGroups(D.books.filter(accessRoute()))')], hint = p.run('unsureCount(D.books.filter(b => !accessRoute()(b)))');
@@ -222,7 +221,14 @@ test('books not looked up yet stand below the held ones while they are more than
     // Assert
     assert.equal(rows[0].key, 'k0', name);
     assert.equal(rows.length, grouped ? 2 + 100 - matched : 1, name);
-    assert.equal(/Zatím jsme prošli 15 z 100 knih/.test(line()), grouped, name);
+    const heads = rows => rows.map(r => r.head || '').join('').replace(/\s/g, ' ');
+    assert.equal(/Nevíme, zda.*Zatím jsme prošli 15 z 100 knih</.test(heads(rows)), grouped, name);
+    assert.doesNotMatch(p.element('mylibrary').innerHTML, /prošli/, name);
+    p.run('unsureShown = true');
+    const shown = heads([...p.run('accessGroups(D.books.filter(accessRoute()))')]);
+    assert.match(shown, /Nevíme, zda/, name);
+    assert.equal(shown.includes('Zatím jsme prošli'), grouped, name);
+    p.run('unsureShown = false');
     assert.equal(hint.includes('data-unsure-show'), !grouped, name);
     if (grouped) assert.match(rows[1].head, /Nevíme, zda je vaše knihovna má/);
     assert.equal(p.run("D.books.filter(b => accessOf(b).mine).length"), 1, name);
@@ -339,7 +345,63 @@ test('a library picked later changes the open list without a reload', async () =
   assert.equal(p.stored.get('bookshelf.library'), 'knir');
   assert.ok(p.run('shown') > before);
   assert.deepEqual(p.pass(), ['fahrenheit', 'solaris']);
-  assert.match(p.element('mylibrary').innerHTML, /Rožnov.*29\. 12\. 2026/s);
+  assert.match(p.element('mylibrary').innerHTML, /Rožnov/);
+});
+
+test('the line is one button with the name of the library, and only the window says of what day the data are', async () => {
+  // Arrange
+  const p = await page('mkvalmez'), html = p.element('mylibrary').innerHTML, windows = [];
+  const open = async at => {
+    at.run(`globalThis.html = ''; document.body = { insertAdjacentHTML: (_, text) => { html = text; } };
+      { const real = document.getElementById; document.getElementById = id => id === 'libpick' && !html ? null : real(id); }`);
+    await at.run('libraryPick()');
+    return at.run('html').replace(/\s+/g, ' ');
+  };
+
+  // Act
+  windows.push(await open(p), await open(await page(null)));
+
+  // Assert
+  assert.match(html, /^<button type="button" class="libname" data-library aria-haspopup="dialog" aria-label="Městská knihovna Valašské Meziříčí, změnit knihovnu">Městská knihovna Valašské Meziříčí <svg [^>]*aria-hidden="true">.*<\/svg><\/button>$/);
+  assert.match(windows[0], /<\/h2>.*<p class="libat">Co knihovna má, víme ke dni 29\. 12\. 2026\.<\/p> <p>Ukážeme/);
+  assert.doesNotMatch(windows[1], /víme ke dni/);
+});
+
+test('the window offers every library and marks the chosen one', async () => {
+  const p = await page('knir');
+  p.run(`libraryList(${JSON.stringify(LIBRARIES.libraries)})`);
+  const html = p.element('liblist').innerHTML;
+  assert.deepEqual([...html.matchAll(/data-lib="(\w+)" aria-pressed="(\w+)"/g)].map(m => m.slice(1).join()), ['mkp,false', 'nacr,false', 'knir,true', 'mkvalmez,false']);
+  assert.equal(p.stored.get('bookshelf.library'), 'knir');
+});
+
+test('while the holdings load the line says so and has no button', async () => {
+  const p = await page('mkvalmez');
+  p.run('dataFile = () => new Promise(() => {}); libraryLoad()');
+  await p.settle();
+  assert.match(p.element('mylibrary').innerHTML, /Zjišťujeme, co má vaše knihovna/);
+  assert.doesNotMatch(p.element('mylibrary').innerHTML, /<button/);
+});
+
+test('the focus returns to the line once it has a button again', async () => {
+  const p = await page('mkvalmez');
+  const focused = p.run(`{ let n = 0; const box = F('mylibrary'); box.querySelector = () => box.innerHTML.includes('<button') ? { focus() { n++; } } : null;
+    box.contains = () => true; document.activeElement = {}; () => n; }`);
+  p.run('dataFile = () => new Promise(() => {}); libraryLoad()');
+  assert.equal(focused(), 0);
+  p.run("F('mylibrary').contains = () => false; document.activeElement = document.body = {}; Library.ready = true; libraryDraw()");
+  assert.equal(focused(), 1);
+  p.run('libraryDraw()');
+  assert.equal(focused(), 1);
+});
+
+test('a series chosen by name shows although the library does not hold it', async () => {
+  const p = await page('mkvalmez');
+  p.run("series.s = { id: 'pern' }; series.vols = [D.byBook.solaris]");
+  assert.equal(p.run('accessRoute()(series)'), false);
+  p.run("state.terms = [['k:s:pern']]");
+  assert.equal(p.run('accessRoute()(series)'), true);
+  assert.deepEqual(p.pass(), ['fahrenheit', 'dil1']);
 });
 
 test('the first library picked turns its choice on', async () => {

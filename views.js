@@ -148,7 +148,7 @@ const VIEWS = { candidates, plan: () => planView(), read: readView, similar: sim
 // The similar list starts from a card, so a reload or a link cannot land on it.
 const canOpen = v => !!VIEWS[v] && v !== 'similar' && (v !== 'plan' || ACCOUNTS);
 
-const PREF_SELECTS = ['form', 'audience', 'origin', 'kind', 'minscore', 'sort'];
+const PREF_SELECTS = ['form', 'audience', 'origin', 'kind', 'sort'];
 const PREF_CHECKS = ['showblocked', 'getmine', 'getloan', 'getebook'];
 
 function captureView() {
@@ -187,7 +187,7 @@ const savedView = () => { try { return JSON.parse(recall('bookshelf.view')) || {
 const cardsDrawn = el => document.dispatchEvent(new CustomEvent('cards-drawn', { detail: el }));
 
 function render() {
-  if (queryWords().length) loadSearch();
+  if (textsWanted()) loadSearch();
   renderNotices();
   renderTerms();
   const bar = F('simbar');
@@ -214,13 +214,9 @@ function markClips(roots = [document]) {
 
 // The folded filters still narrow the list, so their summary says how many are set.
 function markMore() {
-  const set = box => [...box.querySelectorAll('select, input')]
-    .filter(el => !el.closest('[hidden]') && (el.type === 'checkbox' ? el.checked : el.value && el.value !== '0')).length;
-  const on = set(F('more')), all = set(F('fsheet')) + (F('terms').hidden ? 0 : state.terms.flat().length);
+  const on = [...F('more').querySelectorAll('select, input')]
+    .filter(el => !el.closest('[hidden]') && (el.type === 'checkbox' ? el.checked : el.value)).length;
   const summary = F('more').querySelector('summary');
   summary.textContent = on ? `Více · ${on}` : 'Více';
   summary.classList.toggle('set', on > 0);
-  F('fcount').textContent = all || '';
-  F('fbtn').classList.toggle('set', all > 0);
-  F('fsshow').textContent = 'Zobrazit · ' + F('count').textContent.split(' · ')[0];
 }

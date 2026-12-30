@@ -56,9 +56,9 @@ test('no estimate before five rated books, but a blocked book is blocked at once
   assert.equal(page.tasteEstimate(model, after(5), 'c:6').points, 92);
 });
 
-test('the minimum score hides nothing but blocked books until there are estimates', () => {
+test('the list hides blocked books only, with estimates or without them', () => {
   // Arrange
-  const element = id => ({ value: id === 'minscore' ? '65' : '', checked: false, addEventListener() {} });
+  const element = () => ({ value: '', checked: false, addEventListener() {} });
   const list = vm.createContext({ location: { hostname: 'x' }, TextEncoder, console, document: { getElementById: element, addEventListener() {} }, addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) });
   vm.runInContext(['labels', 'estimate', 'data', 'map', 'filters', 'cards', 'library'].map(f => read(f + '.js')).join('\n'), list);
   const books = [{ key: 'good', it: 3 }, { key: 'bad', it: 1 }, { key: 'unmarked' }, { key: 'stopped', never: 3 }];
@@ -70,8 +70,7 @@ test('the minimum score hides nothing but blocked books until there are estimate
   const shown = n => vm.runInContext(`D = { books: given.books, read: { rows: given.rated.slice(0, ${n}) }, taste: { model: tasteModel(given.markers, given.taste, {}, {}) } };
     tasteRefresh(); JSON.stringify(D.books.filter(candidateFilter()).map(b => b.key))`, list);
   // Act / Assert
-  for (const n of [0, 1, 4]) assert.equal(shown(n), '["good","bad","unmarked"]', `${n} ratings`);
-  assert.equal(shown(6), '["good"]');
+  for (const n of [0, 1, 4, 6]) assert.equal(shown(n), '["good","bad","unmarked"]', `${n} ratings`);
 });
 
 test('the points of the tag groups add up to the points of all tags', () => {

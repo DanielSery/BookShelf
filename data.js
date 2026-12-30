@@ -209,23 +209,35 @@ function loadDetails(file) {
 }
 
 let searchWords = null, searchTold = false;
+// The words of the descriptions: '' not asked for yet, 'loading', 'ready' or 'failed'.
+let searchTexts = '';
 // Long enough for the texts of the first cards to come first, on a slow connection too.
 const SEARCH_AFTER = 4000;
 
+const textsWanted = () => queryWords().length > 0 || state.terms.flat().some(isText);
+
 /** Adds the words of the descriptions to what the search field looks through. */
 function loadSearch() {
-  searchWords ||= dataFile('search.json').then(words => {
+  if (searchWords) return searchWords;
+  searchTexts = 'loading';
+  searchWords = dataFile('search.json').then(words => {
+    searchTexts = 'ready';
     D.books.forEach(b => {
-      b.hay += ' ' + (words[b.key] || '');
+      b.about = words[b.key] || '';
+      b.hay += ' ' + b.about;
       b.plainHay = null;
     });
     // The rows of the similar list copy the text of their volumes.
     MAP.built = null;
-    if (queryWords().length) render();
+    searchDraw();
+    if (textsWanted()) render();
   }, () => {
     searchWords = null;
-    // Every key press tries again, so the reader is told once until the field gets the focus again.
-    if (searchTold || !queryWords().length) return;
+    searchTexts = 'failed';
+    searchDraw();
+    termNotes();
+    // Every key press tries again, so the reader is told once until the field gets the focus again. An open list says it itself.
+    if (searchTold || SEARCH.open || !queryWords().length) return;
     searchTold = true;
     rvToast('Popisy knih se nepodařilo načíst. Hledá se jen v názvech, autorech, žánrech a štítcích.');
   });

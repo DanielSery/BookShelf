@@ -16,17 +16,20 @@ function page(tags = TAGS, profiles = { 'c:a': everyTag }) {
   const elements = {};
   const element = id => (elements[id] ||= { value: '', innerHTML: '', addEventListener() {} });
   const context = vm.createContext({ location: { hostname: 'x' }, TextEncoder, console, document: { getElementById: element, addEventListener() {} }, addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) });
-  vm.runInContext(['labels', 'estimate', 'data', 'map', 'filters', 'views'].map(f => read(f + '.js')).join('\n'), context);
+  vm.runInContext(['labels', 'estimate', 'data', 'map', 'filters', 'search', 'views'].map(f => read(f + '.js')).join('\n'), context);
   context.given = { tags, profiles };
-  vm.runInContext(`D = { profiles: given.profiles, profileTags: profileTagInfo(given.tags, given.profiles), read: { rows: [] },
-    books: [{ key: 'a', genre: 'ideas', tags: ['inner-life', 'long-series'] }] }`, context);
+  vm.runInContext(`D = { profiles: given.profiles, profileTags: profileTagInfo(given.tags, given.profiles), read: { rows: [] }, series: {}, readSeries: {},
+    books: [{ key: 'a', cache: {}, genre: 'ideas', tags: ['inner-life', 'long-series'] }] }`, context);
   return { element, run: code => vm.runInContext(code, context), json: code => JSON.parse(vm.runInContext(`JSON.stringify(${code})`, context)) };
 }
 
 function offered(p) {
-  p.run("fillFacets('candidates')");
-  return Object.fromEntries([...p.element('tag').innerHTML.matchAll(/<optgroup label="([^"]*)">(.*?)<\/optgroup>/g)]
-    .map(([, label, list]) => [label, [...list.matchAll(/value="([^"]*)"/g)].map(m => m[1])]));
+  return p.json(`Object.fromEntries(searchGroups('').at(-1).rows.map(({ opens, label }) => {
+    SEARCH.group = opens;
+    const [, ...tags] = searchGroups('')[0].rows;
+    SEARCH.group = '';
+    return [label, tags.map(e => e.t)];
+  }))`);
 }
 
 test('the filter offers spoilers under a heading of their own and no dropped entry', () => {

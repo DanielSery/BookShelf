@@ -13,6 +13,8 @@ let libraryTurn = 0;
 let libraryWants = null;
 // Whether the list also shows the books we know no way to get.
 let unsureShown = false;
+// The button of the line waits for the focus: the picker was opened from it, and the line has no button while it loads.
+let libraryFocus = false;
 
 async function libraryLoad() {
   const turn = ++libraryTurn, code = Library.code = Reader.library;
@@ -87,7 +89,8 @@ function accessRoute() {
   const on = accessOn(), ways = Object.keys(on).filter(way => on[way]);
   // While much of the shelf is not looked up yet, a list without those books would look half empty.
   const more = !(on.mine || on.loan) ? () => false : unsureShown ? isUnsure : shelfPending() ? a => a.pending : () => false;
-  return b => { if (!ways.length) return true; const a = accessOf(b); return ways.some(way => a[way]) || more(a); };
+  const named = namedCards();
+  return b => { if (!ways.length || named(b)) return true; const a = accessOf(b); return ways.some(way => a[way]) || more(a); };
 }
 
 // Without a library its two choices have nothing to show, so they stay off.
@@ -108,8 +111,10 @@ function accessGroups(rows) {
   });
   const headed = (list, title, note = '') => list.length
     ? [{ head: `<div class="gridhead"><h2 class="grouphead">${title}<span>${num(list.length)}</span></h2>${note}</div>` }, ...list] : [];
+  const pending = shelfPending();
+  const passed = pending ? `<p class="libpassed">Zatím jsme prošli ${num(D.books.length - pending)} z ${num(D.books.length)} knih</p>` : '';
   return [...groups[0], ...groups[1], ...headed(groups[2], 'Jen meziknihovní výpůjčkou', `<p class="loannote">${LOAN_NOTE}</p>`),
-    ...headed(groups[3], 'Nevíme, zda je vaše knihovna má')];
+    ...headed(groups[3], 'Nevíme, zda je vaše knihovna má', passed)];
 }
 
 // Under the list: how many more books an interlibrary loan would bring.
@@ -275,10 +280,13 @@ function infoToggle(b) {
 }
 const infoPanel = b => infoInside(b, inside => `<div class="infopanel" hidden>${inside}</div>`);
 
+
+const PICK_ARROW = '<svg width="14" height="9" viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1.5 1.5 5.5 5.5 5.5-5.5"/></svg>';
 const PICK_BUTTON = text => `<button type="button" class="libbtn" data-library aria-haspopup="dialog">${text}</button>`;
 
 function libraryDraw() {
-  const pending = shelfPending(), box = F('mylibrary'), had = box.contains(document.activeElement);
+  const box = F('mylibrary'), name = Library.mine && esc(Library.mine.name);
+  if (box.contains(document.activeElement)) libraryFocus = true;
   box.hidden = false;
   if (noLibrary() && Library.fault) {
     box.innerHTML = `<div class="libline"><p role="status">Nepodařilo se načíst, které e-knihy knihovny půjčují. Filtr e-knih proto teď nefunguje.</p>
@@ -292,11 +300,16 @@ function libraryDraw() {
   } else if (!Library.ready) {
     box.innerHTML = '<div class="libline"><p role="status">Zjišťujeme, co má vaše knihovna…</p></div>';
   } else {
-    box.innerHTML = `<div class="libline"><p><span class="libmy">Moje knihovna</span> <b class="libname">${esc(Library.mine.name)}</b></p>
-      ${PICK_BUTTON('Změnit')}${Library.at ? `<p class="libat">Co knihovna má, víme ke dni ${esc(day(Library.at))}.${
-      pending ? ` Zatím jsme prošli ${num(D.books.length - pending)} z ${num(D.books.length)} knih.` : ''}</p>` : ''}</div>`;
+    box.innerHTML = `<button type="button" class="libname" data-library aria-haspopup="dialog" aria-label="${name}, změnit knihovnu">${name} ${PICK_ARROW}</button>`;
   }
-  if (had) box.querySelector('button')?.focus({ preventScroll: true });
+  libraryRefocus();
+}
+
+function libraryRefocus() {
+  const box = F('mylibrary'), button = box.querySelector('button'), at = document.activeElement;
+  if (!libraryFocus || !button) return;
+  libraryFocus = false;
+  if (!at || at === document.body || box.contains(at)) button.focus({ preventScroll: true });
 }
 
 // The regions in Czech order; in each the public libraries first, then by town.
@@ -322,15 +335,21 @@ function libraryList(all) {
 async function libraryPick(wants = null) {
   if (F('libpick')) return;
   libraryWants = wants;
+  const fromLine = F('mylibrary').contains(document.activeElement);
   document.body.insertAdjacentHTML('beforeend', `<dialog class="libpick" id="libpick" aria-labelledby="libtitle"><div class="libbody">
     <div class="libhead"><h2 id="libtitle">Kam chodíte do knihovny?</h2>
       <button type="button" class="rvclose" data-lib-close aria-label="${TERM.close}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+    ${Library.mine && Library.at ? `<p class="libat">Co knihovna má, víme ke dni ${esc(day(Library.at))}.</p>` : ''}
     <p>Ukážeme vám hlavně knihy, které si v ní můžete půjčit.</p>
     <label for="libq">Město nebo název knihovny</label><input type="search" id="libq" autocomplete="off" autofocus>
     <div class="liblist" id="liblist"><p role="status">Načítá se…</p></div>
     ${Reader.library ? '<button type="button" class="linkish" data-lib="">Nechci mít vybranou knihovnu</button>' : ''}</div></dialog>`);
   const dialog = F('libpick');
-  dialog.addEventListener('close', () => dialog.remove());
+  dialog.addEventListener('close', () => {
+    dialog.remove();
+    if (fromLine) libraryFocus = true;
+    libraryRefocus();
+  });
   // Escape closes only this window, not what is open under it.
   dialog.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopPropagation(); });
   // Text selected by dragging can end on the backdrop, and the click then lands there too.

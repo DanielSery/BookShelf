@@ -130,17 +130,62 @@ const beliefOf = (on, form) => on && BELIEF.find(([, , test]) => test(on, form))
 const beliefBadge = bl => bl && badge('belief', bl[0], bl[1]);
 const tagLabels = tags => tags.map(t => TAGS[t] || t);
 
-// The genre and tag filter: groups joined by "and", the terms inside a group by "or".
-// A term is g:<genre>, t:<theme of TAGS> or p:<profile tag>.
-const termLabel = t => {
-  const id = t.slice(2);
-  return (t[0] === 'g' ? GENRE[id] : t[0] === 't' ? TAGS[id] : (D.profileTags[id] || {}).label) || null;
-};
-const hasTerm = (x, mapId, t) => t[0] === 'g' ? x.genre === t.slice(2) : t[0] === 't' ? x.tags.includes(t.slice(2))
-  : mapTagged(mapId, t.slice(2));
-const termsMatch = (x, mapId) => state.terms.every(any => any.some(t => hasTerm(x, mapId, t)));
+const AUTHOR_LISTS = new Map();
+/** The people in an author's name, which can stand for two writers of one book. */
+function authorNames(author) {
+  if (!author) return [];
+  if (!AUTHOR_LISTS.has(author)) {
+    const people = author.replace(/\([^)]*\)/g, '').split(/\s*[,;&]\s*| (?:a|and|et) /).map(p => p.trim());
+    // "Brycz, Pavel" and "Arkady and Boris Strugatsky" are not lists of full names.
+    const names = people.length > 1 && people.every(p => /^\p{Lu}\S*( \S+){1,3}$/u.test(p));
+    AUTHOR_LISTS.set(author, names ? [...new Set(people)] : [author]);
+  }
+  return AUTHOR_LISTS.get(author);
+}
+const authorsOf = x => x.vols ? [...new Set(x.vols.flatMap(authorsOf))] : authorNames((x.cache || x).author);
+
+// The filter: groups joined by "and", the terms inside a group by "or". A term is g:<genre>, t:<theme of TAGS>, p:<profile tag>,
+// a:<author>, d:<words of a description> or k:<map id of a card>. A "!" before it leaves out what it matches.
+const isNot = t => t[0] === '!';
+const bare = t => isNot(t) ? t.slice(1) : t;
+// A series is s: among the tips and rs: among the read books.
+const cardId = mapId => mapId.replace(/^rs:/, 's:');
+
+function cardName(mapId) {
+  const at = mapId.indexOf(':'), kind = mapId.slice(0, at), id = mapId.slice(at + 1);
+  if (kind === 'r') return (D.read.rows.find(r => r.key === id) || {}).title;
+  return kind === 's' || kind === 'rs' ? ((D.series[id] || D.readSeries[id]) || {}).name : null;
+}
+
+function termLabel(term) {
+  const t = bare(term), id = t.slice(2);
+  const label = { g: () => GENRE[id], t: () => TAGS[id], p: () => (D.profileTags[id] || {}).label, a: () => id,
+    d: () => id && `v popisu „${id}“`, k: () => cardName(id) }[t[0]];
+  return t[1] === ':' && label && label() || null;
+}
+
+const hasWords = (x, words) => x.vols ? x.vols.some(v => hasWords(v, words)) : words.every(w => ((x.book || x).about || '').includes(w));
+
+function hasTerm(x, mapId, term) {
+  const t = bare(term), id = t.slice(2), kind = t[0];
+  const has = kind === 'g' ? x.genre === id : kind === 't' ? x.tags.includes(id) : kind === 'a' ? authorsOf(x).includes(id)
+    : kind === 'd' ? hasWords(x, wordsOf(id)) : kind === 'k' ? cardId(id) === cardId(mapId) : mapTagged(mapId, id);
+  return has !== isNot(term);
+}
+
+const isText = t => bare(t)[0] === 'd';
+/** The filter without the words for descriptions while those are not here, as nothing can be said about them then. */
+const termsNow = () => searchTexts === 'ready' ? state.terms : state.terms.map(any => any.filter(t => !isText(t))).filter(any => any.length);
+const termsMatch = (terms, x, mapId) => terms.every(any => any.some(t => hasTerm(x, mapId, t)));
+/** Whether a card is chosen by its name. Such a card shows wherever it can be had. */
+function namedCards() {
+  const names = new Set(state.terms.flat().filter(t => t[0] === 'k').map(t => cardId(t.slice(2))));
+  return names.size ? b => names.has(b.isSeries ? 's:' + b.s.id : 'c:' + b.key) : () => false;
+}
+
 const plain = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const queryWords = () => plain(F('q').value).split(/\s+/).filter(Boolean);
+const wordsOf = text => plain(text).split(/\s+/).filter(Boolean);
+const queryWords = () => wordsOf(F('q').value);
 const wordsMatch = (words, x) => {
   if (!words.length) return true;
   x.plainHay = x.plainHay || plain(x.hay);

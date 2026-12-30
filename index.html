@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="css/taste.css">
 <link rel="stylesheet" href="css/detail.css">
 <link rel="stylesheet" href="css/similar.css">
+<link rel="stylesheet" href="css/search.css">
 </head>
 <body>
 <header class="top">
@@ -49,45 +50,38 @@
 <div class="band">
 <div class="mylibrary" id="mylibrary" hidden></div>
 <div class="filters" id="filters">
-  <button type="button" class="fbtn" id="fbtn" aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="fbtext">Hledat a filtrovat</span><span class="fcount" id="fcount"></span></button>
-  <div class="fsheet" id="fsheet" role="dialog" aria-modal="true" aria-labelledby="fstitle">
-    <div class="fshead"><h2 id="fstitle">Hledat</h2>
-      <button type="button" class="linkish" data-fs-reset onclick="document.getElementById('q').value = ''">Zrušit filtry</button>
-      <button type="button" class="rvclose" data-fs-close aria-label="Zavřít"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
-    <div class="fsbody">
-      <input id="q" type="search" placeholder="Název, autor, téma" aria-label="Hledat" autocomplete="off">
-      <div class="terms" id="terms" data-for="candidates read similar"></div>
-      <div class="getby" id="access" role="group" aria-label="Dostupnost" data-for="candidates similar"><span class="flab">Dostupnost</span>
-        <label class="chk"><input type="checkbox" id="getmine" checked> V mé knihovně</label>
-        <label class="chk"><input type="checkbox" id="getloan"> Meziknihovní výpůjčka</label>
-        <label class="chk"><input type="checkbox" id="getebook"> E-kniha z knihovny</label></div>
-      <label class="frow" data-for="candidates read similar"><span class="flab">Žánr</span><select id="genre" aria-label="Žánr"></select></label>
-      <label class="frow" data-for="candidates read similar"><span class="flab">Štítek</span><select id="tag" aria-label="Štítek"></select></label>
-      <label class="frow" data-for="candidates read similar"><span class="flab">Hodnocení</span><select id="minscore" aria-label="Nejnižší hodnocení">
-        <option value="0">Jakékoli hodnocení</option>
-        <option value="45">Slabá a lepší</option>
-        <option value="55">Průměrná a lepší</option>
-        <option value="65" selected>Dobrá a lepší</option>
-        <option value="85">Skvělá</option>
-      </select></label>
-      <details class="pop" id="more" data-for="candidates read similar">
-        <summary class="field">Další</summary>
-        <div class="poppanel">
-          <label class="frow"><span class="flab">Forma</span><select id="form" aria-label="Forma"></select></label>
-          <label class="frow"><span class="flab">Pro koho</span><select id="audience" aria-label="Pro koho"></select></label>
-          <label class="frow"><span class="flab">Původ</span><select id="origin" aria-label="Původ"></select></label>
-          <label class="frow"><span class="flab">Série</span><select id="kind" aria-label="Série">
-            <option value="">Série i samostatné knihy</option>
-            <option value="series">Jen série</option>
-            <option value="single">Jen samostatné knihy</option>
-          </select></label>
-          <label class="chk" data-for="candidates similar"><input type="checkbox" id="showblocked"> Zobrazit i vyřazené<span id="nblocked" class="bk-meta"></span></label>
-        </div>
-      </details>
-    </div>
-    <div class="fsfoot"><button type="button" class="rvbtn primary" id="fsshow" data-fs-close>Zobrazit knihy</button></div>
+  <div class="fsheet" id="fsheet" role="search" tabindex="-1">
+    <button type="button" class="fsback" data-fs-close aria-label="Zpět"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <input id="q" type="search" role="combobox" aria-expanded="false" aria-controls="qlist" aria-autocomplete="list" aria-label="Hledat" placeholder="Žánr, téma, autor, kniha" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search">
+    <div class="qlist" id="qlist" role="listbox" aria-label="Co hledat" hidden></div>
+    <p class="qhint" id="qhint"></p>
+    <p class="qsay" id="qsay" role="status"></p>
   </div>
-  <div class="terms outside" data-for="candidates read similar"></div>
+  <div class="fline" id="fline">
+    <div class="getby" id="access" role="group" aria-label="Kde ji získat" data-for="candidates similar">
+      <label class="chk"><input type="checkbox" id="getmine" checked> V mé knihovně</label>
+      <label class="chk"><input type="checkbox" id="getloan"> Meziknihovní výpůjčka</label>
+      <label class="chk"><input type="checkbox" id="getebook"> E-kniha z knihovny</label></div>
+    <details class="pop" id="more" data-for="candidates read similar">
+      <summary class="field">Více</summary>
+      <div class="poppanel" role="group" aria-label="Další filtry">
+        <div class="fshead"><h2>Více</h2>
+          <button type="button" class="linkish" data-fs-reset>Zrušit filtry</button>
+          <button type="button" class="rvclose" data-fs-close aria-label="Zavřít"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+        <label class="frow"><span class="flab">Forma</span><select id="form" aria-label="Forma"></select></label>
+        <label class="frow"><span class="flab">Pro koho</span><select id="audience" aria-label="Pro koho"></select></label>
+        <label class="frow"><span class="flab">Původ</span><select id="origin" aria-label="Původ"></select></label>
+        <label class="frow"><span class="flab">Série</span><select id="kind" aria-label="Série">
+          <option value="">Série i samostatné knihy</option>
+          <option value="series">Jen série</option>
+          <option value="single">Jen samostatné knihy</option>
+        </select></label>
+        <label class="chk" data-for="candidates similar"><input type="checkbox" id="showblocked"> Zobrazit i vyřazené<span id="nblocked" class="bk-meta"></span></label>
+      </div>
+    </details>
+    <div class="terms" id="terms" data-for="candidates read similar"></div>
+  </div>
+  <div class="termnote" id="termnote" role="status" hidden></div>
   <span class="spacer"></span>
   <span class="count" id="count"></span>
   <select id="sort" data-for="candidates read" aria-label="Řazení"></select>
@@ -114,6 +108,7 @@
 <script src="labels.js"></script>
 <script src="data.js"></script>
 <script src="filters.js"></script>
+<script src="search.js"></script>
 <script src="cards.js"></script>
 <script src="views.js"></script>
 <script src="config.js"></script>

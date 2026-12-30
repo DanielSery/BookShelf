@@ -4,7 +4,7 @@ function fillSelect(id, allLabel, pairs) {
     pairs.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
 }
 
-// Genre / form / audience are shared by the Candidates and Read tabs, so the counts
+// Form / audience / origin are shared by the Candidates and Read tabs, so the counts
 // are rebuilt per view: 239 adult candidates shown beside 48 read books would be a lie.
 // A selection survives the rebuild when its value exists on the new tab.
 function fillFacets(view, want = {}) {
@@ -24,22 +24,16 @@ function fillFacets(view, want = {}) {
     fillSelect(id, all, pairs);
     F(id).value = pairs.some(([v]) => v === keep) ? keep : '';
   }
-  fillSelect('genre', 'Přidat žánr', facet('genre', GENRE).map(([v, l]) => ['g:' + v, l]));
-  const themes = Object.keys(TAGS).map(t => [t, rows.filter(b => b.tags.includes(t)).length]).filter(([, n]) => n);
-  const tags = fits => Object.entries(D.profileTags).filter(([, t]) => !t.theme && fits(t))
-    .map(([id, t]) => ['p:' + id, t.label, t.n]).sort((a, b) => byCzech(a[1], b[1]));
-  const groups = [['Hlavní témata', themes.map(([t, n]) => ['t:' + t, TAGS[t], n])],
-    ...MAP_GROUPS.map(([g, label]) => [label, tags(t => t.group === g && !t.spoiler)]),
-    ['Prozrazuje děj', tags(t => t.spoiler)]];
-  F('tag').innerHTML = '<option value="">Přidat štítek</option>' + groups.filter(([, list]) => list.length).map(([label, list]) =>
-    `<optgroup label="${esc(label)}">${list.map(([v, l, n]) => `<option value="${esc(v)}">${esc(l)} (${num(n)})</option>`).join('')}</optgroup>`).join('');
 }
 
-// A second genre is an alternative to the first, since a book has one genre; a tag narrows.
+const chosen = t => state.terms.flat().some(x => bare(x) === t);
+const positive = any => !isNot(any[0]);
+
+// A second genre, author or named card is an alternative to the first, as a book has one of each; a tag narrows.
 function addTerm(t) {
-  if (state.terms.flat().includes(t)) return;
-  const genres = t[0] === 'g' && state.terms.find(any => any.every(x => x[0] === 'g'));
-  if (genres) genres.push(t);
+  if (chosen(t)) return;
+  const same = 'gak'.includes(t[0]) && state.terms.find(any => any.every(x => x[0] === t[0]));
+  if (same) same.push(t);
   else state.terms.push([t]);
 }
 
@@ -47,31 +41,55 @@ function dropTerm(t) {
   state.terms = state.terms.map(any => any.filter(x => x !== t)).filter(any => any.length);
 }
 
-// The word before term `t` switches: "nebo" splits its group there, "a" joins the two groups.
-function switchJoiner(t) {
-  const g = state.terms.findIndex(any => any.includes(t)), at = state.terms[g].indexOf(t);
-  if (at) state.terms.splice(g, 1, state.terms[g].slice(0, at), state.terms[g].slice(at));
-  else state.terms.splice(g - 1, 2, [...state.terms[g - 1], ...state.terms[g]]);
+/** How a chip stands: 'a', 'nebo' or 'bez', and what a tap on it changes that to. */
+function termMode(t) {
+  const g = state.terms.findIndex(any => any.includes(t));
+  if (isNot(t)) return { now: 'bez', next: 'a' };
+  if (state.terms[g].indexOf(t)) return { now: 'nebo', next: 'bez' };
+  return { now: 'a', next: state.terms.slice(0, g).some(positive) ? 'nebo' : 'bez' };
 }
 
-// Genres and tags whose name fits what is typed, offered as filters below the search box.
-function offers() {
-  const q = plain(F('q').value.trim());
-  if (q.length < 2) return [];
-  const genres = new Set([...D.books, ...D.read.rows].map(b => b.genre));
-  const all = [...Object.keys(GENRE).filter(g => genres.has(g)).map(g => 'g:' + g), ...Object.keys(TAGS).map(t => 't:' + t),
-    ...Object.entries(D.profileTags).filter(([, t]) => !t.theme).map(([id]) => 'p:' + id)];
-  return all.map(t => [t, plain(termLabel(t))]).filter(([t, l]) => (' ' + l).includes(' ' + q) && !state.terms.flat().includes(t))
-    .sort((a, b) => b[1].startsWith(q) - a[1].startsWith(q) || a[1].length - b[1].length).slice(0, 6).map(([t]) => t);
+/** Switches a chip to its next state and returns its term from then on. */
+function switchTerm(t) {
+  const { next } = termMode(t), g = state.terms.findIndex(any => any.includes(t)), any = state.terms[g];
+  if (next === 'nebo') {
+    state.terms.splice(g, 1);
+    state.terms.slice(0, g).findLast(positive).push(...any);
+    return t;
+  }
+  const now = next === 'bez' ? '!' + t : bare(t), rest = any.filter(x => x !== t);
+  state.terms.splice(g, 1, ...(rest.length ? [rest] : []), [now]);
+  return now;
 }
 
 function renderTerms() {
-  const chip = t => `<span class="term">${esc(termLabel(t))}<button type="button" data-term-drop="${esc(t)}" aria-label="${esc(`${TERM.remove}: ${termLabel(t)}`)}">×</button></span>`;
-  const joiner = (t, word) => `<button type="button" class="joiner" data-term-join="${esc(t)}" title="Přepnout na „${word === 'a' ? 'nebo' : 'a'}“">${word}</button>`;
-  const html = state.terms.map((any, g) => (g ? joiner(any[0], 'a') : '') + (any.length > 1
-    ? `<span class="anyof">${any.map((t, i) => (i ? joiner(t, 'nebo') : '') + chip(t)).join('')}</span>` : chip(any[0]))).join('');
-  const more = offers().map(t => `<button type="button" class="offer" data-term-add="${esc(t)}">+ ${esc(termLabel(t))}</button>`).join('');
-  document.querySelectorAll('.terms').forEach(el => { el.innerHTML = html + (el.id === 'terms' ? more : ''); });
+  const word = (t, text) => `<span class="joiner" data-term-mode="${esc(t)}" aria-hidden="true">${text}</span>`;
+  const chip = t => {
+    const { now, next } = termMode(t), label = termLabel(t), without = now === 'bez';
+    const hint = `Přepnout na „${next}“`;
+    return `<span class="term${without ? ' leftout' : ''}"><button type="button" class="termname" data-term-mode="${esc(t)}" title="${hint}" aria-label="${
+      esc(`${without ? 'bez ' : ''}${label}${now === 'nebo' ? ', nebo' : ''}. ${hint}`)}">${without ? '<b>bez</b> ' : ''}${esc(label)}</button><button type="button" class="termdrop" data-term-drop="${
+      esc(t)}" aria-label="${esc(`${TERM.remove}: ${label}`)}">×</button></span>`;
+  };
+  F('terms').innerHTML = state.terms.map((any, g) => (g && positive(any) ? word(any[0], 'a') : '') + (any.length > 1
+    ? `<span class="anyof">${any.map((t, i) => (i ? word(t, 'nebo') : '') + chip(t)).join('')}</span>` : chip(any[0]))).join('');
+  termNotes();
+  searchDraw();
+}
+
+/** What the reader must know about the chosen chips to read the list right. */
+function termNotes() {
+  const all = state.terms.flat(), tags = all.filter(t => isNot(t) && 'tp'.includes(bare(t)[0]));
+  const out = [];
+  if (tags.length) out.push(`Štítek může u méně známých knih chybět. I kniha, která tu zůstala, proto může obsahovat: ${esc(tags.map(termLabel).join(', '))}.`);
+  if (all.some(isText) && searchTexts !== 'ready') {
+    out.push(searchTexts === 'failed'
+      ? 'Popisy knih se nepodařilo načíst, proto podle nich teď nehledáme. <button type="button" class="linkish" data-texts-retry>Zkusit znovu</button>'
+      : 'Načítáme popisy knih…');
+  }
+  const html = out.map(x => `<p>${x}</p>`).join('');
+  F('termnote').hidden = !html || !!F('terms').hidden;
+  if (F('termnote').innerHTML !== html) F('termnote').innerHTML = html;
 }
 
 function fillAccess() {
@@ -113,34 +131,30 @@ function renderNotices() {
 
 // Shared by the Candidates tab and the similar list.
 function candidateFilter(route = accessRoute()) {
-  // Before the reader has rated enough books nothing has an estimate, and a minimum would hide every book.
-  const min = D.taste && tasteReady(D.taste.fit) ? +F('minscore').value : 0;
-  const words = queryWords(), frm = F('form').value, aud = F('audience').value;
+  const words = queryWords(), terms = termsNow(), named = namedCards(), frm = F('form').value, aud = F('audience').value;
   const org = F('origin').value, kind = F('kind').value;
   const blocked = F('showblocked').checked;
   return b => {
     if (kind === 'series' ? !b.isSeries : kind === 'single' && b.isSeries) return false;
-    if (!blocked && b.blocked) return false;
+    if (!blocked && b.blocked && !named(b)) return false;
     if (!wordsMatch(words, b)) return false;
-    if (!termsMatch(b, b.isSeries ? 's:' + b.s.id : 'c:' + b.key)) return false;
+    if (!termsMatch(terms, b, b.isSeries ? 's:' + b.s.id : 'c:' + b.key)) return false;
     if (frm && b.form !== frm) return false;
     if (aud === 'kids' ? b.audience === 'adult' : aud && b.audience !== aud) return false;
     // A book with no origin row is excluded by either value rather than defaulting to
     // 'translation', for the same reason an unfaceted read row is not adult by default.
     if (org && b.origin !== org) return false;
-    if (min && !(b.est && b.est[0] >= min)) return false;
     return route(b);
   };
 }
 
 function readFilter() {
-  const words = queryWords(), min = +F('minscore').value, frm = F('form').value, aud = F('audience').value;
+  const words = queryWords(), terms = termsNow(), frm = F('form').value, aud = F('audience').value;
   const org = F('origin').value, kind = F('kind').value;
   return r => {
     if (kind === 'series' ? !r.isSeries : kind === 'single' && r.isSeries) return false;
     if (!wordsMatch(words, r)) return false;
-    if (r.score != null && r.score < min) return false;
-    if (!termsMatch(r, r.isSeries ? r.mapId || 'rs:' + r.s.id : r.ref || 'r:' + r.key)) return false;
+    if (!termsMatch(terms, r, r.isSeries ? r.mapId || 'rs:' + r.s.id : r.ref || 'r:' + r.key)) return false;
     if (frm && r.form !== frm) return false;
     // An unfaceted row has audience '' and is excluded by any audience filter,
     // including 'kids' — being unclassified is not evidence of being adult.
@@ -151,34 +165,75 @@ function readFilter() {
   };
 }
 
-// The phone's filter sheet holds the same controls as the desktop bar, so the More popover
-// has to stay open while the sheet shows it.
-const FILTER_DEFAULTS = { minscore: '65' };
 const PHONE = matchMedia('(max-width: 640px)');
+// What covers the page on a phone: 'search', 'more' or ''. It takes an entry of the history, so that the phone's back button closes it.
+let fsShown = '', fsLeaving = false, fsThen = null, fsWords = '';
 
-function fsOpen(on) {
-  if (on === document.body.classList.contains('fs-open')) return;
-  document.body.classList.toggle('fs-open', on);
-  F('more').open = on;
-  (on ? F('fsheet').querySelector('.rvclose') : F('fbtn')).focus({ preventScroll: true });
+/** Opens the search screen (true) or the panel of further filters ('more') on a phone, or closes what is open.
+    then: runs after closing, once the entry of the history below is the current one, as setView() writes to that. */
+function fsOpen(on, then = null) {
+  const what = on === true ? 'search' : on || '';
+  if (!what) {
+    if (!fsShown) return then?.();
+    fsThen = then || fsThen;
+    if (fsLeaving) return;
+    fsLeaving = !!history.state?.fs;
+    return fsLeaving ? history.back() : fsHide();
+  }
+  if (fsShown) return;
+  fsShown = what;
+  fsWords = F('q').value;
+  // A book chosen on the screen takes its entry of the history, and the way back from the book needs the place in the list.
+  detailKeep();
+  history.pushState({ fs: true }, '');
+  document.body.classList.add('fs-open', 'fs-' + what);
+  if (what === 'more') F('more').open = true;
+  fsAlone(F(what === 'more' ? 'more' : 'fsheet'), true);
+  if (what === 'search') { searchOpen(); F('q').focus({ preventScroll: true }); }
+  else F('more').querySelector('.rvclose').focus({ preventScroll: true });
 }
+
+function fsHide() {
+  const was = fsShown, then = fsThen, typed = was === 'search' && F('q').value !== fsWords;
+  fsShown = '';
+  fsLeaving = false;
+  fsThen = null;
+  document.body.classList.remove('fs-open', 'fs-' + was);
+  F('more').open = false;
+  fsAlone(F(was === 'more' ? 'more' : 'fsheet'), false);
+  searchClose();
+  // The field itself would keep the keyboard open.
+  (was === 'more' ? F('more').querySelector('summary') : F('fsheet')).focus({ preventScroll: true });
+  if (then) then();
+  else if (typed) render();
+}
+
+/** Keeps the focus and the screen readers inside `el`, or lets them out again. */
+function fsAlone(el, on) {
+  for (let at = el; at !== document.body; at = at.parentElement) {
+    for (const other of at.parentElement.children) if (other !== at) other.inert = on;
+  }
+}
+
+addEventListener('popstate', () => {
+  if (!fsShown) return;
+  fsHide();
+  if (detailListed()) detailFree();
+});
 
 function fsReset() {
   state.terms = [];
-  F('fsheet').querySelectorAll('select').forEach(s => { s.value = FILTER_DEFAULTS[s.id] ?? ''; });
-  F('fsheet').querySelectorAll('input[type="checkbox"]').forEach(c => { c.checked = c.defaultChecked; });
+  F('q').value = '';
+  document.querySelectorAll('#more select').forEach(s => { s.value = ''; });
+  document.querySelectorAll('#filters input[type="checkbox"]').forEach(c => { c.checked = c.defaultChecked; });
   accessSync();
   render();
   saveView();
 }
 
-F('fbtn').onclick = () => fsOpen(true);
-F('q').addEventListener('focus', () => {
-  searchTold = false;
-  if (D) loadSearch();
-});
 PHONE.addEventListener('change', () => fsOpen(false));
 document.addEventListener('click', e => {
   if (e.target.closest('[data-fs-close]')) fsOpen(false);
   else if (e.target.closest('[data-fs-reset]')) fsReset();
+  else if (e.target.closest('[data-texts-retry]')) { loadSearch(); termNotes(); }
 });

@@ -6,24 +6,27 @@ F('theme').onclick = () => {
 };
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => { scrollTo(0, 0); setView(t.dataset.view); });
 F('filters').addEventListener('input', e => {
-  if (e.target.id === 'genre' || e.target.id === 'tag') {
-    if (e.target.value) addTerm(e.target.value);
-    e.target.value = '';
-  }
+  if (e.target.id === 'q' && searchTyped()) return;
   render();
   saveView();
 });
 F('filters').addEventListener('click', e => {
-  const b = e.target.closest('[data-term-add], [data-term-drop], [data-term-join]');
+  const b = e.target.closest('[data-term-drop], [data-term-mode]');
   if (!b) return;
-  const { termAdd, termDrop, termJoin } = b.dataset, box = b.closest('.terms');
-  if (termAdd) { addTerm(termAdd); F('q').value = ''; }
-  else if (termDrop) dropTerm(termDrop);
-  else switchJoiner(termJoin);
+  const { termDrop, termMode } = b.dataset, chips = () => [...F('terms').querySelectorAll('.termname')];
+  const at = chips().findIndex(x => x.dataset.termMode === termDrop), now = termDrop ? dropTerm(termDrop) : switchTerm(termMode);
   render();
   saveView();
-  const again = termJoin && [...box.querySelectorAll('[data-term-join]')].find(x => x.dataset.termJoin === termJoin);
-  (again || (PHONE.matches ? null : F(termAdd ? 'q' : 'tag')))?.focus({ preventScroll: true });
+  const left = chips(), next = termDrop ? left[at] || left.at(-1) : left.find(x => x.dataset.termMode === now);
+  if (next) next.focus({ preventScroll: true });
+  else searchFocus();
+});
+// On a phone the further filters are a panel over the page.
+F('more').addEventListener('click', e => {
+  if (!PHONE.matches) return;
+  if (e.target.closest('summary')) { e.preventDefault(); fsOpen('more'); }
+  // The shade around the panel belongs to the element itself.
+  else if (e.target === F('more')) fsOpen(false);
 });
 addEventListener('hashchange', () => {
   if (detailOpen(location.hash)) return;
@@ -32,7 +35,7 @@ addEventListener('hashchange', () => {
 });
 
 const closePops = keep => document.querySelectorAll('details.pop[open]').forEach(d => {
-  if (!d.contains(keep) && !(d.id === 'more' && document.body.classList.contains('fs-open'))) d.open = false;
+  if (!d.contains(keep) && !(d.id === 'more' && fsShown)) d.open = false;
 });
 document.addEventListener('click', e => {
   closePops(e.target);
