@@ -173,13 +173,13 @@ const termText = t => termLabel(t) || (bare(t).startsWith('k:rs:') ? 'přečten�
 
 const hasWords = (x, words) => x.vols ? x.vols.some(v => hasWords(v, words)) : words.every(w => ((x.book || x).about || '').includes(w));
 
-/** Whether the card of `mapId` is the one that shows `id`: a read volume of a series has no card of its own. */
-const showsCard = (id, mapId) => cardId(id) === cardId(mapId) || (id.startsWith('r:') && mapId === 'rs:' + D.readSeriesOf[id.slice(2)]);
+/** Whether the card of `x` is the one that shows `id`: a read volume of a series has no card of its own. */
+const showsCard = (id, x, mapId) => cardId(id) === cardId(mapId) || ((x.s && x.s.reads) || []).some(r => editRef(r) === id);
 
 function hasTerm(x, mapId, term) {
   const t = bare(term), id = t.slice(2), kind = t[0];
   const has = kind === 'g' ? x.genre === id : kind === 't' ? x.tags.includes(id) : kind === 'a' ? authorsOf(x).includes(id)
-    : kind === 'd' ? hasWords(x, wordsOf(id)) : kind === 'k' ? showsCard(id, mapId) : mapTagged(mapId, id);
+    : kind === 'd' ? hasWords(x, wordsOf(id)) : kind === 'k' ? showsCard(id, x, mapId) : mapTagged(mapId, id);
   return has !== isNot(term);
 }
 
