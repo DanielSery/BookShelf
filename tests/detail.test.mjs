@@ -82,7 +82,7 @@ async function page(code = 'mkvalmez') {
   const click = found => listeners.click.forEach(fn => fn({
     target: { closest: selector => Object.entries(found).find(([part]) => selector.includes(part))?.[1] || null }, stopPropagation() {}, preventDefault() { found.stopped = true; },
   }));
-  const fire = type => (onWindow[type] || []).slice().forEach(fn => fn({}));
+  const fire = (type, event) => (onWindow[type] || []).slice().forEach(fn => fn({ type, ...event }));
   return { run, settle, show, location, history, element, open, click, fire };
 }
 
@@ -321,6 +321,7 @@ async function heldPage() {
   const p = await page();
   p.run(`globalThis.max = 200; globalThis.watching = false; globalThis.late = [{ closest: () => null }];
     document.querySelectorAll = selector => selector.includes('data-late') ? late : [];
+    document.documentElement = { get scrollHeight() { return max; } };
     scrollTo = (x, y) => { scrollY = Math.min(y, max); };
     ResizeObserver = class { constructor(fn) { globalThis.resized = fn; } observe() { watching = true; } disconnect() { watching = false; } };`);
   p.location.hash = '#kniha-ma';
@@ -351,12 +352,32 @@ test('similar books that wait below the reached place do not hold it', async () 
 });
 
 test('the stored place is given up when the reader takes over or another page is drawn', async () => {
-  for (const take of [p => p.fire('wheel'), p => p.fire('pointerdown'), p => p.fire('keydown'), p => p.run("setView('candidates')")]) {
+  for (const take of [p => p.fire('wheel'), p => p.fire('pointerdown'), p => p.fire('keydown', { key: 'PageDown' }), p => p.run("setView('candidates')")]) {
     const p = await heldPage();
     take(p);
     p.grow(900);
     assert.deepEqual([p.run('scrollY'), p.run('detailHeld')], [200, null]);
   }
+});
+
+test('a scroll of the reader gives the stored place up, one that comes with a new height does not', async () => {
+  const p = await heldPage();
+  p.fire('scroll');
+  p.run('max = 500; scrollY = 300');
+  p.fire('scroll');
+  p.grow(500);
+  assert.equal(p.run('scrollY'), 500);
+  p.run('scrollY = 0');
+  p.fire('scroll');
+  p.grow(900);
+  assert.deepEqual([p.run('scrollY'), p.run('detailHeld')], [0, null]);
+});
+
+test('a reload by keyboard keeps the place not reached yet', async () => {
+  const p = await heldPage();
+  for (const event of [{ key: 'F5' }, { key: 'Control', ctrlKey: true }, { key: 'r', ctrlKey: true }]) p.fire('keydown', event);
+  p.fire('pagehide');
+  assert.equal(p.history.state.y, 700);
 });
 
 test('a book stores its place when the page goes away, also one not reached yet; a list does not', async () => {

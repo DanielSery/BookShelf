@@ -57,21 +57,31 @@ function detailLand(y = 0) {
 
 /** Returns to y each time a part that came late changes the height, until all of them are there or the reader takes over. */
 function detailHold(y) {
-  const takeovers = ['wheel', 'pointerdown', 'keydown'];
+  const takeovers = ['wheel', 'pointerdown', 'keydown', 'scroll'], height = () => document.documentElement.scrollHeight;
+  let at = scrollY, high = height();
   const grown = new ResizeObserver(() => {
     scrollTo(0, y);
+    at = scrollY;
+    high = height();
     // The similar books are the last part and load only near the screen, so once the place is reached they no longer move it.
     const reached = Math.abs(scrollY - y) < 2;
-    const waiting = [...document.querySelectorAll('.dt [data-late], .dt [role="status"]:not([hidden])')];
+    const waiting = [...document.querySelectorAll('.dt [data-late], .dt [role="status"]')].filter(el => !el.hidden);
     if (!waiting.some(el => !reached || !el.closest('#dtsimilar'))) stop();
   });
   const stop = () => {
     grown.disconnect();
-    takeovers.forEach(type => removeEventListener(type, stop, true));
+    takeovers.forEach(type => removeEventListener(type, taken, true));
     detailHeld = null;
   };
+  const taken = e => {
+    // The key that reloads the page must not give up the place, which is stored only after it.
+    if (e.type === 'keydown' && (e.ctrlKey || e.metaKey || e.altKey || !/^(Arrow|Page|Home$|End$|Tab$|Enter$| $)/.test(e.key))) return;
+    // The browser itself scrolls when a part above grows, so only a scroll at the same height is the reader's.
+    if (e.type === 'scroll' && (scrollY === at || height() !== high)) return;
+    stop();
+  };
   detailHeld = { y, stop };
-  takeovers.forEach(type => addEventListener(type, stop, true));
+  takeovers.forEach(type => addEventListener(type, taken, true));
   grown.observe(F('view'));
 }
 
