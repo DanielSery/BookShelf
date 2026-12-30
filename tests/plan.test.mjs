@@ -57,9 +57,10 @@ function fakeServer(plan) {
 async function page(plan = {}, { accounts = true, connect = true } = {}) {
   const rows = Object.fromEntries(Object.entries(plan).map(([key, [state, position, due = null]]) =>
     ['c:' + key, { user_id: 'eva', book_id: 'c:' + key, state, position, due, added_at: '2026-12-01T00:00:00Z' }]));
-  const server = fakeServer(rows), saved = new Map(accounts ? [['bookshelf.accounts', '1']] : []), listeners = {}, fields = {};
+  const server = fakeServer(rows), saved = new Map(accounts ? [['bookshelf.accounts', '1']] : []), listeners = {}, fields = {}, timers = [];
+  const focus = { on: { dataset: {}, matches: () => false } };
   const document = new Proxy({}, {
-    get: (_, key) => ({
+    get: (_, key) => key === 'activeElement' ? focus.on : ({
       addEventListener: (type, fn) => (listeners[type] ||= []).push(fn),
       dispatchEvent: e => { (listeners[e.type] || []).forEach(fn => fn(e)); },
       getElementById: id => fields[id] ||= ['q', 'minscore', 'form', 'audience', 'origin', 'kind', 'sort'].includes(id) ? { value: '', addEventListener() {} } : anything(),
@@ -70,7 +71,7 @@ async function page(plan = {}, { accounts = true, connect = true } = {}) {
     document, server, navigator: { userAgent: '' }, location: { hostname: 'x', hash: '', href: 'https://x/' }, history: anything(), matchMedia: anything(),
     localStorage: { getItem: k => saved.get(k) ?? null, setItem: (k, v) => saved.set(k, String(v)) },
     sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-    addEventListener() {}, scrollTo() {}, setTimeout() {}, clearTimeout() {}, CSS: { escape: s => s }, console: { error: e => errors.push(e) },
+    addEventListener() {}, scrollTo() {}, setTimeout: fn => timers.push(fn), clearTimeout() {}, CSS: { escape: s => s }, console: { error: e => errors.push(e) },
     IntersectionObserver: class { observe() {} }, Event, CustomEvent, URL, TextEncoder, TextDecoder, AbortSignal,
     fetch: async path => path in SITE ? { ok: true, status: 200, json: async () => plain(SITE[path]) } : { ok: false, status: 404 },
   });
@@ -89,7 +90,7 @@ async function page(plan = {}, { accounts = true, connect = true } = {}) {
     await settle();
   };
   const order = state => plain(run(`planRows(${state ? `'${state}'` : ''}).map(r => r.id.slice(2))`));
-  return { run, settle, press, order, server, listeners, get: code => plain(run(code)) };
+  return { run, settle, press, order, server, listeners, focus, timers, get: code => plain(run(code)) };
 }
 
 test('a position lies between its neighbours, also at the ends and in an empty plan', async () => {
@@ -111,10 +112,10 @@ test('one book is saved for a move, and all of them when no number is left betwe
 
 test('books are added at the end and moved by one, twice for two quick taps', async () => {
   const p = await page({ duna: ['reading', 7] });
-  await p.press('toggle|hobit', 'toggle|babicka');
+  await p.press('add|hobit', 'add|babicka');
   assert.deepEqual(p.order('want'), ['hobit', 'babicka']);
   assert.ok(p.server.plan['c:hobit'].position > 7);
-  await p.press('toggle|series:nadace');
+  await p.press('add|series:nadace');
   await p.press('up|c:nadace', 'up|c:nadace');
   assert.deepEqual(p.order('want'), ['nadace', 'hobit', 'babicka']);
   await p.press('down|c:nadace', 'up|c:hobit', 'down|c:babicka');
@@ -123,10 +124,40 @@ test('books are added at the end and moved by one, twice for two quick taps', as
 
 test('a second tap at once does not take the book out again, a later one does', async () => {
   const p = await page();
-  await p.press('toggle|hobit', 'toggle|hobit');
+  await p.press('add|hobit', 'add|hobit');
   assert.deepEqual(p.order(), ['hobit']);
-  await p.press('toggle|hobit');
+  await p.press('out|hobit');
   assert.deepEqual(p.order(), []);
+});
+
+test('a tap made while the account loads never takes a planned book out', async () => {
+  const p = await page({ hobit: ['want', 3] }, { connect: false });
+  assert.match(p.run("planSlotHtml('hobit')"), /data-plan="add\|hobit" aria-pressed="false"/);
+  const connecting = p.run('readerConnect(Promise.resolve(server))');
+  await p.press('add|hobit');
+  await connecting;
+  assert.equal(p.server.plan['c:hobit'].position, 3);
+  assert.match(p.run('toasts.at(-1)'), /v plánu už je/);
+  assert.match(p.run("planSlotHtml('hobit')"), /data-plan="out\|hobit" aria-pressed="true"/);
+});
+
+test('the plan is not drawn under a drag, a press or a date being typed, and once after it', async () => {
+  const p = await page({ duna: ['reading', 1], hobit: ['want', 2] }), drawn = () => p.run('drawn');
+  p.run("state.view = 'plan'; var drawn = 0; render = () => { drawn++; }");
+  p.focus.on = { dataset: { planDue: 'c:duna' }, matches: s => s === '[data-plan-due]' };
+  await p.run("planRun(() => planPatch('c:duna', { due: '2027-01-22' }))");
+  assert.equal(drawn(), 0);
+  p.focus.on = { dataset: {}, matches: () => false };
+  p.run('PLAN.dragging = true; planCatchUp()');
+  assert.equal(drawn(), 0);
+  p.run('PLAN.dragging = false');
+  p.listeners.pointerdown.forEach(fn => fn({ button: 0, target: { closest: () => null } }));
+  p.run('planCatchUp()');
+  assert.equal(drawn(), 0);
+  p.listeners.pointerup.forEach(fn => fn({}));
+  p.timers.at(-1)();
+  p.run('planCatchUp()');
+  assert.equal(drawn(), 1);
 });
 
 test('a dropped book stands beside its neighbour also when the filter hides others', async () => {
@@ -182,7 +213,7 @@ test('a deleted rating changes nothing in the plan', async () => {
 
 test('a series adds its next unread volume, and the one after takes the place of a finished one', async () => {
   const p = await page({ hobit: ['want', 1] });
-  await p.press('toggle|series:nadace', 'toggle|babicka');
+  await p.press('add|series:nadace', 'add|babicka');
   assert.deepEqual(p.order(), ['hobit', 'nadace', 'babicka']);
   await p.run("rvStore('c:nadace', { title: 'Nadace', score: 'recommend' })");
   await p.settle();
@@ -191,6 +222,13 @@ test('a series adds its next unread volume, and the one after takes the place of
   await p.run("rvStore('c:nadace-2', { title: 'Nadace a říše', score: null })");
   await p.settle();
   assert.deepEqual(p.order(), ['hobit', 'babicka']);
+});
+
+test('a next volume that is planned already keeps its place, and no later one is added', async () => {
+  const p = await page({ nadace: ['reading', 1], hobit: ['want', 2], 'nadace-2': ['want', 3] });
+  await p.run("rvStore('c:nadace', { title: 'Nadace', score: 'recommend' })");
+  await p.settle();
+  assert.deepEqual(p.order(), ['hobit', 'nadace-2']);
 });
 
 test('the return date is Czech and marked when it is near or past', async () => {
@@ -211,7 +249,7 @@ test('the return date is Czech and marked when it is near or past', async () => 
 test('a half-typed date is not saved', async () => {
   const p = await page({ duna: ['reading', 1, '2027-01-22'] });
   const type = async (value, badInput = false) => {
-    p.run(`planDue({ dataset: { planDue: 'c:duna' }, value: '${value}', validity: { badInput: ${badInput} } })`);
+    p.run(`planDue({ planChanged: true, dataset: { planDue: 'c:duna' }, value: '${value}', validity: { badInput: ${badInput} } })`);
     await p.settle();
     return p.server.plan['c:duna'].due;
   };
@@ -219,6 +257,21 @@ test('a half-typed date is not saved', async () => {
   assert.equal(await type('', true), '2027-01-22');
   assert.equal(await type('2027-02-01'), '2027-02-01');
   assert.equal(await type(''), null);
+});
+
+test('a date changed back while the first change is being saved ends as the reader left it', async () => {
+  const p = await page({ duna: ['reading', 1, '2027-01-22'] });
+  p.run(`for (const value of ['2027-01-23', '2027-01-22']) planDue({ planChanged: true, dataset: { planDue: 'c:duna' }, value, validity: {} })`);
+  await p.settle();
+  assert.equal(p.server.plan['c:duna'].due, '2027-01-22');
+});
+
+test('a reload on the plan keeps the sort of the tips', async () => {
+  const p = await page();
+  p.run("setView('plan', { sort: 'title' })");
+  assert.equal(p.run('captureView().sort'), 'title');
+  p.run("setView('candidates')");
+  assert.equal(p.run("F('sort').value"), 'title');
 });
 
 test('the filter shows the ways to get a book and says how many it hides', async () => {
@@ -252,6 +305,6 @@ test('signed out, the plan asks for the sign-in', async () => {
   assert.match(p.run('planView()'), /Účet se načítá/);
   await p.run('readerConnect(Promise.resolve(server))');
   assert.match(p.run('planView()'), /data-rv-signin/);
-  await p.press('toggle|duna');
+  await p.press('add|duna');
   assert.deepEqual(p.get('[Reader.plan, toasts]'), [{}, []]);
 });

@@ -129,12 +129,14 @@ function setView(v, want = {}) {
   document.querySelectorAll('#filters [data-for]').forEach(el => {
     el.hidden = !el.dataset.for.split(' ').includes(v);
   });
-  // The similar list has no sort, so it leaves the select as the last list tab set it.
-  if (SORTS[v]) {
-    const sel = F('sort'), keep = want.sort ?? sel.value;
-    sel.innerHTML = SORTS[v].map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
+  // A view without a sort leaves the select as the last list tab set it. When it is the first one opened, the select
+  // is still empty and takes the saved sort, or saving the view would lose it.
+  const sel = F('sort'), sorts = SORTS[v] || (!sel.value && SORTS.candidates);
+  if (sorts) {
+    const keep = want.sort ?? sel.value;
+    sel.innerHTML = sorts.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
     // Explicit, not the browser's option 0: sortBy() looks the key up, so '' would crash.
-    sel.value = SORTS[v].some(([k]) => k === keep) ? keep : SORTS[v][0][0];
+    sel.value = sorts.some(([k]) => k === keep) ? keep : sorts[0][0];
   }
   viewFacets(want);
   render();

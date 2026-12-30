@@ -1,8 +1,9 @@
 // The reading plan: what the reader wants to read, in their own order, and what they are reading now.
 // Only with ACCOUNTS on. Every change waits for the server, as Reader does.
 
-const PLAN = { ways: new Set(), quiet: false, busy: new Set(), timer: 0 };
-const PLAN_NEAR_DAYS = 7, PLAN_DATE_WAIT = 900, PLAN_READ_SHOWN = 5;
+// held: a drawing waits until the reader lets go of the page; dragging and pressed say that they have not yet.
+const PLAN = { ways: new Set(), busy: new Set(), timer: 0, held: false, dragging: false, pressed: false, release: 0 };
+const PLAN_NEAR_DAYS = 7, PLAN_DATE_WAIT = 900, PLAN_CLICK_WAIT = 50, PLAN_READ_SHOWN = 5;
 const PLAN_WAYS = { mine: 'V mé knihovně', loan: 'Meziknihovní výpůjčka', ebook: 'E-kniha z knihovny' };
 
 const planIcon = (path, size = 18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
@@ -80,7 +81,7 @@ function planSlotHtml(key) {
   if (!id) return '';
   const { state } = Reader.plan[id] || {};
   return state === 'reading' ? `<button type="button" class="rvopen planadd" data-plan="open|${esc(key)}">${PLAN_ICON.mark}Právě čtu</button>`
-    : `<button type="button" class="rvopen planadd" data-plan="toggle|${esc(key)}" aria-pressed="${!!state}">${PLAN_ICON.mark}Chci číst</button>`;
+    : `<button type="button" class="rvopen planadd" data-plan="${state ? 'out' : 'add'}|${esc(key)}" aria-pressed="${!!state}">${PLAN_ICON.mark}Chci číst</button>`;
 }
 
 function planSlots(root) {
@@ -93,17 +94,21 @@ function planSlots(root) {
   });
 }
 
-function planToggle(key) {
-  planOnce(key, async () => {
-    const id = planSlotId(key);
-    if (!id) return;
-    const planned = Reader.plan[id];
-    // Known only now when the tap came while the account was loading.
-    if (planned && planned.state === 'reading') return;
-    await readerSavePlan(id, planned ? null : { state: 'want', position: planEnd() });
-    rvToast(planned ? `${planTitle(id)}: v plánu už není.` : `${planTitle(id)}: přidáno do plánu.`);
-  });
-}
+// What the plan holds is asked in the queue: a tap made while the account loads can be for a book planned already.
+const planAdd = key => planOnce(key, async () => {
+  const id = planSlotId(key);
+  if (!id) return;
+  const planned = Reader.plan[id];
+  if (!planned) await readerSavePlan(id, { state: 'want', position: planEnd() });
+  rvToast(`${planTitle(id)}: ${planned ? 'v plánu už je.' : 'přidáno do plánu.'}`);
+});
+
+const planOut = key => planOnce(key, async () => {
+  const id = planSlotId(key);
+  if (!id || (Reader.plan[id] || {}).state !== 'want') return;
+  await readerSavePlan(id, null);
+  rvToast(`${planTitle(id)}: v plánu už není.`);
+});
 
 /** Moves a wanted book before the book `under`, or behind the book `over`. Runs in the queue of planRun. */
 async function planPlace(id, { over, under }) {
@@ -144,7 +149,8 @@ function planNextVolume(id) {
   const key = id.slice(2), series = id.startsWith('c:') && D.series[D.seriesOf[key]];
   if (!series) return null;
   const at = series.members.findIndex(m => m.key === key);
-  return planUnread(series.members.slice(at + 1)).find(v => !Reader.plan[v]) || null;
+  const next = planUnread(series.members.slice(at + 1))[0];
+  return next && !Reader.plan[next] ? next : null;
 }
 
 const planDays = due => Math.round((new Date(due + 'T00:00:00') - new Date(rvToday() + 'T00:00:00')) / 86400000);
@@ -158,13 +164,13 @@ function planDueNote(due) {
 
 function planDue(input) {
   clearTimeout(PLAN.timer);
-  const id = input.dataset.planDue, { value } = input, saved = Reader.plan[id];
+  const id = input.dataset.planDue, { value } = input;
   // While a date is typed, the field gives none, or one of a year such as 0002.
-  if (!saved || input.validity.badInput || (value && value < '2000') || value === (saved.due || '')) return;
+  if (!input.planChanged || !Reader.plan[id] || input.validity.badInput || (value && value < '2000')) return;
   planRun(async () => {
-    // Drawing the field again would break the typing.
-    PLAN.quiet = document.activeElement === input;
-    try { await planPatch(id, { due: value || null }); } finally { PLAN.quiet = false; }
+    // Compared here, as a save before this one can still change the date.
+    if (value === ((Reader.plan[id] || {}).due || '')) return;
+    await planPatch(id, { due: value || null });
     const note = document.querySelector(`[data-plan-note="${CSS.escape(id)}"]`);
     if (note) note.innerHTML = planDueNote(value);
   });
@@ -247,10 +253,22 @@ function planView() {
     <section aria-labelledby="planwanth"><h3 id="planwanth">Chci číst</h3>${planWantList()}</section></div>${planReadList()}</div>`;
 }
 
+// Drawing again would take the dragged row, the half-typed date or the pressed button out of the page.
+const planHeld = () => PLAN.dragging || PLAN.pressed || !!document.activeElement?.matches('[data-plan-due]');
+const planCatchUp = () => { if (PLAN.held) planDraw(); };
+
+// The click comes after the release.
+function planRelease() {
+  clearTimeout(PLAN.release);
+  PLAN.release = setTimeout(() => { PLAN.pressed = false; planCatchUp(); }, PLAN_CLICK_WAIT);
+}
+
 /** Draws the plan again, or the buttons on the cards of another view. The focus stays on the control it was on. */
 function planDraw() {
   if (!D) return;
   if (state.view !== 'plan') return planSlots(document);
+  PLAN.held = planHeld();
+  if (PLAN.held) return;
   const at = document.activeElement, { plan, planDue: due } = at && F('view').contains(at) ? at.dataset : {};
   render();
   if (!plan && !due) return;
@@ -261,8 +279,9 @@ function planDraw() {
 }
 
 const PLAN_ACTS = {
-  toggle: planToggle,
-  open: () => { scrollTo(0, 0); setView('plan'); },
+  add: planAdd,
+  out: planOut,
+  open: () => { mapCloseAuthor(); scrollTo(0, 0); setView('plan'); },
   up: id => planStep(id, true),
   down: id => planStep(id, false),
   start: id => planOnce(id, () => planPatch(id, { state: 'reading' })),
@@ -286,7 +305,7 @@ function planWay(box, way) {
 function planDrag(e) {
   const row = e.target.closest('[data-plan-row]'), list = row.parentElement, grab = e.clientY - row.getBoundingClientRect().top;
   const before = row.previousElementSibling;
-  let y = e.clientY, on = true;
+  let y = e.clientY, on = PLAN.dragging = true;
   e.preventDefault();
   row.setPointerCapture(e.pointerId);
   row.classList.add('dragged');
@@ -305,13 +324,17 @@ function planDrag(e) {
   }
   function end(save) {
     if (!on) return;
-    on = false;
+    on = PLAN.dragging = false;
     row.classList.remove('dragged');
     row.style.transform = '';
     if (!row.isConnected) return;
     const over = row.previousElementSibling, under = row.nextElementSibling;
     if (!save) planDraw();
-    else if (over !== before) planRun(() => planPlace(row.dataset.planRow, over ? { over: over.dataset.planRow } : { under: under.dataset.planRow }));
+    else if (over !== before) {
+      // The answer to this save draws the list; an earlier drawing would show the old order for a moment.
+      PLAN.held = false;
+      planRun(() => planPlace(row.dataset.planRow, over ? { over: over.dataset.planRow } : { under: under.dataset.planRow }));
+    }
   }
   row.addEventListener('pointermove', m => { y = m.clientY; });
   row.addEventListener('pointerup', () => end(true));
@@ -322,7 +345,7 @@ function planDrag(e) {
 if (ACCOUNTS) {
   document.addEventListener('app-start', () => {
     document.querySelector('.tab[data-view="plan"]').hidden = false;
-    readerOn(() => { if (!PLAN.quiet) planDraw(); });
+    readerOn(planDraw);
   });
   document.addEventListener('cards-drawn', e => planSlots(e.detail));
   document.addEventListener('review-saved', e => { planFinish(e.detail); });
@@ -336,9 +359,21 @@ if (ACCOUNTS) {
     const { plan = '', planDue: due } = e.target.dataset;
     if (plan.startsWith('way|')) planWay(e.target, plan.slice(4));
     if (!due) return;
+    e.target.planChanged = true;
     clearTimeout(PLAN.timer);
     PLAN.timer = setTimeout(() => planDue(e.target), PLAN_DATE_WAIT);
   });
-  document.addEventListener('focusout', e => { if (e.target.dataset.planDue) planDue(e.target); });
-  document.addEventListener('pointerdown', e => { if (e.button === 0 && e.target.closest('[data-plan-grip]')) planDrag(e); });
+  document.addEventListener('focusout', e => {
+    if (!e.target.dataset.planDue) return;
+    planDue(e.target);
+    // The focus is not at its next place yet, and a press that moved it there may still last.
+    setTimeout(planCatchUp, PLAN_CLICK_WAIT);
+  });
+  document.addEventListener('pointerdown', e => {
+    if (e.button !== 0) return;
+    clearTimeout(PLAN.release);
+    PLAN.pressed = true;
+    if (e.target.closest('[data-plan-grip]')) planDrag(e);
+  });
+  for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, planRelease);
 }
