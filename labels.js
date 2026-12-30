@@ -2,7 +2,7 @@ const APP_NAME = 'Co číst dál';
 
 const TERM = {
   book: ['kniha', 'knihy', 'knih'], author: ['autor', 'autoři', 'autorů'],
-  volume: ['svazek', 'svazky', 'svazků'], moreVolumes: ['další svazek', 'další svazky', 'dalších svazků'],
+  volume: ['svazek', 'svazky', 'svazků'], ofVolumes: ['svazku', 'svazků', 'svazků'], moreVolumes: ['další svazek', 'další svazky', 'dalších svazků'],
   more: ['další', 'další', 'dalších'], notice: ['upozornění', 'upozornění', 'upozornění'],
   series: 'Série', edition: 'České vydání', catalogue: 'katalog',
   borrow: 'Vypůjčit', borrowEn: 'Vypůjčit v angličtině', eloan: 'E-výpůjčka', interlibrary: 'Meziknihovní výpůjčka',
