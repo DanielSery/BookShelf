@@ -1,0 +1,60 @@
+/* The list of the volumes of a series, on its card, on a book page and on Přečtené. */
+.sl { margin: 0 0 12px; }
+.slsum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 2px 0 8px; font-size: 15px; }
+.slsum b { font-weight: 600; }
+.slsum .in { color: var(--accent); font-weight: 600; }
+.slsum .loan { color: var(--stamp-text); font-weight: 600; }
+.slsum small { font-size: 14px; font-weight: 400; color: var(--ink-2); }
+.slbar { display: flex; gap: 3px; margin: 0 0 10px; }
+.slbar i { flex: 1; min-width: 0; height: 6px; border-radius: 2px; background: var(--track); box-shadow: inset 0 0 0 1px var(--rule); }
+.slbar i.r { background: var(--status-good); box-shadow: none; }
+.slbar i.n { background: var(--accent); box-shadow: none; }
+.slbar:has(:nth-child(40)) { gap: 1px; }
+.slhead { margin: 10px 0 6px; font: 600 15px/1.4 var(--sans); }
+
+.sl ol { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--hairline); }
+.sl li { border-bottom: 1px solid var(--hairline); }
+.sl .nx { box-shadow: inset 3px 0 0 var(--accent); }
+.sl .cur { background: var(--plane); }
+.slline {
+  display: grid; grid-template-columns: minmax(26px, auto) minmax(0, 1fr) fit-content(45%) 14px; align-items: center; gap: 8px;
+  width: 100%; min-height: 44px; padding: 8px 2px; border: 0; background: none; text-align: left;
+}
+.slline:hover .slname { text-decoration: underline; text-underline-offset: 3px; }
+.slline .no { color: var(--ink-muted); font-variant-numeric: tabular-nums; text-align: right; }
+.slname { font-size: 16px; line-height: 1.3; overflow-wrap: break-word; }
+.nx .slname { font-weight: 600; }
+.gone .slname { color: var(--ink-muted); }
+.slstate { font-size: 14px; line-height: 1.25; color: var(--ink-2); text-align: right; }
+.slstate.read { color: var(--status-good); font-weight: 600; }
+.slstate.loan { color: var(--stamp-text); font-weight: 600; }
+.slstate.next { color: var(--accent); font-weight: 600; }
+.slgo { display: grid; place-items: center; width: 14px; height: 14px; line-height: 1; color: var(--ink-muted); transition: transform 0.15s; }
+.open .slgo { transform: rotate(90deg); }
+.slmore { padding: 0 2px 12px 36px; }
+.slabout { margin: -4px 0 8px; font-size: 14px; color: var(--ink-muted); }
+.slabout + .slabout { margin-top: 0; }
+.slabout a { color: var(--accent); font-weight: 600; }
+.slwhy { margin: 0 0 8px; font-size: 15px; }
+.slacts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.slacts [data-late] { display: contents; }
+.slacts .mainbtn, .slacts button.rvopen { min-height: 40px; padding: 6px 14px; }
+.slscore { font: 700 17px/1.2 var(--slab); }
+.slrest {
+  width: 100%; min-height: 44px; padding: 8px 2px 8px 36px; border: 0; background: none;
+  color: var(--accent); font-weight: 600; text-align: left;
+}
+.slrest:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* Within the card the outline would be cut off by the neighbouring rows. */
+.slline:focus-visible, .slrest:focus-visible { outline-offset: -3px; }
+
+.card.seriescard .cardacts { display: flex; }
+.seriescard .cardacts:not(:last-child) { margin: 10px 0 14px; }
+.card.seriescard .cardacts button.rvopen { width: auto; padding: 6px 16px; }
+.slplan { font-size: 14px; color: var(--ink-2); }
+[data-planslot]:empty ~ .slplan, [data-planslot]:has(.planned) + .slplan > span { display: none; }
+
+ol.vols li.unnumbered { list-style: none; }
+.dtpart .sl { margin-bottom: 0; }
+
+@media (prefers-reduced-motion: reduce) { .slgo { transition: none; } }

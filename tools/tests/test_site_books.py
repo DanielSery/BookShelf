@@ -215,6 +215,38 @@ class Details(unittest.TestCase):
             "cz": {"recordUrl": "https://k/dva", "year": 2014}})
 
 
+class Volumes(unittest.TestCase):
+    def setUp(self):
+        self.shelf = shelf()
+        self.shelf["series"] |= {"cykl": series("Cyklus", [("jedna", 1)], ["Old"], open=True, volumes=4, others=[
+            {"id": "three-a", "n": 3, "title": "Tři", "orig": "Three", "author": "A", "year": 1999, "cs": False},
+            {"id": "gone-a", "n": None, "title": "Gone", "author": "A", "year": 1999, "in": "dva"}]), "jiny": series("Jiný", [("sam", 1)])}
+        self.shelf["series"]["cykl"]["members"].append({"key": "dva", "n": 2, "was": "two-a"})
+
+    def test_the_volumes_are_in_the_details_and_their_ids_in_a_file_of_their_own(self):
+        # Act
+        files = sb.details(self.shelf)
+        # Assert
+        self.assertEqual(files[bs.chunk("cykl")]["series"]["cykl"], {"treasure": "Series gem.", "open": 1, "others": [
+            {"id": "three-a", "n": 3, "title": "Tři", "orig": "Three", "author": "A", "cs": False}, {"id": "gone-a", "title": "Gone", "author": "A", "in": "dva"}]})
+        self.assertNotIn("jiny", files[bs.chunk("jiny")]["series"])
+        self.assertEqual(sb.volumes(self.shelf["series"]), {"cykl": ["three-a", "gone-a"]})
+
+    def test_the_list_only_gains_the_earlier_ids_as_its_last_field(self):
+        # Act
+        listed = sb.book_list(self.shelf)["series"]
+        # Assert
+        self.assertEqual(list(listed)[-1], "was")
+        self.assertEqual(listed["was"], [{"dva": "two-a"}, None])
+        self.assertEqual(listed["members"][0], [["jedna", 1], ["dva", 2]])
+
+    def test_a_volume_rated_before_the_shelf_belongs_to_its_series(self):
+        # Arrange
+        self.shelf["reviews"]["r:three-a"] = {"title": "Tři", "score": "recommend"}
+        # Act / Assert
+        self.assertEqual(sb.grouping(self.shelf)[1], {"old": "cykl", "three-a": "cykl"})
+
+
 class Others(unittest.TestCase):
     def test_search_words_keep_every_part_of_a_word(self):
         # Arrange

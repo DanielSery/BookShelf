@@ -143,10 +143,12 @@ test('tags that give the plot away wait for the button', async () => {
   assert.doesNotMatch(p.show('ma'), /data-detail-tell/);
 });
 
-test('a series opens at its first volume, whose page links to the others', async () => {
+test('a series opens at its first volume, whose page lists the others', async () => {
   const p = await page();
   assert.deepEqual(['s:s1', 'c:ma', 'r:ma', 'rs:s1', 'c:neni', 's:neni'].map(id => p.run(`detailLink('${id}')`)), ['#kniha-prvni', '#kniha-ma', '', '', '', '']);
-  assert.match(p.show('prvni'), /Série: Cyklus.*aria-current="page">Kniha prvni<.*href="#kniha-druha".*ve vaší knihovně/);
+  assert.match(p.show('prvni'), /Série: Cyklus.*Ve vaší knihovně 1 z 2.*aria-current="page">.*Kniha prvni <small>\(tato kniha\).*data-vol="c:druha"/);
+  p.run("VOLUME_LISTS.set('s1|prvni', { open: 'c:druha' })");
+  assert.match(p.show('prvni'), /Kniha druha.*href="#kniha-druha">O knize/);
 });
 
 test('the address decides what is drawn, and an unknown key offers the search', async () => {
@@ -232,9 +234,9 @@ test('a book closes the filter sheet, which would keep the page from scrolling',
 test('the series list tells a volume not finished from one that was read', async () => {
   const p = await page(), review = score => p.run(`D.taste.model.reviews['c:prvni'] = { score: ${JSON.stringify(score)} }`);
   review(null);
-  assert.match(p.show('druha'), /Kniha prvni<\/a> <span class="vr">· nedočteno</);
+  assert.match(p.show('druha'), /Kniha prvni<\/span><span class="slstate ">nedočteno</);
   review('endorse');
-  assert.match(p.show('druha'), /Kniha prvni<\/a> <span class="vr">· přečteno</);
+  assert.match(p.show('druha'), /Kniha prvni<\/span><span class="slstate read"><span aria-hidden="true">✓<\/span> přečteno</);
 });
 
 test('the address of a book that comes while a list loads is kept', async () => {

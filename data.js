@@ -29,18 +29,76 @@ function readDecorate(r, { RM, RF, PT, PW }) {
   return r;
 }
 
+// {id of a volume that is not on the shelf, without its r: : its series}, from volumes.json and the details files.
+const VOLUMES = new Map();
+let volumesLoad = null;
+
+// {key of a list of volumes: { open: the row that is open, null for none, shown: the rows of a long series asked for }}.
+const VOLUME_LISTS = new Map();
+
+/** Learns which series the reader's r: books belong to, and draws the page again when that changes anything. */
+function loadVolumes() {
+  volumesLoad ||= dataFile('volumes.json').then(found => {
+    Object.entries(found).forEach(([sid, ids]) => ids.forEach(id => VOLUMES.set(id, sid)));
+    if (!Object.keys(D.given).some(id => id.startsWith('r:') && VOLUMES.has(id.slice(2)) && !D.readSeriesOf[id.slice(2)])) return;
+    readFill(D.given);
+    render();
+  }, () => { volumesLoad = null; });
+}
+
+// Must match shelf_slugs() in tools/readlog.py. null stands for an id that two books share.
+function shelfSlugs() {
+  const slugs = new Map();
+  D.books.forEach(({ key, cache }) => new Set([cache.czTitle, cache.title].filter(Boolean).map(t => rvNewId(t, cache.author || '')))
+    .forEach(id => slugs.set(id, slugs.has(id) ? null : 'c:' + key)));
+  return slugs;
+}
+
+/** The shelf book that an r: id stands for since it came to the shelf, or null. Must match shelf_id() in tools/readlog.py. */
+function shelfId(id, title = '') {
+  const key = id.slice(2), known = D.readCtx.RF[key];
+  D.wasOf ||= new Map(Object.values(D.seriesDoc || {}).flatMap(s => Object.entries(s.was || {}).filter(([k]) => D.byBook[k]).map(([k, was]) => ['r:' + was, 'c:' + k])));
+  if (D.wasOf.has(id)) return D.wasOf.get(id);
+  // list.json also names the books that were only rated by hand, with nothing about them.
+  if (VOLUMES.has(key) || (known && known.genre) || Object.values(D.seriesDoc || {}).some(s => (s.read || []).includes(title))) return null;
+  D.slugs ||= shelfSlugs();
+  return D.slugs.get(id) || null;
+}
+
+/** The reviews with those of books that came to the shelf since moved to their shelf id, and {shelf id: the ids it was
+    given under}. A review of the shelf book itself wins. Must match on_shelf() in tools/readlog.py. */
+function shelfReviews(given) {
+  const moved = {};
+  Object.keys(given).filter(id => id.startsWith('r:')).forEach(id => {
+    const to = shelfId(id, given[id].title);
+    if (to) (moved[to] ||= [])[D.wasOf.has(id) ? 'unshift' : 'push'](id);
+  });
+  if (!Object.keys(moved).length) return { reviews: given, moved };
+  const reviews = { ...given };
+  Object.entries(moved).forEach(([to, from]) => {
+    if (!('score' in (reviews[to] || {}))) reviews[to] = given[from[0]];
+    from.forEach(id => { delete reviews[id]; });
+  });
+  return { reviews, moved };
+}
+
 /** Puts the reader's reviews into the page in place of the ones it had. Whoever calls it draws the view again. */
-function readFill(reviews) {
+function readFill(given) {
+  const { reviews, moved } = shelfReviews(given);
   const rows = readRows({ reviews }).map(r => readDecorate(r, D.readCtx));
-  const byTitle = Object.fromEntries(rows.map(r => [r.title, r])), readSeries = {}, readSeriesOf = {};
+  const byTitle = Object.fromEntries(rows.map(r => [r.title, r])), readSeries = {}, readSeriesOf = {}, bySeries = {};
+  rows.forEach(r => { const sid = VOLUMES.get(r.key); if (sid) (bySeries[sid] ||= []).push(r); });
   Object.entries(D.seriesDoc).forEach(([id, s]) => {
-    const reads = s.kind === 'series' ? s.read.map(t => byTitle[t]).filter(Boolean) : [];
+    const reads = s.kind === 'series' ? [...new Set([...s.read.map(t => byTitle[t]).filter(Boolean), ...(bySeries[id] || [])])] : [];
     if (!reads.length) return;
     readSeries[id] = { ...s, reads };
     reads.forEach(r => { readSeriesOf[r.key] = id; });
   });
   D.taste.model.reviews = reviews;
-  Object.assign(D, { read: { rows }, readSeries, readSeriesOf });
+  // `given` as it came: only what is stored may be saved and compared, never the moved copy.
+  Object.assign(D, { given, moved, read: { rows }, readSeries, readSeriesOf });
+  VOLUME_LISTS.forEach(list => { delete list.open; });
+  if (Object.keys(given).some(id => id.startsWith('r:') && !readSeriesOf[id.slice(2)] && !D.wasOf.has(id))) loadVolumes();
   tasteRefresh();
 }
 
@@ -199,6 +257,7 @@ function loadDetails(file) {
       });
       Object.entries(found.read).forEach(([key, x]) => Object.assign(D.readCtx.RM[key] || {}, x.media));
       Object.assign(D.seriesMedia, found.series);
+      Object.entries(found.series).forEach(([sid, s]) => (s.others || []).forEach(v => VOLUMES.set(v.id, sid)));
       DETAILS.ready.add(file);
       fillLate(file);
     });

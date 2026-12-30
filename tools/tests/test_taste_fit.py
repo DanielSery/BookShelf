@@ -4,6 +4,7 @@ import random
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -90,6 +91,31 @@ class Fit(unittest.TestCase):
         self.assertIn(f"TASTE_LAM = {taste.LAM}, TASTE_LAM_TAGS = {taste.LAM_TAGS}, TASTE_RELAX = {taste.RELAX};", page)
         self.assertIn(f"TASTE_MIN_EVIDENCE = {taste.MIN_EVIDENCE};", page)
         self.assertIn(f"TASTE_MIN_RATED = {taste.MIN_RATED};", page)
+
+    def test_a_rating_from_before_the_shelf_gives_the_same_estimates_and_counts_once(self):
+        # Arrange
+        given = made_up(1)
+        moved = next(i for i, rv in given["reviews"].items() if rv.get("added") and rv.get("helped"))
+        scores = {r["id"]: r["score"] for r in given["scored"]}
+        stored = {i: {**rv, "logged": scores.get(i)} for i, rv in {**{i: {} for i in scores}, **given["reviews"]}.items() if scores.get(i) is not None}
+        stored = {i: {**rv, "score": "neutral", "title": i} for i, rv in stored.items()}
+        stored[moved]["score"] = "endorse"
+        before = {("r:kdysi" if i == moved else i): rv for i, rv in stored.items()}
+        series = {"s": {"kind": "series", "members": [{"key": moved[2:], "n": 1, "was": "kdysi"}], "read": []}}
+
+        def scored(reviews):
+            with tempfile.TemporaryDirectory() as tmp, mock.patch.object(sm.readlog, "doc", lambda *_: {"reviews": reviews}):
+                (Path(tmp) / "book-series.json").write_text(json.dumps({"series": series}), encoding="utf-8")
+                real = sm.readlog.on_shelf
+                with mock.patch.object(sm.readlog, "on_shelf", lambda r, _="": real(r, tmp)):
+                    rows, loaded = sm.readlog.rows(), taste.load_reviews()["reviews"]
+            return [r["id"] for r in rows], tool_scores({**given, "reviews": loaded, "scored": rows})
+        # Act
+        (ids, old), (_, now) = scored(before), scored(stored)
+        # Assert
+        self.assertEqual(ids, list(stored))
+        self.assertEqual(old, now)
+        self.assertNotEqual(old, scored({i: rv for i, rv in stored.items() if i != moved})[1])
 
     def test_a_sensitive_topic_never_counts(self):
         # Act

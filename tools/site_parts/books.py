@@ -6,6 +6,7 @@ in files the page loads when a screen needs them.
     data/search.json        the words of each book's description, for the search field
     data/similar.json       profile vectors and authors, for the similar lists
     data/worlds.json        the researched worlds, for the author map
+    data/volumes.json       the ids of the volumes that are not on the shelf, by series
 
 The Czech texts of texts-cs/ are laid over the English ones first (apply_texts).
 """
@@ -28,6 +29,7 @@ COVERS = (  # Must match COVER_URL in data.js.
     ("o", re.compile(r"https://cache\.obalkyknih\.cz/file/cover/(\d+)/preview510")),
     ("l", re.compile(r"https://covers\.openlibrary\.org/b/id/(\d+)-M\.jpg")),
 )
+VOLUME = ("id", "n", "title", "orig", "author", "cs", "in")
 EDITION = ("recordUrl", "year", "translator", "publisher", "edition", "isbn", "branches")
 
 
@@ -125,6 +127,7 @@ def grouping(shelf: dict) -> tuple[dict[str, str], dict[str, str]]:
             continue
         series_of.update({m["key"]: sid for m in s["members"] if m["key"] in keys})
         read_series_of.update({by_title[t]: sid for t in s["read"] if t in by_title})
+        read_series_of.update({v["id"]: sid for v in s.get("others", ()) if v["id"] in by_title.values()})
     return series_of, read_series_of
 
 
@@ -276,6 +279,8 @@ def book_list(shelf: dict) -> dict:
             "id": sid, "kind": s["kind"], "name": s["name"], "nameEn": s.get("nameEn"), "volumes": s.get("volumes"),
             "members": [[m["key"], m["n"]] for m in s["members"]], "read": s["read"], "readWhole": 1 if s.get("readWhole") else 0,
             "flags": flags.get("s:" + sid, 0) | tips, "readFlags": flags.get("rs:" + sid, 0) | tips,
+            # The ids that readers could rate these books under before they came to the shelf.
+            "was": {m["key"]: m["was"] for m in s["members"] if m.get("was")} or None,
         }
 
     return {
@@ -315,10 +320,16 @@ def details(shelf: dict) -> dict[str, dict]:
     for key in read_keys(shelf):
         out[chunk(read_series_of.get(key, key))]["read"][key] = _filled({"media": text(shelf["readMedia"].get(key, {}))})
     for sid, s in shelf["series"].items():
-        found = _filled({"note": s.get("note"), "treasure": shelf["seriesMedia"].get(sid, {}).get("treasure")})
+        found = _filled({"note": s.get("note"), "treasure": shelf["seriesMedia"].get(sid, {}).get("treasure"),
+                         "others": [_filled({f: v.get(f) for f in VOLUME}) for v in s.get("others", ())], "open": 1 if s.get("open") else None})
         if found:
             out[chunk(sid)]["series"][sid] = found
     return out
+
+
+def volumes(series: dict) -> dict[str, list[str]]:
+    """{series: ids of its volumes that are not on the shelf}"""
+    return {sid: [v["id"] for v in s["others"]] for sid, s in series.items() if s.get("others")}
 
 
 def plain(text: str) -> str:
@@ -353,7 +364,7 @@ def build(out: Path, root: Path = ROOT) -> None:
     apply_texts(shelf, root / "texts-cs")
     files = {
         "list.json": book_list(shelf), "search.json": search_words(shelf),
-        "similar.json": similar(shelf["sim"]), "worlds.json": worlds(shelf["worlds"]),
+        "similar.json": similar(shelf["sim"]), "worlds.json": worlds(shelf["worlds"]), "volumes.json": volumes(shelf["series"]),
         **{f"details/{nn}.json": d for nn, d in details(shelf).items()},
     }
     for name, content in files.items():

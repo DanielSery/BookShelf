@@ -10,6 +10,8 @@ const TERM = {
   read: 'přečteno', unfinished: 'nedočteno', noScore: 'Nedočteno', estimate: 'odhad', blocked: 'blokováno',
   similarBooks: 'Podobné knihy', similarAuthors: 'Podobní autoři', authorMap: 'Mapa autora', standalone: 'Samostatné knihy',
   remove: 'Odebrat', close: 'Zavřít', notes: 'Poznámky',
+  nextUp: 'další na řadě', nextShort: 'další', unknownPlace: 'nevíme, kde je', notCzech: 'česky nevyšlo', byLoan: 'meziknihovně', asEbook: 'e-kniha',
+  otherParts: ['další díl', 'další díly', 'dalších dílů'],
 };
 
 const num = n => Number(n).toLocaleString('cs');

@@ -230,42 +230,202 @@ function groupSeries(books) {
   return out;
 }
 
-function volumeLine(b) {
-  const czt = b.cache.czTitle, en = b.cache.title, rv = pageReview(b);
-  if (rv) return `${esc(czt || en)} <span class="vr">· ${rv.score ? `${TERM.read} · ${SCORE_CS[rv.score]}` : TERM.unfinished} · ${reviewLink(b.key, 'edit')}</span>`;
-  const range = b.blocked ? `${TERM.blocked} · ${esc(b.blocked)}` : b.est ? rng(b.est[0], b.est[1]) : '—';
-  return `${esc(czt || en)}${czt && en && czt !== en ? ` <span class="vr">(${esc(en)})</span>` : ''}
-    <span class="vr">· ${range}${missingBefore(b).map(g => ` · nejdřív ${esc(g)}`).join('')}${D.taste ? ' · ' + reviewLink(b.key) : ''}</span>
-    <div class="access">${accessLabels(b)}${borrowLink(b)}${infoButton(b)}</div>`;
+// A longer series shows only this many volumes around the next one, and buttons for the rest.
+const VOLUMES_WHOLE = 12, VOLUMES_SHOWN = 5;
+// The lists of volumes of one series are told apart by `at`: '' on its card, the key of the book on a book page, and this on Přečtené, where only the unread ones stand.
+const VOLUMES_LEFT = '+';
+
+/** The volumes of a series in order: [{ id, n, to, units, title, alt, author, book, cs, holds, rated }]. `book` is the shelf book that has the
+    volume, null when the page does not have it; `rated` is { word, ref } once this reader rated it, on its own or in an omnibus. An omnibus
+    of the shelf is one row from `n` to `to` that stands for all its `units`. */
+function seriesVolumes(sid) {
+  const s = D.series[sid] || (D.readSeries || {})[sid] || D.seriesDoc[sid], others = (D.seriesMedia[sid] || {}).others || [];
+  const reads = ((D.readSeries || {})[sid] || {}).reads || [], readRow = new Map(reads.map(r => [r.key, r]));
+  const members = s.members.filter(m => Object.hasOwn(D.byBook, m.key)), onShelf = new Set(members.map(m => m.key));
+  const shelfBook = key => key && Object.hasOwn(D.byBook, key) ? D.byBook[key] : null;
+  const byRow = r => r ? { word: r.score == null ? '' : band(r.score), ref: 'r:' + r.key } : null;
+  const byBook = b => { const rv = b && pageReview(b); return rv ? { word: rv.score ? SCORE_CS[rv.score] : '', ref: b.key } : null; };
+  const own = [s.name, s.nameEn].filter(Boolean).map(t => t.toLowerCase());
+
+  const shelf = members.map(m => {
+    const b = D.byBook[m.key], { czTitle, title, author } = b.cache, inside = others.filter(v => v.in === m.key), holds = inside.filter(v => !readRow.has(v.id));
+    const numbers = [m.n, ...holds.map(v => v.n)].filter(n => n != null).map(Number);
+    return { id: 'c:' + m.key, n: numbers.length ? Math.min(...numbers) : null, to: numbers.length ? Math.max(...numbers) : null,
+      units: inside.length ? holds.length : 1, title: czTitle || title || m.key, alt: czTitle && title && czTitle !== title ? title : '', author: author || '',
+      book: b, holds: holds.map(v => v.title), rated: byBook(b) };
+  });
+  const more = others.filter(v => readRow.has(v.id) || !onShelf.has(v.in)).map(v => {
+    const book = shelfBook(v.in);
+    return { id: 'r:' + v.id, n: v.n ?? null, to: v.n ?? null, units: 1, title: v.title, alt: v.orig || '', author: v.author || '', book, cs: v.cs, holds: [],
+      rated: byRow(readRow.get(v.id)) || byBook(book) || byRow(readRow.get(v.in)) };
+  });
+  // Read books that the list of the volumes does not name, such as "Nadace #3".
+  const listed = new Set(others.flatMap(v => [v.id, v.in]));
+  const rest = reads.filter(r => !r.book && !listed.has(r.key)).map(r => {
+    const m = /^(.*?)\s*#(\d+)(?:\s*[-–]\s*(\d+))?/.exec(r.title), numbered = m && own.includes(m[1].toLowerCase()), n = numbered ? +m[2] : null, to = numbered ? +(m[3] || m[2]) : null;
+    return { id: 'r:' + r.key, n, to, units: numbered ? to - n + 1 : 1, title: r.title, alt: '', author: r.author, book: null, holds: [], rated: byRow(r) };
+  });
+  const at = v => v.n ?? Infinity;
+  return [...shelf, ...more, ...rest].sort((a, b) => at(a) === at(b) ? 0 : at(a) - at(b));
 }
 
-const volumeList = s => `<ol class="vols">${s.members.map(m =>
-  `<li${m.n ? ` value="${+m.n}"` : ''}>${volumeLine(m.book)}</li>`).join('')}</ol>`;
+const volumeUnits = (vols, fits) => vols.filter(fits).reduce((sum, v) => sum + v.units, 0);
+const volumeNumber = v => v.n == null ? '' : v.to > v.n ? `${num(v.n)}–${num(v.to)}` : num(v.n);
+const volumeNext = vols => vols.findIndex(v => v.units && !v.rated && (v.book || v.cs !== false));
+const volumeUnknown = a => (a.unsure || a.pending) && !a.mine && !a.loan && !a.ebook;
+
+/** How much of a series is read: { read, of, open }, with `of` null when nobody knows how many volumes there are. */
+function volumesRead(sid, vols = seriesVolumes(sid)) {
+  const s = D.series[sid] || (D.readSeries || {})[sid] || D.seriesDoc[sid], media = D.seriesMedia[sid] || {}, count = volumeUnits(vols, () => true);
+  const open = !!media.open || !media.others && !(s.volumes && s.volumes <= count);
+  return { read: volumeUnits(vols, v => v.rated), of: open && !s.volumes ? null : Math.max(count, s.volumes || 0), open };
+}
+
+function volumesLibrary(vols, of) {
+  if (!tellsUnknown()) return '';
+  const access = new Map(vols.filter(v => v.book).map(v => [v, accessOf(v.book)])), n = way => volumeUnits(vols, v => access.has(v) && access.get(v)[way]);
+  const held = n('mine'), all = volumeUnits(vols, () => true), unknown = volumeUnits(vols, v => v.book ? volumeUnknown(access.get(v)) : v.cs !== false);
+  const line = held ? `<span class="in"><span aria-hidden="true">✓</span> ${held >= Math.max(of || 0, all) ? 'Celá ve vaší knihovně' : `Ve vaší knihovně ${num(held)} z ${num(Math.max(of || 0, all))}`}</span>`
+    : n('loan') ? '<span class="loan">Jen v jiné knihovně <small>· meziknihovní výpůjčka se platí</small></span>'
+    : n('ebook') ? `<span${lendsEbooks() ? ' class="in"' : ''}>E-kniha <small>· ${lendsEbooks() ? 'půjčí ji vaše knihovna' : EBOOK_IF}</small></span>` : '';
+  if (!line) return '<span>Nevíme, které knihovny ji mají</span>';
+  return line + (unknown ? `<span>u ${plural(unknown, ...TERM.ofVolumes)} nevíme</span>` : '');
+}
+
+function volumesHead(sid, vols, next) {
+  const { read, of, open } = volumesRead(sid, vols);
+  const bar = vols.flatMap((v, i) => Array(v.units).fill(v.rated ? ' class="r"' : i === next ? ' class="n"' : ''));
+  return `<div class="slsum">${volumesLibrary(vols, of)}<span>${of != null && read >= of ? '<b>přečteno všechno</b>' : `přečteno <b>${num(read)}</b>${of == null ? '' : ` z ${num(of)}`}`}</span>
+      ${open ? '<span>Seznam nemusí být úplný.</span>' : ''}</div>
+    <div class="slbar" aria-hidden="true">${bar.map(c => `<i${c}></i>`).join('')}</div>`;
+}
+
+/** [style, words] of the state of a volume in its row; both empty when there is nothing to say. */
+function volumeState(v, { next, vols }) {
+  if (v.rated) return v.rated.word ? ['read', `<span aria-hidden="true">✓</span> ${TERM.read}`] : ['', TERM.unfinished];
+  const a = v.book && accessOf(v.book), loans = b => b.book && accessOf(b.book).loan;
+  const [cls, word] = v.book && v.book.blocked ? ['', TERM.blocked]
+    : !v.book ? ['', v.cs === false ? TERM.notCzech : TERM.notOffered]
+    // The line above the list says it once when it holds for all volumes.
+    : a.loan ? vols.every(loans) ? ['', ''] : ['loan', TERM.byLoan]
+    : a.mine || !tellsUnknown() ? ['', '']
+    : a.ebook ? vols.some(b => b.book && accessOf(b.book).mine || loans(b)) ? ['', TERM.asEbook] : ['', '']
+    : ['', TERM.unknownPlace];
+  return !next ? [cls, word] : word ? [cls || 'next', `${TERM.nextShort} · ${word}`] : ['next', TERM.nextUp];
+}
+
+function volumeOpened(v, at) {
+  const page = v.book && v.book.key !== at ? detailLink('c:' + v.book.key) : '', ref = v.book ? v.book.key : v.id;
+  const about = [esc(v.alt), page && `<a href="${esc(page)}">O knize</a>`].filter(Boolean).join(' · ');
+  const search = 'https://www.knihovny.cz/Search/Results?type=AllFields&lookfor=' + encodeURIComponent(`${v.title} ${v.author}`.trim());
+  const main = v.book ? borrowMain(v.book, { loan: 'Půjčit meziknihovně' })
+    : `<a class="mainbtn outlined" href="${esc(search)}" target="_blank" rel="noreferrer">Hledat na Knihovny.cz ↗</a>`;
+  return `<div class="slmore">${about ? `<p class="slabout">${about}</p>` : ''}${v.holds.length ? `<p class="slabout">Obsahuje: ${esc(v.holds.join(', '))}</p>` : ''}
+    ${v.book && tellsUnknown() && volumeUnknown(accessOf(v.book)) ? '<p class="slwhy">Nevíme, které knihovny ji mají.</p>' : ''}
+    <div class="slacts">${main}${v.rated && v.rated.word ? `<b class="slscore">${esc(v.rated.word)}</b>` : ''}${v.rated ? reviewButton(v.rated.ref, 'edit') : reviewButton(ref)}</div></div>`;
+}
+
+function volumeRow(v, { next, open, at, vols, waiting }) {
+  const here = !!v.book && v.book.key === at, [cls, words] = waiting && !v.rated ? ['', ''] : volumeState(v, { next, vols });
+  return `<li class="${[open && 'open', next && 'nx', !v.book && !v.rated && 'gone', here && 'cur'].filter(Boolean).join(' ')}">
+    <button type="button" class="slline" data-vol="${esc(v.id)}" aria-expanded="${open}"${here ? ' aria-current="page"' : ''}><span class="no">${volumeNumber(v)}</span>
+      <span class="slname">${esc(v.title)}${here ? ' <small>(tato kniha)</small>' : ''}</span><span class="slstate ${cls}">${words}</span><span class="slgo" aria-hidden="true">›</span></button>
+    ${open ? volumeOpened(v, at) : ''}</li>`;
+}
+
+const volumesOf = (sid, at) => { const vols = seriesVolumes(sid); return at === VOLUMES_LEFT ? vols.filter(v => v.units && !v.rated) : vols; };
+
+/** Without the details file only the shelf volumes are known, so nothing is said of the series as a whole. */
+function volumeList(sid, at) {
+  const waiting = !DETAILS.ready.has(detailsFile('s:' + sid)), vols = volumesOf(sid, at), left = at === VOLUMES_LEFT, key = `${sid}|${at}`;
+  if (!vols.length) return '';
+  const next = waiting ? -1 : volumeNext(vols), kept = VOLUME_LISTS.get(key) || {};
+  const open = kept.open !== undefined ? kept.open : left || next < 0 ? null : vols[next].id;
+  const from = Math.max(0, Math.min(Math.max(0, next) - 2, vols.length - VOLUMES_SHOWN)), whole = vols.length <= (left ? VOLUMES_SHOWN : VOLUMES_WHOLE);
+  const shown = vols.map((v, i) => whole || (i >= from && i < from + VOLUMES_SHOWN) || v.id === open || (kept.shown || new Set()).has(v.id) || (!!v.book && v.book.key === at));
+  let rows = '';
+  for (let i = 0; i < vols.length; i++) {
+    let end = i;
+    while (end < vols.length && !shown[end]) end++;
+    // A button for one volume would take as much room as the volume.
+    if (end - i < 2) rows += volumeRow(vols[i], { next: i === next, open: vols[i].id === open, at, vols, waiting });
+    else {
+      const first = vols[i], last = vols[end - 1];
+      rows += `<li><button type="button" class="slrest" data-vol-rest="${i}|${end}">${first.n != null && last.n != null
+        ? `Díly ${num(first.n)} až ${num(last.to)}` : plural(end - i, ...TERM.otherParts)}</button></li>`;
+      i = end - 1;
+    }
+  }
+  const head = left ? `<h4 class="slhead">Zbývá přečíst: ${num(volumeUnits(vols, () => true))}</h4>` : waiting ? '' : volumesHead(sid, vols, next);
+  return `<div class="sl" data-vols="${esc(key)}">${head}<ol>${rows}</ol></div>`;
+}
+
+const seriesList = (sid, at = '') => late('s:' + sid, () => volumeList(sid, at), volumeList(sid, at));
+
+// The volume whose rating the reader opened, { key, id }, where the focus returns to.
+let volumeAt = null;
+
+/** What rvOpen() must know of the volume of a pressed button, which the page may not have. */
+function volumeWant(button) {
+  const list = button.closest('[data-vols]');
+  volumeAt = null;
+  if (!list) return {};
+  const id = button.closest('li').querySelector('[data-vol]').dataset.vol, v = seriesVolumes(list.dataset.vols.split('|')[0]).find(x => x.id === id);
+  volumeAt = { key: list.dataset.vols, id };
+  return v ? { title: v.title, author: v.author } : {};
+}
+
+function volumeRefocus() {
+  if (!volumeAt) return;
+  const { key, id } = volumeAt, line = name => document.querySelector(`[data-vols="${CSS.escape(key)}"] ${name}`);
+  volumeAt = null;
+  if (document.activeElement && document.activeElement !== document.body) return;
+  (line(`[data-vol="${CSS.escape(id)}"]`) || line('.nx [data-vol]') || line('[data-vol]'))?.focus({ preventScroll: true });
+}
+
+function volumesRedraw(list, id) {
+  const key = list.dataset.vols, [sid, at] = key.split('|'), box = list.parentElement, sheet = list.closest('.authorsheet');
+  const line = () => box.querySelector(`[data-vols="${CSS.escape(key)}"] [data-vol="${CSS.escape(id)}"]`), was = line()?.getBoundingClientRect().top;
+  list.outerHTML = volumeList(sid, at);
+  line().focus({ preventScroll: true });
+  // The row that closes can stand above the pressed one, which is to stay under the finger.
+  if (was !== undefined && !sheet) scrollBy(0, line().getBoundingClientRect().top - was);
+  cardsDrawn(sheet || F('view'));
+}
+
+document.addEventListener('click', e => {
+  const line = e.target.closest('[data-vol]'), rest = e.target.closest('[data-vol-rest]');
+  if (!line && !rest) return;
+  const list = (line || rest).closest('[data-vols]'), key = list.dataset.vols, kept = VOLUME_LISTS.get(key) || {};
+  if (line) {
+    VOLUME_LISTS.set(key, { ...kept, open: line.getAttribute('aria-expanded') === 'true' ? null : line.dataset.vol });
+    return volumesRedraw(list, line.dataset.vol);
+  }
+  const [from, to] = rest.dataset.volRest.split('|'), ids = volumesOf(...key.split('|')).slice(from, to).map(v => v.id);
+  VOLUME_LISTS.set(key, { ...kept, shown: new Set([...(kept.shown || []), ...ids]) });
+  volumesRedraw(list, ids[0]);
+});
+
+/** Names the volume that "Chci číst" of a series plans, when it is not the one marked as next. */
+function volumePlanned(sid) {
+  const vols = seriesVolumes(sid), next = vols[volumeNext(vols)], id = planSlotId('series:' + sid), v = vols.find(x => x.id === id);
+  if (!v || v === next) return '';
+  return `<span class="slplan"><span>zařadí</span> ${v.n != null && v.n === v.to ? `${num(v.n)}. díl` : esc(v.title)}</span>`;
+}
 
 function seriesCard(e) {
   const s = e.s, gapped = e.vols.some(b => missingBefore(b).length), mapId = 's:' + s.id;
   const note = () => { const m = D.seriesMedia[s.id]; return m && m.note ? `<div class="leaned">${esc(m.note)}</div>` : ''; };
-  // s.read is what the owner of the page has read.
-  const read = ACCOUNTS ? ((D.readSeries[s.id] || {}).reads || []).map(r => r.title) : s.read;
-  const done = read.map(t => `${TERM.read}: ${t}`);
-  // A member numbered past the count (a companion collection) fills no counted volume.
-  const missing = s.volumes ? s.volumes - s.members.filter(m => !(m.n > s.volumes)).length - read.length : 0;
-  if (missing > 0) done.push(`${plural(missing, ...TERM.moreVolumes)} ${TERM.outside}`);
   return shell({
     key: e.key, media: e.media, fallback: e.cache.author, dim: !!e.blocked, mapId,
-    tone: e.est ? tone(e.mid) : 'bN', score: e.est ? rng(e.est[0], e.est[1]) : '—',
-    title: s.name, alt: s.nameEn && s.nameEn !== s.name ? s.nameEn : '', author: e.cache.author,
+    tone: (e.est ? tone(e.mid) : 'bN') + ' seriescard', score: e.est ? rng(e.est[0], e.est[1]) : '—',
+    title: s.name, alt: s.nameEn && s.nameEn !== s.name ? s.nameEn : '', author: [e.cache.author, TERM.series.toLowerCase()].filter(Boolean).join(' · '),
     badges: [
-      badge('series', TERM.series + (s.volumes ? ' · ' + plural(s.volumes, ...TERM.volume) : '')),
       e.blocked && badge('blocked', `${TERM.blocked} · ${e.blocked} · ${e.blockedVol.cache.czTitle || e.blockedVol.cache.title}`),
       gapped && badge('risk high', 'nejdřív předchozí svazky', NEEDS_EARLIER),
     ].filter(Boolean),
-    actions: planSlot(e.key),
-    body: `${late(mapId, () => pitchOf(e.media))}
-      ${done.length ? `<div class="vols-done">${done.map(esc).join(' · ')}</div>` : ''}
-      <div class="access">${accessLabels(e)}</div>
-      ${volumeList(s)}
-      ${late(mapId, note)}`,
+    under: true, actions: planSlot(e.key) + late(mapId, () => volumePlanned(s.id)),
+    body: late(mapId, () => pitchOf(e.media)) + seriesList(s.id) + late(mapId, note),
   });
 }
 
@@ -300,14 +460,23 @@ function groupReadSeries(rows) {
 function readSeriesGroup(id, page) {
   const old = D.readSeries[id], at = key => D.series[id].members.findIndex(m => m.key === key);
   const reads = [...(old ? old.reads : []), ...page.sort((a, b) => at(a.key) - at(b.key))];
-  return { ...readSeriesEntry({ ...(old || D.series[id]), reads }), mapId: (old ? 'rs:' : 's:') + id };
+  // Without read books of its own in the data the read series has no links, but that of the shelf may.
+  return { ...readSeriesEntry({ ...(old || D.series[id]), reads }), mapId: (old && (old.readFlags || !D.series[id]) ? 'rs:' : 's:') + id };
 }
 
 const editRef = r => r.book ? r.key : 'r:' + r.key;
 const readId = r => r.ref || 'r:' + r.key;
 
-function readVolumes(vols, guess) {
-  return `<ol class="vols">${vols.map(r => `<li>${esc(r.title)} <span class="vr">· ${r.score == null ? TERM.unfinished : band(r.score)}${guess ? readGuess(readId(r), 'volume') : ''} · ${reviewLink(editRef(r), 'edit')}</span>
+// The rows in the order of the series, each with its number once the volumes are known.
+function readInOrder(sid, rows) {
+  const vols = seriesVolumes(sid), place = new Map(rows.map(r => [r, vols.findIndex(v => v.rated && v.rated.ref === editRef(r))]));
+  const numbered = vols.some(v => v.n != null), sorted = rows.slice().sort((a, b) => place.get(a) - place.get(b));
+  const mark = r => { const v = vols[place.get(r)]; return !numbered || !v ? '' : Number.isInteger(v.n) ? ` value="${v.n}"` : ' class="unnumbered"'; };
+  return [sorted, mark];
+}
+
+function readVolumes(vols, guess, mark = () => '') {
+  return `<ol class="vols">${vols.map(r => `<li${mark(r)}>${esc(r.title)} <span class="vr">· ${r.score == null ? TERM.unfinished : band(r.score)}${guess ? readGuess(readId(r), 'volume') : ''} · ${reviewLink(editRef(r), 'edit')}</span>
     ${r.notes ? `<details class="scoring"><summary>${TERM.notes}</summary><p class="why">${esc(r.notes)}</p></details>` : ''}${guess ? readGuess(readId(r), 'detail') : ''}</li>`).join('')}</ol>`;
 }
 
@@ -315,17 +484,18 @@ const readScore = x => x.score == null ? '—' : band(x.score);
 
 function readSeriesCard(e, guess = false) {
   const s = e.s, n = e.vols.length, mapId = e.mapId || 'rs:' + s.id, own = guess && n === 1 ? readId(e.vols[0]) : '';
-  const left = D.series[s.id] ? D.series[s.id].members.filter(m => !pageReview(m.book)).length : 0;
+  const plain = `${TERM.series} · ${s.readWhole ? 'celá přečtená' : `${TERM.read} ${num(n)}${s.volumes ? ' z ' + num(s.volumes) : ''}`}`;
+  const counted = () => {
+    if (!(D.seriesMedia[s.id] || {}).others) return badge('series', plain);
+    const { read, of } = volumesRead(s.id);
+    return badge('series', `${TERM.series} · ${of != null && read >= of ? 'celá přečtená' : `${TERM.read} ${num(read)}${of == null ? '' : ' z ' + num(of)}`}`);
+  };
   return shell({
     key: e.key, media: e.media, fallback: e.author, title: e.title, alt: e.alt, author: e.author, mapId,
-    tone: e.score == null ? 'bN' : tone(e.score), score: readScore(e) + (own && readGuess(own, 'score')),
-    badges: [
-      badge('series', `${TERM.series} · ${s.readWhole ? 'celá přečtená' : `${TERM.read} ${num(n)}${s.volumes ? ' z ' + num(s.volumes) : ''}`}`),
-      left && badge('', `zbývá přečíst: ${num(left)}`),
-    ].filter(Boolean),
-    actions: n > 1 ? '' : reviewButton(editRef(e.vols[0]), 'edit'),
-    body: (n > 1 ? readVolumes(e.vols, guess) : e.notes ? whyBlock(esc(e.notes)) : '')
-      + (own && readGuess(own, 'detail')),
+    tone: (e.score == null ? 'bN' : tone(e.score)) + ' seriescard', score: readScore(e) + (own && readGuess(own, 'score')),
+    under: true, badges: [late(mapId, counted, badge('series', plain))],
+    body: (n > 1 ? late(mapId, () => { const [rows, mark] = readInOrder(s.id, e.vols); return readVolumes(rows, guess, mark); }, readVolumes(e.vols, guess)) : e.notes ? whyBlock(esc(e.notes)) : '')
+      + (own && readGuess(own, 'detail')) + (n > 1 ? '' : `<div class="cardacts">${reviewButton(editRef(e.vols[0]), 'edit')}</div>`) + seriesList(s.id, VOLUMES_LEFT),
   });
 }
 

@@ -132,7 +132,7 @@ test('the account fills the ratings and the read rows at the start and after eac
     { user_id: 'eva', book_id: 'r:nadace-3', title: 'Nadace #3', author: 'Isaac Asimov', score: 'recommend', notes: '', helped: [], hurt: [], removed: [], added: {} },
   ];
   const b = await signedIn(EVA, { server });
-  assert.equal(b.run('D.taste.model.reviews === Reader.reviews'), true);
+  assert.equal(b.run('D.given === Reader.reviews'), true);
   assert.deepEqual(b.get('D.read.rows.map(r => [r.key, r.score])'), [['nadace-3', 75]]);
   assert.deepEqual(b.get('D.readSeriesOf'), { 'nadace-3': 'nadace' });
   assert.equal(b.run("pageReview(D.byBook.duna).score"), 'endorse');
@@ -337,7 +337,7 @@ test('a series names only the volumes this reader has read', async () => {
   const card = "seriesCard(seriesEntry(D.series.nadace))";
   assert.doesNotMatch(b.run(card), /Nadace #3/);
   await b.run("rvStore('r:nadace-3', { title: 'Nadace #3', author: 'Isaac Asimov', score: 'recommend' })");
-  assert.match(b.run(card), /přečteno: Nadace #3/);
+  assert.match(b.run(card).replace(/\s+/g, ' '), /Nadace #3<\/span><span class="slstate read"><span aria-hidden="true">✓<\/span> přečteno/);
 });
 
 test('the saved filters of Přečtené wait for the account', async () => {

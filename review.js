@@ -78,6 +78,8 @@ function rvBook(id) {
 /** Opens the sheet for a shelf key or an r: id. want: a word picked already, or title and author of a book not known yet. */
 function rvOpen(ref, want = {}) {
   if (!D) return;
+  const moved = ref.startsWith('r:') && !D.taste.model.reviews[ref] && shelfId(ref, want.title);
+  if (moved) ref = moved.slice(2);
   const id = ref.startsWith('r:') ? ref : 'c:' + ref, rv = D.taste.model.reviews[id] || {}, reader = rvReaderId();
   const draft = rvDraft(id), fresh = draft || want;
   const who = rvBook(id) || (fresh.title && { title: fresh.title, alt: '', author: fresh.author, media: {}, predicted: null });
@@ -143,6 +145,7 @@ function rvClose() {
   el.hidden = true;
   el.innerHTML = '';
   document.body.classList.remove('rv-open');
+  volumeRefocus();
 }
 
 function rvCompare() {
@@ -333,7 +336,7 @@ function rvFocusKey(el) {
 // The header is drawn once per sheet: redrawing it would reload the cover on every tap.
 function rvShell() {
   const { alt } = RV, title = RV.adding ? 'Přidat přečtenou knihu' : RV.title;
-  const chips = RV.id.startsWith('r:') ? [!ACCOUNTS && 'Přečteno dřív, než šlo hodnotit na stránce',
+  const chips = RV.id.startsWith('r:') && RV.editing ? [!ACCOUNTS && 'Přečteno dřív, než šlo hodnotit na stránce',
     RV.logged != null && 'Původní známka ' + rvLogged(RV.logged)].filter(Boolean) : [];
   return `<div class="rvpanel" data-id="${esc(RV.id)}" role="dialog" aria-modal="true" aria-label="${esc(RV.adding ? title : 'Hodnocení: ' + title)}" tabindex="-1">
     <div class="rvgrab" aria-hidden="true"></div>
@@ -400,8 +403,8 @@ function rvRefusal(status) {
 }
 
 // Read-modify-write of the whole file: a 409 means another save landed between the read and the
-// write, so the read is repeated rather than overwriting that save.
-async function rvCommit(token, id, entry, message) {
+// write, so the read is repeated rather than overwriting that save. without: ids to delete as well.
+async function rvCommit(token, id, entry, message, without = []) {
   const url = `https://api.github.com/repos/${RV_REPO}/contents/${RV_PATH}`;
   const headers = { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -411,6 +414,7 @@ async function rvCommit(token, id, entry, message) {
     const doc = file ? JSON.parse(rvDecode(file.content)) : { schema: 1, reviews: {} };
     doc.reviews = doc.reviews || {};
     if (entry) doc.reviews[id] = entry; else delete doc.reviews[id];
+    without.forEach(old => { delete doc.reviews[old]; });
     const body = { message, branch: RV_BRANCH, content: rvEncode(JSON.stringify(doc, null, 1) + '\n') };
     if (file) body.sha = file.sha;
     const put = await fetch(url, { method: 'PUT', headers, body: JSON.stringify(body) });
@@ -426,21 +430,30 @@ async function rvStore(id, entry, reader = rvReaderId()) {
   await readerRun(() => {});
   readerNeeded();
   if (Reader.user.id !== reader) throw new Error('Mezitím se přihlásil někdo jiný, nic se neuložilo.');
-  await readerSaveReview(id, entry);
+  const old = D?.moved?.[id] || [];
+  // The old ids go first here, or the rating would come back from one of them.
+  if (!entry) for (const was of old) await readerSaveReview(was, null);
+  if (entry || !old.length || id in Reader.reviews) await readerSaveReview(id, entry);
   rvDraftDrop(id, reader);
-  if (entry) document.dispatchEvent(new CustomEvent('review-saved', { detail: { id, entry } }));
+  if (!entry) return;
+  document.dispatchEvent(new CustomEvent('review-saved', { detail: { id, entry } }));
+  try {
+    for (const was of old) if (Reader.user && Reader.user.id === reader) await readerSaveReview(was, null);
+  } catch {
+    // The rating is saved and wins over the old one, which the next change deletes.
+  }
 }
 
 async function rvSave(remove) {
   if (!remove && RV.score === undefined) return rvSay(RV_PICK, true);
   const token = ACCOUNTS ? '' : recall(RV_TOKEN) || RV.token.trim();
   if (!ACCOUNTS && !token) { rvSay('Pro uložení vložte níže token pro GitHub.', true); return F('rvtoken').focus(); }
-  const at = RV, entry = remove ? null : rvEntry(), title = at.title;
+  const at = RV, entry = remove ? null : rvEntry(), title = at.title, without = remove ? D.moved[at.id] || [] : [];
   at.busy = true;
   rvSay(remove ? 'Maže se…' : 'Ukládá se…');
   try {
     if (ACCOUNTS) await rvStore(at.id, entry, at.reader);
-    else await rvCommit(token, at.id, entry, `${remove ? 'Review deleted' : 'Review'}: ${title}`);
+    else await rvCommit(token, at.id, entry, `${remove ? 'Review deleted' : 'Review'}: ${title}`, without);
   } catch (e) {
     at.busy = false;
     if (ACCOUNTS) {
@@ -459,17 +472,18 @@ async function rvSave(remove) {
     return;
   }
   // An account's reviews are on the page already: rvReader heard of the change.
-  if (!ACCOUNTS) rvCommitted(token, at.id, entry);
+  if (!ACCOUNTS) rvCommitted(token, at.id, entry, without);
   if (RV === at) rvClose();
   rvToast(remove ? `Hodnocení knihy ${title} je smazané.`
     : `Hodnocení knihy ${title} je uložené. Najdete ji mezi přečtenými${ACCOUNTS ? '' : ', na webu se změna projeví za pár minut'}.`);
 }
 
-function rvCommitted(token, id, entry) {
+function rvCommitted(token, id, entry, without = []) {
   store(RV_TOKEN, token);
-  store(RV_PENDING, JSON.stringify({ ...rvPending(), [id]: { e: entry, t: Date.now() } }));
-  const reviews = D.taste.model.reviews;
+  store(RV_PENDING, JSON.stringify({ ...rvPending(), ...Object.fromEntries([id, ...without].map(i => [i, { e: i === id ? entry : null, t: Date.now() }])) }));
+  const reviews = D.given;
   if (entry) reviews[id] = entry; else delete reviews[id];
+  without.forEach(old => { delete reviews[old]; });
   readFill(reviews);
   render();
 }
@@ -479,7 +493,7 @@ function rvReader() {
   rvKnown = true;
   if (!D) return;
   if (RV && RV.reader && Reader.user && Reader.user.id !== RV.reader) rvClose();
-  const changed = D.taste.model.reviews !== Reader.reviews;
+  const changed = D.given !== Reader.reviews;
   if (changed) readFill(Reader.reviews);
   if (changed && SORTS[state.view]) viewFacets();
   if (!rvRoundPatch() && (changed || state.view === 'read')) render();
@@ -511,7 +525,7 @@ function rvToast(text) {
 document.addEventListener('click', e => {
   const open = e.target.closest('[data-review]');
   // Keyboard focus can still reach the cards behind an open sheet.
-  if (open) { if (!RV) rvOpen(open.dataset.review); return; }
+  if (open) { if (!RV) rvOpen(open.dataset.review, volumeWant(open)); return; }
   if (!RV) return;
   const sheet = F('reviewsheet');
   if (e.target === sheet || e.target.closest('[data-rv-close]')) { if (!RV.busy) rvClose(); return; }

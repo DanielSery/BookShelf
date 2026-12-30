@@ -315,13 +315,8 @@ function detailTags(b) {
 }
 
 function detailSeries(b) {
-  const s = D.series[D.seriesOf[b.key]];
-  if (!s) return '';
-  return detailPart(`${TERM.series}: ${esc(s.name)}`, `<ol class="vols">${s.members.map(({ book, n }) => {
-    const rv = pageReview(book), word = rv ? (rv.score ? TERM.read : TERM.unfinished) : Library.mine ? accessWords(book) : '';
-    return `<li${n ? ` value="${+n}"` : ''}>${book === b ? `<b aria-current="page">${esc(detailName(book))}</b>`
-      : `<a href="${esc(detailLink('c:' + book.key))}">${esc(detailName(book))}</a>`}${word ? ` <span class="vr">· ${esc(word)}</span>` : ''}</li>`;
-  }).join('')}</ol>`);
+  const sid = D.seriesOf[b.key];
+  return sid ? detailPart(`${TERM.series}: ${esc(D.series[sid].name)}`, seriesList(sid, b.key)) : '';
 }
 
 /** The unread books of other authors closest to a book, whatever the filters of the lists say. Needs mapReady(). */
@@ -336,7 +331,9 @@ const detailSimilar = b => `<ul class="dttiles">${detailNearest(b).map(q => `<li
     <b>${esc(q.title)}</b></a><span>${esc(q.author)}${q.isSeries ? ` · ${TERM.series.toLowerCase()}` : ''}</span></li>`).join('')}</ul>`;
 
 function detailFill(b) {
-  Promise.all([loadDetails(detailsFile('c:' + b.key)), loadWhere(whereFile(b.key))])
+  // The open volume of the series can be another book, whose borrow link is in a file of its own.
+  const open = [...document.querySelectorAll('.dt [data-vols] [data-late]')].map(el => LATE.get(el.dataset.late)?.[0]).filter(f => f?.startsWith(WHERE_FOLDER));
+  Promise.all([loadDetails(detailsFile('c:' + b.key)), ...new Set([whereFile(b.key), ...open])].map(f => typeof f === 'string' ? loadWhere(f) : f))
     .catch(() => { if (detailKey() === b.key && F('dtfault')) F('dtfault').hidden = false; });
 }
 

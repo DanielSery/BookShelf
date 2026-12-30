@@ -13,18 +13,23 @@ again), but not evidence of a dislike. A `withdrawn` book is left out unless ask
 Ids: c:<book-cache key> for a shelf book reviewed on the page, r:<slug> for a book read before
 it was on the shelf; `key` is the id without its prefix, and for r: it is the join key of
 book-read-facets.json, book-media.json readMedia, book-origin.json read and book-read-radar.json.
+A review given under an r: id before its book came to the shelf counts as that of the shelf book (on_shelf).
 
     python tools/readlog.py        # every read book, withdrawn included
 """
 import io
 import json
 import math
+import os
+import re
 import sys
+import unicodedata
 
 SOURCE = "repository"
 REVIEWS, MARKERS = "book-reviews.json", "book-markers.json"
 # Bands as the reader drew them in the 2026-11-09 rerank; a word counts as a typical score in its band.
 WORDS = {"endorse": 92, "recommend": 75, "neutral": 60, "discourage": 50, "oppose": 30}
+SLUG_MAX = 150  # Must match RV_ID_MAX in review.js.
 BANDS = [(85, "Endorse"), (65, "Recommend"), (55, "Neutral"), (45, "Discourage"), (0, "Oppose")]
 
 
@@ -60,6 +65,57 @@ def doc(path=REVIEWS):
         return json.load(f)
 
 
+def slug(title, author):
+    """The r: id of a book added by hand. Must match rvNewId in review.js."""
+    text = re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFKD", f"{title} {author}")).lower()
+    words = "".join(c if unicodedata.category(c)[0] in "LN" else " " for c in text).split()
+    return "r:" + "-".join(words)[:SLUG_MAX]
+
+
+def shelf_slugs(books):
+    """{r: id: c: id} of the shelf books by their Czech and original title; None for an id two books share.
+    Must match shelfSlugs() in data.js."""
+    out = {}
+    for b in books:
+        for i in {slug(t, b.get("author") or "") for t in (b.get("czTitle"), b.get("title")) if t}:
+            out[i] = None if i in out else "c:" + b["key"]
+    return out
+
+
+def on_shelf(reviews, folder=""):
+    """The reviews with those of books that came to the shelf since moved to their c: ids; a review of the shelf
+    book itself wins. Never written back. Must match shelfReviews() in data.js."""
+    def load(name, part):
+        try:
+            with io.open(os.path.join(folder, name), encoding="utf-8") as f:
+                return json.load(f)[part]
+        except FileNotFoundError:
+            return {}
+
+    given = [i for i in reviews if i.startswith("r:")]
+    if not given:
+        return reviews
+    series = load("book-series.json", "series").values()
+    was = {"r:" + m["was"]: "c:" + m["key"] for s in series for m in s["members"] if m.get("was")}
+    volumes = {"r:" + v["id"] for s in series for v in s.get("others", ())}
+    titles = {t for s in series for t in s.get("read", ())}
+    known = {"r:" + k for k, f in load("book-read-facets.json", "facets").items() if f.get("genre")}
+    by_hand = {i for i in given if i not in {*was, *volumes, *known} and reviews[i].get("title") not in titles}
+    target = {**(shelf_slugs(load("book-cache.json", "books")) if by_hand else {}), **was}
+    moved = {}
+    for i in sorted(given, key=lambda i: i not in was):
+        if (i in was or i in by_hand) and target.get(i):
+            moved.setdefault(target[i], []).append(i)
+    renamed, dropped = {}, set()
+    for to, old in moved.items():
+        if "score" in reviews.get(to, {}):
+            dropped.update(old)
+        else:
+            renamed[old[0]] = to
+            dropped.update([to, *old[1:]])
+    return {renamed.get(i, i): rv for i, rv in reviews.items() if i not in dropped}
+
+
 def hidden():
     """Ids of the topics the reader never wants to be offered."""
     if SOURCE == "account":
@@ -71,7 +127,7 @@ def hidden():
 def rows(path=REVIEWS, kind=None, withdrawn=False):
     """Every read book, in log order as far as it is known; kind 'c' or 'r' keeps only that kind of id."""
     out = []
-    for k, rv in doc(path)["reviews"].items():
+    for k, rv in on_shelf(doc(path)["reviews"], os.path.dirname(path)).items():
         if "score" not in rv or (kind and not k.startswith(kind + ":")) or (rv.get("withdrawn") and not withdrawn):
             continue
         out.append({"id": k, "key": k[2:], "title": rv.get("title", ""), "author": rv.get("author", ""),

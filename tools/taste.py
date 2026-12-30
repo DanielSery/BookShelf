@@ -71,7 +71,7 @@ def save_taste(taste):
 
 
 def load_reviews():
-    return readlog.doc()
+    return {"reviews": readlog.on_shelf(readlog.doc()["reviews"])}
 
 
 def status(a):
@@ -152,7 +152,8 @@ def ticks(a):
 def merge_ticks(a):
     markers, _ = vocabulary()
     ids = {i["id"] for i in similarity.shelf() if i["id"].startswith("r:")}
-    doc = load_reviews()
+    # As stored, for it is written back.
+    doc = readlog.doc()
     ok, bad, changed = 0, [], {}
     for path in a.files:
         for line in io.open(path, encoding="utf-8"):
