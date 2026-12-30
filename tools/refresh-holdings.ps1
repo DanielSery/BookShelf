@@ -70,6 +70,13 @@ function Publish-Holdings {
     throw 'main did not take the holdings. They are kept here; start this script again to push them.'
 }
 
+# No other lookup may run while the checkout moves on, or its next save would bring older entries back.
+function Lock-Lookup {
+    $script:lock = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $port)
+    try { $lock.Start() }
+    catch { throw 'Another lookup is running on this computer. What this one has is kept; start it again after the other one.' }
+}
+
 $lock = $null
 try {
     $gitExe = (Get-Command git -CommandType Application | Select-Object -First 1).Source
@@ -79,9 +86,10 @@ try {
     $branch = & $gitExe -C $root branch --show-current
     if ($branch -and $branch -ne 'main') { throw "$root is on the branch $branch. Start the script in a checkout of main." }
     $mine = Get-FullGitPath 'holdings-refresh.json'
-    try { $lock = [IO.File]::Open((Get-FullGitPath 'holdings-refresh.lock'), 'OpenOrCreate', 'ReadWrite', 'None') }
-    catch [IO.IOException] { throw 'This script is already running in this checkout.' }
+    $port = [int](& python -c 'import sys; sys.path.insert(0, sys.argv[1]); import holdings; print(holdings.LOCK_PORT)' $PSScriptRoot)
+    $started = (Get-Date).Date
 
+    Lock-Lookup
     Assert-OnlyHoldingsChanged
     Sync-Main
 
@@ -94,7 +102,11 @@ try {
         while ($due) {
             # A run stopped just before may have asked a moment ago.
             Start-Sleep 30
+            $lock.Stop()
             Holdings run --stale $stale --minutes 100000
+            Lock-Lookup
+            # Counted from the day of the start, as midnight makes other books due.
+            $stale = 7 + ((Get-Date).Date - $started).Days
             $left = [int](Holdings due --stale $stale)
             if ($left -ge $due) { throw "$left books stay due after a whole run. Nothing was pushed." }
             $due = $left
@@ -107,5 +119,5 @@ catch {
     exit 1
 }
 finally {
-    if ($lock) { $lock.Dispose() }
+    if ($lock) { $lock.Stop() }
 }

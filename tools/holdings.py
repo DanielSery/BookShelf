@@ -60,7 +60,7 @@ PACE = 30
 ANSWER = 7  # seconds an answer takes, for estimates
 RETRY_WAITS = (30, 120, 600)
 
-BATCH = 12         # books in one search
+BATCH = 24         # books in one search
 SEARCH_MAX = 100   # the most records the interface returns for one search
 REFRESH_IDS = 100  # editions in one refresh request; 98 were answered in full
 # With ~ the portal takes any of the two.
@@ -337,30 +337,25 @@ def batch_query(books: list[dict]) -> list[tuple[str, str]]:
 def search_batch(books: list[dict], language: tuple[str, str], get=fetch) -> tuple[list[dict], set[str]]:
     """Every printed or e-book record in the language with the title and an author of any of the books.
 
-    One request, unless the books have more records than one answer holds. Also returns the books
-    for which the portal refused a part of the records.
+    One request for each SEARCH_MAX records. Also returns the books for which the portal refused a part of the records.
     """
-    unfinished = set()
     search = [*batch_query(books), *PRINTED_OR_EBOOK, language, ("limit", str(SEARCH_MAX)), *fields(FIELDS)]
+    found, page, pages = [], 1, 1
     try:
-        found, count = records("/api/v1/search", search, get)
-    except Refused:
-        found, count = [], SEARCH_MAX + 1
-    if count > len(found) and len(books) > 1:
-        half = len(books) // 2
-        (left, left_unfinished), (right, right_unfinished) = (
-            search_batch(part, language, get) for part in (books[:half], books[half:]))
-        return left + right, left_unfinished | right_unfinished
-    if count and not found:
-        unfinished.add(books[0]["key"])
-    if found:
-        for page in range(2, -(-count // SEARCH_MAX) + 1):
-            try:
-                found = found + records("/api/v1/search", [*search, ("page", str(page))], get)[0]
-            except Refused as err:
-                print(f"  {books[0]['key']}, page {page}: {err}", file=sys.stderr, flush=True)
-                unfinished.add(books[0]["key"])
-    return found, unfinished
+        while page <= pages:
+            more, count = records("/api/v1/search", search if page == 1 else [*search, ("page", str(page))], get)
+            found += more
+            page, pages = page + 1, -(-count // SEARCH_MAX)
+        whole = len({r["id"] for r in found}) >= count
+    except Refused as err:
+        print(f"  {books[0]['key']} and {len(books) - 1} more, page {page}: {err}", file=sys.stderr, flush=True)
+        whole = False
+    if whole or len(books) == 1:
+        return found, set() if whole else {books[0]["key"]}
+    half = len(books) // 2
+    (left, left_unfinished), (right, right_unfinished) = (
+        search_batch(part, language, get) for part in (books[:half], books[half:]))
+    return left + right, left_unfinished | right_unfinished
 
 
 def search_title(book: dict, get=fetch) -> tuple[list[dict], bool]:
@@ -513,11 +508,11 @@ def estimate(entries: dict[str, dict], books: dict[str, dict], stale: int) -> st
 
 
 def merge(ours: dict[str, dict], others: dict[str, dict], books: dict[str, dict]) -> dict[str, dict]:
-    """All entries of both; of two for one book the later one, on the same day the one for its present title."""
-    def newness(key: str, entry: dict) -> tuple[str, bool]:
-        return entry["at"], key in books and entry.get("q") == asked_with(books[key])
+    """All entries of both; of two for one book the one for its present title, else the later one."""
+    def worth(key: str, entry: dict) -> tuple[bool, str]:
+        return key in books and entry.get("q") == asked_with(books[key]), entry["at"]
 
-    return ours | {k: e for k, e in others.items() if k not in ours or newness(k, e) > newness(k, ours[k])}
+    return ours | {k: e for k, e in others.items() if k not in ours or worth(k, e) > worth(k, ours[k])}
 
 
 @only_lookup()

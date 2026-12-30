@@ -172,6 +172,53 @@ class LookUp(unittest.TestCase):
         # Assert
         self.assertEqual(len(entry["r"]), 130)
 
+    def test_books_with_more_records_than_one_answer_holds_are_read_on_together(self):
+        # Arrange
+        books = [book("Babička", "Božena Němcová", key="a"), book("Host", "Karel Dvořák", key="b")]
+        every = ([record("Babička", "Božena Němcová", ids=(f"mkp.{n}",)) for n in range(120)]
+                 + [record("Host", "Karel Dvořák", ids=(f"knir.{n}",)) for n in range(10)])
+        asked = []
+
+        def get(path, params):
+            if h.NO_LANGUAGE in params:
+                return json.dumps({"resultCount": 0, "records": [], "status": "OK"})
+            page = int(dict(params).get("page", 1))
+            asked.append(page)
+            return json.dumps({"resultCount": 130, "records": every[100 * page - 100:100 * page], "status": "OK"})
+
+        # Act
+        entries, unfinished = h.look_up(books, CODES, get)
+
+        # Assert
+        self.assertEqual((asked, unfinished), ([1, 2], set()))
+        self.assertEqual((len(entries["a"]["r"]), len(entries["b"]["r"])), (120, 10))
+
+    def test_books_whose_records_do_not_all_come_are_asked_for_one_by_one(self):
+        # Arrange: a second page is refused, or repeats records of the first one
+        books = [book("Babička", "Božena Němcová", key="a"), book("Host", "Karel Dvořák", key="b")]
+        found = {"Babička": [record("Babička", "Božena Němcová", ids=(f"mkp.{n}",)) for n in range(100)],
+                 "Host": [record("Host", "Karel Dvořák", ids=("knir.1",))]}
+
+        for refused in (True, False):
+            def get(path, params):
+                asked = dict(params)
+                if h.NO_LANGUAGE in params:
+                    return json.dumps({"resultCount": 0, "records": [], "status": "OK"})
+                if "lookfor1[]" in asked:
+                    if refused and "page" in asked:
+                        raise h.Refused("500")
+                    return json.dumps({"resultCount": 101, "records": found["Babička"], "status": "OK"})
+                one = found["Babička" if ("lookfor0[]", '"Babička"') in params else "Host"]
+                return json.dumps({"resultCount": len(one), "records": one, "status": "OK"})
+
+            with self.subTest(refused=refused), mock.patch.object(sys, "stderr", io.StringIO()):
+                # Act
+                entries, unfinished = h.look_up(books, CODES, get)
+
+                # Assert
+                self.assertEqual(unfinished, set())
+                self.assertEqual((len(entries["a"]["r"]), entries["b"]["r"]), (100, ["knir.1"]))
+
     def test_a_name_spelled_another_way_is_found_by_the_title(self):
         entry = self.look_up([], [record("Dívka ve vlaku", "Paula Hawkins", ids=("knir.5",))])["k"]
         self.assertEqual(entry["r"], ["knir.5"])
@@ -498,7 +545,7 @@ class Due(unittest.TestCase):
                    | {"at": "2026-01-01", "q": h.asked_with(b)} for k, b in books.items()}
 
         # Act, Assert
-        with mock.patch.object(h, "PACE", 30), mock.patch.object(h, "ANSWER", 10):
+        with mock.patch.multiple(h, PACE=30, ANSWER=10, BATCH=12):
             self.assertEqual(h.estimate(entries, books, stale=7),
                              "150 books to refresh and 13 to search for, about 13 minutes")
 
@@ -513,10 +560,10 @@ class Merge(unittest.TestCase):
         self.assertEqual(h.merge(ours, others, {}),
                          {"a": others["a"], "b": ours["b"], "ours": ours["ours"], "theirs": others["theirs"]})
 
-    def test_on_the_same_day_the_entry_for_the_present_title_wins(self):
+    def test_the_entry_for_the_present_title_wins_even_when_it_is_older(self):
         books = {"k": book("Dívka ve vlaku", "Paula Hawkinsová")}
         present = {"r": ["mkp.1"], "at": "2026-12-01", "q": h.asked_with(books["k"])}
-        former = {"miss": "none", "at": "2026-12-01", "q": "0"}
+        former = {"miss": "none", "at": "2026-12-02", "q": "0"}
 
         self.assertEqual(h.merge({"k": present}, {"k": former}, books), {"k": present})
         self.assertEqual(h.merge({"k": former}, {"k": present}, books), {"k": present})
