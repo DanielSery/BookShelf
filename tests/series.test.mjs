@@ -372,6 +372,20 @@ test('a second tap on the word opens the sheet when an older rating has notes', 
   assert.deepEqual(p.ids(), ['c:a', 'r:kdysi']);
 });
 
+test('deleting asks first when an older rating has notes the sheet does not show', async () => {
+  const p = await page({ was: { a: 'kdysi' }, rows: [row('r:kdysi', 'Kdysi', { notes: 'Moje.' }), row('c:a', 'Díl a')] });
+  const press = async () => {
+    p.run('document').dispatchEvent({ type: 'click', target: { closest: s => s === '[data-rv-delete]' ? {} : null } });
+    await p.settle();
+  };
+  p.run("rvOpen('a')");
+  await press();
+  assert.deepEqual(p.ids(), ['c:a', 'r:kdysi']);
+  assert.match(p.run('RV.msg'), /také starší, které tu nejsou vidět/);
+  await press();
+  assert.deepEqual(p.ids(), []);
+});
+
 test('a deleted rating does not come back from the older id', async () => {
   const p = await page({ was: { a: 'kdysi' }, rows: [row('r:kdysi', 'Kdysi'), row('c:a', 'Díl a')] });
   await p.run("rvStore('c:a', null)");

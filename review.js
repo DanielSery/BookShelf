@@ -575,11 +575,12 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-rv-forget]')) { store(RV_TOKEN, ''); rvRender(); return; }
   if (e.target.closest('[data-rv-save]')) rvSave(false);
   else if (e.target.closest('[data-rv-delete]')) {
-    const book = RV.id.startsWith('r:');
+    const book = RV.id.startsWith('r:'), shown = D.taste.model.reviews[RV.id] || {};
+    const unseen = (D.moved[RV.id] || []).some(was => !rvHolds(shown, D.given[was]));
     // An old read's notes, and any note in an account, exist nowhere else.
-    if ((book || (ACCOUNTS && RV.noted)) && !RV.sure) {
+    if ((book || (ACCOUNTS && (RV.noted || unseen))) && !RV.sure) {
       RV.sure = true;
-      rvSay(`Smazáním zmizí ${book ? 'kniha i její poznámky' : 'hodnocení i poznámka'} z vašeho záznamu. Potvrďte tlačítkem Opravdu smazat.`, true);
+      rvSay(`Smazáním zmizí ${book ? 'kniha i její poznámky' : unseen ? 'hodnocení i poznámky, také starší, které tu nejsou vidět,' : 'hodnocení i poznámka'} z vašeho záznamu. Potvrďte tlačítkem Opravdu smazat.`, true);
     } else rvSave(true);
   }
 });
