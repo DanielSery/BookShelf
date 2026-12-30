@@ -491,6 +491,36 @@ class Due(unittest.TestCase):
         self.assertEqual(entries["k"]["r"], ["mkpv.61743", "vkol.SVK01-001527082"])
         self.assertEqual(h.due(entries, {"k": fixed}, stale=25), ([], []))
 
+    def test_the_estimate_counts_the_books_and_the_time_of_both_kinds(self):
+        # Arrange: 150 matched books take two requests, 13 without a match two groups of two and one each
+        books = {str(n): book(f"Kniha {n}", "Jan Hora") for n in range(163)}
+        entries = {k: ({"r": [f"mkp.{k}"], "h": [""], "y": [None], "m": [[]]} if int(k) < 150 else {"miss": "none"})
+                   | {"at": "2026-01-01", "q": h.asked_with(b)} for k, b in books.items()}
+
+        # Act, Assert
+        with mock.patch.object(h, "PACE", 30), mock.patch.object(h, "ANSWER", 10):
+            self.assertEqual(h.estimate(entries, books, stale=7),
+                             "150 books to refresh and 13 to search for, about 13 minutes")
+
+
+class Merge(unittest.TestCase):
+    def test_every_entry_stays_and_the_later_one_of_a_book_wins(self):
+        ours = {"a": {"miss": "none", "at": "2026-12-02"}, "b": {"miss": "none", "at": "2026-12-02"},
+                "ours": {"miss": "none", "at": "2026-12-01"}}
+        others = {"a": {"r": ["mkp.1"], "at": "2026-12-03"}, "b": {"r": ["mkp.2"], "at": "2026-12-01"},
+                  "theirs": {"r": ["mkp.3"], "at": "2026-12-01"}}
+
+        self.assertEqual(h.merge(ours, others, {}),
+                         {"a": others["a"], "b": ours["b"], "ours": ours["ours"], "theirs": others["theirs"]})
+
+    def test_on_the_same_day_the_entry_for_the_present_title_wins(self):
+        books = {"k": book("Dívka ve vlaku", "Paula Hawkinsová")}
+        present = {"r": ["mkp.1"], "at": "2026-12-01", "q": h.asked_with(books["k"])}
+        former = {"miss": "none", "at": "2026-12-01", "q": "0"}
+
+        self.assertEqual(h.merge({"k": present}, {"k": former}, books), {"k": present})
+        self.assertEqual(h.merge({"k": former}, {"k": present}, books), {"k": present})
+
 
 class Site(unittest.TestCase):
     def setUp(self):

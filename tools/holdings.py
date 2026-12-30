@@ -3,6 +3,8 @@
     python tools/holdings.py libraries            # book-libraries.json from the portal's own list
     python tools/holdings.py run [--minutes 300] [--limit N] [--stale 25]
     python tools/holdings.py due [--stale 25]     # only the number of books a run would take now
+    python tools/holdings.py estimate [--stale 25]  # the same in words, with the time it takes
+    python tools/holdings.py merge FILE           # take the entries of FILE that are newer than ours
     python tools/holdings.py status               # what is looked up, and what has no entry yet
     python tools/holdings.py report               # against the print copies verified in book-cache.json
 
@@ -55,6 +57,7 @@ SITE = "https://www.knihovny.cz"
 UA = {"User-Agent": "CoCistDal/1.0 (library holdings lookup)"}
 # robots.txt asks for Crawl-delay: 30. Go faster only if the operator agrees.
 PACE = 30
+ANSWER = 7  # seconds an answer takes, for estimates
 RETRY_WAITS = (30, 120, 600)
 
 BATCH = 12         # books in one search
@@ -499,6 +502,24 @@ def due(entries: dict[str, dict], books: dict[str, dict], stale: int) -> tuple[l
             [k for k in same if entries[k].get("r") and (k in old or "y" not in entries[k])])
 
 
+def estimate(entries: dict[str, dict], books: dict[str, dict], stale: int) -> str:
+    ask, known = due(entries, books, stale)
+    # A group takes two searches, and each book without a match one more.
+    requests = (sum(1 for _ in refresh_groups(entries, known)) + 2 * -(-len(ask) // BATCH)
+                + sum(k in entries and not entries[k].get("r") for k in ask))
+    minutes = -(-requests * (PACE + ANSWER) // 60)
+    time_left = f"{minutes} minutes" if minutes < 100 else f"{minutes / 60:.1f} hours"
+    return f"{len(known)} books to refresh and {len(ask)} to search for, about {time_left}"
+
+
+def merge(ours: dict[str, dict], others: dict[str, dict], books: dict[str, dict]) -> dict[str, dict]:
+    """All entries of both; of two for one book the later one, on the same day the one for its present title."""
+    def newness(key: str, entry: dict) -> tuple[str, bool]:
+        return entry["at"], key in books and entry.get("q") == asked_with(books[key])
+
+    return ours | {k: e for k, e in others.items() if k not in ours or newness(k, e) > newness(k, ours[k])}
+
+
 @only_lookup()
 def run(minutes: float, limit: int | None, stale: int) -> None:
     deadline = time.monotonic() + minutes * 60
@@ -607,11 +628,14 @@ def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("command", choices=("libraries", "run", "due", "status", "report"))
+    ap.add_argument("command", choices=("libraries", "run", "due", "estimate", "merge", "status", "report"))
+    ap.add_argument("file", type=Path, nargs="?", help="what to merge into book-holdings.json")
     ap.add_argument("--minutes", type=float, default=300)
     ap.add_argument("--limit", type=int, help="the most books to take")
     ap.add_argument("--stale", type=int, default=25, metavar="DAYS")
     args = ap.parse_args()
+    if (args.command == "merge") != (args.file is not None):
+        ap.error("merge, and only merge, takes a file")
     if args.command == "libraries":
         update_libraries()
     elif args.command == "status":
@@ -621,6 +645,10 @@ def main() -> int:
     elif args.command == "due":
         ask, known = due(load(), {b["key"]: b for b in shelf()}, args.stale)
         print(len(ask) + len(known))
+    elif args.command == "estimate":
+        print(estimate(load(), {b["key"]: b for b in shelf()}, args.stale))
+    elif args.command == "merge":
+        save(merge(load(), json.loads(args.file.read_text(encoding="utf-8")), {b["key"]: b for b in shelf()}))
     else:
         try:
             run(args.minutes, args.limit, args.stale)
