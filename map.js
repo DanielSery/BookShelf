@@ -229,9 +229,13 @@ const mapLinkTo = (kind, value) => `[data-${kind}="${CSS.escape(value)}"]`;
 // Where on the screen the card with this link is, or undefined when the list does not have it.
 const mapCardTop = link => document.querySelector(`#view .card ${link}`)?.closest('.card').getBoundingClientRect().top;
 
-// A card has each link twice, and CSS shows one of the two.
+// Chrome gives boxes to what a closed <details> hides, too.
+const mapSeen = el => !!el.getClientRects().length && !el.closest('details:not([open]) > :not(summary)');
+
+// A card has each link twice, and CSS shows one of the two; on a phone that one is in a closed menu, whose button stands in for it.
 function mapFocus(selector) {
-  const el = selector && [...document.querySelectorAll(selector)].find(x => x.getClientRects().length);
+  const all = selector ? [...document.querySelectorAll(selector)] : [];
+  const el = all.find(mapSeen) || all.map(x => x.closest('details:not([open])')?.querySelector('summary')).find(x => x && mapSeen(x));
   if (el) el.focus({ preventScroll: true });
 }
 
@@ -308,7 +312,7 @@ function mapFind(B, text) {
   if (!words.length) return [];
   const pool = mapOpts().mode === 'authors' ? B.authors : B.books, after = p => !plain(mapLabel(p)).startsWith(q);
   return pool.filter(p => {
-    p.names ??= plain(p.members ? p.name : [p.title, p.alt, p.author].join(' '));
+    p.names ??= plain(p.members ? p.name : [p, ...(p.vols || [])].flatMap(x => [x.title, x.alt, x.author]).join(' '));
     return !MAP.seeds.includes(p) && words.every(w => p.names.includes(w));
   }).sort((a, b) => after(a) - after(b) || byCzech(mapLabel(a), mapLabel(b))).slice(0, MAP_FOUND);
 }
@@ -759,12 +763,18 @@ document.addEventListener('input', e => {
 });
 
 // The toggle event does not bubble.
-document.addEventListener('toggle', e => { if (e.target.id === 'simpick' && e.target.open) F('simq').focus(); }, true);
+document.addEventListener('toggle', e => {
+  if (e.target.id !== 'simpick' || !e.target.open) return;
+  // The button can stand near the right edge, where the panel would run out of the window.
+  const panel = e.target.querySelector('.poppanel');
+  panel.style.left = Math.min(0, document.documentElement.clientWidth - 16 - panel.getBoundingClientRect().right) + 'px';
+  F('simq').focus();
+}, true);
 document.addEventListener('input', e => { if (e.target.id === 'simq') F('simfound').innerHTML = mapFoundHtml(e.target.value); });
 
 // Tab stays inside the open map, as the page behind it is covered.
 function mapKeepTab(e) {
-  const all = [...F('authorsheet').querySelectorAll('a[href], button, summary, [tabindex="0"]')].filter(x => x.getClientRects().length);
+  const all = [...F('authorsheet').querySelectorAll('a[href], button, summary, [tabindex="0"]')].filter(mapSeen);
   const at = all.indexOf(document.activeElement), to = e.shiftKey ? at <= 0 && all.at(-1) : at === all.length - 1 && all[0];
   if (to) { e.preventDefault(); to.focus(); }
 }

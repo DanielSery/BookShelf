@@ -138,6 +138,7 @@ test('another seed is found by title or author, without accents, and never one t
   assert.deepEqual(find('zluta'), ['Žlutá srdce']);
   assert.deepEqual(find('karin KALLO'), ['Kallocain']);
   assert.deepEqual(find('bradbury'), ['Marťanská kronika']);
+  assert.deepEqual(find('díl první'), ['Impérium'], 'a series by the title of a volume');
   assert.deepEqual(find('  '), []);
   assert.match(p.run("mapFoundHtml('xyz')"), /Nic takového tu není/);
   p.run("MAP.opts.mode = 'authors'; MAP.seeds = []");
