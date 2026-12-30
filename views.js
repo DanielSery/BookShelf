@@ -141,9 +141,10 @@ function setView(v, want = {}) {
   saveView();
 }
 
-const VIEWS = { candidates, read: readView, similar: similarView };
+// plan.js loads after this file.
+const VIEWS = { candidates, plan: () => planView(), read: readView, similar: similarView };
 // The similar list starts from a card, so a reload or a link cannot land on it.
-const canOpen = v => !!VIEWS[v] && v !== 'similar';
+const canOpen = v => !!VIEWS[v] && v !== 'similar' && (v !== 'plan' || ACCOUNTS);
 
 const PREF_SELECTS = ['form', 'audience', 'origin', 'kind', 'minscore', 'sort'];
 const PREF_CHECKS = ['showblocked', 'getmine', 'getloan', 'getebook'];

@@ -1,0 +1,95 @@
+/* The plan has a filter of its own, so the search band is left out while its tab is chosen. */
+header.top:has(.tab[data-view="plan"][aria-selected="true"]) ~ .band #filters { display: none; }
+header.top:has(.tab[data-view="plan"][aria-selected="true"]) ~ .band .mylibrary { padding-bottom: 14px; }
+
+.planadd[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.planadd[aria-pressed="true"] svg { fill: currentColor; }
+
+.plantitle { margin: 12px 0 0; font: 700 46px/1.12 var(--slab); }
+.plantitle:focus { outline: none; }
+.plantitle + .rvgate { margin-top: 20px; }
+.plancols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px; max-width: 1200px; margin-top: 20px; font-size: 17px; }
+.planmain { flex: 1.5 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 26px; }
+.planmain h3, .planread h3 { margin: 0; font: 700 28px/1.12 var(--slab); }
+.planmain section > p, .planread > p { margin: 8px 0 0; color: var(--ink-2); }
+.planby { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; }
+.planby > span { flex: 1 0 100%; font-weight: 600; }
+.planby .chk { min-height: 32px; font-size: 16px; }
+.planmain > .loannote { margin-top: -18px; }
+
+.plannows, .planlist, .planread ul { margin: 0; padding: 0; list-style: none; }
+.plannows { display: grid; gap: 14px; }
+.plannow { display: flex; gap: 24px; padding: 24px; border-radius: var(--radius); background: #1f5b46; color: #ffffff; --focus: var(--yellow); }
+.plannow .cover, .plannow .cover-ph { flex: none; width: 120px; height: 178px; box-shadow: 0 0 0 2px #ffffff; }
+.plannow > div:last-child { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.planstate, .plandate { font-weight: 600; }
+.plannow h3 { font-size: 30px; }
+.plannow .access, .plannow .ebookif { color: inherit; }
+.plannow .badge.elsewhere { background: var(--surface); }
+.plandate { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.plandate input { height: 44px; padding: 0 10px; border: 0; border-radius: var(--radius); background: var(--surface); font-weight: 600; }
+.plandue.near, .plandue.late { display: inline-block; padding: 3px 10px; border-radius: 3px; font-weight: 600; }
+.plandue.near { background: #ffcf33; color: #15171c; }
+.plandue.late { background: #ffffff; color: #a81420; }
+.planacts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.planacts .linkish { min-height: 44px; }
+.plannow .linkish:hover { color: var(--yellow); }
+.planfinish {
+  display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 18px;
+  border: 0; border-radius: var(--radius); background: #ffcf33; color: #15171c; font-weight: 600;
+}
+.planfinish:hover { background: #ffdb66; }
+
+.planlist { display: grid; gap: 10px; margin-top: 14px; }
+.planlist li {
+  position: relative; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; align-items: center; gap: 0 16px;
+  padding: 14px 12px 14px 4px; border-radius: var(--radius); background: var(--surface);
+}
+.planlist li.dragged { z-index: 5; outline: 2px solid var(--accent); }
+.planlist .cover, .planlist .cover-ph { width: 58px; height: 86px; }
+.planlist .cover-ph, .planread .cover-ph { padding: 4px 4px 4px 8px; font-size: 10px; }
+.plangrip {
+  display: grid; place-items: center; align-self: stretch; width: 32px; margin-right: -12px; color: var(--ink-muted);
+  cursor: grab; touch-action: none; user-select: none;
+}
+.plangrip svg { stroke-width: 3; }
+.dragged .plangrip { cursor: grabbing; }
+.planwho { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.planname { font: 700 20px/1.12 var(--slab); }
+.planwho .bk-author { margin: 0; }
+.plansteps { display: grid; }
+.plansteps button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--ink-2); }
+.plansteps button:hover { background: var(--track); color: var(--ink); }
+.plansteps button:disabled { visibility: hidden; }
+.planmain .rvhidden { margin-top: 14px; }
+
+.planread { flex: 1 1 340px; min-width: 0; padding: 24px; border-radius: var(--radius); background: var(--surface); }
+.planread ul { margin: 16px 0 14px; }
+.planread li { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--hairline); }
+.planread .cover, .planread .cover-ph { flex: none; width: 48px; height: 71px; }
+.planread li > div:nth-child(2) { flex: 1; min-width: 0; }
+.planread .planname { display: block; font-size: 19px; }
+.planread .bk-author { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.planscore { flex: none; padding: 3px 10px; border-radius: 3px; background: var(--bandcolor); color: var(--surface); font-size: 15px; font-weight: 600; }
+.planread .rvbtn { width: 100%; }
+
+@media (max-width: 640px) {
+  .plantitle { margin-top: 4px; font-size: 34px; }
+  .plancols { margin-top: 12px; }
+  .planmain { flex-basis: 100%; gap: 18px; }
+  .planmain h3 { font-size: 24px; }
+  .planmain > .loannote { margin-top: -10px; }
+  .planby { gap: 0 16px; }
+  .planby .chk { min-height: 40px; }
+  .planread { display: none; }
+  .plannow { gap: 16px; padding: 16px; }
+  .plannow .cover, .plannow .cover-ph { width: 92px; height: 136px; }
+  .plannow h3 { font-size: 22px; }
+  .planlist { gap: 8px; }
+  .planlist li { grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 0 12px; padding: 10px 4px 10px 0; }
+  .planlist .cover, .planlist .cover-ph { width: 48px; height: 71px; }
+  .plangrip, .planlist .cover, .planlist .cover-ph, .plansteps { grid-row: 1 / span 2; }
+  .planlist .planacts { grid-area: 2 / 3; margin-top: 8px; }
+  .plansteps { grid-column: 4; }
+  .planname { font-size: 18px; }
+}
