@@ -4,6 +4,10 @@ const DETAIL_SIMILAR = 6, DETAIL_HOLDERS = 5;
 let detailDrawn = false, detailStarting = null, detailRestoring = false, detailNear = null;
 // The book whose spoilers the reader asked for.
 let detailTold = null;
+// The key drawn last, null for a list.
+let detailLast = null;
+// Whether boot() loads the data for a list, and the address of a book that came meanwhile with its state of the history.
+let detailBooting = false, detailAsked = null;
 
 /** The key in the address of a book, or null when the address is not one. */
 function detailKey(hash = location.hash) {
@@ -18,8 +22,16 @@ const detailName = b => b.cache.czTitle || b.cache.title || b.key;
 for (const [view, list] of Object.entries(VIEWS)) {
   VIEWS[view] = () => {
     if (detailRestoring) return '';
+    // boot() has just put the address of the list in place of the one of the book.
+    if (detailAsked && location.hash !== detailAsked.hash) {
+      history.replaceState(detailAsked.at, '', detailAsked.hash);
+      detailAsked = null;
+    }
     const key = detailKey(), b = key == null ? null : detailBook(key);
     detailDrawn = key != null;
+    // A similar list or an author map still loading for what was open before must not cover this: mapAfter() sees only state.view.
+    if (key !== detailLast) mapWaiting++;
+    detailLast = key;
     document.body.classList.toggle('detail-open', detailDrawn);
     document.title = b ? `${detailName(b)} · ${APP_NAME}` : APP_NAME;
     return !detailDrawn ? list() : b ? detailHtml(b) : detailUnknown();
@@ -30,8 +42,16 @@ for (const [view, list] of Object.entries(VIEWS)) {
 function detailOpen(hash) {
   const key = detailKey(hash);
   if (!D) {
-    if (key == null && !detailStarting) return false;
-    detailStarting ||= detailStart();
+    if (detailStarting) return true;
+    if (detailBooting) {
+      detailAsked = key == null ? null : { hash, at: history.state || { app: true } };
+      return true;
+    }
+    if (key == null) {
+      detailBooting = true;
+      return false;
+    }
+    detailStarting = detailStart();
     return true;
   }
   if (key == null) return detailDrawn && detailLeave(hash);
@@ -39,6 +59,8 @@ function detailOpen(hash) {
   // Tells an address opened from the page, which has somewhere to go back to, from one that came from outside.
   if (!was) history.replaceState({ app: true }, '');
   if (MAP.world) mapCloseAuthor();
+  // The sheet is inside the filters, which the book hides, and would keep the page from scrolling.
+  fsOpen(false);
   render();
   scrollTo(0, was?.y || 0);
   F('dttitle')?.focus({ preventScroll: true });
@@ -218,7 +240,7 @@ function detailSeries(b) {
   const s = D.series[D.seriesOf[b.key]];
   if (!s) return '';
   return detailPart(`${TERM.series}: ${esc(s.name)}`, `<ol class="vols">${s.members.map(({ book, n }) => {
-    const word = pageReview(book) ? TERM.read : Library.mine ? accessWords(book) : '';
+    const rv = pageReview(book), word = rv ? (rv.score ? TERM.read : TERM.unfinished) : Library.mine ? accessWords(book) : '';
     return `<li${n ? ` value="${+n}"` : ''}>${book === b ? `<b aria-current="page">${esc(detailName(book))}</b>`
       : `<a href="${esc(detailLink('c:' + book.key))}">${esc(detailName(book))}</a>`}${word ? ` <span class="vr">· ${esc(word)}</span>` : ''}</li>`;
   }).join('')}</ol>`);
@@ -242,7 +264,13 @@ function detailFill(b) {
 
 function detailWatch(b) {
   detailNear?.disconnect();
-  if (D.sim || !F('dtsimilar')) return;
+  const box = F('dtsimilar');
+  if (!box) return;
+  if (D.sim) {
+    // The data may have come for another book, while this one was already drawn without them.
+    if (box.querySelector('[role="status"]')) box.innerHTML = detailSimilar(b);
+    return;
+  }
   detailNear = new IntersectionObserver(seen => {
     if (!seen.some(x => x.isIntersecting)) return;
     detailNear.disconnect();
@@ -263,9 +291,11 @@ document.addEventListener('cards-drawn', () => {
 document.addEventListener('click', e => {
   const link = e.target.closest(`a[href^="${DETAIL_AT}"]`);
   if (link) {
-    // The address stays the same, so nothing else would close the map over the book.
-    if (MAP.world && link.hash === location.hash) mapCloseAuthor();
-    if (!(e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) detailKeep(link.closest('.card')?.dataset.key);
+    if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    if (link.hash !== location.hash) return detailKeep(link.closest('.card')?.dataset.key);
+    // Following it would only wipe the state of this entry of the history, which the way back needs.
+    e.preventDefault();
+    if (MAP.world) mapCloseAuthor();
     return;
   }
   if (!detailDrawn) return;
