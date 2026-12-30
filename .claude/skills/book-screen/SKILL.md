@@ -396,16 +396,16 @@ Idempotent and additive — it fills only missing covers, keeps existing blurbs,
 drops entries for keys no longer in the cache, and prints the keys that still
 need a blurb. Run it after every screening pass; it refuses to guess the date.
 
-- **Cover** — Open Library search by English title + author, then
-  `https://covers.openlibrary.org/b/id/<cover_i>-M.jpg`. `limit=1` frequently
-  returns a coverless edition record even when the work has covers, so widen to
-  `limit=8` and take the first hit that actually has `cover_i`; fall back to a
-  plain `q=` search for Czech-only titles. A null cover with a `coverNote` is a
-  gap, not an error — the app draws a typographic placeholder.
+- **Cover** — Open Library, several books in one search, by the Czech or the
+  original title and the author. A picture is taken only when both surely fit, by
+  the rules of `tools/holdings.py`; no cover is better than that of another book.
+  A null cover with a `coverNote` is a gap, not an error — the app draws a
+  typographic placeholder. A failed request leaves the row for the next run.
 - **Open Library copy** — a `cover` on obalkyknih.cz (the Czech edition from
   `fetch-library.py`) also gets `coverOL` from the same search. obalkyknih.cz
   serves only registered library catalogues, so the GitHub Pages copy of the
-  viewer shows `coverOL` instead. `null` means Open Library had none;
-  `--retry-missing` searches again.
+  viewer shows `coverOL` instead. `null` means Open Library had none that fits;
+  `--retry-missing` searches again. `--copies-only` finds just the missing copies,
+  `--recheck` replaces or removes pictures of another book.
 - **Blurb** — one neutral sentence saying *what the book is*. Authored, not
   scraped. It must not contain the judgement of whether the reader would like it.
