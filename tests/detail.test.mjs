@@ -77,7 +77,11 @@ async function page(code = 'mkvalmez') {
   await settle();
   await run("Promise.all(KEYS.map(key => loadWhere(whereFile(key))))");
   const show = key => run(`detailHtml(D.byBook['${key}'])`).replace(/\s+/g, ' ');
-  return { run, settle, show, location, history, element, open };
+  // found: what the target is or lies in, by a part of the selector.
+  const click = found => listeners.click.forEach(fn => fn({
+    target: { closest: selector => Object.entries(found).find(([part]) => selector.includes(part))?.[1] || null }, stopPropagation() {}, preventDefault() { found.stopped = true; },
+  }));
+  return { run, settle, show, location, history, element, open, click };
 }
 
 test('the borrow link and the edition are those of the card, and change with the library', async () => {
@@ -174,4 +178,75 @@ test('leaving a book draws the list again, also when it was the open one', async
   assert.equal(p.open.has('detail-open'), false);
   assert.equal(p.run('document.title'), 'Co číst dál');
   assert.equal(p.run("detailOpen('#candidates')"), false);
+});
+
+test('a similar list or a map still loading does not cover the book opened meanwhile', async () => {
+  for (const [opened, shown] of [[false, 1], [true, 0]]) {
+    const p = await page();
+    p.run("globalThis.shown = 0; mapAfter({ textContent: '' }, () => new Promise(done => { globalThis.loaded = done; }), () => { shown++; })");
+    if (opened) {
+      p.location.hash = '#kniha-ma';
+      p.run('detailOpen(location.hash)');
+    }
+    p.run('loaded()');
+    await p.settle();
+    assert.equal(p.run('shown'), shown);
+  }
+});
+
+test('similar books that came for another book fill the place that waits for them', async () => {
+  const p = await page(), box = p.element('dtsimilar');
+  p.run('detailNearest = () => []; D.sim = {}');
+  box.innerHTML = 'drawn';
+  box.querySelector = () => null;
+  p.run('detailWatch(D.byBook.ma)');
+  assert.equal(box.innerHTML, 'drawn');
+  box.querySelector = () => ({});
+  p.run('detailWatch(D.byBook.ma)');
+  assert.match(box.innerHTML, /dttiles/);
+});
+
+test('the link to the open book is not followed, so the way back stays', async () => {
+  const p = await page(), link = hash => ({ hash, closest: () => null });
+  p.location.hash = '#kniha-ma';
+  p.run('detailOpen(location.hash)');
+  const same = { 'a[href^="#kniha-"]': link('#kniha-ma') }, other = { 'a[href^="#kniha-"]': link('#kniha-jinde') };
+  p.click(same);
+  assert.equal(same.stopped, true);
+  assert.equal(p.history.state.app, true);
+  p.click(other);
+  assert.equal(other.stopped, undefined);
+  assert.equal(p.history.state.y, 0);
+});
+
+test('a book closes the filter sheet, which would keep the page from scrolling', async () => {
+  const p = await page();
+  p.run('globalThis.sheet = true; fsOpen = on => { sheet = on; }');
+  p.location.hash = '#kniha-ma';
+  p.run('detailOpen(location.hash)');
+  assert.equal(p.run('sheet'), false);
+});
+
+test('the series list tells a volume not finished from one that was read', async () => {
+  const p = await page(), review = score => p.run(`D.taste.model.reviews['c:prvni'] = { score: ${JSON.stringify(score)} }`);
+  review(null);
+  assert.match(p.show('druha'), /Kniha prvni<\/a> <span class="vr">· nedočteno</);
+  review('endorse');
+  assert.match(p.show('druha'), /Kniha prvni<\/a> <span class="vr">· přečteno</);
+});
+
+test('the address of a book that comes while a list loads is kept', async () => {
+  const p = await page();
+  p.run('globalThis.kept = D; D = null');
+  assert.equal(p.run("detailOpen('')"), false);
+  p.location.hash = '#kniha-ma';
+  assert.equal(p.run('detailOpen(location.hash)'), true);
+  // What boot() does once its data are there.
+  p.run("D = kept; setView('candidates')");
+  assert.equal(p.location.hash, '#kniha-ma');
+  assert.match(p.element('view').innerHTML, /id="dttitle"[^>]*>Kniha ma</);
+  assert.equal(p.history.state.app, true);
+  p.run("setView('candidates')");
+  assert.equal(p.location.hash, '#candidates');
+  assert.doesNotMatch(p.element('view').innerHTML, /dttitle/);
 });
