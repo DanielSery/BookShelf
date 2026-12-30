@@ -58,7 +58,7 @@ class OpenLibrary:
     def __init__(self, *docs, failing=()):
         self.docs, self.failing, self.asked = docs, failing, []
 
-    def __call__(self, query, editions=False):
+    def __call__(self, query, editions=False, several=False):
         self.asked.append((query, editions))
         if any(title in query for title in self.failing):
             raise fm.SearchFailed("HTTP Error 503")
@@ -111,7 +111,24 @@ class MatchingTest(unittest.TestCase):
     def test_a_note_in_brackets_is_left_out_but_not_the_number_of_a_volume(self):
         self.assertEqual(["Der Vorleser (The Reader)", "Der Vorleser"],
                          fm.book(["Der Vorleser (The Reader)"], "")["titles"])
+        self.assertEqual(["Lost Moon (Apollo 13)", "Lost Moon"], fm.book(["Lost Moon (Apollo 13)"], "")["titles"])
         self.assertEqual(["Opowieści (tom 2)"], fm.book(["Opowieści (tom 2)"], "")["titles"])
+        self.assertEqual(["Gravity Squid (Space Wars 2)"],
+                         fm.book(["Gravity Squid (Space Wars 2)"], "", "Space Wars")["titles"])
+
+    def test_the_name_of_the_series_is_not_enough_for_one_of_its_volumes(self):
+        volume = {"author_name": ["Cassandra Clare"], "cover_i": 1, "title": "The Mortal Instruments: City of Glass"}
+        whole = {**volume, "cover_i": 2, "title": "The Mortal Instruments"}
+        ours = fm.book(["Nástroje smrti", "The Mortal Instruments"], "Cassandra Clare", "The Mortal Instruments #1")
+
+        self.assertEqual([2], [cover for cover, _ in fm.pictures(ours, [volume, whole])])
+
+    def test_letters_that_do_not_decompose_do_not_break_a_name(self):
+        for author, clause in (("Nesbø, Jo", "nesb*"), ("Czesław Miłosz", "milo*"), ("Leszek Kołakowski", "kola*")):
+            with self.subTest(author):
+                ours = fm.book(["X"], author)
+                self.assertIn("author:(%s)" % clause, fm.query([ours]))
+                self.assertTrue(fm.pictures(ours, [{"author_name": [author], "cover_i": 1, "title": "X"}]))
 
 
 class WithPictures(unittest.TestCase):
@@ -223,6 +240,15 @@ class FillTest(WithPictures):
 
         self.assertEqual({"nyxia": {"cover": CZECH % 1}}, bucket)
 
+    def test_neighbouring_books_whose_search_fails_do_not_stop_the_run(self):
+        keys = [f"b{n}" for n in range(fm.BATCH)]
+        wanted = [(k, fm.book(["Gone" if n < 3 else "Nyxia"], "Scott Reintgen")) for n, k in enumerate(keys)]
+        bucket = {k: {"cover": CZECH % 1} for k in keys}
+
+        quiet(fm.fill, bucket, wanted, "2026-12-30", "test", False, self.save, OpenLibrary(NYXIA, failing=["Gone"]))
+
+        self.assertEqual(keys[3:], [k for k in keys if "coverOL" in bucket[k]])
+
     def test_the_run_stops_after_several_failures_in_a_row_and_keeps_what_it_saved(self):
         keys = [f"b{n}" for n in range(3 * fm.BATCH)]
         wanted = [(k, fm.book(["Nyxia" if n < fm.BATCH else "Gone"], "Scott Reintgen")) for n, k in enumerate(keys)]
@@ -234,7 +260,7 @@ class FillTest(WithPictures):
 
         self.assertEqual(keys[:fm.BATCH], [k for k in keys if "coverOL" in bucket[k]])
         self.assertEqual(1, self.saves)
-        self.assertEqual(1 + fm.MAX_FAILURES, len(library.asked))
+        self.assertEqual(fm.MAX_FAILURES, sum(query.count("title:(") == 1 for query, _ in library.asked))
 
 
 class RecheckTest(WithPictures):
@@ -295,6 +321,19 @@ class FetchTest(unittest.TestCase):
                 self.ask(urllib.error.HTTPError("", code, "", {}, None))
         with self.assertRaises(fm.SearchFailed):
             self.ask(TimeoutError())
+
+    def test_a_picture_open_library_no_longer_has_is_no_cover(self):
+        fm.picture.cache_clear()
+        self.addCleanup(fm.picture.cache_clear)
+
+        def look(code):
+            error = urllib.error.HTTPError("", code, "", {}, None)
+            with mock.patch.object(fm.urllib.request, "urlopen", side_effect=error), \
+                    mock.patch.object(fm.time, "sleep"):
+                return fm.is_cover(1)
+
+        self.assertRaises(fm.SearchFailed, look, 503)
+        self.assertFalse(look(404))
 
 
 class CopiesOnlyTest(WithPictures):

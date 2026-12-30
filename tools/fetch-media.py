@@ -70,13 +70,18 @@ BATCH = 20          # books in one search
 EDITION_BATCH = 5   # with their editions; Open Library gives up on a search after 10 seconds
 SEARCH_MAX = 1000   # results in one search
 EDITION_MAX = 200   # with their editions
-MAX_FAILURES = 6    # failed searches in a row that end the run
+MAX_FAILURES = 6    # failed searches for a single book in a row that end the run
 
 # Entity strings that name a body of work rather than a book — look the author
 # up instead of trying to search for "34 collections".
 VAGUE = ("holdings", "short fiction", "collected fiction", "other titles",
          "non-fiction", "remaining", "religion treated", "titles on", "collections",
          "authors:")
+
+# Notes in brackets without which the title would be that of another book.
+VOLUME = re.compile(r"#|\b(tom|díl|kniha|svazek|část|book|vol|volume|part|omnibus|selection)\b", re.I)
+PLAIN = str.maketrans({"ø": "o", "Ø": "O", "ł": "l", "Ł": "L", "đ": "d", "Đ": "D", "ð": "d", "Ð": "D",
+                       "þ": "th", "Þ": "Th", "æ": "ae", "Æ": "Ae", "œ": "oe", "Œ": "Oe", "ß": "ss", "ı": "i"})
 
 
 def slug(s):
@@ -131,13 +136,20 @@ def fetch(query, editions=False):
 
 @functools.lru_cache(maxsize=None)
 def picture(cover_i):
-    """What Open Library knows of a picture: its size and the edition or work it belongs to."""
-    return request("https://covers.openlibrary.org/b/id/%d.json" % cover_i)
+    """What Open Library knows of a picture: its size and the edition or work it belongs to; None when it is gone."""
+    try:
+        return request("https://covers.openlibrary.org/b/id/%d.json" % cover_i)
+    except SearchFailed as err:
+        if getattr(err.__cause__, "code", None) == 404:
+            return None
+        raise
 
 
 def is_cover(cover_i):
     """Not a "No image available" or a logo: Open Library has those as covers too, wide and at most 320 pixels."""
     known = picture(cover_i)
+    if known is None:
+        return False
     width, height = known.get("width") or 0, known.get("height") or 0
     return not height < width <= 320
 
@@ -147,14 +159,19 @@ def first_cover(covers):
 
 
 def giving_up(get):
-    """The same search, which ends the run when too many fail in a row."""
+    """The same search, which ends the run when too many fail in a row.
+
+    A failed search for several books does not count: it may only be too much for Open Library.
+    """
     failures = 0
 
-    def search(query, editions=False):
+    def search(query, editions=False, several=False):
         nonlocal failures
         try:
             answer = get(query, editions)
         except SearchFailed as err:
+            if several:
+                raise
             failures += 1
             if failures == MAX_FAILURES:
                 raise Stopped("%d searches in a row failed, the last with: %s" % (failures, err)) from err
@@ -164,16 +181,25 @@ def giving_up(get):
     return search
 
 
-def book(titles, author):
+def book(titles, author, series=None):
     """A book to look up: its titles, the preferred one first, each also without its note in brackets."""
+    def without_note(m):
+        numbered = re.search(r"\b\d{1,2}\b", m[0])
+        return m[0] if numbered and (series or VOLUME.search(m[0])) else " "
+
     known = []
     for t in titles:
-        # A small number in brackets may be that of the volume.
-        for form in (t or "", re.sub(r"\((?![^)]*\b\d{1,2}\b)[^)]*\)", " ", t or "")):
+        for form in (t or "", re.sub(r"\([^)]*\)", without_note, t or "")):
             form = " ".join(form.split())
             if form and form not in known:
                 known.append(form)
-    return {"titles": known, "author": author or ""}
+    return {"titles": known, "author": plain_letters(author or ""),
+            "series": re.sub(r"\s*#\d+$", "", series or "")}
+
+
+def plain_letters(name):
+    """ø, ł and the like as plain letters: holdings.norm() would split the name there."""
+    return name.translate(PLAIN)
 
 
 def author_clause(author):
@@ -224,16 +250,20 @@ def fit(b, doc):
 
     An edition is judged by its own title too, as the work often has only the original one.
     """
-    people = [*(doc.get("author_name") or ()), *(doc.get("author_alternative_name") or ())]
+    people = [plain_letters(name) for name in
+              (*(doc.get("author_name") or ()), *(doc.get("author_alternative_name") or ()))]
     if not holdings.author_agrees(holdings.surnames(b["author"]), {"authors": {"primary": people}}):
         return None
     editions = (doc.get("editions") or {}).get("docs") or []
+    series = holdings.norm(same_form(b["series"]))
     ranks = []
     for by_edition, record in [(0, e) for e in editions] + [(1, doc)]:
         for theirs in full_titles(record):
             for n, ours in enumerate(map(same_form, b["titles"])):
-                if holdings.title_agrees(ours, theirs) == "sure":
-                    ranks.append((holdings.norm(ours) != holdings.norm(theirs), n, by_edition))
+                exact = holdings.norm(ours) == holdings.norm(theirs)
+                # What follows the name of a series is the title of any of its volumes.
+                if exact or (holdings.norm(ours) != series and holdings.title_agrees(ours, theirs) == "sure"):
+                    ranks.append((not exact, n, by_edition))
     return min(ranks, default=None)
 
 
@@ -259,7 +289,7 @@ def results(wanted, get, editions=False):
     if not wanted:
         return {}
     try:
-        answer = get(query(wanted.values()), editions)
+        answer = get(query(wanted.values()), editions, several=len(wanted) > 1)
         if len(wanted) == 1 or answer.get("numFound", 0) <= len(answer["docs"]):
             return {key: pictures(b, answer["docs"]) for key, b in wanted.items()}
     except SearchFailed:
@@ -301,7 +331,8 @@ def by_author(author, get):
         return []
     return [(d["cover_i"], (d.get("isbn") or [None])[0]) for d in get(author_clause(author))["docs"]
             if (d.get("cover_i") or 0) > 0
-            and holdings.author_agrees(names, {"authors": {"primary": d.get("author_name") or []}})]
+            and holdings.author_agrees(
+                names, {"authors": {"primary": [plain_letters(a) for a in d.get("author_name") or ()]}})]
 
 
 def ask(todo, settle, save, get=None):
@@ -481,7 +512,7 @@ def main():
     reject_media = data.setdefault("rejectMedia", {})
 
     candidates = [(b["key"], book([b.get("czTitle"), *b.get("czTitleAliases", []), b.get("title")],
-                                  b.get("author"))) for b in cache["books"]]
+                                  b.get("author"), b.get("series"))) for b in cache["books"]]
 
     def save():
         write(data)
@@ -562,4 +593,4 @@ if __name__ == "__main__":
     try:
         main()
     except Stopped as stop:
-        sys.exit("STOPPED: %s. What was found is saved; the next run goes on from there." % stop)
+        sys.exit("STOPPED: %s. The finished batches are saved; the next run goes on from there." % stop)
