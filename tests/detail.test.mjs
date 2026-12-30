@@ -38,7 +38,7 @@ async function page(code = 'mkvalmez') {
   const stored = new Map(code ? [['bookshelf.library', code]] : []), els = {}, listeners = {}, site = {}, open = new Set();
   const element = id => els[id] ||= standIn({ id, checked: false, value: id === 'sort' ? 'title' : '', hidden: false, innerHTML: '', contains: () => false, addEventListener() {} });
   const location = { hostname: 'x', protocol: 'http:', hash: '', search: '' };
-  const history = { state: null, replaceState(state, _, hash) { this.state = state; if (hash) location.hash = hash; } };
+  const history = { state: null, replaceState(state, _, hash) { this.state = state; if (hash) location.hash = hash; }, pushState(state) { this.state = state; } };
   const context = vm.createContext({
     document: standIn({
       getElementById: element, activeElement: null, title: '',
@@ -289,4 +289,27 @@ test('a book kept from the first load closes the filter sheet and opens at its s
   p.arrive();
   await p.settle();
   assert.deepEqual([p.run('sheet'), p.run('place')], [false, 700]);
+});
+
+test('a book that loads with the page opens at its stored place, with the focus on its title', async () => {
+  for (const [state, place] of [[{ app: true, y: 700 }, 700], [null, 0]]) {
+    const p = await page();
+    p.run("globalThis.kept = D; D = null; load = async () => { D = kept; }; restoreView = () => setView('candidates'); globalThis.place = null; scrollTo = (x, y) => { place = y; }");
+    let focused = false;
+    p.element('dttitle').focus = () => { focused = true; };
+    p.location.hash = '#kniha-ma';
+    p.history.state = state;
+    p.run('detailOpen(location.hash)');
+    await p.settle();
+    assert.deepEqual([p.run('place'), focused], [place, true]);
+  }
+});
+
+test('a similar list opened from a book is told so before it is drawn', async () => {
+  const p = await page();
+  p.location.hash = '#kniha-ma';
+  p.run('detailOpen(location.hash); globalThis.started = null; mapReady = async () => {}; mapStart = (...given) => { started = given; }');
+  p.click({ '[data-detail-similar]': { dataset: { detailSimilar: 'books' }, textContent: '' } });
+  await p.settle();
+  assert.equal(p.run('JSON.stringify(started)'), '["books","c:ma",true]');
 });
