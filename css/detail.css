@@ -1,0 +1,87 @@
+.bk-title a { text-decoration-color: var(--rule); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.bk-title a:hover { text-decoration-color: currentColor; }
+
+body.detail-open .filters, body.detail-open #simbar { display: none; }
+body.detail-open main { padding: 0; }
+body.detail-open #banners:not(:empty) { padding: 16px 24px; }
+
+.dtwrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.dthead { padding: 14px 0 36px; background: var(--band); color: var(--on-band); --focus: var(--yellow); }
+.dtback {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: -6px; padding: 0 12px 0 6px;
+  border: 0; border-radius: var(--radius); background: none; color: inherit; font-weight: 600;
+}
+.dtback:hover { background: rgba(255,255,255,0.16); }
+.dttop { display: flex; align-items: flex-start; gap: 40px; margin-top: 10px; }
+.dttop .cover, .dttop .cover-ph { flex: none; width: 200px; height: 300px; }
+.dttop .cover-ph { font-size: 20px; box-shadow: 0 0 0 2px var(--on-band); }
+.dtabout { flex: 1; min-width: 0; }
+.dttitle { margin: 0; font: 700 44px/1.1 var(--slab); text-wrap: balance; overflow-wrap: break-word; }
+.dttitle:focus { outline: none; }
+.dtalt { margin: 6px 0 0; font-size: 18px; }
+.dtauthor { margin: 8px 0 16px; font-size: 19px; }
+.dthead .pitch, .dthead .blurb, .dtpitch { max-width: 68ch; margin: 0 0 16px; font-size: 18px; color: inherit; }
+.dtpitch { margin-top: 12px; }
+.dthead .cardacts { margin-top: 0; }
+
+.dtbody { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 24px; align-items: start; padding-top: 28px; padding-bottom: 48px; }
+.dtfault, #dtnear { grid-column: 1 / -1; }
+.dtfault { margin: 0; }
+.dtside { display: grid; gap: 24px; min-width: 0; }
+.dtpart { min-width: 0; padding: 22px 24px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.dtpart h3 { margin: 0 0 14px; font: 700 24px/1.15 var(--slab); }
+.dtpart h3:focus { outline: none; }
+.dtpart h4 { margin: 0 0 4px; font: 700 18px/1.25 var(--slab); }
+.dtpart > :last-child, .dtway > :last-child { margin-bottom: 0; }
+.dtpart .score { margin-top: 0; }
+.dttips .treasure { margin: 0; font-size: 16px; }
+.dttips .treasure b { margin-bottom: 8px; font: 700 24px/1.15 var(--slab); }
+
+.dtway + .dtway { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--hairline); }
+.dtway p { margin: 10px 0 12px; }
+.dtway h4 + p { margin-top: 0; }
+.dtway .route.borrow { padding: 9px 18px; font-size: 16px; }
+.dtway a.route.borrow { background: var(--accent); color: var(--on-accent); }
+.dtway a.route.borrow:hover { border-color: var(--ink); }
+.dtway .edition { margin: 12px 0 0; color: var(--ink-2); }
+.dtholders { margin: 0; padding: 0; list-style: none; }
+.dtholders li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; padding: 9px 0; border-top: 1px solid var(--hairline); }
+.dtholders a { text-underline-offset: 3px; text-decoration-color: var(--rule); }
+.dtholders a:hover { color: var(--accent); }
+.dtholders span { color: var(--ink-muted); }
+.dtrest summary { padding: 10px 0; border-top: 1px solid var(--hairline); font-weight: 600; cursor: pointer; }
+
+.dttags { display: grid; gap: 12px; margin: 0; }
+.dttags dt { margin-bottom: 5px; font-size: 14px; color: var(--ink-muted); }
+.dttags dd { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.dttags + .linkish { min-height: 36px; margin-top: 10px; }
+
+.dttiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+.dttiles a { display: block; text-decoration: none; }
+.dttiles .cover, .dttiles .cover-ph { display: flex; width: 100%; height: auto; aspect-ratio: 2 / 3; margin-bottom: 8px; }
+.dttiles b { display: block; font-weight: 600; line-height: 1.25; overflow-wrap: break-word; }
+.dttiles a:hover b { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.dttiles span { font-size: 15px; color: var(--ink-muted); }
+.dtlinks { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 16px; }
+.dtlinks button.tomap { min-height: 36px; font-size: 16px; }
+
+@media (max-width: 900px) {
+  .dtbody { grid-template-columns: minmax(0, 1fr); }
+  .dttiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .dtwrap { padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
+  .dthead { padding: 6px 0 20px; }
+  .dttop { display: block; margin-top: 4px; }
+  .dttop::after { content: ""; display: block; clear: both; }
+  .dttop .cover, .dttop .cover-ph { float: left; width: 112px; height: 168px; margin: 0 16px 12px 0; }
+  .dttop .cover-ph { font-size: 14px; }
+  .dttitle { font-size: 28px; }
+  .dtauthor, .dtalt { font-size: 16px; }
+  .dthead .pitch, .dthead .blurb { clear: left; font-size: 17px; }
+  .dtbody { gap: 14px; padding-top: 14px; padding-bottom: 28px; }
+  .dtside { gap: 14px; }
+  .dtpart { padding: 16px; }
+  .dtway .route.borrow { display: block; text-align: center; }
+  .dttiles { gap: 14px; }
+}
