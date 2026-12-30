@@ -35,7 +35,7 @@ const EDITIONS = {
 const BOOKS = ['ma', 'jinde', 'nikde', 'hledana', 'dalsi', 'prvni', 'druha'];
 
 async function page(code = 'mkvalmez') {
-  const stored = new Map(code ? [['bookshelf.library', code]] : []), els = {}, listeners = {}, site = {}, open = new Set();
+  const stored = new Map(code ? [['bookshelf.library', code]] : []), els = {}, listeners = {}, onWindow = {}, site = {}, open = new Set();
   const element = id => els[id] ||= standIn({ id, checked: false, value: id === 'sort' ? 'title' : '', hidden: false, innerHTML: '', contains: () => false, addEventListener() {} });
   const location = { hostname: 'x', protocol: 'http:', hash: '', search: '' };
   const history = { state: null, replaceState(state, _, hash) { this.state = state; if (hash) location.hash = hash; }, pushState(state) { this.state = state; } };
@@ -48,7 +48,8 @@ async function page(code = 'mkvalmez') {
     localStorage: { getItem: k => stored.get(k) ?? null, setItem: (k, v) => stored.set(k, v) },
     sessionStorage: anything(), history, matchMedia: () => anything(), IntersectionObserver: anything(), scrollTo() {}, scrollY: 0,
     navigator: { userAgent: '' }, location, CSS: { escape: s => s },
-    addEventListener() {}, Event, CustomEvent, URL, URLSearchParams, TextEncoder, TextDecoder, setTimeout, clearTimeout,
+    addEventListener: (type, fn) => { (onWindow[type] ||= []).push(fn); }, removeEventListener: (type, fn) => { onWindow[type] = onWindow[type].filter(f => f !== fn); },
+    ResizeObserver: anything(), Event, CustomEvent, URL, URLSearchParams, TextEncoder, TextDecoder, setTimeout, clearTimeout,
     console: { ...console, error() {} },
     fetch: async path => path in site ? { ok: true, status: 200, json: async () => structuredClone(site[path]) } : { ok: false, status: 404 },
   });
@@ -81,7 +82,8 @@ async function page(code = 'mkvalmez') {
   const click = found => listeners.click.forEach(fn => fn({
     target: { closest: selector => Object.entries(found).find(([part]) => selector.includes(part))?.[1] || null }, stopPropagation() {}, preventDefault() { found.stopped = true; },
   }));
-  return { run, settle, show, location, history, element, open, click };
+  const fire = type => (onWindow[type] || []).slice().forEach(fn => fn({}));
+  return { run, settle, show, location, history, element, open, click, fire };
 }
 
 test('the borrow link and the edition are those of the card, and change with the library', async () => {
@@ -312,4 +314,71 @@ test('a similar list opened from a book is told so before it is drawn', async ()
   p.click({ '[data-detail-similar]': { dataset: { detailSimilar: 'books' }, textContent: '' } });
   await p.settle();
   assert.equal(p.run('JSON.stringify(started)'), '["books","c:ma",true]');
+});
+
+// A book opened at 700 while the page is only as high as max allows; grow(max) is a late part that makes it higher.
+async function heldPage() {
+  const p = await page();
+  p.run(`globalThis.max = 200; globalThis.watching = false; globalThis.late = [{ closest: () => null }];
+    document.querySelectorAll = selector => selector.includes('data-late') ? late : [];
+    scrollTo = (x, y) => { scrollY = Math.min(y, max); };
+    ResizeObserver = class { constructor(fn) { globalThis.resized = fn; } observe() { watching = true; } disconnect() { watching = false; } };`);
+  p.location.hash = '#kniha-ma';
+  p.history.state = { app: true, y: 700 };
+  p.run('detailOpen(location.hash)');
+  return { ...p, grow: max => p.run(`max = ${max}; if (watching) resized()`) };
+}
+
+test('a book returns to its stored place as its late parts come, and stops once all are there', async () => {
+  const p = await heldPage();
+  assert.equal(p.run('scrollY'), 200);
+  p.grow(500);
+  assert.equal(p.run('scrollY'), 500);
+  p.grow(900);
+  assert.deepEqual([p.run('scrollY'), p.run('watching')], [700, true]);
+  p.run('late = []');
+  p.grow(1000);
+  assert.equal(p.run('watching'), false);
+});
+
+test('similar books that wait below the reached place do not hold it', async () => {
+  const p = await heldPage();
+  p.run("late = [{ closest: selector => selector === '#dtsimilar' ? {} : null }]");
+  p.grow(500);
+  assert.equal(p.run('watching'), true);
+  p.grow(900);
+  assert.equal(p.run('watching'), false);
+});
+
+test('the stored place is given up when the reader takes over or another page is drawn', async () => {
+  for (const take of [p => p.fire('wheel'), p => p.fire('pointerdown'), p => p.fire('keydown'), p => p.run("setView('candidates')")]) {
+    const p = await heldPage();
+    take(p);
+    p.grow(900);
+    assert.deepEqual([p.run('scrollY'), p.run('detailHeld')], [200, null]);
+  }
+});
+
+test('a book stores its place when the page goes away, also one not reached yet; a list does not', async () => {
+  const p = await heldPage();
+  p.fire('pagehide');
+  assert.equal(p.history.state.y, 700);
+  p.fire('wheel');
+  p.run('scrollY = 50');
+  p.fire('pagehide');
+  assert.deepEqual([p.history.state.y, p.history.state.app], [50, true]);
+  p.run("setView('candidates')");
+  p.fire('pagehide');
+  assert.equal(p.history.state, null);
+});
+
+test('the focus stays in the review sheet that opened again after a sign-in', async () => {
+  const p = await page();
+  let focused = false;
+  p.element('dttitle').focus = () => { focused = true; };
+  p.location.hash = '#kniha-ma';
+  p.run('RV = {}; detailOpen(location.hash)');
+  assert.equal(focused, false);
+  p.run('RV = null; detailOpen(location.hash)');
+  assert.equal(focused, true);
 });

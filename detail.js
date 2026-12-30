@@ -8,6 +8,8 @@ let detailTold = null;
 let detailLast = null;
 // Whether boot() loads the data for a list, and the address of a book that came meanwhile with its state of the history.
 let detailBooting = false, detailAsked = null;
+// The place the open book is still being brought to while its parts load: { y, stop }.
+let detailHeld = null;
 
 /** The key in the address of a book, or null when the address is not one. */
 function detailKey(hash = location.hash) {
@@ -34,7 +36,10 @@ for (const [view, list] of Object.entries(VIEWS)) {
     const key = detailKey(), b = key == null ? null : detailBook(key);
     detailDrawn = key != null;
     // A similar list or an author map still loading for what was open before must not cover this: mapAfter() sees only state.view.
-    if (key !== detailLast) mapWaiting++;
+    if (key !== detailLast) {
+      mapWaiting++;
+      detailHeld?.stop();
+    }
     detailLast = key;
     document.body.classList.toggle('detail-open', detailDrawn);
     document.title = b ? `${detailName(b)} · ${APP_NAME}` : APP_NAME;
@@ -43,9 +48,36 @@ for (const [view, list] of Object.entries(VIEWS)) {
 }
 
 function detailLand(y = 0) {
+  detailHeld?.stop();
   scrollTo(0, y);
-  F('dttitle')?.focus({ preventScroll: true });
+  // load() opens the review sheet again after a sign-in, and the focus belongs there.
+  if (!RV) F('dttitle')?.focus({ preventScroll: true });
+  if (y) detailHold(y);
 }
+
+/** Returns to y each time a part that came late changes the height, until all of them are there or the reader takes over. */
+function detailHold(y) {
+  const takeovers = ['wheel', 'pointerdown', 'keydown'];
+  const grown = new ResizeObserver(() => {
+    scrollTo(0, y);
+    // The similar books are the last part and load only near the screen, so once the place is reached they no longer move it.
+    const reached = Math.abs(scrollY - y) < 2;
+    const waiting = [...document.querySelectorAll('.dt [data-late], .dt [role="status"]:not([hidden])')];
+    if (!waiting.some(el => !reached || !el.closest('#dtsimilar'))) stop();
+  });
+  const stop = () => {
+    grown.disconnect();
+    takeovers.forEach(type => removeEventListener(type, stop, true));
+    detailHeld = null;
+  };
+  detailHeld = { y, stop };
+  takeovers.forEach(type => addEventListener(type, stop, true));
+  grown.observe(F('view'));
+}
+
+addEventListener('pagehide', () => {
+  if (detailDrawn) history.replaceState({ ...history.state, y: detailHeld ? detailHeld.y : scrollY }, '');
+});
 
 /** Draws the book of the address, or the list again when a book was open. False when neither is the case. */
 function detailOpen(hash) {
