@@ -382,25 +382,40 @@ class Refresh(unittest.TestCase):
         # Assert
         self.assertEqual(entries, {"known": known | {"at": h.today()}, "new": miss})
 
+    def test_an_unfinished_lookup_that_finds_as_many_editions_keeps_the_known_one_it_missed(self):
+        # Arrange: mkp.1 stood on the refused page
+        bits = [h.bitset(set(CODES[:n]), CODES) for n in range(4)]
+        entries = {"k": {"r": ["mkp.1", "mzk.3"], "h": [bits[2], bits[1]], "y": [1999, 2003], "m": [["knir.2"], []]}}
+        found = {"r": ["mzk.3", "nkp.5"], "h": [bits[3], bits[1]], "y": [2003, 2020], "m": [[], []], "at": h.today()}
+
+        # Act
+        h.take(entries, {"k": found}, {"k"})
+
+        # Assert: the libraries of mzk.3 as found now
+        self.assertEqual(entries["k"], {"r": ["mzk.3", "mkp.1", "nkp.5"], "h": [bits[3], bits[2], bits[1]],
+                                        "y": [2003, 1999, 2020], "m": [[], ["knir.2"], []], "at": h.today()})
+
     def test_an_unfinished_lookup_never_pairs_the_years_with_other_editions(self):
         # Arrange: two known editions, of which the refused search still finds the second
         old = {"r": ["mkp.1", "mzk.3"], "h": ["AQ==", "EA=="]}
         fewer = {"r": ["mzk.3"], "h": ["EA=="], "y": [2003], "m": [["knir.9"]]}
         complete = old | {"y": [1999, None], "m": [["knir.2"], []]}
-        cases = [("known", complete, complete), ("never known", old, old | {"y": [None, None], "m": [[], []]})]
-        for name, known, expected in cases:
-            for found in (fewer, {"miss": "unsure"}):
-                with self.subTest(name, found=found):
-                    wanted = book("Trable", "Samantha Towle")
-                    same = {"q": h.asked_with(wanted), "at": h.today()}
-                    entries = {"k": known | same}
+        cases = [("known", complete, fewer, old | {"y": [1999, 2003], "m": [["knir.2"], ["knir.9"]]}),
+                 ("known", complete, {"miss": "unsure"}, complete),
+                 ("never known", old, fewer, old | {"y": [None, 2003], "m": [[], ["knir.9"]]}),
+                 ("never known", old, {"miss": "unsure"}, old | {"y": [None, None], "m": [[], []]})]
+        for name, known, found, expected in cases:
+            with self.subTest(name, found=found):
+                wanted = book("Trable", "Samantha Towle")
+                same = {"q": h.asked_with(wanted), "at": h.today()}
+                entries = {"k": known | same}
 
-                    # Act
-                    h.take(entries, {"k": found | same}, {"k"})
+                # Act
+                h.take(entries, {"k": found | same}, {"k"})
 
-                    # Assert: and the book is not due again without end
-                    self.assertEqual(entries["k"], expected | same)
-                    self.assertEqual(h.due(entries, {"k": wanted}, stale=25), ([], []))
+                # Assert: and the book is not due again without end
+                self.assertEqual(entries["k"], expected | same)
+                self.assertEqual(h.due(entries, {"k": wanted}, stale=25), ([], []))
 
     def test_an_unfinished_lookup_keeps_print_and_ebook_each_on_its_own(self):
         printed, ebook = {"r": ["mkp.1"], "h": ["AQ=="], "y": [1999], "m": [[]]}, {"e": "palmknihy.7"}

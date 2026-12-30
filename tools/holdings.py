@@ -430,6 +430,20 @@ def lookup(title: str, author: str) -> dict:
     return look_up([{"key": "", "titles": [title], "author": author}], library_codes())[0][""]
 
 
+def editions(entry: dict) -> dict[str, dict]:
+    count = len(entry.get("r", ()))
+    without_years = {"y": [None] * count, "m": [[] for _ in range(count)]}
+    columns = {name: (without_years | entry)[name] for name in ("r", "h", "y", "m")} if count else {}
+    return {record: {name: column[n] for name, column in columns.items()} for n, record in enumerate(columns.get("r", ()))}
+
+
+def all_editions(known: dict, found: dict) -> dict:
+    """The r, h, y and m of both, as found where both have an edition; those most libraries hold come first."""
+    both = editions(known) | editions(found)
+    order = sorted(both.values(), key=lambda e: (-sum(b.bit_count() for b in base64.b64decode(e["h"])), e["r"]))
+    return {name: [e[name] for e in order] for name in ("r", "h", "y", "m")}
+
+
 def take(entries: dict[str, dict], found: dict[str, dict], unfinished: set[str]) -> None:
     """Put what a lookup found into entries.
 
@@ -439,10 +453,8 @@ def take(entries: dict[str, dict], found: dict[str, dict], unfinished: set[str])
     for key, entry in found.items():
         known = entries.get(key, {})
         if key in unfinished and entry.get("q") == known.get("q"):
-            if "r" in known and ("miss" in entry or len(entry["r"]) < len(known["r"])):
-                never_known = {"y": [None] * len(known["r"]), "m": [[] for _ in known["r"]]}
-                entry = ({k: v for k, v in entry.items() if k != "miss"} | never_known
-                         | {k: known[k] for k in ("r", "h", "y", "m") if k in known})
+            if "r" in known:
+                entry = {k: v for k, v in entry.items() if k != "miss"} | all_editions(known, entry)
             if "e" in known:
                 entry = {"e": known["e"]} | entry
         entries[key] = entry
