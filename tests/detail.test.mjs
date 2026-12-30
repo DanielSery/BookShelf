@@ -250,3 +250,43 @@ test('the address of a book that comes while a list loads is kept', async () => 
   assert.equal(p.location.hash, '#candidates');
   assert.doesNotMatch(p.element('view').innerHTML, /dttitle/);
 });
+
+// A page whose list still loads, with the address of a book that came meanwhile. arrive() is what boot() does once its data are there.
+async function bootingPage(at = null) {
+  const p = await page();
+  p.run("globalThis.kept = D; D = null; detailOpen('')");
+  Object.assign(p.location, { hash: '#kniha-ma' });
+  p.history.state = at;
+  p.run('detailOpen(location.hash)');
+  return { ...p, arrive: () => p.run("D = kept; setView('candidates')") };
+}
+
+test('a book opens after a first load that failed', async () => {
+  const p = await bootingPage();
+  p.element('banners').innerHTML = 'failed';
+  p.run("load = async () => { D = kept; }; restoreView = () => setView('candidates')");
+  assert.equal(p.run("detailOpen('#read')"), true);
+  assert.equal(p.run('detailOpen(location.hash)'), true);
+  await p.settle();
+  assert.match(p.element('view').innerHTML, /id="dttitle"[^>]*>Kniha ma</);
+  assert.equal(p.element('banners').innerHTML, '');
+  p.run("setView('candidates')");
+  assert.equal(p.location.hash, '#candidates');
+});
+
+test('a tab pressed during the first load wins over the book asked for before it', async () => {
+  const p = await bootingPage();
+  p.location.hash = '#read';
+  p.click({ '.tab': {} });
+  p.arrive();
+  assert.equal(p.location.hash, '#candidates');
+  assert.doesNotMatch(p.element('view').innerHTML, /dttitle/);
+});
+
+test('a book kept from the first load closes the filter sheet and opens at its stored place', async () => {
+  const p = await bootingPage({ app: true, y: 700 });
+  p.run('globalThis.sheet = true; globalThis.place = null; fsOpen = on => { sheet = on; }; scrollTo = (x, y) => { place = y; }');
+  p.arrive();
+  await p.settle();
+  assert.deepEqual([p.run('sheet'), p.run('place')], [false, 700]);
+});

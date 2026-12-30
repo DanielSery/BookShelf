@@ -24,8 +24,12 @@ for (const [view, list] of Object.entries(VIEWS)) {
     if (detailRestoring) return '';
     // boot() has just put the address of the list in place of the one of the book.
     if (detailAsked && location.hash !== detailAsked.hash) {
-      history.replaceState(detailAsked.at, '', detailAsked.hash);
+      const { at, hash: asked } = detailAsked;
+      history.replaceState(at, '', asked);
       detailAsked = null;
+      fsOpen(false);
+      // The book is in the page only after this returns.
+      Promise.resolve().then(() => detailLand(at.y));
     }
     const key = detailKey(), b = key == null ? null : detailBook(key);
     detailDrawn = key != null;
@@ -38,12 +42,19 @@ for (const [view, list] of Object.entries(VIEWS)) {
   };
 }
 
+function detailLand(y = 0) {
+  scrollTo(0, y);
+  F('dttitle')?.focus({ preventScroll: true });
+}
+
 /** Draws the book of the address, or the list again when a book was open. False when neither is the case. */
 function detailOpen(hash) {
   const key = detailKey(hash);
   if (!D) {
-    if (detailStarting) return true;
-    if (detailBooting) {
+    // Only a load that failed writes there, and it can be tried again.
+    const failed = !!F('banners').innerHTML;
+    if (failed ? key == null : detailStarting) return true;
+    if (detailBooting && !failed) {
       detailAsked = key == null ? null : { hash, at: history.state || { app: true } };
       return true;
     }
@@ -51,6 +62,8 @@ function detailOpen(hash) {
       detailBooting = true;
       return false;
     }
+    detailBooting = false;
+    detailAsked = null;
     detailStarting = detailStart();
     return true;
   }
@@ -62,13 +75,13 @@ function detailOpen(hash) {
   // The sheet is inside the filters, which the book hides, and would keep the page from scrolling.
   fsOpen(false);
   render();
-  scrollTo(0, was?.y || 0);
-  F('dttitle')?.focus({ preventScroll: true });
+  detailLand(was?.y);
   return true;
 }
 
 async function detailStart() {
   document.body.classList.add('detail-open');
+  F('banners').innerHTML = '';
   F('view').innerHTML = '<p class="empty" role="status">Načítá se…</p>';
   try {
     await load();
@@ -298,6 +311,8 @@ document.addEventListener('click', e => {
     if (MAP.world) mapCloseAuthor();
     return;
   }
+  // A tab pressed while the data still load is the later choice.
+  if (!D && e.target.closest('.tab')) detailAsked = null;
   if (!detailDrawn) return;
   const key = detailKey(), b = detailBook(key), similar = e.target.closest('[data-detail-similar]');
   if (similar) {
