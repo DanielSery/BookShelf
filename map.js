@@ -5,10 +5,11 @@
 // called. Names are map-prefixed because every top-level declaration shares one scope with index.html.
 
 // seeds: what the similar list is close to, in the current mode; bookSeeds keeps the books
-// so that switching Authors -> Books returns to them. from: the tab and scroll to go back to.
+// so that switching Authors -> Books returns to them. from: the tab, scroll and link to go back to.
+// opener: the link that opened the author map, which gets the focus back.
 const MAP = {
   opts: null, seeds: [], bookSeeds: [], from: null, built: null, memo: null, gen: 0,
-  wix: null, world: null, hl: null,
+  wix: null, world: null, hl: null, opener: '',
 };
 
 const MAP_SHOWN = 40;
@@ -61,9 +62,10 @@ function mapBuild() {
     const d = new Float32Array(NF);
     ps.forEach(m => m.d.forEach((x, f) => { d[f] += x; }));
     const norm = Math.hypot(...d) || 1;
+    // A shelf series whose every volume was reviewed on the page is read, though it keeps its s: id.
     const row = read ? readSeriesEntry(D.readSeries[sid]) : seriesEntry(D.series[sid]);
     const p = {
-      id: (read ? 'rs:' : 's:') + sid, kind, read, isSeries: true, key: row.key, row, vols: ps,
+      id: (read ? 'rs:' : 's:') + sid, kind, read: ps.every(m => m.read), isSeries: true, key: row.key, row, vols: ps,
       d: d.map(x => x / norm), title: row.s.name, alt: row.s.nameEn && row.s.nameEn !== row.s.name ? row.s.nameEn : '',
       author: read ? row.author : row.cache.author, score: read ? row.score : row.est ? row.mid : null,
     };
@@ -88,7 +90,8 @@ function mapBuild() {
   });
   const tagIndex = Object.fromEntries(sim.tags.map(([id], i) => [id, i]));
   MAP.built = { D, NT, books, authors, tagIndex, byId: aliases,
-                tagIds: sim.tags.map(t => t[0]), tagLabel: sim.tags.map(t => t[2]), tagGroup: sim.tags.map(t => t[3]) };
+                tagIds: sim.tags.map(t => t[0]), tagLabel: sim.tags.map(t => t[2]), tagGroup: sim.tags.map(t => t[3]),
+                tagSpoils: sim.tags.map(([id]) => !!(D.profileTags[id] || {}).spoiler) };
   const again = list => list.map(s => s.members ? authors.find(a => a.name === s.name) : books.find(b => b.id === s.id)).filter(Boolean);
   MAP.seeds = again(MAP.seeds);
   MAP.bookSeeds = again(MAP.bookSeeds);
@@ -170,8 +173,9 @@ function mapResults(B) {
 
 const mapAbove = B => mapResults(B).filter(r => r.sim >= MAP.opts.minSim);
 
+// A tag that gives the plot away counts in the similarity, but is never named.
 function sharedTags(seeds, p, B, n = 3) {
-  return p.sv.filter(([f]) => f < B.NT)
+  return p.sv.filter(([f]) => f < B.NT && !B.tagSpoils[f])
     .map(([f, x]) => [x * Math.min(...seeds.map(s => s.d[f])), f]).filter(([c]) => c > 0)
     .sort((a, b) => b[0] - a[0]).slice(0, n).map(([, f]) => B.tagLabel[f]);
 }
@@ -211,10 +215,30 @@ function mapStart(mode, mapId) {
   mapSaveOpts();
   MAP.bookSeeds = [p];
   MAP.seeds = mode === 'authors' ? [mapAuthorOf(p)].filter(Boolean) : [p];
-  if (state.view !== 'similar') MAP.from = { view: state.view, y: scrollY };
+  if (state.view !== 'similar') {
+    const link = mapLinkTo('similar', `${mode}:${mapId}`);
+    MAP.from = { view: state.view, y: scrollY, link, top: mapCardTop(link) };
+  }
   mapCloseAuthor();
   setView('similar');
+  mapToTop();
+}
+
+const mapLinkTo = (kind, value) => `[data-${kind}="${CSS.escape(value)}"]`;
+
+// Where on the screen the card with this link is, or undefined when the list does not have it.
+const mapCardTop = link => document.querySelector(`#view .card ${link}`)?.closest('.card').getBoundingClientRect().top;
+
+// A card has each link twice, and CSS shows one of the two.
+function mapFocus(selector) {
+  const el = selector && [...document.querySelectorAll(selector)].find(x => x.getClientRects().length);
+  if (el) el.focus({ preventScroll: true });
+}
+
+// Every redraw replaces the bar, and with it the button that had the focus.
+function mapToTop() {
   scrollTo(0, 0);
+  mapFocus('#simtitle');
 }
 
 function mapLeave() {
@@ -225,6 +249,10 @@ function mapLeave() {
   setView(from.view);
   growList(from.y);
   scrollTo(0, from.y);
+  // Cards further up are taller than before once their texts have loaded.
+  const top = from.top == null ? null : mapCardTop(from.link);
+  if (top != null) scrollBy(0, top - from.top);
+  mapFocus(from.link);
 }
 
 function mapSetMode(mode) {
@@ -235,6 +263,7 @@ function mapSetMode(mode) {
   MAP.seeds = mode === 'authors' ? [...new Set(MAP.bookSeeds.map(mapAuthorOf).filter(Boolean))] : MAP.bookSeeds.slice();
   if (!MAP.seeds.length) { mapLeave(); return; }
   render();
+  mapFocus(mapLinkTo('simmode', mode));
 }
 
 function mapSetSeeds(seeds) {
@@ -242,45 +271,78 @@ function mapSetSeeds(seeds) {
   if (mapOpts().mode === 'books') MAP.bookSeeds = seeds.slice();
   if (!seeds.length) { mapLeave(); return; }
   render();
-  scrollTo(0, 0);
+  mapToTop();
 }
 
+const MAP_BACK = { candidates: 'Zpět na tipy', read: 'Zpět na přečtené' };
+const mapIcon = (path, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+const MAP_PLUS = mapIcon('M12 5v14M5 12h14', 18);
+
 function mapBar() {
-  const o = mapOpts();
+  const o = mapOpts(), authors = o.mode === 'authors';
   const seg = [['books', 'Knihy'], ['authors', 'Autoři']].map(([m, label]) =>
     `<button type="button" data-simmode="${m}" aria-pressed="${o.mode === m}">${label}</button>`).join('');
-  return `<div class="simbar">
-    <span class="simlabel">Podobné jako</span>
-    ${MAP.seeds.map(s => `<span class="badge seed">${esc(mapLabel(s))}<button type="button" data-simdrop="${s.ref}"
-      aria-label="${TERM.remove}: ${esc(mapLabel(s))}">×</button></span>`).join('')}
-    <div class="wseg" role="group" aria-label="Zobrazit">${seg}</div>
-    <label class="range">Min. <b id="minsimval">${Math.round(o.minSim * 100)} %</b>
-      <input type="range" min="10" max="90" step="5" value="${Math.round(o.minSim * 100)}" data-mapopt="minSim" aria-label="Nejmenší podobnost"></label>
-    <label class="chk"><input type="checkbox" data-mapopt="unread"${o.unread ? ' checked' : ''}> Jen nepřečtené</label>
-    ${o.mode === 'books' ? `<label class="chk"><input type="checkbox" data-mapopt="sameAuthor"${o.sameAuthor ? ' checked' : ''}> I od stejného autora</label>` : ''}
-    <button type="button" class="unpick" data-simclose title="Zpět na seznam" aria-label="Zpět na seznam">×</button>
-  </div>`;
+  const seeds = MAP.seeds.map(s => `<span class="simseed">${esc(mapLabel(s))}<button type="button" data-simdrop="${s.ref}"
+      aria-label="${TERM.remove}: ${esc(mapLabel(s))}">×</button></span>`);
+  return `<section class="band simbar" aria-labelledby="simtitle">
+    <button type="button" class="simback" data-simclose>${mapIcon('M15 5l-7 7 7 7', 22)}${MAP_BACK[(MAP.from || {}).view] || 'Zpět na seznam'}</button>
+    <h2 id="simtitle" tabindex="-1">${authors ? TERM.similarAuthors : TERM.similarBooks}</h2>
+    <div class="simrow">
+      <div class="simseeds"><span class="simlabel">Jako</span>${seeds.join('<span>a zároveň</span>')}
+        <details class="pop" id="simpick"><summary>${MAP_PLUS}a zároveň jako…</summary>
+          <div class="poppanel"><label for="simq">${authors ? 'Jméno autora' : 'Název nebo autor'}</label>
+            <input type="search" id="simq" autocomplete="off"><div id="simfound" aria-live="polite"></div></div></details></div>
+      <div class="simseg" role="group" aria-label="Co hledat">${seg}</div>
+      <label class="simrange"><span>Podobnost aspoň <b id="minsimval">${Math.round(o.minSim * 100)} %</b></span>
+        <input type="range" min="10" max="90" step="5" value="${Math.round(o.minSim * 100)}" data-mapopt="minSim" aria-label="Nejmenší podobnost"></label>
+      <label class="chk"><input type="checkbox" data-mapopt="unread"${o.unread ? ' checked' : ''}> Jen nepřečtené</label>
+      ${authors ? '' : `<label class="chk"><input type="checkbox" data-mapopt="sameAuthor"${o.sameAuthor ? ' checked' : ''}> I od stejného autora</label>`}
+    </div></section>`;
+}
+
+const MAP_FOUND = 8;
+
+/** The books or authors to add as another seed: those whose names hold every word, a name that starts with the text first. */
+function mapFind(B, text) {
+  const q = plain(text).trim(), words = q.split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const pool = mapOpts().mode === 'authors' ? B.authors : B.books, after = p => !plain(mapLabel(p)).startsWith(q);
+  return pool.filter(p => {
+    p.names ??= plain(p.members ? p.name : [p.title, p.alt, p.author].join(' '));
+    return !MAP.seeds.includes(p) && words.every(w => p.names.includes(w));
+  }).sort((a, b) => after(a) - after(b) || byCzech(mapLabel(a), mapLabel(b))).slice(0, MAP_FOUND);
+}
+
+function mapFoundHtml(text) {
+  const found = mapFind(mapBuild(), text);
+  if (!found.length) return text.trim() ? '<p>Nic takového tu není.</p>' : '';
+  return found.map(p => `<button type="button" data-simadd="${p.ref}"><b>${esc(mapLabel(p))}</b>${
+    p.members ? '' : ` <span>${esc(p.author)}</span>`}</button>`).join('');
 }
 
 const mapAuthorBooks = a => a.members.filter(m => m.on && !(MAP.opts.unread && m.read)).sort(mapBestFirst);
 
 function mapSimLine(r, B) {
-  const shared = sharedTags(MAP.seeds, r.p, B);
-  return `<div class="simline"><b>${Math.round(r.sim * 100)} %</b>${shared.length ? `<span>${esc(shared.join(' · '))}</span>` : ''}
-    <button type="button" class="linkish" data-simadd="${r.p.ref}" title="Hledat, co je podobné všem vybraným">+ a zároveň jako ${r.p.members ? 'tento autor' : 'tato kniha'}</button></div>`;
+  const shared = sharedTags(MAP.seeds, r.p, B), percent = Math.round(r.sim * 100);
+  return `<div class="simline"><b>${percent} %</b><span class="simmeter" aria-hidden="true"><span style="width:${percent}%"></span></span></div>
+    ${shared.length ? `<p class="simwhy">Společné: ${esc(shared.join(', '))}</p>` : ''}`;
 }
 
-const mapBookRow = (r, B) => `<div class="simitem">${mapSimLine(r, B)}${mapCard(r.p)}</div>`;
+const mapLinks = (p, links) => `<div class="simlinks">${links}<button type="button" class="tomap" data-simadd="${p.ref}"
+  title="Hledat, co je podobné všem vybraným">+ a zároveň jako ${p.members ? 'tento autor' : 'tato kniha'}</button></div>`;
+
+const mapBookRow = (r, B) => `<div class="simitem">${mapSimLine(r, B)}${mapCard(r.p)}${mapLinks(r.p, mapHas(r.p.id) ? mapCardLinks(r.p.id) : '')}</div>`;
 
 // One tile per author, so authors wrap in the grid like books do: the best book as a card,
 // the rest as names that open the author map at that book.
 function mapAuthorRow(r, B) {
   const a = r.p, [best, ...rest] = r.books;
-  const also = rest.slice(0, 4).map(m => `<button type="button" class="linkish" data-toauthor="${esc(m.id)}">${esc(m.title)}</button>`);
-  if (rest.length > 4) also.push(plural(rest.length - 4, ...TERM.more));
-  return `<div class="simitem simauthor"><div class="simhead"><span class="simname">${esc(a.name)}</span>${
-      mapAuthorMap(a.name).size > 1 ? `<button type="button" class="tomap" data-toauthor="a:${esc(a.name)}">${TERM.authorMap}</button>` : ''}</div>
-    ${mapSimLine(r, B)}${mapCard(best)}${also.length ? `<p class="mapnote">Dále: ${also.join(', ')}</p>` : ''}</div>`;
+  const also = rest.slice(0, 4).map(m => `<li><button type="button" class="linkish" data-toauthor="${esc(m.id)}">${esc(m.title)}</button>${
+    m.kind === 'c' && !m.read ? `<div class="access">${accessLabels(m.row)}</div>` : ''}</li>`);
+  if (rest.length > 4) also.push(`<li>${plural(rest.length - 4, ...TERM.more)}</li>`);
+  return `<div class="simitem simauthor">${mapSimLine(r, B)}<h3 class="simname">${esc(a.name)}</h3>${mapCard(best)}${
+    also.length ? `<ul class="simbooks">${also.join('')}</ul>` : ''}${
+    mapLinks(a, mapAuthorMap(a.name).size > 1 ? `<button type="button" class="tomap" data-toauthor="a:${esc(a.name)}">${TERM.authorMap}</button>` : '')}</div>`;
 }
 
 function similarView() {
@@ -290,7 +352,7 @@ function similarView() {
   const authors = o.mode === 'authors';
   const rows = authors ? mapAbove(B).map(r => ({ ...r, books: mapAuthorBooks(r.p) })).filter(r => r.books.length) : mapAbove(B);
   setCount(plural(rows.length, ...(authors ? TERM.author : TERM.book)));
-  if (!rows.length) return `<div class="empty">S těmito filtry není nic podobné aspoň z ${Math.round(o.minSim * 100)} %</div>` + unsureNote();
+  if (!rows.length) return '<div class="empty">Nic tak podobného tu s těmito filtry není. Zkuste podobnost snížit.</div>' + unsureNote();
   const shown = rows.slice(0, MAP_SHOWN);
   return loanNote() + grid(shown.map(r => (authors ? mapAuthorRow : mapBookRow)(r, B))) +
     (rows.length > shown.length ? `<p class="mapnote">Nejbližších ${MAP_SHOWN} z ${num(rows.length)}</p>` : '') + unsureNote();
@@ -614,13 +676,18 @@ function mapOpenAuthor(v) {
   if (!au) return;
   MAP.world = 'a:' + au.name;
   MAP.hl = p ? p.ref : null;
+  // From a card inside the map the way back stays the link that opened it first.
+  if (F('authorsheet').hidden) MAP.opener = mapLinkTo('toauthor', v);
   mapSheetRender(true);
+  mapFocus('#authorsheet .sheetpanel');
 }
 
 function mapCloseAuthor() {
+  const open = !!MAP.world;
   MAP.world = null;
   MAP.hl = null;
   mapSheetRender();
+  if (open) mapFocus('#view ' + MAP.opener);
 }
 
 function mapSheetRender(fresh = false) {
@@ -632,8 +699,9 @@ function mapSheetRender(fresh = false) {
   if (!m) { el.innerHTML = ''; delete el.dataset.world; return; }
   const B = mapBuild(), body = el.querySelector('.wpbody');
   const keep = !fresh && body && el.dataset.world === id ? [body.scrollLeft, body.scrollTop] : null;
-  const hl = MAP.hl && mapByRef(B, MAP.hl);
-  el.innerHTML = `<div class="sheetpanel" role="dialog" aria-modal="true" aria-label="${esc(`${TERM.authorMap}: ${m.name}`)}">
+  const hl = MAP.hl && mapByRef(B, MAP.hl), had = document.activeElement;
+  const focus = !el.contains(had) ? '' : had.dataset.mark ? mapLinkTo('mark', had.dataset.mark) : '.sheetpanel';
+  el.innerHTML = `<div class="sheetpanel" role="dialog" aria-modal="true" tabindex="-1" aria-label="${esc(`${TERM.authorMap}: ${m.name}`)}">
     ${mapAuthorHtml(m, B)}
     <aside class="sheetside">${hl ? mapCard(hl) : '<p class="mapnote">Klepnutím na knihu zobrazíte její kartu.</p>'}</aside></div>`;
   el.dataset.world = id;
@@ -643,6 +711,7 @@ function mapSheetRender(fresh = false) {
     nb.scrollTop = Math.max(0, sel.offsetTop + sel.closest('.wblock').offsetTop - nb.clientHeight / 3);
     nb.scrollLeft = Math.max(0, sel.offsetLeft + sel.closest('.wblock').offsetLeft - nb.clientWidth / 3);
   }
+  if (focus) mapFocus('#authorsheet ' + focus);
   markClips();
   cardsDrawn(el);
 }
@@ -689,8 +758,22 @@ document.addEventListener('input', e => {
   cardsDrawn(F('view'));
 });
 
+// The toggle event does not bubble.
+document.addEventListener('toggle', e => { if (e.target.id === 'simpick' && e.target.open) F('simq').focus(); }, true);
+document.addEventListener('input', e => { if (e.target.id === 'simq') F('simfound').innerHTML = mapFoundHtml(e.target.value); });
+
+// Tab stays inside the open map, as the page behind it is covered.
+function mapKeepTab(e) {
+  const all = [...F('authorsheet').querySelectorAll('a[href], button, summary, [tabindex="0"]')].filter(x => x.getClientRects().length);
+  const at = all.indexOf(document.activeElement), to = e.shiftKey ? at <= 0 && all.at(-1) : at === all.length - 1 && all[0];
+  if (to) { e.preventDefault(); to.focus(); }
+}
+
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && MAP.world) { mapCloseAuthor(); return; }
+  const map = MAP.world && F('reviewsheet').hidden;
+  if (e.key === 'Escape' && map) { mapCloseAuthor(); return; }
+  if (e.key === 'Tab' && map) mapKeepTab(e);
+  if (e.key === 'Escape' && e.target.closest && e.target.closest('#simpick')) F('simpick').querySelector('summary').focus();
   const node = (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.wnode[data-mark]');
   if (node) { e.preventDefault(); node.click(); }
 });

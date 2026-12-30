@@ -1,25 +1,68 @@
-#simbar { position: sticky; top: var(--headh, 0px); z-index: 10; }
-.simbar {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 16px; padding: 10px 14px; font-size: 15px;
-  background: var(--surface); border: 1px solid var(--accent); border-radius: var(--radius);
+#simbar:not(:empty) { margin: -24px -24px 24px; }
+.simbar { padding: 14px 24px 26px; border-top: 1px solid rgba(255,255,255,0.3); }
+.simback {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: -4px; padding: 0 8px 0 0;
+  border: 0; background: none; color: inherit; font-weight: 600;
 }
-.simlabel { font-weight: 600; color: var(--ink-2); }
-.badge.seed { gap: 2px; padding-right: 2px; }
-.badge.seed button { min-width: 24px; min-height: 24px; background: none; border: 0; padding: 0 4px; font-size: 18px; line-height: 1; color: var(--ink-muted); }
-.badge.seed button:hover { color: var(--ink); }
-.simbar label.range { display: flex; align-items: center; gap: 8px; color: var(--ink-2); }
-.simbar label.range input { width: 120px; padding: 0; border: 0; background: none; accent-color: var(--accent); }
-.simbar label.range b { font-variant-numeric: tabular-nums; min-width: 38px; }
-.simbar > .unpick { margin-left: auto; }
-.simitem { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.simitem > .card { flex: 1; }
-.simline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; padding: 0 4px; font-size: 14px; color: var(--ink-muted); }
-.simline b { color: var(--accent); font-variant-numeric: tabular-nums; }
-.simline .linkish { margin-left: auto; }
-.simhead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 0 4px; }
-.simname { font: 700 21px/1.2 var(--slab); }
-.simauthor > .mapnote { margin: 0; padding: 0 4px; font-size: 14px; }
+.simback:hover { text-decoration: underline; text-underline-offset: 3px; }
+#simtitle { width: fit-content; margin: 2px 0 16px; font: 700 46px/1.05 var(--slab); outline: none; }
+.simrow { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+.simrow .chk { min-height: 44px; font-weight: 600; font-size: 16px; }
+.simrow .chk input { width: 20px; height: 20px; }
+.simrow > .chk input, .simrange input { accent-color: var(--yellow); }
+.simseeds { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.simlabel { font-weight: 600; }
+.simseed {
+  display: inline-flex; align-items: center; min-height: 44px; min-width: 0; padding-left: 14px; border-radius: 3px;
+  background: var(--yellow); color: #15171c; font-weight: 600; line-height: 1.2;
+}
+.simseed button { flex: none; width: 40px; height: 44px; padding: 0; border: 0; background: none; color: inherit; font-size: 20px; line-height: 1; }
+.simseed button:hover { background: rgba(0,0,0,0.12); }
+.simseed button:focus-visible { outline-color: #15171c; outline-offset: -3px; }
+#simpick > summary {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border: 1.5px solid currentColor; border-radius: var(--radius);
+  font-weight: 600;
+}
+#simpick > summary:hover { background: rgba(255,255,255,0.16); }
+#simpick .poppanel { width: min(380px, calc(100vw - 32px)); gap: 8px; }
+#simpick label { font-weight: 600; }
+#simq { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--control); border-radius: var(--radius); background: var(--surface); }
+#simfound p { margin: 0; color: var(--ink-2); }
+#simfound button {
+  display: block; width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: var(--radius); background: none; text-align: left; line-height: 1.3;
+}
+#simfound button:hover { background: var(--track); }
+#simfound button span { color: var(--ink-2); }
+.simseg { display: flex; padding: 3px; border-radius: 5px; background: rgba(0,0,0,0.3); }
+.simseg button { height: 44px; padding: 0 20px; border: 0; border-radius: 3px; background: none; color: inherit; font-weight: 600; }
+.simseg button:hover { background: rgba(255,255,255,0.16); }
+.simseg button[aria-pressed="true"] { background: #ffffff; color: #12286b; }
+.simrange { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; font-weight: 600; }
+.simrange b { display: inline-block; min-width: 40px; font-variant-numeric: tabular-nums; }
+.simrange input { width: 150px; height: 44px; margin: 0; padding: 0; }
+
+.simitem {
+  display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 18px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.simitem:has(> .card.dim) { background: var(--plane); }
+.simitem > .card { flex: 1; padding: 0; border: 0; background: none; }
+.simline { display: flex; align-items: center; gap: 12px; }
+.simline b { font: 700 26px/1 var(--slab); font-variant-numeric: lining-nums; white-space: nowrap; }
+.simmeter { flex: 1; border-radius: 2px; background: var(--track); }
+.simmeter span { display: block; height: 8px; border-radius: 2px; background: var(--accent); }
+.simwhy { margin: 0; color: var(--ink-2); line-height: 1.35; }
+.simname { margin: 0; font: 700 26px/1.1 var(--slab); }
+.simbooks { margin: 0; padding: 0; list-style: none; }
+.simbooks li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 8px 0; border-top: 1px solid var(--hairline); }
+.simbooks .linkish { min-height: 28px; text-align: left; }
+.simlinks { display: flex; flex-wrap: wrap; gap: 0 18px; padding-top: 6px; border-top: 1px solid var(--hairline); }
+.simlinks .tomap { min-height: 36px; font-size: 16px; font-weight: 600; text-decoration: none; }
+.simlinks .tomap:hover { text-decoration: underline; }
+/* The row under the card has these links already. */
+.grid .simitem:not(.simauthor) > .card .colside .tomap, .grid .simitem:not(.simauthor) > .card details.cardmore { display: none; }
 .mapnote { color: var(--ink-muted); margin: 0 0 8px; }
+.sheetpanel:focus { outline: none; }
 .sheetpanel {
   flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 420px; grid-template-rows: auto minmax(0, 1fr);
   background: var(--surface); border-radius: var(--radius); overflow: hidden;
@@ -33,11 +76,12 @@
   padding: 12px 14px 10px; border-bottom: 1px solid var(--hairline);
 }
 .wphead .bk-meta { font-size: 14px; }
-.wphead .unpick { padding: 0 4px; }
+.wphead .unpick { min-width: 44px; min-height: 44px; margin: -6px -8px 0 0; }
 .wpbody { min-height: 0; overflow: auto; padding: 0 14px 14px; font-size: 13px; }
 .wblocks { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 22px; margin-top: 14px; }
 .wblock { border: 1px solid var(--hairline); border-radius: var(--radius); padding: 10px 10px 0; }
 .wbhead { margin-bottom: 2px; max-width: 560px; }
+.wbhead > b { font: 700 17px/1.2 var(--slab); }
 .wbhead .bk-meta { font-size: 13px; }
 details.wbnotes { font-size: 14px; color: var(--ink-2); margin: 2px 0 0; }
 details.wbnotes summary { cursor: pointer; color: var(--ink-muted); width: fit-content; }
@@ -84,4 +128,19 @@ ul.wplinks .wk { font-size: 13px; font-weight: 600; color: var(--ink-muted); mar
 @media (max-width: 900px) {
   .sheetpanel { border-radius: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
   .sheetside { max-height: 50vh; border-left: 0; border-top: 1px solid var(--hairline); }
+}
+@media (max-width: 640px) {
+  #simbar:not(:empty) {
+    margin: -16px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 16px calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+  }
+  .simbar { padding: 8px max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px)); }
+  #simtitle { margin-bottom: 12px; font-size: 34px; }
+  .simrow { gap: 8px 20px; }
+  .simseeds, .simseg { flex: 1 0 100%; }
+  .simseg button { flex: 1; }
+  .simrange { flex: 1 0 100%; flex-wrap: nowrap; }
+  .simrange input { flex: 1; min-width: 0; }
+  #simpick[open] { flex: 1 0 100%; }
+  #simpick .poppanel { width: 100%; }
+  .simitem { padding: 14px; }
 }
