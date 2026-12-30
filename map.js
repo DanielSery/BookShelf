@@ -208,7 +208,7 @@ function mapCardLinks(mapId) {
     has & FLAG.authorMap ? `<button type="button" class="tomap" data-toauthor="${esc(mapId)}">${TERM.authorMap}</button>` : ''}`;
 }
 
-function mapStart(mode, mapId) {
+function mapStart(mode, mapId, fromBook = false) {
   const p = mapBuild().byId.get(mapId);
   if (!p) return;
   mapOpts().mode = mode;
@@ -219,6 +219,7 @@ function mapStart(mode, mapId) {
     const link = mapLinkTo('similar', `${mode}:${mapId}`);
     MAP.from = { view: state.view, y: scrollY, link, top: mapCardTop(link) };
   }
+  if (fromBook) MAP.from = { ...MAP.from, y: 0, book: true };
   mapCloseAuthor();
   setView('similar');
   mapToTop();
@@ -289,13 +290,13 @@ const mapIcon = (path, size) => `<svg width="${size}" height="${size}" viewBox="
 const MAP_PLUS = mapIcon('M12 5v14M5 12h14', 18);
 
 function mapBar() {
-  const o = mapOpts(), authors = o.mode === 'authors';
+  const o = mapOpts(), authors = o.mode === 'authors', from = MAP.from || {};
   const seg = [['books', 'Knihy'], ['authors', 'Autoři']].map(([m, label]) =>
     `<button type="button" data-simmode="${m}" aria-pressed="${o.mode === m}">${label}</button>`).join('');
   const seeds = MAP.seeds.map(s => `<span class="simseed">${esc(mapLabel(s))}<button type="button" data-simdrop="${s.ref}"
       aria-label="${TERM.remove}: ${esc(mapLabel(s))}">×</button></span>`);
   return `<section class="band simbar" aria-labelledby="simtitle">
-    <button type="button" class="simback" data-simclose>${mapIcon('M15 5l-7 7 7 7', 22)}${MAP_BACK[(MAP.from || {}).view] || 'Zpět na seznam'}</button>
+    <button type="button" class="simback" data-simclose>${mapIcon('M15 5l-7 7 7 7', 22)}${from.book ? 'Zpět na knihu' : MAP_BACK[from.view] || 'Zpět na seznam'}</button>
     <h2 id="simtitle" tabindex="-1">${authors ? TERM.similarAuthors : TERM.similarBooks}</h2>
     <div class="simrow">
       <div class="simseeds"><span class="simlabel">Jako</span>${seeds.join('<span>a zároveň</span>')}

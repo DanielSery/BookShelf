@@ -132,6 +132,16 @@ test('the bar names what is searched, the seeds and the way back', () => {
   assert.ok(authors.includes('Podobní autoři</h2>') && authors.includes('Ray &lt;Bradbury&gt;') && !authors.includes('I od stejného autora'));
 });
 
+test('the way back names the book when the list was opened from its page', () => {
+  const p = page();
+  p.run("globalThis.bar = ''; mapCloseAuthor = mapToTop = () => {}; setView = v => { bar = mapBar(); state.view = v; }; state.view = 'candidates'");
+  p.run("mapStart('books', 'c:seed')");
+  assert.match(p.run('bar'), /Zpět na tipy/);
+  p.run("mapStart('books', 'c:near', true)");
+  assert.match(p.run('bar'), /Zpět na knihu/);
+  assert.doesNotMatch(p.run('bar'), /Zpět na tipy/);
+});
+
 test('another seed is found by title or author, without accents, and never one that is there', () => {
   const p = page(), find = text => p.json(`mapFind(mapBuild(), ${JSON.stringify(text)}).map(mapLabel)`);
   p.seeds('c:seed');

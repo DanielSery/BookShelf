@@ -97,6 +97,7 @@ async function detailStart() {
   try { restoreView(saved); } finally { detailRestoring = false; }
   history.replaceState(at || { app: false }, '', hash);
   render();
+  detailLand(at?.y);
 }
 
 const detailSeed = s => s.members ? 'a:' + s.name : s.id;
@@ -321,8 +322,7 @@ document.addEventListener('click', e => {
       detailKeep();
       // setView() takes over the current entry of the history, and the one of the book is to stay.
       history.pushState(null, '', location.hash);
-      mapStart(similar.dataset.detailSimilar, 'c:' + key);
-      MAP.from = { ...MAP.from, y: 0, book: true };
+      mapStart(similar.dataset.detailSimilar, 'c:' + key, true);
       detailKeep();
     });
   } else if (e.target.closest('[data-detail-back]')) {
