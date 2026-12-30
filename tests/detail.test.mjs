@@ -403,6 +403,15 @@ test('a page that gets lower above the book does not give the stored place up, a
   assert.deepEqual([p.run('scrollY'), p.run('detailHeld')], [20, null]);
 });
 
+test('a similar list opened from a book leaves the way back of the browser on for the list of a tab', async () => {
+  const p = await heldPage();
+  p.run("mapReady = async () => {}; mapStart = () => setView('candidates')");
+  p.click({ '[data-detail-similar]': { dataset: { detailSimilar: 'books' }, textContent: '' } });
+  await p.settle();
+  assert.equal(p.run('detailDrawn'), false);
+  assert.equal(p.history.scrollRestoration, 'auto');
+});
+
 test('a reload by keyboard keeps the place not reached yet', async () => {
   const p = await heldPage();
   for (const event of [{ key: 'F5' }, { key: 'Control', ctrlKey: true }, { key: 'r', ctrlKey: true }, { key: 'ArrowLeft', altKey: true }, { key: 'PageDown', ctrlKey: true }]) p.fire('keydown', event);
