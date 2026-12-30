@@ -414,11 +414,14 @@ class Wider(Folder):
         # Act
         waiting = run("wider_000")
         Path("two/wider_001.out").write_text("\n".join(self.line(k, marks="lov3 usa1 ser1 cit1") for k in first), encoding="utf-8")
+        late = run("wider_000")
         out = run("wider_000", "wider_001")
         # Assert
         rows = {r["id"]: r["tags"]["love"] for r in screen.jsonl("book-screened.jsonl")}
         self.assertEqual({k: 2 for k in first}, rows)
         self.assertIn("two/wider_001.txt: no answer yet", waiting)
+        self.assertIn("two/wider_001.out: not merged yet", late)
+        self.assertNotIn("not merged yet", out)
         self.assertIn("number 1 is not in wider_001.txt", out)
         self.assertEqual([self.keys[self.number[k]]["text"] in Path("two/again.txt").read_text(encoding="utf-8") for k in first + second],
                          [False, False, True, True])
@@ -448,6 +451,11 @@ class Spent(Folder):
         out = run(tokens=100)
         self.assertIn("series: 300 of 250 tokens; stop and ask", out)
         self.assertIn("marking: 0 of 8,000,000", out)
+
+    def test_a_trial_of_another_step_is_not_marking_and_the_limit_of_marking_can_be_raised(self):
+        run = lambda **more: quiet(screen.spent, types.SimpleNamespace(**{"step": "marking", "books": 0, "limit": None, **more}))
+        self.assertIn("trial, series: 300 of 250 tokens; stop and ask", run(step="trial, series", tokens=300, limit=250))
+        self.assertIn("marking: 9,000,000 of 10,000,000 tokens\n", run(tokens=9000000, limit=10000000))
 
 
 class Add(Folder):

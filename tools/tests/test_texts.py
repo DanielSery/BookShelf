@@ -116,12 +116,14 @@ class CzechOnly(unittest.TestCase):
 
     def test_an_english_text_added_later_may_wait_and_never_costs_the_blurb(self):
         # Arrange
-        item = {**ITEM, "en": {"treasure": "The sea."}, "blurbFrom": "summary"}
+        item = {**ITEM, "en": {"pitch": "A man looks for his brother.", "treasure": "The sea."}, "blurbFrom": "summary"}
+        pitch = {"pitch": "Marek se vrací k moři a ptá se po bratrovi, jenže každý ve městě mlčí. Čím déle hledá, tím víc se bojí, "
+                          "že ho nikdo nechce najít a že pravdu znal od začátku."}
         self.addCleanup(os.chdir, os.getcwd())
         with tempfile.TemporaryDirectory() as folder:
             os.chdir(folder)
             os.mkdir("texts-cs")
-            texts.write("texts-cs/wider.jsonl", [{"key": "x", "blurb": self.BLURB, "src": "library"}])
+            texts.write("texts-cs/wider.jsonl", [{"key": "x", "blurb": self.BLURB, **pitch, "src": "library"}])
             texts.write("new.jsonl", [{"id": "shelf:x", "treasure": "Moře, které v každé kapitole vypadá trochu jinak."}])
             # Act
             with mock.patch.multiple(texts, sources=lambda: {"shelf": {("x",): item}}, common_words=lambda: COMMON, names_seen=lambda: NAMES), \
@@ -131,7 +133,7 @@ class CzechOnly(unittest.TestCase):
             os.chdir("..")
         # Assert
         self.assertEqual([], texts.line_problems({"blurb": self.BLURB}, item, COMMON, NAMES))
-        self.assertEqual([{"key": "x", "blurb": self.BLURB, "treasure": "Moře, které v každé kapitole vypadá trochu jinak.", "src": "library"}], found)
+        self.assertEqual([{"key": "x", "blurb": self.BLURB, **pitch, "treasure": "Moře, které v každé kapitole vypadá trochu jinak.", "src": "library"}], found)
 
     def test_a_key_stays_in_its_file_and_a_new_one_goes_to_the_second(self):
         self.addCleanup(os.chdir, os.getcwd())

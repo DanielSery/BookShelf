@@ -69,6 +69,8 @@ README = {"_readme": "Every library title an agent has screened, by work key: ta
                      "`tagsVd` the digest of the tag vocabulary; a row without one was marked before the tags of "
                      "2026-12-29. Written by tools/screen.py merge; its `add` puts the good ones on the shelf.", "schema": 1}
 RUNS, TOKEN_LIMIT = "book-runs.jsonl", 8_000_000
+MARKING_STEPS = {"marking", "trial, 120 a batch", "trial, 60 a batch", "trial, today's way", "trial, 120 corrected once",
+                 "trial, second agent", "trial, 120 final"}
 RUNS_README = {"_readme": "What the agents' runs for the new books cost, one line a batch: date, step, books, tokens as the run "
                           "reports them. Written by tools/screen.py spent. The marking "
                           "and its trial stop at 8 million together and ask; any other step has a `limit` of its own.",
@@ -620,9 +622,8 @@ def merge(a):
         if books:
             write_wider_file(f"{folder}/again.txt", books)
             print(f"{folder}/again.txt: {len(books)} to send once more; the answer goes to again.out")
-        for batch in sorted({k["batch"] for k in keys.values()}):
-            if not os.path.exists(f"{folder}/{batch}.out"):
-                print(f"{folder}/{batch}.txt: no answer yet")
+        for batch in sorted({k["batch"] for n, k in keys.items() if n not in numbers and not rows.get(k["id"], {}).get("tagsVd")}):
+            print(f"{folder}/{batch}.out: not merged yet" if os.path.exists(f"{folder}/{batch}.out") else f"{folder}/{batch}.txt: no answer yet")
 
 
 def spent(a):
@@ -637,9 +638,9 @@ def spent(a):
         print(f"{step:24} {books:6} books {tokens:9,} tokens")
     totals, limits = {"marking": 0}, {"marking": TOKEN_LIMIT}
     for r in rows:
-        name = "marking" if r["step"].startswith(("marking", "trial")) else r["step"]
+        name = "marking" if r["step"] in MARKING_STEPS else r["step"]
         totals[name] = totals.get(name, 0) + r["tokens"]
-        if name != "marking" and r.get("limit"):
+        if r.get("limit"):
             limits[name] = r["limit"]
     for name, total in totals.items():
         limit = limits.get(name)
@@ -809,7 +810,7 @@ def main():
     s.add_argument("files", nargs="+")
     s = sub.add_parser("spent")
     s.add_argument("--step", default="marking"), s.add_argument("--books", type=int, default=0), s.add_argument("--tokens", type=int)
-    s.add_argument("--limit", type=int, help="tokens the user allowed for this step; marking and its trial have theirs")
+    s.add_argument("--limit", type=int, help=f"tokens the user allowed for this step; marking has {TOKEN_LIMIT:,}, its trial included")
     s = sub.add_parser("list")
     s.add_argument("--min", type=int, default=65)
     s = sub.add_parser("add")

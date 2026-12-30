@@ -413,8 +413,8 @@ def merge(a):
                 bad.append(f"{line.get('id')}: not in the English data")
                 continue
             line = {f: tidy(t) if isinstance(t, str) and f != "id" else t for f, t in line.items()}
-            if item.get("blurbFrom") and not line.get("blurb"):
-                line["blurb"] = have[part].get(ident, {}).get("blurb")
+            if item.get("blurbFrom"):
+                line.update({f: have[part].get(ident, {}).get(f) for f in fields_of(item) if not line.get(f)})
             found = line_problems(line, item)
             why = [p for p in found if NAMES_WARNING not in p]
             notes += [f"{line['id']}: {p}" for p in found if p not in why]
