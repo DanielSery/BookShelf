@@ -80,7 +80,8 @@ async function page(library, holdings = HOLDINGS) {
   await settle();
   const pass = () => [...run('D.books.filter(accessRoute()).map(b => b.key)')];
   const tick = (...ids) => ['getmine', 'getloan', 'getebook'].forEach(id => { element(id).checked = ids.includes(id); });
-  return { run, settle, pass, tick, element, stored };
+  const click = selector => listeners.click.forEach(fn => fn({ target: { closest: wanted => wanted === selector ? {} : null }, stopPropagation() {} }));
+  return { run, settle, pass, tick, element, stored, click };
 }
 
 test('the chosen library decides what is held', async () => {
@@ -286,6 +287,25 @@ test('a series on loan in part says of how many volumes we do not know, and stan
     assert.equal(listed(), offer !== 'loan', at);
     assert.equal(offers(), offer === 'loan' ? 'loan' : '', at);
   }
+});
+
+test('the button of the unknown books brings exactly as many as it says, and no loan', async () => {
+  // Arrange: a series with a volume on loan and one without a sure match, one with a volume without a match only, and single books
+  const p = await page('mkvalmez');
+  p.run(`Library.missed = new Set(['nikde', 'neznama', 'a2', 'b1']); Library.popular = { ...Library.popular, a1: 1 };
+    globalThis.rows = [...D.books.filter(b => !b.key.startsWith('dil')), { isSeries: true, vols: [book('a1'), book('a2')] }, { isSeries: true, vols: [book('b1')] }];`);
+  const listed = () => p.run('rows.filter(accessRoute()).length');
+  const number = offer => +(/<b>(\d+)<\/b>/.exec(p.run(`${offer}(rows.filter(b => !accessRoute()(b)))`)) || [])[1] || 0;
+  const before = listed(), unsure = number('unsureCount'), loans = number('loanOffer');
+  assert.deepEqual([before, unsure, loans], [1, 3, 2]);
+
+  // Act
+  p.click('[data-unsure-show]');
+
+  // Assert
+  assert.equal(listed(), before + unsure);
+  assert.equal(number('loanOffer'), loans);
+  assert.equal(number('unsureCount'), 0);
 });
 
 test('the number of unknown volumes is in the right Czech form', async () => {
