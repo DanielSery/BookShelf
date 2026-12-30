@@ -154,7 +154,7 @@ class PopularBatches(Folder):
         return quiet(screen.batches, types.SimpleNamespace(**{"popular": 4, "outdir": "out", "size": 60, "dry": False, **more}))
 
     def test_marked_ones_are_picked_but_not_sent_and_ones_without_an_edition_are_left_out(self):
-        write("book-screened.jsonl", self.screened(self.crime, {"momentum": 1}))
+        write("book-screened.jsonl", self.screened(self.crime, {"momentum": 1}, tagsVd="vd"))
         Path("book-series.json").write_text(json.dumps({"series": {}}), encoding="utf-8")
         write("book-popularity.jsonl", {"k": self.crime, "n": 50}, {"k": self.love, "n": 9}, {"k": self.fear, "n": 7},
               {"k": self.laugh, "miss": "none"})
@@ -164,6 +164,14 @@ class PopularBatches(Folder):
                          {p[2]: p[5] for p in picks})
         sent = [k["id"] for k in json.loads(Path("out/wider_keys.json").read_text(encoding="utf-8")).values()]
         self.assertEqual([self.love], sent)
+
+    def test_one_marked_before_the_newer_tags_is_sent_again(self):
+        write("book-screened.jsonl", self.screened(self.crime, {"momentum": 1}))
+        Path("book-series.json").write_text(json.dumps({"series": {}}), encoding="utf-8")
+        write("book-popularity.jsonl", {"k": self.crime, "n": 50})
+        self.run_it()
+        self.assertIn("\tto mark", Path("out/popular.tsv").read_text(encoding="utf-8"))
+        self.assertIn(self.crime, Path("out/wider_keys.json").read_text(encoding="utf-8"))
 
     def test_says_what_the_pick_does_not_cover(self):
         write("book-popularity.jsonl", {"k": self.love, "miss": "unsure", "tries": 1})
@@ -267,10 +275,13 @@ class ClearFields(unittest.TestCase):
                 self.assertEqual(fields, self.clear(gf=headings))
 
     def test_the_original_title(self):
-        for orig, title in (("The naturalist", "The naturalist"), ('"Dolls & Daggers"', "Dolls & Daggers"), ("Are you watching?", "Are you watching?")):
+        for orig, title in (("The naturalist", "The naturalist"), ('"Dolls & Daggers"', "Dolls & Daggers"), ("Are you watching?", "Are you watching?"),
+                            ("Nad priepasťou přoložil Lukáš Doležal", "Nad priepasťou"), ("Fatto per te doslov napsala Hana Zobačová", "Fatto per te"),
+                            ("Fantóm z internetu", "Fantóm z internetu")):
             with self.subTest(orig):
                 self.assertEqual(title, self.clear(orig=orig)["en"])
-        for orig in ("...", "... z němčiny", "přeložila Dana Melanová", "Hon som m?ste dö", None):
+        for orig in ("...", "... z němčiny", "přeložila Dana Melanová", "Hon som m?ste dö", "volně", "vybral a", "a překlad Edita Kovalová",
+                     "do češtiny", "[sic]", None):
             with self.subTest(orig):
                 self.assertNotIn("en", self.clear(orig=orig))
 
@@ -383,6 +394,34 @@ class Wider(Folder):
         self.assertIn("Strach", again)
         self.assertNotIn("Láska", again)
         self.assertEqual(3, len(self.merge([self.line(self.fear, fields="g=horror")], "again")))
+
+    def test_a_book_the_repeat_skips_stays_in_the_file_to_send_again(self):
+        self.merge([self.line(self.crime)])
+        self.merge([self.line(self.fear, fields="g=horror")], "again")
+        self.assertIn(f"{self.love}: no line", self.out)
+        again = Path("out/again.txt").read_text(encoding="utf-8")
+        self.assertEqual([False, True, True, False], [t in again for t in ("Vrah", "Láska", "Smích", "Strach")])
+
+    def test_an_answer_cannot_overwrite_the_books_of_another_batch(self):
+        # Arrange
+        os.mkdir("two")
+        quiet(screen.write_wider, screen.candidates(), "two", 2)
+        self.keys = json.loads(Path("two/wider_keys.json").read_text(encoding="utf-8"))
+        self.number = {k["id"]: n for n, k in self.keys.items()}
+        first, second = ([k["id"] for k in self.keys.values() if k["batch"] == b] for b in ("wider_000", "wider_001"))
+        Path("two/wider_000.out").write_text("\n".join(self.line(k) for k in first), encoding="utf-8")
+        run = lambda *files: quiet(screen.merge, types.SimpleNamespace(files=[f"two/{f}.out" for f in files]))
+        # Act
+        waiting = run("wider_000")
+        Path("two/wider_001.out").write_text("\n".join(self.line(k, marks="lov3 usa1 ser1 cit1") for k in first), encoding="utf-8")
+        out = run("wider_000", "wider_001")
+        # Assert
+        rows = {r["id"]: r["tags"]["love"] for r in screen.jsonl("book-screened.jsonl")}
+        self.assertEqual({k: 2 for k in first}, rows)
+        self.assertIn("two/wider_001.txt: no answer yet", waiting)
+        self.assertIn("number 1 is not in wider_001.txt", out)
+        self.assertEqual([self.keys[self.number[k]]["text"] in Path("two/again.txt").read_text(encoding="utf-8") for k in first + second],
+                         [False, False, True, True])
 
     def test_a_second_batch_does_not_take_over_the_numbers_of_the_first(self):
         with self.assertRaises(SystemExit):

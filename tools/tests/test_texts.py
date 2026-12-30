@@ -1,8 +1,12 @@
 """python -m unittest discover -s tools/tests"""
+import contextlib
+import io
 import os
 import sys
 import tempfile
+import types
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import texts
@@ -104,11 +108,30 @@ class CzechOnly(unittest.TestCase):
     BLURB = "Marek přijíždí po letech domů k moři, aby zjistil, co se stalo s Karlem."
 
     def test_a_book_without_english_texts_needs_a_blurb_and_nothing_else(self):
-        item = {**ITEM, "en": {}}
+        item = {**ITEM, "en": {}, "blurbFrom": "summary"}
         self.assertEqual([], texts.line_problems({"blurb": self.BLURB}, item, COMMON, NAMES))
         self.assertEqual(["blurb: no text"], texts.line_problems({}, item, COMMON, NAMES))
         self.assertEqual(["pitch: not in the English data"],
                          texts.line_problems({"blurb": self.BLURB, "pitch": "Navíc."}, item, COMMON, NAMES))
+
+    def test_an_english_text_added_later_may_wait_and_never_costs_the_blurb(self):
+        # Arrange
+        item = {**ITEM, "en": {"treasure": "The sea."}, "blurbFrom": "summary"}
+        self.addCleanup(os.chdir, os.getcwd())
+        with tempfile.TemporaryDirectory() as folder:
+            os.chdir(folder)
+            os.mkdir("texts-cs")
+            texts.write("texts-cs/wider.jsonl", [{"key": "x", "blurb": self.BLURB, "src": "library"}])
+            texts.write("new.jsonl", [{"id": "shelf:x", "treasure": "Moře, které v každé kapitole vypadá trochu jinak."}])
+            # Act
+            with mock.patch.multiple(texts, sources=lambda: {"shelf": {("x",): item}}, common_words=lambda: COMMON, names_seen=lambda: NAMES), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                texts.merge(types.SimpleNamespace(files=["new.jsonl"], force=True))
+            found = texts.rows("texts-cs/wider.jsonl")
+            os.chdir("..")
+        # Assert
+        self.assertEqual([], texts.line_problems({"blurb": self.BLURB}, item, COMMON, NAMES))
+        self.assertEqual([{"key": "x", "blurb": self.BLURB, "treasure": "Moře, které v každé kapitole vypadá trochu jinak.", "src": "library"}], found)
 
     def test_a_key_stays_in_its_file_and_a_new_one_goes_to_the_second(self):
         self.addCleanup(os.chdir, os.getcwd())

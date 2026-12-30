@@ -129,7 +129,8 @@ def summaries(books, records):
 
 @functools.lru_cache(maxsize=1)
 def sources():
-    """{part: {id tuple: {"en": {field: text}, "summary", and what an agent needs to know about it}}}"""
+    """{part: {id tuple: {"en": {field: text}, "summary", and what an agent needs to know about it}}}
+    `blurbFrom` marks a shelf book without an English blurb: its Czech one is written from the summary."""
     books, media = load(CACHE)["books"], load(MEDIA)
     series, worlds = load(SERIES)["series"], load(WORLDS)["worlds"]
     accented = {r["key"]: r for r in rows(f"{OUT}/titles.jsonl")} if os.path.exists(f"{OUT}/titles.jsonl") else {}
@@ -142,7 +143,8 @@ def sources():
 
     for key, b in cache.items():
         en = {f: media["media"].get(key, {})[f] for f in ("blurb", "pitch", "treasure") if media["media"].get(key, {}).get(f)}
-        out["shelf"][(key,)] = {**about(b), "en": en, "summary": summary.get(key)}
+        out["shelf"][(key,)] = {**about(b), "en": en, "summary": summary.get(key),
+                                **({} if "blurb" in en else {"blurbFrom": "summary"})}
     for sid in sorted(set(series) | set(media["seriesMedia"])):
         s = series.get(sid, {})
         en = {"note": s.get("note"), "treasure": media["seriesMedia"].get(sid, {}).get("treasure")}
@@ -335,16 +337,21 @@ def deref(text):
     return part, tuple(rest.split("|"))
 
 
+def fields_of(item):
+    return [*(["blurb"] if item.get("blurbFrom") else []), *item["en"]]
+
+
 def record(part, ident, texts, item):
-    r = {**dict(zip(PARTS[part], ident)), **{f: texts[f] for f in item["en"] or ["blurb"]}}
+    r = {**dict(zip(PARTS[part], ident)),
+         **{f: texts[f] for f in fields_of(item) if not item.get("blurbFrom") or texts.get(f)}}
     if part == "shelf":
-        r["src"] = "library" if not item["en"] else "en+library" if item.get("summary") else "en"
+        r["src"] = "library" if item.get("blurbFrom") else "en+library" if item.get("summary") else "en"
     return r
 
 
 def line_problems(line, item, common=None, names=None):
-    """A book without English texts needs a blurb and nothing else."""
-    fields = item["en"] or {"blurb": None}
+    """A book without an English blurb needs a Czech one; its other texts may wait."""
+    fields = [f for f in fields_of(item) if f == "blurb" or not item.get("blurbFrom") or line.get(f)]
     extra = set(line) - {"id"} - set(fields)
     out = [f"{f}: not in the English data" for f in sorted(extra) if line[f]]
     return out + [f"{f}: {p}" for f in fields for p in problems(f, line.get(f), item, common, names)]
@@ -406,6 +413,8 @@ def merge(a):
                 bad.append(f"{line.get('id')}: not in the English data")
                 continue
             line = {f: tidy(t) if isinstance(t, str) and f != "id" else t for f, t in line.items()}
+            if item.get("blurbFrom") and not line.get("blurb"):
+                line["blurb"] = have[part].get(ident, {}).get("blurb")
             found = line_problems(line, item)
             why = [p for p in found if NAMES_WARNING not in p]
             notes += [f"{line['id']}: {p}" for p in found if p not in why]
@@ -492,7 +501,7 @@ def proof(a):
     for ident in pick({i: x for i, x in items.items() if i in have}, a.n, a.seed):
         x = items[ident]
         print(f"## {ident[0]} | {x['title']} | {x['author']} | {x['genre']}\nSUMMARY {x['summary']}")
-        for f in x["en"] or ["blurb"]:
+        for f in fields_of(x):
             print(f"{f} EN {x['en'].get(f)}\n{f} CS {have[ident].get(f)}")
         print()
 

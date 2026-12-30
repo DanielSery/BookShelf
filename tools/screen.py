@@ -110,7 +110,10 @@ _CLEAR_GENRE = (("fantasy", re.compile(r"fantasy", re.I), re.compile(_MIXED + r"
                 ("historical", re.compile(r"historické romány", re.I),
                  re.compile(_MIXED.replace("histor|", "") + r"|fantasy|vědecko|děti|mládež", re.I)))
 _CZECH = re.compile(r"\bčesk[éý]\b", re.I)
-_NO_ORIGINAL = re.compile(r"^\W*(?:přel|z(?:e)?\s+\w+[čš]t?iny|s přihl)|\w\?\w", re.I)
+# "Nad priepasťou přoložil Lukáš Doležal": the original title ends where the credit starts.
+_CREDIT = re.compile(r"(?:\ba\s+)?\b(?:překl|přel|přol|převe?d|převy|vybral|volně\b|adaptovan|doslov|s přihl|ze?\s+\w+[čš]t?iny\b"
+                     r"|do\s+(?:\w+[čš]tiny|\w+ého jazyka)\b)", re.I)
+_NO_ORIGINAL = re.compile(r"^\W*sic\W*$|\w\?\w", re.I)
 
 
 def jsonl(path):
@@ -200,6 +203,7 @@ def popular_genre(facts):
 
 def candidates():
     """Titles in the popular genres that are not on the shelf, read or dropped, whatever the owner's taste says of them.
+    A row from before the newer tags (no `tagsVd`) counts as not marked.
     Of a title under two keys the marked one stays, else the one with a print copy on record."""
     markers, _ = taste.vocabulary()
     decided, works = Decided(any_reader=True), ai_rank.load_works()
@@ -210,12 +214,12 @@ def candidates():
     out = []
     for k, w in works.items():
         f, r, cz = facts.get(k, {}), screened.get(k), editions.get(k)
-        genre = popular_genre(f)
-        if (not genre or (r or {}).get("drop") or not (r or summaries.get(k)) or (cz and not print_here(cz))
+        genre, marked = popular_genre(f), bool(r and r.get("tagsVd") and not missing(r, markers))
+        if (not genre or (r or {}).get("drop") or not (marked or summaries.get(k)) or (cz and not print_here(cz))
                 or (not cz and (w["cls"].startswith("edition-") or _SOUND.search(" ".join(f.get("gf") or f["kw"]))))):
             continue
         out.append({"id": k, "genre": genre, "title": w["t"], "author": w["a"], "cz": cz, "facts": f,
-                    "summary": summaries.get(k), "marked": bool(r and not missing(r, markers))})
+                    "summary": summaries.get(k), "marked": marked})
     out.sort(key=lambda c: (not c["marked"], not c["cz"], c["id"]))
     kept = []
     for c in out:
@@ -318,8 +322,8 @@ def clear_fields(c, doc, authors):
         out["audience"] = "adult"
     out.update({"audience": a for a, rx, no in _CLEAR_AUDIENCE if rx.search(headings) and not no.search(headings)})
     out.update({"genre": g for g, rx, no in _CLEAR_GENRE if rx.search(headings) and not no.search(headings)})
-    orig = re.sub(r"^[\s.…\"]+|[\s/:;\"\]]+$", "", f.get("orig") or "")
-    if any(x.isalpha() for x in orig) and not _NO_ORIGINAL.search(f["orig"]):
+    orig = re.sub(r"^[\s.…\"]+|[\s/:;,\"\]]+$", "", _CREDIT.split(f.get("orig") or "", maxsplit=1)[0])
+    if any(x.isalpha() for x in orig) and not _NO_ORIGINAL.search(orig):
         out["en"] = orig
     elif _CZECH.search(headings) and not (c["cz"] or {}).get("translator"):
         out["en"] = None
@@ -377,6 +381,13 @@ def write_wider(rows, outdir, size):
 def write_wider_file(path, books):
     with io.open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(io.open(WIDER_PROMPT, encoding="utf-8").read() + "\n# Books\n\n" + "\n".join(books) + "\n")
+
+
+def asked_for(folder, batch, keys):
+    """The numbers of the books in a batch's file."""
+    path = f"{folder}/{batch}.txt"
+    lines = set(io.open(path, encoding="utf-8").read().split("\n")) if os.path.exists(path) else set()
+    return {n for n, k in keys.items() if k["text"].split("\n")[0] in lines}
 
 
 def decode(line, keys, names, markers):
@@ -542,7 +553,7 @@ def save(rows):
 
 
 def read_marks(paths):
-    """({id: row}, {(file, number or None): why refused}, notes) of what agents wrote, in either form."""
+    """({id: row}, {(file, number, or line of a book not asked for): why refused}, notes) of what agents wrote, in either form."""
     markers, vd = taste.vocabulary()
     tags, tags_vd = similarity.vocabulary()
     works, summaries = ai_rank.load_works(), {r["k"]: r["a"] for r in jsonl(similarity.SUMMARIES)}
@@ -551,13 +562,18 @@ def read_marks(paths):
         folder, batch = os.path.dirname(path) or ".", os.path.splitext(os.path.basename(path))[0]
         known, seen = f"{folder}/{WIDER_KEYS}", set()
         keys = json.load(io.open(known, encoding="utf-8")) if os.path.exists(known) else {}
+        asked = asked_for(folder, batch, keys)
         for at, line in enumerate(io.open(path, encoding="utf-8"), 1):
             if not line.strip():
                 continue
             if line.lstrip().startswith("{"):
                 d, bad, n = json.loads(line), [], f"line {at}"
             else:
-                (d, bad), n = decode(line, keys, names, markers), line.split("|")[0].strip()
+                n = line.split("|")[0].strip()
+                if n in keys and n not in asked:
+                    refused[path, f"line {at}"] = f"number {n} is not in {batch}.txt"
+                    continue
+                d, bad = decode(line, keys, names, markers)
                 seen.add(n)
             w = works.get(d.get("id"))
             if not bad:
@@ -576,13 +592,14 @@ def read_marks(paths):
             rows[d["id"]] = {"id": d["id"], "title": w["t"], "author": w["a"],
                              **({} if d.get("drop") else {"m": d.get("m") or {}, "tags": d.get("tags") or {}}),
                              **{f: d[f] for f in FACTS if d.get(f)}, "vd": vd, "tagsVd": tags_vd, "at": today}
-        refused.update({(path, n): f"{k['id']}: no line" for n, k in keys.items() if k["batch"] == batch and n not in seen})
+        refused.update({(path, n): f"{keys[n]['id']}: no line" for n in keys if n in asked - seen})
     return rows, refused, notes
 
 
 def merge(a):
     new, refused, notes = read_marks(a.files)
-    save({**{r["id"]: r for r in jsonl(SCREENED)}, **new})
+    rows = {**{r["id"]: r for r in jsonl(SCREENED)}, **new}
+    save(rows)
     print(f"merged {len(new)}, refused {len(refused)}")
     for why in refused.values():
         print("  !", why)
@@ -592,16 +609,19 @@ def merge(a):
             print("  ? merged,", x)
     if untitled:
         print(f"{len(untitled)} without an original title: " + ", ".join(x[:-len(NO_ORIGINAL) - 2] for x in untitled))
-    again = {}
-    for path, n in refused:
-        folder = os.path.dirname(path) or "."
-        if os.path.exists(f"{folder}/{WIDER_KEYS}"):
-            again.setdefault(folder, []).append(n)
-    for folder, numbers in again.items():
+    for folder in sorted({os.path.dirname(path) or "." for path in a.files}):
+        if not os.path.exists(f"{folder}/{WIDER_KEYS}"):
+            continue
         keys = json.load(io.open(f"{folder}/{WIDER_KEYS}", encoding="utf-8"))
-        books = [keys[n]["text"] for n in numbers if n in keys]
-        write_wider_file(f"{folder}/again.txt", books)
-        print(f"{folder}/again.txt: {len(books)} to send once more; the answer goes to again.out")
+        # again.txt holds one list for the whole folder: what an earlier merge put there and is still open stays in it.
+        numbers = asked_for(folder, "again", keys) | {n for path, n in refused if (os.path.dirname(path) or ".") == folder}
+        books = [k["text"] for n, k in keys.items() if n in numbers and not rows.get(k["id"], {}).get("tagsVd")]
+        if books:
+            write_wider_file(f"{folder}/again.txt", books)
+            print(f"{folder}/again.txt: {len(books)} to send once more; the answer goes to again.out")
+        for batch in sorted({k["batch"] for k in keys.values()}):
+            if not os.path.exists(f"{folder}/{batch}.out"):
+                print(f"{folder}/{batch}.txt: no answer yet")
 
 
 def spent(a):
