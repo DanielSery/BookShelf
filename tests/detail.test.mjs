@@ -321,8 +321,7 @@ async function heldPage() {
   const p = await page();
   p.run(`globalThis.max = 200; globalThis.watching = false; globalThis.lateParts = [{ closest: () => null }];
     document.querySelectorAll = selector => selector.includes('data-late') ? lateParts : [];
-    document.documentElement = { style: {} };
-    Object.defineProperty(document.getElementById('view'), 'offsetHeight', { get: () => max });
+    document.documentElement = { style: {}, get scrollHeight() { return max; } };
     scrollTo = (x, y) => { scrollY = Math.min(y, max); };
     ResizeObserver = class { constructor(fn) { globalThis.resized = fn; } observe() { watching = true; } disconnect() { watching = false; } };`);
   p.location.hash = '#kniha-ma';
@@ -384,12 +383,24 @@ test('the browser does not scroll on its own while a book returns to its place, 
   assert.equal(p.history.scrollRestoration, 'auto');
 });
 
-test('going back to a list keeps the way its own entry returns to its place', async () => {
+test('a list gone back to gets the way of the browser to its place again', async () => {
   const p = await heldPage();
   Object.assign(p.history, { state: { app: true, y: 0 }, scrollRestoration: 'manual' });
   p.location.hash = '#candidates';
   p.run('detailOpen(location.hash)');
-  assert.equal(p.history.scrollRestoration, 'manual');
+  assert.equal(p.history.scrollRestoration, 'auto');
+});
+
+test('a page that gets lower above the book does not give the stored place up, and a scroll of the reader after it does', async () => {
+  const p = await heldPage();
+  p.run('max = 150; scrollY = 150');
+  p.fire('scroll');
+  p.grow(150);
+  assert.notEqual(p.run('detailHeld'), null);
+  p.run('scrollY = 20');
+  p.fire('scroll');
+  p.grow(900);
+  assert.deepEqual([p.run('scrollY'), p.run('detailHeld')], [20, null]);
 });
 
 test('a reload by keyboard keeps the place not reached yet', async () => {

@@ -40,8 +40,8 @@ for (const [view, list] of Object.entries(VIEWS)) {
       mapWaiting++;
       detailHeld?.stop();
     }
-    // A list that takes over the entry of a book gets the browser's own way back, which detailHold() switched off.
-    if (key == null && detailLast != null && !history.state) history.scrollRestoration = 'auto';
+    // The browser's own way back, which detailHold() and detailKeep() switched off, is all a list has on a reload.
+    if (key == null && detailLast != null) history.scrollRestoration = 'auto';
     detailLast = key;
     document.body.classList.toggle('detail-open', detailDrawn);
     document.title = b ? `${detailName(b)} · ${APP_NAME}` : APP_NAME;
@@ -59,7 +59,7 @@ function detailLand(y = 0) {
 
 /** Returns to y each time a part that came late changes the height, until all of them are there or the reader takes over. */
 function detailHold(y) {
-  const takeovers = ['wheel', 'pointerdown', 'keydown', 'scroll'], page = document.documentElement, height = () => F('view').offsetHeight;
+  const takeovers = ['wheel', 'pointerdown', 'keydown', 'scroll'], page = document.documentElement, height = () => page.scrollHeight;
   let at = scrollY, high = height();
   const grown = new ResizeObserver(() => {
     scrollTo(0, y);
@@ -88,7 +88,8 @@ function detailHold(y) {
   page.style.overflowAnchor = 'none';
   history.scrollRestoration = 'manual';
   takeovers.forEach(type => addEventListener(type, taken, true));
-  grown.observe(F('view'));
+  // Not only the view: what stands above it changes the height too.
+  grown.observe(document.body);
 }
 
 // Not on pagehide: Chrome drops a change of the history made there when the page reloads.
@@ -165,12 +166,11 @@ function detailKeep(card = null) {
 }
 
 function detailLeave(hash) {
-  const was = history.state || {}, view = hash.slice(1), { scrollRestoration } = history;
+  const was = history.state || {}, view = hash.slice(1);
   const show = to => {
     if (to === state.view && to === view) render();
     else setView(to);
     history.replaceState(was, '');
-    history.scrollRestoration = scrollRestoration;
     growList(was.y || 0);
     scrollTo(0, was.y || 0);
     if (was.card) document.querySelector(`#view .card[data-key="${CSS.escape(was.card)}"] .bk-title a`)?.focus({ preventScroll: true });
