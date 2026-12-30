@@ -311,7 +311,9 @@ function planDrag(e) {
   row.classList.add('dragged');
   const middle = el => { const { top, height } = el.getBoundingClientRect(); return top + height / 2; };
   function follow() {
-    if (!on || !row.isConnected) return;
+    if (!on) return;
+    // Another drawing of the page took the row away, and its pointerup with it.
+    if (!row.isConnected) { end(false); return; }
     const edge = 90;
     if (y < edge) scrollBy(0, -8); else if (y > innerHeight - edge) scrollBy(0, 8);
     // The neighbours move around the row, as a row taken out of the page would lose the pointer.

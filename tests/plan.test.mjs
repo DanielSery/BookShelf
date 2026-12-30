@@ -160,6 +160,22 @@ test('the plan is not drawn under a drag, a press or a date being typed, and onc
   assert.equal(drawn(), 1);
 });
 
+test('a drag ends when another drawing of the page takes its row away', async () => {
+  const p = await page({ duna: ['want', 1], hobit: ['want', 2] }), frames = [];
+  p.run('var drawn = 0; render = () => { drawn++; }; state.view = "plan"');
+  p.run('globalThis').requestAnimationFrame = fn => frames.push(fn);
+  const row = { isConnected: true, parentElement: {}, style: {}, classList: { add() {}, remove() {} }, getBoundingClientRect: () => ({ top: 0, height: 40 }),
+    setPointerCapture() {}, addEventListener() {} };
+  p.listeners.pointerdown.forEach(fn => fn({ button: 0, clientY: 10, preventDefault() {}, target: { closest: () => row } }));
+  assert.equal(p.run('PLAN.dragging'), true);
+  row.isConnected = false;
+  frames.shift()();
+  p.listeners.pointerup.forEach(fn => fn({}));
+  p.timers.at(-1)();
+  p.run('planDraw()');
+  assert.equal(p.run('drawn'), 1);
+});
+
 test('a dropped book stands beside its neighbour also when the filter hides others', async () => {
   const p = await page({ duna: ['want', 1], hobit: ['want', 2], babicka: ['want', 3], nadace: ['want', 4] });
   await p.run("planRun(() => planPlace('c:nadace', { under: 'c:hobit' }))");
