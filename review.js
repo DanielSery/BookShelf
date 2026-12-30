@@ -88,7 +88,7 @@ function rvOpen(ref, want = {}) {
   ['helped', 'hurt', 'removed'].forEach(side => (rv[side] || []).forEach(t => { ticks[t] = side; }));
   RV = { ref, id, reader, want, ...who, editing, score: editing ? rv.score : undefined, was: rv.score, logged: rv.logged, at: rv.at,
          notes: rv.notes || '', noted: !!rv.notes, ticks, added: { ...(rv.added || {}) }, token: '', busy: false, msg: '', err: false,
-         sure: false, more: false, query: '', restored: !!draft };
+         sure: false, more: !!want.more, query: '', restored: !!draft };
   if (draft) Object.assign(RV, { score: draft.score, notes: draft.notes, ticks: draft.ticks, added: draft.added });
   if ('score' in want) RV.score = want.score;
   rvRender();
@@ -186,7 +186,7 @@ function rvMarkerRows() {
   const { model, fit } = D.taste, m = model.taste[RV.id] || {};
   const ids = [...new Set([...Object.keys(m), ...Object.keys(RV.added)])].filter(t => model.byId[t]);
   const strength = t => Math.max(m[t] || 0, RV.added[t] || 0);
-  const effect = t => model.byId[t].kind === 'veto' ? null : ((fit && fit.w[t]) || 0) * tasteValue(model, t, strength(t));
+  const effect = t => tasteStops(model, t) ? null : ((fit && fit.w[t]) || 0) * tasteValue(model, t, strength(t));
   const rank = t => effect(t) == null ? Infinity : Math.abs(effect(t));
   return ids.sort((a, b) => rank(b) - rank(a)).map(t => {
     const mk = model.byId[t], fx = effect(t), own = t in RV.added && !(t in m), tick = RV.ticks[t] || '';
@@ -211,7 +211,7 @@ function rvSuggestions() {
     .sort((a, b) => byCzech(a.label, b.label)).slice(0, 6);
   if (!hits.length) return `<p class="bk-meta">Žádný rys neodpovídá hledání „${esc(RV.query.trim())}“.</p>`;
   const note = mk => {
-    if (mk.kind === 'veto') return '<span class="costs">Blokuje knihy, které ho mají</span>';
+    if (tasteStops(model, mk.id)) return `<span class="costs">${ACCOUNTS ? 'Knihy, které ho mají, skrýváte' : 'Blokuje knihy, které ho mají'}</span>`;
     const w = Math.round(((fit && fit.w[mk.id]) || 0) * tasteValue(model, mk.id, 3));
     return w ? `${w > 0 ? 'Přidá až +' : 'Ubere až −'}${Math.abs(w)}` : 'Ve vašich hodnoceních zatím bez vlivu';
   };
@@ -284,9 +284,10 @@ function rvMatches() {
   return [...D.books.map(b => ({ ref: b.key, title: b.cache.czTitle || b.cache.title || b.key, other: b.cache.title || '', author: b.cache.author || '' })),
           ...D.read.rows.map(r => ({ ref: 'r:' + r.key, title: r.title, other: '', author: r.author }))]
     .map(x => ({ ...x, names: [plain(x.title), plain(x.other)], by: plain(x.author) }))
-    .filter(x => x.names.some(n => has(n, title)) && has(x.by, author))
-    .map(x => ({ ...x, exact: x.names.includes(title), starts: x.names.some(n => n.startsWith(title)) }))
-    .sort((a, b) => b.exact - a.exact || b.starts - a.starts || byCzech(a.title, b.title));
+    .map(x => ({ ...x, exact: x.names.includes(title), starts: x.names.some(n => n.startsWith(title)), fits: has(x.by, author) }))
+    // The author can be written in another way here, such as Le Guin and Le Guinová, so an exact title is enough.
+    .filter(x => x.exact || (x.fits && x.names.some(n => has(n, title))))
+    .sort((a, b) => b.exact - a.exact || b.fits - a.fits || b.starts - a.starts || byCzech(a.title, b.title));
 }
 
 function rvFound() {
@@ -502,8 +503,8 @@ function rvReader() {
   rvKnown = true;
   if (!D) return;
   if (RV && RV.reader && Reader.user && Reader.user.id !== RV.reader) rvClose();
-  const changed = D.given !== Reader.reviews;
-  if (changed) readFill(Reader.reviews);
+  const changed = D.given !== Reader.reviews || D.taste.model.hidden !== Reader.hidden;
+  if (changed) { readFill(Reader.reviews); fillAccess(); }
   if (changed && SORTS[state.view]) viewFacets();
   if (!rvRoundPatch() && (changed || state.view === 'read')) render();
   volumesPlanned();
@@ -535,7 +536,7 @@ function rvToast(text) {
 document.addEventListener('click', e => {
   const open = e.target.closest('[data-review]');
   // Keyboard focus can still reach the cards behind an open sheet.
-  if (open) { if (!RV) rvOpen(open.dataset.review, volumeWant(open)); return; }
+  if (open) { if (!RV) rvOpen(open.dataset.review, { ...volumeWant(open), more: 'reviewMore' in open.dataset }); return; }
   if (!RV) return;
   const sheet = F('reviewsheet');
   if (e.target === sheet || e.target.closest('[data-rv-close]')) { if (!RV.busy) rvClose(); return; }
@@ -608,7 +609,9 @@ const RV_ROUND = 'bookshelf.rvround', RV_ROUND_GOAL = 5, RV_ROUND_STEP = 8;
 let ROUND = null;
 
 const rvRoundWho = () => rvReaderId() || '-';
-const rvRated = () => D.read.rows.filter(r => r.score != null).length + D.books.filter(b => (pageReview(b) || {}).score).length;
+const rvScored = () => D.taste.scored.filter(r => r.score != null).length;
+/** How many of the scored books count for the tips. */
+const rvRated = () => D.taste.fit ? D.taste.fit.n : 0;
 
 function rvRoundNow() {
   const who = rvRoundWho();
@@ -620,11 +623,15 @@ function rvRoundNow() {
 
 // The genres take turns, each from its most widely held book down. Of a series only the first volume counts.
 function rvRoundPick(popular) {
-  const first = b => !D.seriesOf[b.key] || D.series[D.seriesOf[b.key]].members[0].key === b.key, genres = new Map();
-  D.books.filter(b => popular[b.key] && first(b) && !pageReview(b)).sort((a, b) => popular[b.key] - popular[a.key])
-    .forEach(b => genres.set(b.genre, [...(genres.get(b.genre) || []), b.key]));
-  const lists = [...genres.values()], longest = Math.max(0, ...lists.map(l => l.length));
-  return Array.from({ length: longest }, (_, i) => lists.map(l => l[i]).filter(Boolean)).flat();
+  const first = b => !D.seriesOf[b.key] || D.series[D.seriesOf[b.key]].members[0].key === b.key;
+  return byTurns(D.books.filter(b => popular[b.key] && first(b) && !pageReview(b) && !tasteLeftOut(D.taste.model, 'c:' + b.key))
+    .sort((a, b) => popular[b.key] - popular[a.key])).map(b => b.key);
+}
+
+/** The books on the page. One that stopped counting since, for a topic hidden meanwhile, leaves unless it is rated. */
+function rvRoundKeys(round) {
+  round.keys = round.keys.filter(key => pageReview(D.byBook[key]) || !tasteLeftOut(D.taste.model, 'c:' + key));
+  return round.keys.slice(0, round.shown);
 }
 
 function rvRoundLoad(round) {
@@ -633,19 +640,25 @@ function rvRoundLoad(round) {
     .then(() => { if (ROUND === round && state.view === 'read') render(); });
 }
 
+const rvBars = n => Array.from({ length: RV_ROUND_GOAL }, (_, i) => `<span class="${i < n ? 'on' : ''}"></span>`).join('');
+
 function rvProgress() {
-  const n = rvRated(), of = `${num(n)} z ${RV_ROUND_GOAL}`;
-  return n > RV_ROUND_GOAL ? `<div class="rvprogress"><b>Ohodnoceno: ${num(n)}</b></div>`
-    : `<div class="rvprogress" role="img" aria-label="Ohodnoceno ${of}">${Array.from({ length: RV_ROUND_GOAL }, (_, i) =>
-      `<span class="${i < n ? 'on' : ''}"></span>`).join('')}<b>${of}</b></div>`;
+  const n = rvRated(), scored = rvScored(), of = `${num(n)} z ${RV_ROUND_GOAL}`;
+  const less = scored > n ? `Ohodnoceno ${num(scored)}, pro tipy zatím počítáme ${num(n)}` : '';
+  if (n <= RV_ROUND_GOAL && less) return `<div class="rvprogress less">${rvBars(n)}<b aria-hidden="true">${of}</b><p>${less}</p></div>`;
+  return n > RV_ROUND_GOAL ? `<div class="rvprogress"><b>${less || `Ohodnoceno: ${num(n)}`}</b></div>`
+    : `<div class="rvprogress" role="img" aria-label="Ohodnoceno ${of}">${rvBars(n)}<b>${of}</b></div>`;
 }
 
 function rvRoundBook(key) {
   const { title, author, media } = rvBook('c:' + key), rv = pageReview(D.byBook[key]);
   return `<li data-rv-book="${esc(key)}">${cover(media, title)}<div><b class="rvname">${esc(title)}</b><span class="bk-author">${esc(author)}</span>
     <div class="rvquick" role="group" aria-label="${esc('Hodnocení: ' + title)}">${RV_SCORES.filter(([id]) => id).map(([id]) =>
-      `<button type="button" data-rv-quick="${esc(key)}|${id}" aria-pressed="${!!rv && rv.score === id}">${SCORE_CS[id]}</button>`).join('')}</div></div></li>`;
+      `<button type="button" data-rv-quick="${esc(key)}|${id}" aria-pressed="${!!rv && rv.score === id}">${SCORE_CS[id]}</button>`).join('')}</div>
+    <div data-rv-why="${esc(key)}">${rvRoundWhy(key)}</div></div></li>`;
 }
+
+const rvRoundWhy = key => (pageReview(D.byBook[key]) || {}).score ? countNote('c:' + key, key) : '';
 
 function rvRoundActs(round) {
   const done = rvRated() >= RV_ROUND_GOAL;
@@ -660,7 +673,7 @@ function rvRoundHtml() {
   if (!round.keys && !round.failed) rvRoundLoad(round);
   const books = round.failed ? '<p class="err">Knihy se nepodařilo načíst. <button type="button" class="linkish" data-rv-more>Zkusit znovu</button></p>'
     : !round.keys ? '<p role="status">Knihy se načítají…</p>'
-      : `<ul>${round.keys.slice(0, round.shown).map(rvRoundBook).join('')}</ul>`;
+      : `<ul>${rvRoundKeys(round).map(rvRoundBook).join('')}</ul>`;
   return `<section class="rvround" id="rvround" aria-labelledby="rvroundh"><h2 id="rvroundh">Co už jste četli?</h2>
     <p>Ohodnoťte aspoň pět knih a tipy začnou být podle vás.${Reader.user ? '' : ' K uložení se přihlásíte účtem Google.'}</p>
     ${rvProgress()}${books}<div class="rvacts">${rvRoundActs(round)}</div></section>`;
@@ -672,6 +685,13 @@ function rvRoundPatch() {
   const el = F('rvround');
   if (!el || !Reader.user || !ROUND || ROUND.who !== rvRoundWho()) return false;
   el.querySelector('.rvprogress').outerHTML = rvProgress();
+  if (ROUND.keys) {
+    const keys = rvRoundKeys(ROUND), there = [...el.querySelectorAll('[data-rv-book]')];
+    there.filter(li => !keys.includes(li.dataset.rvBook)).forEach(li => li.remove());
+    const more = keys.filter(key => !there.some(li => li.dataset.rvBook === key));
+    if (more.length) el.querySelector('ul')?.insertAdjacentHTML('beforeend', more.map(rvRoundBook).join(''));
+  }
+  el.querySelectorAll('[data-rv-why]').forEach(box => { box.innerHTML = rvRoundWhy(box.dataset.rvWhy); });
   el.querySelectorAll('[data-rv-quick]').forEach(b => {
     const [key, score] = b.dataset.rvQuick.split('|'), rv = pageReview(D.byBook[key]);
     b.setAttribute('aria-pressed', String(!!rv && rv.score === score));

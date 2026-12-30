@@ -8,7 +8,7 @@ function fillSelect(id, allLabel, pairs) {
 // are rebuilt per view: 239 adult candidates shown beside 48 read books would be a lie.
 // A selection survives the rebuild when its value exists on the new tab.
 function fillFacets(view, want = {}) {
-  const rows = view === 'read' ? D.read.rows : D.books.filter(b => !b.blocked);
+  const rows = view === 'read' ? D.read.rows.concat(D.books.filter(pageReview)) : D.books.filter(b => !b.blocked);
   const facet = (key, dict) => {
     const n = {};
     rows.forEach(b => { if (b[key]) n[b[key]] = (n[b[key]] || 0) + 1; });
@@ -133,7 +133,8 @@ function renderNotices() {
 function candidateFilter(route = accessRoute()) {
   const words = queryWords(), terms = termsNow(), named = namedCards(), frm = F('form').value, aud = F('audience').value;
   const org = F('origin').value, kind = F('kind').value;
-  const blocked = F('showblocked').checked;
+  // A reader who searches by words also gets what they hide, marked so.
+  const blocked = F('showblocked').checked || (ACCOUNTS && (words.length > 0 || terms.flat().some(t => t[0] === 'd')));
   return b => {
     if (kind === 'series' ? !b.isSeries : kind === 'single' && b.isSeries) return false;
     if (!blocked && b.blocked && !named(b)) return false;

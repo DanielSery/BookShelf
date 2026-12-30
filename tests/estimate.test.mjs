@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const context = vm.createContext({ location: { hostname: 'x' }, TextEncoder, console });
 vm.runInContext(['labels', 'estimate', 'data'].map(f => read(f + '.js')).join('\n'), context);
-const page = vm.runInContext('({ tasteModel, tasteFit, tasteEstimate, tagGroups, scoredTags })', context);
+const page = vm.runInContext('({ tasteModel, tasteFit, tasteEstimate, tasteLeftOut, tasteReasons, tasteSeen, tagGroups, scoredTags })', context);
 
 const graded = (id, prior = 0) => ({ id, kind: 'graded', prior, label: id });
 const close = (got, wanted) => assert.ok(Math.abs(got - wanted) < 1e-9, `${got} is not ${wanted}`);
@@ -60,7 +60,7 @@ test('the list hides blocked books only, with estimates or without them', () => 
   // Arrange
   const element = () => ({ value: '', checked: false, addEventListener() {} });
   const list = vm.createContext({ location: { hostname: 'x' }, TextEncoder, console, document: { getElementById: element, addEventListener() {} }, addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) });
-  vm.runInContext(['labels', 'estimate', 'data', 'map', 'filters', 'cards', 'library'].map(f => read(f + '.js')).join('\n'), list);
+  vm.runInContext(['labels', 'estimate', 'data', 'map', 'filters', 'cards', 'library'].map(f => read(f + '.js')).join('\n') + '\nconst ACCOUNTS = false;', list);
   const books = [{ key: 'good', it: 3 }, { key: 'bad', it: 1 }, { key: 'unmarked' }, { key: 'stopped', never: 3 }];
   const rated = [...Array(6).keys()].map(n => ({ key: String(n), score: n % 2 ? 92 : 30 }));
   list.given = { rated, books: books.map(b => ({ key: b.key, tags: [], hay: '' })),
@@ -71,6 +71,56 @@ test('the list hides blocked books only, with estimates or without them', () => 
     tasteRefresh(); JSON.stringify(D.books.filter(candidateFilter()).map(b => b.key))`, list);
   // Act / Assert
   for (const n of [0, 1, 4, 6]) assert.equal(shown(n), '["good","bad","unmarked"]', `${n} ratings`);
+});
+
+// Eight books with the marker, of which the last also has the topic.
+function withTopic(hidden, reviews = {}) {
+  const ids = [...Array(8).keys()].map(n => 'c:' + n), markers = [graded('it'), graded('other'), { id: 'topic', kind: 'veto', label: 'topic' }];
+  const taste = { ...Object.fromEntries(ids.map((id, n) => [id, n % 2 ? { it: 3 } : { other: 3 }])), 'c:7': { it: 3, topic: 3 }, 'c:only': { it: 1, topic: 3 } };
+  return { ...page.tasteModel(markers, taste, {}, { reviews }), ...(hidden && { hidden }) };
+}
+const scoredBooks = n => [...Array(n).keys()].map(i => ({ id: 'c:' + i, score: i % 2 ? 92 : 30 }));
+
+test('a topic blocks a book only for the reader who hides it, and otherwise says nothing about it', () => {
+  // Arrange
+  const of = hidden => { const model = withTopic(hidden); return id => page.tasteEstimate(model, page.tasteFit(model, scoredBooks(6)), id); };
+  const mine = of(['consent:2026-12-30', 'topic']), open = of([]);
+  // Act / Assert
+  assert.equal(of(undefined)('c:7').veto, 'topic');
+  assert.equal(mine('c:7').veto, 'topic');
+  assert.equal(open('c:7').points, open('c:5').points);
+  assert.equal(open('c:only'), null);
+});
+
+test('the fit counts exactly the scored books that nothing leaves out', () => {
+  // Arrange
+  const reviews = { 'r:unknown': { added: {} }, 'r:told': { added: { it: 2 } }, 'c:1': { removed: ['it'] }, 'c:3': { added: { topic: 1 } } };
+  const scored = [...scoredBooks(8), { id: 'c:unfinished', score: null }, { id: 'r:unknown', score: 60 }, { id: 'r:told', score: 60 }];
+  for (const [hidden, left] of [[[], ['r:unknown']], [['topic'], ['c:3', 'c:7', 'r:unknown']]]) {
+    const model = withTopic(hidden, reviews), counts = scored.filter(r => r.score != null && !page.tasteLeftOut(model, r.id));
+    // Act / Assert
+    assert.equal(page.tasteFit(model, scored).n, counts.length);
+    assert.deepEqual(scored.filter(r => r.score != null && page.tasteLeftOut(model, r.id)).map(r => r.id).sort(), left);
+  }
+  assert.equal(page.tasteLeftOut(withTopic([], reviews), 'r:unknown').unmarked, true);
+  assert.equal(page.tasteLeftOut(withTopic(['topic'], reviews), 'c:3').veto, 'topic');
+});
+
+test('a reason names a book of the reader that shows it, one where they ticked it first, and never a tag that may not be told', () => {
+  // Arrange
+  const tags = { 'c:1': { sea: 3, ending: 3 }, 'c:3': { sea: 3, ending: 3 }, 'c:new': { sea: 3, ending: 3 } };
+  const reasons = reviews => {
+    const model = { ...withTopic([], reviews), tags };
+    model.taste['c:new'] = { it: 3, other: 3 };
+    const scored = scoredBooks(6), rated = scored.map(r => ({ ...r, m: page.tasteSeen(model, r.id) }));
+    return page.tasteReasons(model, page.tasteEstimate(model, page.tasteFit(model, scored), 'c:new'), rated, { sea: 'moře' });
+  };
+  // Act
+  const plain = reasons({}), ticked = reasons({ 'c:5': { helped: ['it'] }, 'c:4': { hurt: ['other'] } });
+  // Assert
+  assert.deepEqual([...plain].map(r => [r.label, r.good, r.said]).sort(), [['it', true, false], ['moře', true, false], ['other', false, false]]);
+  for (const r of plain) assert.ok(r.good ? r.book.score === 92 : r.book.score === 30, r.label);
+  assert.deepEqual([...ticked].filter(r => r.said).map(r => [r.label, r.book.id]).sort(), [['it', 'c:5'], ['other', 'c:4']]);
 });
 
 test('the points of the tag groups add up to the points of all tags', () => {

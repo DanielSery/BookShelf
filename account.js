@@ -84,11 +84,13 @@ function accountDraw() {
   myDataStep('');
   panel.querySelector('.acbody').innerHTML = accountBody();
   F('accountmore').hidden = accountLoading || !Reader.user;
+  topicsDraw();
   if (had && !panel.contains(document.activeElement)) panel.focus();
 }
 
 function accountShow() {
   accountDraw();
+  topicsSay('');
   if (!F('accountpanel').open) F('accountpanel').showModal();
 }
 
@@ -251,12 +253,55 @@ async function topicsConsent() {
 /** Takes the consent back, which clears the hidden topics too. */
 const topicsRevoke = () => readerSetHidden([]);
 
+// Skrytá témata: the markers of kind veto, each a choice of the reader. None is set at first.
+const topicsSay = text => { const el = F('topics').querySelector('.acmsg'); if (el) el.textContent = text; };
+
+/** Shows what the account holds. The choices are drawn once, so that a redraw leaves the focus on them. */
+function topicsDraw() {
+  const box = F('topics');
+  if (!D) { box.innerHTML = '<h3 id="topicshead">Skrytá témata</h3><p role="status">Témata se načítají…</p>'; return; }
+  if (!box.querySelector('input')) {
+    const { model } = D.taste;
+    box.innerHTML = `<h3 id="topicshead">Skrytá témata</h3>
+      <p>Knihy s tématem, které tu označíte, vám nebudeme nabízet. Když je najdete hledáním, budou označené.</p>
+      <div class="topiclist" role="group" aria-labelledby="topicshead">${model.markers.filter(m => tasteTopic(model, m.id)).map(m =>
+        `<label class="chk"><input type="checkbox" value="${esc(m.id)}"> ${esc(rvCap(topicName(model, m.id)))}</label>`).join('')}</div>
+      <p class="acmsg" role="status"></p>`;
+  }
+  box.querySelectorAll('input').forEach(el => { el.checked = Reader.hidden.includes(el.value); });
+}
+
+async function topicsSet(one) {
+  const { value: id, checked: hide } = one, all = [...F('topics').querySelectorAll('input')];
+  all.forEach(el => { el.disabled = true; });
+  topicsSay('Ukládá se…');
+  try {
+    if (await topicsConsent()) {
+      await readerSetHidden([...Reader.hidden.filter(t => t !== id), ...(hide ? [id] : [])]);
+      topicsSay(hide ? 'Uloženo, téma je skryté.' : 'Uloženo, téma už neskrýváme.');
+    } else topicsSay('Bez souhlasu se témata neukládají.');
+  } catch (e) {
+    topicsSay(e.message);
+  } finally {
+    all.forEach(el => { el.disabled = false; });
+    topicsDraw();
+    one.focus();
+  }
+}
+
+function topicsStart() {
+  topicsDraw();
+  readerOn(topicsDraw);
+  F('topics').addEventListener('change', e => topicsSet(e.target));
+}
+
 function accountStart() {
   // #accountmore is for the settings other files add to a signed-in account; a redraw leaves it alone.
   document.body.insertAdjacentHTML('beforeend', `<dialog class="acpanel" id="accountpanel" aria-labelledby="actitle" tabindex="-1">
     <div class="achead"><h2 id="actitle">Můj účet</h2>
       <button type="button" class="rvclose" data-account="close" aria-label="${TERM.close}">${RV_ICON.x}</button></div>
-    <div class="acbody"></div><div id="accountmore" hidden><section class="acmore" id="mydata" aria-labelledby="mydatatitle"></section></div></dialog>`);
+    <div class="acbody"></div><div id="accountmore" hidden><section class="acmore" id="topics" aria-labelledby="topicshead"></section><section class="acmore" id="mydata" aria-labelledby="mydatatitle"></section></div></dialog>`);
+  topicsStart();
   myDataStart();
   F('account').setAttribute('aria-haspopup', 'dialog');
   F('account').onclick = accountShow;

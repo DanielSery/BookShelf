@@ -16,10 +16,11 @@ const BOOKS = [
   ['hobit', 'Hobit', 'J. R. R. Tolkien', 'fantasy'], ['babicka', 'Babička', 'Božena Němcová', 'litfic'], ['nikde', 'Nikde', 'Nikdo', 'litfic'],
 ];
 const LIST = {
-  books: Object.fromEntries(['key', 'czTitle', 'author', 'genre'].map((field, i) => [field, BOOKS.map(b => b[i])])),
+  // Each book has the first marker, 'nadace' the topic too.
+  books: { ...Object.fromEntries(['key', 'czTitle', 'author', 'genre'].map((field, i) => [field, BOOKS.map(b => b[i])])), markers: BOOKS.map(b => b[0] === 'nadace' ? [2, 5] : [2]) },
   read: { key: ['stara-kniha'], genre: ['litfic'] },
   series: { id: ['nadace'], kind: ['series'], name: ['Nadace'], members: [[['nadace', 1], ['nadace-2', 2]]], read: [['Nadace #3']] },
-  tags: [], dates: [], ttl: {}, markers: [{ id: 'padding', label: 'padding', kind: 'graded', prior: -5 }],
+  tags: [], dates: [], ttl: {}, markers: [{ id: 'padding', label: 'padding', kind: 'graded', prior: -5 }, { id: 'detective-plot', label: 'detective', topic: 'detektivky', kind: 'veto' }],
 };
 const POPULAR = { duna: 90, nadace: 80, 'nadace-2': 70, hobit: 100, babicka: 60 };
 const SITE = {
@@ -40,7 +41,7 @@ afterEach(() => assert.deepEqual(errors.splice(0), []));
 
 // Stands in for supabase-js with the reviews of every reader in memory.
 function fakeServer() {
-  const server = { user: null, error: null, rows: [], saves: 0 };
+  const server = { user: null, error: null, rows: [], saves: 0, profile: {} };
   const answer = async (act, row, only) => {
     if (server.error) return { data: null, error: server.error };
     const same = r => Object.entries(only).every(([k, v]) => r[k] === v);
@@ -55,12 +56,13 @@ function fakeServer() {
   };
   server.from = table => {
     let act = 'select', row = null;
+    const saved = () => ({ data: act === 'upsert' && table === 'profiles' ? Object.assign(server.profile, row) : [], error: null, count: 0 });
     const only = {}, chain = {
       select: () => chain, order: () => chain, range: () => chain, single: () => chain,
       maybeSingle: () => Promise.resolve({ data: null, error: null }),
       eq: (k, v) => { only[k] = v; return chain; }, match: all => { Object.assign(only, all); return chain; },
       upsert: r => { act = 'upsert'; row = plain(r); return chain; }, delete: () => { act = 'delete'; return chain; },
-      then: (ok, bad) => (table === 'reviews' ? answer(act, row, only) : Promise.resolve({ data: [], error: null, count: 0 })).then(ok, bad),
+      then: (ok, bad) => (table === 'reviews' ? answer(act, row, only) : Promise.resolve(saved())).then(ok, bad),
     };
     return chain;
   };
@@ -72,12 +74,12 @@ function fakeServer() {
     accounts is off. */
 async function page({ server = null, kept = {}, tab = new Map(), site = SITE, github = null } = {}) {
   const saved = new Map(Object.entries({ ...(server ? { 'bookshelf.accounts': '1' } : {}), ...kept }));
-  const listeners = {}, events = [], requests = [], fields = {};
+  const listeners = {}, events = [], requests = [], fields = {}, els = {};
   const document = new Proxy({}, {
     get: (_, key) => ({
       addEventListener: (type, fn) => (listeners[type] ||= []).push(fn),
       dispatchEvent: e => { events.push(e); (listeners[e.type] || []).forEach(fn => fn(e)); },
-      getElementById: id => ['q', 'minscore', 'form', 'audience', 'origin', 'kind', 'sort'].includes(id) ? fields[id] ||= { value: id === 'sort' ? 'title' : '', addEventListener() {} } : anything(),
+      getElementById: id => els[id] || (['q', 'minscore', 'form', 'audience', 'origin', 'kind', 'sort'].includes(id) ? fields[id] ||= { value: id === 'sort' ? 'title' : '', addEventListener() {} } : anything()),
     })[key] || anything(),
     set: () => true,
   });
@@ -101,7 +103,7 @@ async function page({ server = null, kept = {}, tab = new Map(), site = SITE, gi
   listeners['app-start'][0]();
   scope.server = server;
   const b = {
-    run, saved, tab, requests, get: code => { const v = run(code); return v === undefined ? undefined : plain(v); },
+    run, saved, tab, requests, els, get: code => { const v = run(code); return v === undefined ? undefined : plain(v); },
     send: (type, target) => listeners[type].forEach(fn => fn({ target })),
     connect: () => run('readerConnect(Promise.resolve(server))'),
     signIn: user => { server.user = user; return run('readerLoad()'); },
@@ -323,6 +325,32 @@ test('an exact title with only a part of the author asks once before it becomes 
   assert.equal(b.run('RV.id'), 'r:duna-herbert');
 });
 
+test('a book of the shelf is found also under another form of the name of its author', async () => {
+  for (const author of ['F. Herbertová', 'Jan Novák']) {
+    const b = await signedIn(), typed = `rvAdd(); RV.title = 'duna'; RV.author = '${author}'`;
+    b.run(typed);
+    assert.match(b.run('rvFound()'), /data-rv-found="duna"/);
+    b.press('next');
+    assert.equal(b.run('RV.adding'), true);
+    assert.match(b.run('RV.msg'), /už tu máme/);
+    b.press('next');
+    assert.match(b.run('RV.id'), /^r:duna-/);
+  }
+  const b = await signedIn();
+  b.run("rvAdd(); RV.title = 'dun'; RV.author = 'Jan Novák'");
+  assert.deepEqual(b.get('rvMatches()'), []);
+  b.press('next');
+  assert.equal(b.run('RV.id'), 'r:dun-jan-novak');
+});
+
+test('a fitting author comes first among books of one title', async () => {
+  const b = await signedIn();
+  await b.run("rvStore('r:duna-novak', { title: 'Duna', author: 'Jan Novák', score: 'neutral' })");
+  const found = author => { b.run(`rvAdd(); RV.title = 'Duna'; RV.author = '${author}'`); return b.get('rvMatches().map(x => x.ref)'); };
+  assert.deepEqual(found('Novák'), ['r:duna-novak', 'duna']);
+  assert.deepEqual(found('Herbert'), ['duna', 'r:duna-novak']);
+});
+
 test('a button behind an open sheet leaves the typed text alone', async () => {
   const b = await signedIn();
   b.run("rvRoundHtml(); rvOpen('duna'); RV.notes = 'Rozepsané'");
@@ -338,6 +366,14 @@ test('a series names only the volumes this reader has read', async () => {
   assert.doesNotMatch(b.run(card), /Nadace #3/);
   await b.run("rvStore('r:nadace-3', { title: 'Nadace #3', author: 'Isaac Asimov', score: 'recommend' })");
   assert.match(b.run(card).replace(/\s+/g, ' '), /Nadace #3<\/span><span class="slstate read"><span aria-hidden="true">✓<\/span> přečteno/);
+});
+
+test('the filters of Přečtené count the rated books of the shelf too', async () => {
+  const site = { ...SITE, 'data/list.json': { ...LIST, books: { ...LIST.books, form: BOOKS.map(() => 'novel') } } }, b = await signedIn(EVA, { site });
+  b.run('var filled = {}; fillSelect = (id, all, pairs) => { filled[id] = pairs; }');
+  await b.run("rvStore('c:duna', { title: 'Duna', score: 'endorse' })");
+  b.run("realFacets('read')");
+  assert.deepEqual(b.get('filled.form'), [['novel', 'román (1)']]);
 });
 
 test('the saved filters of Přečtené wait for the account', async () => {
@@ -425,6 +461,90 @@ test('the round ends when skipped, for this reader, and not at the fifth book', 
   c.press('round');
   assert.match(c.run('rvRoundHtml()'), /0 z 5/);
   assert.match((await signedIn(EVA, { kept: Object.fromEntries(c.saved) })).run('rvRoundHtml()'), /0 z 5/);
+});
+
+/** Puts the round and the list under it on the page: what the page writes into them can be read from html. */
+async function roundOnPage(b) {
+  b.run('rvRoundHtml()');
+  await new Promise(resolve => setTimeout(resolve, 20));
+  const el = b.els.rvround = { html: b.run('rvRoundHtml()'), querySelector: name => parts[name], querySelectorAll: name => (many[name] || (() => []))() };
+  const put = (find, html) => { const was = el.html; el.html = was.replace(find, () => html); };
+  const parts = {
+    '.rvprogress': { set outerHTML(html) { put(/<div class="rvprogress[^]*?<\/div>/, html); } },
+    '.rvacts': { set innerHTML(html) { put(/<div class="rvacts">[^]*?<\/div>/, `<div class="rvacts">${html}</div>`); } },
+    ul: { insertAdjacentHTML: (where, html) => put(/<\/ul>/, html + '</ul>') },
+  };
+  const many = {
+    '[data-rv-book]': () => [...el.html.matchAll(/<li data-rv-book="([^"]+)">[^]*?<\/li>/g)].map(([li, key]) => ({ dataset: { rvBook: key }, remove: () => put(li, '') })),
+    '[data-rv-why]': () => [...el.html.matchAll(/<div data-rv-why="([^"]+)">[^]*?<\/div>/g)].map(([box, key]) =>
+      ({ dataset: { rvWhy: key }, set innerHTML(html) { put(box, `<div data-rv-why="${key}">${html}</div>`); } })),
+  };
+  b.els.rvown = { innerHTML: '', querySelectorAll: () => [], contains: () => false };
+  return { round: () => el.html, list: () => b.els.rvown.innerHTML, books: () => many['[data-rv-book]']().map(li => li.dataset.rvBook) };
+}
+const UNKNOWN = 'víme o ní málo', LESS = /pro tipy zatím počítáme/g;
+
+test('the round counts what the estimate counts, and each book that does not count says why', async () => {
+  // Arrange
+  const b = await signedIn(), { round, list, books } = await roundOnPage(b);
+  const state = () => { assert.equal(b.run('rvRated()'), b.run('D.taste.fit ? D.taste.fit.n : 0')); return [b.run('rvScored()'), b.run('rvRated()')]; };
+  const done = () => [/Hotovo, ukázat tipy/.test(round()), b.run('D.books.some(x => x.est)')];
+  // Act: five books, one of them by title only and one with a topic that the reader hides afterwards
+  for (const key of ['hobit', 'duna', 'babicka', 'nadace']) await b.run(`rvQuick('${key}', 'endorse')`);
+  await b.run("rvStore('r:cizi', { title: 'Cizí', author: 'A', score: 'recommend' })");
+  assert.deepEqual(state(), [5, 4]);
+  await b.run("readerSetHidden(['consent:2026-12-30', 'detective-plot'])");
+  // Assert
+  assert.deepEqual(state(), [5, 3]);
+  assert.deepEqual(done(), [false, false]);
+  assert.equal(round().match(LESS).length, 1);
+  assert.match(round(), /Ohodnoceno 5, pro tipy zatím počítáme 3</);
+  assert.deepEqual(books(), ['hobit', 'duna', 'babicka', 'nadace']);
+  assert.match(round().split('data-rv-why="nadace"')[1], /skrýváte téma <b>detektivky</);
+  const card = title => list().split('<article').find(x => x.includes(`${title}<`) || x.includes(`>${title}`));
+  assert.match(card('Cizí'), new RegExp(UNKNOWN));
+  assert.match(card('Cizí'), /data-review="r:cizi" data-review-more/);
+  assert.match(card('Nadace'), /skrýváte téma <b>detektivky</);
+  assert.equal(list().split('class="countnote"').length - 1, 2);
+
+  // Act / Assert: a trait makes the first one count, showing the topic again the other
+  await b.run("rvStore('r:cizi', { title: 'Cizí', author: 'A', score: 'recommend', added: { padding: 2 } })");
+  assert.deepEqual(state(), [5, 4]);
+  assert.doesNotMatch(list(), new RegExp(UNKNOWN));
+  assert.deepEqual(done(), [false, false]);
+  await b.run("readerSetHidden(['consent:2026-12-30'])");
+  assert.deepEqual(state(), [5, 5]);
+  assert.deepEqual(done(), [true, true]);
+  assert.doesNotMatch(round() + list(), /countnote|pro tipy zatím/);
+});
+
+test('a book with a topic hidden meanwhile leaves the round unless it is rated, and is not offered later', async () => {
+  const b = await signedIn(), { round, books } = await roundOnPage(b);
+  assert.deepEqual(books(), ['hobit', 'duna', 'babicka', 'nadace']);
+  await b.run("readerSetHidden(['consent:2026-12-30', 'detective-plot'])");
+  assert.deepEqual(books(), ['hobit', 'duna', 'babicka']);
+  assert.match(round(), /0 z 5/);
+  assert.deepEqual(b.get(`rvRoundPick(${JSON.stringify(POPULAR)})`), ['hobit', 'duna', 'babicka']);
+});
+
+test('"Upřesnit" opens the rating with the traits open', async () => {
+  const b = await signedIn();
+  await b.run("rvStore('r:cizi', { title: 'Cizí', author: 'A', score: 'recommend' })");
+  const press = more => b.send('click', { dataset: { review: 'r:cizi', ...more }, closest(selector) { return selector === '[data-review]' ? this : null; } });
+  // The stand-in for the sheet has every element at once, also the one a new sheet does not have yet.
+  b.run("var drawn = []; rvRender = () => drawn.push(rvReviewBody().includes('<details class=\"rvmore\" open>'))");
+  press({ reviewMore: '' });
+  b.run('rvClose()');
+  press({});
+  assert.deepEqual(b.get('drawn'), [true, false]);
+});
+
+test('a trait blocks books only for the reader who hides its topic', async () => {
+  const b = await signedIn();
+  b.run("rvOpen('hobit'); RV.query = 'detektivka'");
+  assert.doesNotMatch(b.run('rvSuggestions()'), /skrýváte/);
+  await b.run("readerSetHidden(['consent:2026-12-30', 'detective-plot'])");
+  assert.match(b.run('rvSuggestions()'), /skrýváte/);
 });
 
 test('without the holdings the round says so and can try again', async () => {

@@ -1,0 +1,37 @@
+.markers ul.tastewhy { margin: 0; padding: 0; list-style: none; }
+.tastewhy li { position: relative; padding-left: 20px; text-wrap: pretty; }
+.tastewhy li + li { margin-top: 6px; }
+.tastewhy li::before { content: "+"; position: absolute; left: 2px; font-weight: 700; color: var(--status-good); }
+.tastewhy li.against { color: var(--ink-muted); }
+.tastewhy li.against::before { content: "\2212"; color: var(--status-serious); }
+.dtpart .tastewhy { font-size: 16px; }
+
+.countnote { margin: 8px 0; padding: 8px 12px; border-left: 4px solid var(--yellow); background: var(--plane); font-size: 15px; }
+.countnote button.rvopen { display: flex; margin-top: 8px; }
+.rvprogress.less { flex-wrap: wrap; }
+.rvprogress.less p { flex: 1 0 100%; margin: 0; }
+
+.startrate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+.startrate p { margin: 0; font-size: 17px; }
+.start > .grouphead { margin: 26px 0 8px; }
+.startnote { margin: 0; color: var(--ink-2); }
+.starthead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; margin: 24px 0 10px; }
+.starthead h3 { margin: 0; font: 700 21px/1.2 var(--slab); }
+.starthead .linkish { min-height: 36px; color: var(--accent); font-weight: 600; }
+
+#sort { max-width: 210px; }
+
+.topiclist { display: grid; margin-top: 8px; }
+.topiclist label.chk { display: flex; min-height: 44px; margin: 0; font-weight: 400; font-size: 16px; }
+.topiclist .chk input { width: 18px; height: 18px; margin: 0; padding: 0; }
+
+@media (max-width: 640px) {
+  .startrate .rvbtn { width: 100%; }
+  .startrow .grid {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(300px, 84%); align-items: start;
+    margin: 0 calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    padding: 3px max(16px, env(safe-area-inset-right, 0px)) 3px max(16px, env(safe-area-inset-left, 0px));
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding: 0 16px;
+  }
+  .startrow .card { scroll-snap-align: start; }
+}

@@ -42,19 +42,109 @@ function growList(y = scrollY) {
 addEventListener('scroll', () => growList(), { passive: true });
 addEventListener('resize', () => growList());
 
+/** The rows with their genres taking turns, each genre in the order it had. */
+function byTurns(rows) {
+  const lists = new Map();
+  rows.forEach(b => { if (lists.has(b.genre)) lists.get(b.genre).push(b); else lists.set(b.genre, [b]); });
+  const all = [...lists.values()], longest = all.reduce((n, l) => Math.max(n, l.length), 0);
+  return Array.from({ length: longest }, (_, i) => all.filter(l => i < l.length).map(l => l[i])).flat();
+}
+
+// popular.json: {book key: number of libraries that hold it in print}. null until it is loaded, empty when it could not be.
+let heldMost = null, heldMostAsked = false;
+function heldMostLoad() {
+  if (heldMostAsked) return;
+  heldMostAsked = true;
+  dataFile('popular.json').then(found => { heldMost = found; }, e => { console.error(e); heldMost = {}; })
+    .then(() => { if (D && state.view === 'candidates') render(); });
+}
+// A series is read from its first volume, so that one stands for it.
+const leadBook = b => b.isSeries ? b.vols[0] : b;
+const heldBy = b => heldMost[leadBook(b).key] || 0;
+const mostHeld = rows => {
+  const sorted = rows.slice().sort((a, b) => heldBy(b) - heldBy(a));
+  return [...byTurns(sorted.filter(heldBy)), ...byTurns(sorted.filter(b => !heldBy(b)))];
+};
+
+const ESTIMATE_SORTS = ['mid', 'high', 'low'];
+const withoutTips = () => ACCOUNTS && !tasteReady(D.taste.fit);
+
+/** Without an estimate the sorts by it have nothing to go by; the first stands for the number of libraries then. */
+function sortNames(none) {
+  [...(F('sort').options || [])].filter(o => ESTIMATE_SORTS.includes(o.value)).forEach((o, i) => {
+    o.disabled = none && i > 0;
+    if (!i) o.textContent = none ? 'Podle počtu knihoven' : SORTS.candidates[0][1];
+  });
+}
+
+const START_TITLE = 'Nejčastěji v knihovnách', START_SHOWN = 8, START_LEAST = 4;
+const START_AUDIENCE = { ya: 'Pro mládež', childrens: 'Pro děti' };
+
+/** Whether the reader asks for anything of their own, which the starter rows would not answer. */
+const listAsked = () => queryWords().length > 0 || state.terms.length > 0 || [...FACETS, 'kind'].some(id => F(id).value)
+  || !ESTIMATE_SORTS.includes(F('sort').value) || F('showblocked').checked || F('getloan').checked || F('getebook').checked
+  || (!!Library.mine && !F('getmine').checked);
+
+/** The most widely held books by category: [{ id, title, rows }], id being the term of the genre or the audience. */
+function starterRows() {
+  const known = b => b.isSeries ? !!D.readSeries[b.s.id] || b.vols.some(pageReview) : !!pageReview(b);
+  const found = new Map();
+  groupSeries(D.books).filter(b => !b.blocked && heldBy(b) && !known(b) && (!Library.mine || held(leadBook(b).key)))
+    .sort((a, b) => heldBy(b) - heldBy(a)).forEach(b => {
+      const id = START_AUDIENCE[b.audience] ? b.audience : b.genre && 'g:' + b.genre;
+      if (id) found.set(id, [...(found.get(id) || []), b].slice(0, START_SHOWN));
+    });
+  const audiences = Object.keys(START_AUDIENCE), place = ([id]) => audiences.indexOf(id);
+  return [...found].filter(([, rows]) => rows.length >= START_LEAST).sort((a, b) => place(a) - place(b))
+    .map(([id, rows]) => ({ id, title: START_AUDIENCE[id] || rvCap(termLabel(id)), rows }));
+}
+
+function starterHtml(rows) {
+  const n = rvRated();
+  return `<div class="start"><div class="startrate"><p>${n ? `Pro tipy zatím počítáme ${num(n)} z ${TASTE_MIN_RATED} knih.` : 'Ohodnoťte pět knih, které jste četli, a tipy budou podle vás.'}</p>
+      <button type="button" class="rvbtn primary" data-rv-round>Ohodnotit přečtené knihy</button></div>
+    <h2 class="grouphead">${START_TITLE}</h2>
+    <p class="startnote">Pořadí určuje, kolik knihoven knihu má v tisku.${Library.mine ? ' Vybíráme jen z toho, co má i vaše knihovna.' : ''}</p>
+    ${rows.map(({ id, title, rows: books }) => `<section class="startrow" aria-label="${esc(title)}">
+      <div class="starthead"><h3>${esc(title)}</h3><button type="button" class="linkish" data-start-all="${esc(id)}" aria-label="${esc(`Ukázat všechny: ${title}`)}">Ukázat všechny</button></div>
+      ${grid(books.map(tipCard))}</section>`).join('')}</div>`;
+}
+
+document.addEventListener('click', e => {
+  const all = e.target.closest('[data-start-all]');
+  if (!all) return;
+  const id = all.dataset.startAll;
+  if (START_AUDIENCE[id]) F('audience').value = id; else addTerm(id);
+  scrollTo(0, 0);
+  render();
+  saveView();
+  // The pressed button is gone.
+  (F('terms').querySelector('.termname') || F('sort')).focus({ preventScroll: true });
+});
+
 const setCount = text => { F('count').textContent = text; };
 
+const tipCard = b => b.isSeries ? seriesCard(b) : candidateCard(b);
+
 function candidates() {
-  if (libraryWaiting()) {
-    setCount('…');
-    return '<div class="empty">Zjišťujeme, co má vaše knihovna…</div>';
+  const waits = words => { setCount('…'); return `<div class="empty" role="status">${words}</div>`; };
+  if (libraryWaiting()) return waits('Zjišťujeme, co má vaše knihovna…');
+  const starts = withoutTips();
+  sortNames(starts);
+  if (starts) {
+    // This browser held an account last time, so the ratings are probably on their way.
+    if (!rvKnown && recall(READER_FROM) === 'account') return waits('Načítáme vaše hodnocení…');
+    if (!heldMost) { heldMostLoad(); return waits('Vybíráme oblíbené knihy…'); }
+    const rows = listAsked() ? [] : starterRows();
+    if (rows.length) { setCount(''); return starterHtml(rows); }
   }
   const route = accessRoute();
-  const fits = sortBy(groupSeries(D.books.filter(b => !pageReview(b))).filter(candidateFilter(() => true)), F('sort').value);
+  const all = groupSeries(D.books.filter(b => !pageReview(b))).filter(candidateFilter(() => true)), sort = F('sort').value;
+  const fits = starts && ESTIMATE_SORTS.includes(sort) ? mostHeld(all) : sortBy(all, sort);
   const rows = fits.filter(route);
   setCount(plural(rows.length, ...TERM.book));
   const left = fits.filter(b => !route(b));
-  return (rows.length ? longGrid(accessGroups(rows), b => b.head || (b.isSeries ? seriesCard(b) : candidateCard(b))) : EMPTY)
+  return (rows.length ? longGrid(accessGroups(rows), b => b.head || tipCard(b)) : EMPTY)
     + loanOffer(left) + unsureCount(left);
 }
 

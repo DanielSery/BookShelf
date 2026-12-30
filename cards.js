@@ -103,9 +103,13 @@ const planSlot = key => `<span data-planslot="${esc(key)}"></span>`;
 
 const missingBefore = b => b.before.map(ref => ref.replace(/^\((.*)\)$/, '$1').replace(/, not on the shelf$/, ''));
 
+/** A blocking marker in words: with accounts it is a topic the reader hides, worded neutrally. */
+const topicName = (model, id) => (ACCOUNTS && model.byId[id].topic) || model.byId[id].label;
+const blockedBadge = (...what) => badge('blocked', [ACCOUNTS ? 'skryto podle vás' : TERM.blocked, ...what].join(' · '));
+
 function applyTaste(b, model, te) {
   b.taste = te;
-  b.blocked = te && te.veto ? model.byId[te.veto].label : null;
+  b.blocked = te && te.veto ? topicName(model, te.veto) : null;
   b.est = te && !te.veto ? [te.points, te.points] : null;
   b.mid = b.est ? te.points : -1;
 }
@@ -115,12 +119,24 @@ const pageReview = b => { const rv = D.taste && D.taste.model.reviews['c:' + b.k
 
 function tasteRefresh() {
   const { model } = D.taste;
+  // Compared by rvReader(), so it must be the array of Reader itself.
+  if (ACCOUNTS) model.hidden = Reader.hidden;
+  D.taste.rated = null;
   const scored = D.taste.scored = D.read.rows.map(r => ({ id: 'r:' + r.key, score: r.score }))
     .concat(D.books.filter(pageReview).map(b => ({ id: 'c:' + b.key, score: WORD[pageReview(b).score] ?? null })));
   const fit = D.taste.fit = tasteFit(model, scored);
   D.taste.guesses = new Map();
   D.books.forEach(b => applyTaste(b, model, tasteEstimate(model, fit, 'c:' + b.key)));
   MAP.built = MAP.wix = null;
+}
+
+/** Why a scored book does not count for the tips, for its card. Empty when it counts. */
+function countNote(id, ref) {
+  const out = ACCOUNTS && tasteLeftOut(D.taste.model, id);
+  if (!out) return '';
+  return `<p class="countnote">${out.veto ? `Do tipů se nepočítá, protože skrýváte téma <b>${esc(topicName(D.taste.model, out.veto))}</b>.`
+    : `Do tipů se zatím nepočítá, víme o ní málo. Pomůže, když v Upřesnit přidáte, co v ní je.
+      <button type="button" class="rvopen" data-review="${esc(ref)}" data-review-more>Upřesnit</button>`}</p>`;
 }
 
 let guessing = false;
@@ -131,13 +147,16 @@ function readGuess(id, part) {
   const g = D.taste.guesses.get(id);
   if (!g && !guessing) { guessing = true; setTimeout(readGuessNext); }
   const wait = html => `<span data-guess="${esc(id)}" data-part="${part}">${html}</span>`;
+  const { model } = D.taste, out = ACCOUNTS && tasteLeftOut(model, id);
+  // countNote() on the same card gives this reason already.
+  const told = !!out && (out.unmarked || out.veto in (model.taste[id] || {}));
   if (part === 'detail') {
     // Holds the place of the reasons, so that the list does not move as they come.
-    if (!g) return wait('<details class="scoring" style="visibility: hidden"><summary>Proč</summary></details>');
-    if (g.veto) return tasteBlock({ taste: g, blocked: D.taste.model.byId[g.veto].label });
+    if (!g) return wait(told ? '' : '<details class="scoring" style="visibility: hidden"><summary>Proč</summary></details>');
+    if (g.veto) return told ? '' : tasteBlock({ taste: g, blocked: topicName(model, g.veto) });
     return g.points == null ? '' : `<details class="scoring"><summary>Proč</summary>${tasteBlock({ taste: g })}</details>`;
   }
-  const words = !g ? 'Odhad se počítá' : g.unknown ? 'O knize víme příliš málo' : g.points == null ? '' : `Odhad: ${rng(g.points, g.points)}`;
+  const words = !g ? 'Odhad se počítá' : g.unknown ? (told ? '' : 'O knize víme příliš málo') : g.points == null ? '' : `Odhad: ${rng(g.points, g.points)}`;
   const html = !words ? '' : part === 'score' ? ` <span class="bk-alt">${words}</span>` : ` · ${words}`;
   return g ? html : wait(html);
 }
@@ -156,7 +175,25 @@ function readGuessNext() {
   setTimeout(readGuessNext);
 }
 
+const TASTE_SAID = { endorse: 'Tu jste označili za skvělou.', recommend: 'Tu jste označili za dobrou.', discourage: 'Ta pro vás byla slabá.', oppose: 'Ta vám nesedla.' };
+
+function tasteWords(b) {
+  const { model, scored } = D.taste, t = b.taste;
+  if (t.veto) return `<p class="why">Do tipů ji nedáváme, protože skrýváte téma <b>${esc(b.blocked)}</b>.</p>`;
+  const rated = D.taste.rated ||= scored.filter(r => r.score != null && !tasteLeftOut(model, r.id)).map(r => ({ ...r, m: tasteSeen(model, r.id) }));
+  const told = Object.fromEntries(Object.entries(D.profileTags).filter(([, tag]) => !tag.spoiler).map(([id, tag]) => [id, tag.label]));
+  const items = tasteReasons(model, t, rated, told).map(({ label, good, book, said }) => {
+    const what = esc(rvCap(label)), name = book && `<b>${esc(rvBook(book.id).title)}</b>`;
+    const words = !book ? (good ? `${what}.` : `Spíš proti: ${esc(label)}.`)
+      : said ? `${what}. ${good ? 'To jste ocenili' : 'To vám vadilo'} u knihy ${name}.`
+        : `${what}, stejně jako u knihy ${name}. ${TASTE_SAID[bandId(book.score)]}`;
+    return `<li${good ? '' : ' class="against"'}>${words}</li>`;
+  });
+  return `<div class="markers">${items.length ? `<ul class="tastewhy">${items.join('')}</ul>` : 'Odhad vychází hlavně z toho, jak hodnotíte knihy celkově.'}</div>`;
+}
+
 function tasteBlock(b) {
+  if (ACCOUNTS) return tasteWords(b);
   const t = b.taste;
   if (t.veto) return `<p class="why">Knihu blokuje rys <b>${esc(b.blocked)}</b>.</p>`;
   const signed = x => `${x < 0 ? '−' : '+'}${Math.abs(Math.round(x))}`;
@@ -192,8 +229,8 @@ function candidateCard(b) {
       beliefBadge(b.belief),
       D.taste && !b.taste && !b.blocked && (tasteReady(D.taste.fit)
         ? badge('', 'málo údajů', 'O této knize toho víme příliš málo, abychom odhadli hodnocení')
-        : badge('', 'zatím bez odhadu', `Odhad ukážeme, až ohodnotíte aspoň ${TASTE_MIN_RATED} přečtených knih`)),
-      b.blocked && badge('blocked', `${TERM.blocked} · ${b.blocked}`),
+        : badge('', 'zatím bez odhadu', `Odhad ukážeme, až ohodnotíte aspoň ${TASTE_MIN_RATED} přečtených knih, o kterých víme dost`)),
+      b.blocked && blockedBadge(b.blocked),
       ...gaps.map(g => badge('risk high', 'nejdřív ' + g, NEEDS_EARLIER)),
     ].filter(Boolean),
     under: true, info: infoToggle(b), actions: borrowMain(b) + planSlot(b.key) + reviewButton(b.key),
@@ -429,7 +466,7 @@ function seriesCard(e) {
     tone: (e.est ? tone(e.mid) : 'bN') + ' seriescard', score: e.est ? rng(e.est[0], e.est[1]) : '—',
     title: s.name, alt: s.nameEn && s.nameEn !== s.name ? s.nameEn : '', author: [e.cache.author, TERM.series.toLowerCase()].filter(Boolean).join(' · '),
     badges: [
-      e.blocked && badge('blocked', `${TERM.blocked} · ${e.blocked} · ${e.blockedVol.cache.czTitle || e.blockedVol.cache.title}`),
+      e.blocked && blockedBadge(e.blocked, e.blockedVol.cache.czTitle || e.blockedVol.cache.title),
       gapped && badge('risk high', 'nejdřív předchozí svazky', NEEDS_EARLIER),
     ].filter(Boolean),
     under: true, actions: planSlot(e.key) + late(mapId, () => `<span class="slplan" data-planned="${esc(s.id)}">${volumePlanned(s.id)}</span>`),
@@ -474,6 +511,7 @@ function readSeriesGroup(id, page) {
 
 const editRef = r => r.book ? r.key : 'r:' + r.key;
 const readId = r => r.ref || 'r:' + r.key;
+const readCounts = r => r.score == null ? '' : countNote(readId(r), editRef(r));
 
 // The rows in the order of the series, each with its number once the volumes are known.
 function readInOrder(sid, rows) {
@@ -485,14 +523,14 @@ function readInOrder(sid, rows) {
 
 function readVolumes(vols, guess, mark = () => '') {
   return `<ol class="vols">${vols.map(r => `<li${mark(r)}>${esc(r.title)} <span class="vr">· ${r.score == null ? TERM.unfinished : band(r.score)}${guess ? readGuess(readId(r), 'volume') : ''} · ${reviewLink(editRef(r), 'edit')}</span>
-    ${r.notes ? `<details class="scoring"><summary>${TERM.notes}</summary><p class="why">${esc(r.notes)}</p></details>` : ''}${guess ? readGuess(readId(r), 'detail') : ''}</li>`).join('')}</ol>`;
+    ${r.notes ? `<details class="scoring"><summary>${TERM.notes}</summary><p class="why">${esc(r.notes)}</p></details>` : ''}${readCounts(r)}${guess ? readGuess(readId(r), 'detail') : ''}</li>`).join('')}</ol>`;
 }
 
 const readScore = x => x.score == null ? '—' : band(x.score);
 
 function readSeriesCard(e, guess = false) {
   const s = e.s, n = e.vols.length, mapId = e.mapId || 'rs:' + s.id, own = guess && n === 1 ? readId(e.vols[0]) : '';
-  const plain = `${TERM.series} · ${s.readWhole ? 'celá přečtená' : `${TERM.read} ${num(n)}${s.volumes ? ' z ' + num(s.volumes) : ''}`}`;
+  const plain = `${TERM.series} · ${s.readWhole && !ACCOUNTS ? 'celá přečtená' : `${TERM.read} ${num(n)}${s.volumes ? ' z ' + num(s.volumes) : ''}`}`;
   const counted = () => {
     if (!(D.seriesMedia[s.id] || {}).others) return badge('series', plain);
     const { read, of } = volumesRead(s.id);
@@ -503,7 +541,7 @@ function readSeriesCard(e, guess = false) {
     tone: (e.score == null ? 'bN' : tone(e.score)) + ' seriescard', score: readScore(e) + (own && readGuess(own, 'score')),
     under: true, badges: [late(mapId, counted, badge('series', plain))],
     body: (n > 1 ? late(mapId, () => { const [rows, mark] = readInOrder(s.id, e.vols); return readVolumes(rows, guess, mark); }, readVolumes(e.vols, guess)) : e.notes ? whyBlock(esc(e.notes)) : '')
-      + (own && readGuess(own, 'detail')) + (n > 1 ? '' : `<div class="cardacts">${reviewButton(editRef(e.vols[0]), 'edit')}</div>`) + seriesList(s.id, VOLUMES_LEFT),
+      + (n > 1 ? '' : readCounts(e.vols[0])) + (own && readGuess(own, 'detail')) + (n > 1 ? '' : `<div class="cardacts">${reviewButton(editRef(e.vols[0]), 'edit')}</div>`) + seriesList(s.id, VOLUMES_LEFT),
   });
 }
 
@@ -527,6 +565,6 @@ function readCard(r, guess = false) {
     tone: r.score == null ? 'bN' : tone(r.score), score: readScore(r) + (guess ? readGuess(mapId, 'score') : ''),
     badges: [beliefBadge(r.belief), dnf && badge('', TERM.unfinished), r.at && badge('', 'hodnoceno ' + day(r.at))].filter(Boolean),
     actions: reviewButton(editRef(r), 'edit'),
-    body: (r.notes ? whyBlock(esc(r.notes)) : '') + (guess ? readGuess(mapId, 'detail') : ''),
+    body: (r.notes ? whyBlock(esc(r.notes)) : '') + readCounts(r) + (guess ? readGuess(mapId, 'detail') : ''),
   });
 }

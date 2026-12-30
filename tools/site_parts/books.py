@@ -285,7 +285,7 @@ def book_list(shelf: dict) -> dict:
 
     return {
         "ttl": {k[3:]: days for k, days in shelf["ttl"].items() if k.startswith("cz.")}, "dates": dates,
-        "markers": [{f: m[f] for f in ("id", "label", "kind", "prior", "shape") if f in m} for m in shelf["markers"]],
+        "markers": [{f: m[f] for f in ("id", "label", "kind", "prior", "shape", "topic") if f in m} for m in shelf["markers"]],
         "tags": [[i, label, group, *more] for i, _, label, group, *more in shelf["sim"]["tags"]],
         "books": _columns([book(b) for b in shelf["books"]]),
         "read": _columns([read(k) for k in read_keys(shelf)]),

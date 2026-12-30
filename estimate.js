@@ -10,6 +10,7 @@ const TASTE_MIN_RATED = 5;
 
 // taste and tags: {id: {marker or tag: strength 1-3}}; a book nobody has marked is missing from taste.
 // groups: {tag: group}, for the points of each tag group.
+// The page adds `hidden`, the topics a reader hides; without it every veto of the file blocks.
 function tasteModel(markers, taste, tags, reviewsDoc, groups = {}) {
   return { groups, markers, byId: Object.fromEntries(markers.map(m => [m.id, m])), taste, tags, reviews: reviewsDoc.reviews || {} };
 }
@@ -24,7 +25,9 @@ function tasteSeen(model, id) {
 
 const tasteMarked = (model, id) => !!model.taste[id] || Object.keys((model.reviews[id] || {}).added || {}).length > 0;
 
-const tasteVeto = (model, m) => Object.keys(m).find(t => (model.byId[t] || {}).kind === 'veto') || null;
+const tasteTopic = (model, t) => (model.byId[t] || {}).kind === 'veto';
+const tasteStops = (model, t) => tasteTopic(model, t) && (!model.hidden || model.hidden.includes(t));
+const tasteVeto = (model, m) => Object.keys(m).find(t => tasteStops(model, t)) || null;
 const tasteValue = (model, t, s) => (model.byId[t].shape || TASTE_SHAPE)[s - 1];
 
 function tasteSolve(M, v) {
@@ -50,14 +53,21 @@ function tasteSolve(M, v) {
   return x;
 }
 
+/** Why a scored book cannot count in the fit: { unmarked } when nothing is known about it, { veto } with the marker that
+    blocks it, null when it counts. */
+function tasteLeftOut(model, id) {
+  if (!tasteMarked(model, id)) return { unmarked: true };
+  const veto = tasteVeto(model, tasteSeen(model, id));
+  return veto ? { veto } : null;
+}
+
 // scored: [{id, score}] for the books the reader has scored. A book his review vetoes is left out:
 // its score is the veto's doing, and no weight should learn from it. null when no book is left,
 // since the baseline is then unknown.
 function tasteFit(model, scored) {
   const graded = model.markers.filter(m => m.kind === 'graded');
-  const rows = scored.filter(r => r.score != null && tasteMarked(model, r.id))
-    .map(r => ({ ...r, m: tasteSeen(model, r.id), t: model.tags[r.id] || {} }))
-    .filter(r => !tasteVeto(model, r.m));
+  const rows = scored.filter(r => r.score != null && !tasteLeftOut(model, r.id))
+    .map(r => ({ ...r, m: tasteSeen(model, r.id), t: model.tags[r.id] || {} }));
   if (!rows.length) return null;
   const tagIds = [...new Set(rows.flatMap(r => Object.keys(r.t)))].sort();
   const cols = [...graded.map(m => m.id), ...tagIds.map(t => 'tag:' + t)];
@@ -108,7 +118,9 @@ function tasteEstimate(model, fit, id) {
   const m = model.taste[id] || {};
   const veto = tasteVeto(model, m);
   if (veto) return { veto };
-  if (!tasteReady(fit) || Object.values(m).reduce((a, s) => a + s, 0) < TASTE_MIN_EVIDENCE) return null;
+  // A topic the reader does not hide has no weight, so it tells nothing about the book either.
+  const evidence = Object.entries(m).reduce((a, [t, s]) => a + (tasteTopic(model, t) ? 0 : s), 0);
+  if (!tasteReady(fit) || evidence < TASTE_MIN_EVIDENCE) return null;
   const all = Object.entries(m).filter(([t]) => fit.w[t] != null)
     .map(([t, s]) => ({ id: t, label: model.byId[t].label, s, points: fit.w[t] * tasteValue(model, t, s) }));
   const parts = all.filter(p => Math.abs(p.points) >= 0.5).sort((a, b) => Math.abs(b.points) - Math.abs(a.points));
@@ -120,7 +132,31 @@ function tasteEstimate(model, fit, id) {
     groups[group] = (groups[group] || 0) + points;
   });
   const raw = fit.base + all.reduce((s, p) => s + p.points, 0) + tagPoints;
-  return { points: Math.max(0, Math.min(100, Math.round(raw))), parts, tagPoints, groups, base: fit.base };
+  return { points: Math.max(0, Math.min(100, Math.round(raw))), parts, tagPoints, groups, base: fit.base, id, fit };
+}
+
+const TASTE_REASONS = 3;
+
+/** What moved the estimate `te` most: [{ label, good, book, said }]. `book` is a book of the reader that shows it, `said` whether the
+    reader ticked it there; when no reason has such a book, it is null. rated: [{ id, score, m }] of the books that count, m from
+    tasteSeen(). tagLabels: {tag: label} of the tags that may be told. */
+function tasteReasons(model, te, rated, tagLabels) {
+  const traits = te.parts.map(({ id, label, points }) => ({ id, label, points, strength: r => r.m[id] || 0 }));
+  const tags = Object.entries(model.tags[te.id] || {}).filter(([t]) => tagLabels[t])
+    .map(([t, x]) => ({ id: 'tag:' + t, label: tagLabels[t], points: (te.fit.wt[t] || 0) * x / 3, strength: r => (model.tags[r.id] || {})[t] || 0 }));
+  const all = [...traits, ...tags].filter(p => Math.abs(p.points) >= 0.5).sort((a, b) => Math.abs(b.points) - Math.abs(a.points));
+  const used = new Set(), found = [];
+  for (const p of all) {
+    if (found.length === TASTE_REASONS) break;
+    const good = p.points > 0, words = good ? ['endorse', 'recommend'] : ['discourage', 'oppose'];
+    const said = r => ((model.reviews[r.id] || {})[good ? 'helped' : 'hurt'] || []).includes(p.id);
+    const book = rated.filter(r => r.id !== te.id && p.strength(r) && (said(r) || words.includes(bandId(r.score))))
+      .sort((a, b) => said(b) - said(a) || used.has(a.id) - used.has(b.id) || (good ? b.score - a.score : a.score - b.score) || p.strength(b) - p.strength(a))[0];
+    if (!book) continue;
+    used.add(book.id);
+    found.push({ label: p.label, good, book, said: said(book) });
+  }
+  return found.length ? found : all.slice(0, TASTE_REASONS).map(p => ({ label: p.label, good: p.points > 0, book: null, said: false }));
 }
 
 // What tasteEstimate would say had the reader never reviewed this book. Where it says nothing, the reason:
