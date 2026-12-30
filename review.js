@@ -500,13 +500,14 @@ function rvCommitted(token, id, entry, without = []) {
 
 // Every change of the account arrives here, also a save made on this page and a sign-in in another tab.
 function rvReader() {
+  const waited = !rvKnown;
   rvKnown = true;
   if (!D) return;
   if (RV && RV.reader && Reader.user && Reader.user.id !== RV.reader) rvClose();
-  const changed = D.given !== Reader.reviews || D.taste.model.hidden !== Reader.hidden;
+  const changed = D.given !== Reader.reviews || D.taste.model.hidden !== tasteHidden();
   if (changed) { readFill(Reader.reviews); fillAccess(); }
   if (changed && SORTS[state.view]) viewFacets();
-  if (!rvRoundPatch() && (changed || state.view === 'read')) render();
+  if (!rvRoundPatch() && (changed || waited || state.view === 'read')) render();
   volumesPlanned();
   if (RV && rvGated()) {
     if (!Reader.user) rvRender();
@@ -768,6 +769,6 @@ document.addEventListener('click', e => {
   else if (is('skip')) rvRoundEnd();
   else if (is('more')) { if (ROUND.keys) ROUND.shown += RV_ROUND_STEP; else rvRoundLoad(ROUND); render(); }
   else if (is('showall')) rvShowAll();
-  else if (is('retry')) { rvKnown = false; if (RV) rvRender(); if (state.view === 'read') render(); accountAct('retry'); }
+  else if (is('retry')) { rvKnown = false; if (RV) rvRender(); if (['read', 'candidates'].includes(state.view)) render(); accountAct('retry'); }
   else if (is('signin')) { if (RV) rvBackKeep(RV.ref, RV.want); accountAct('in'); }
 });

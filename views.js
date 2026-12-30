@@ -69,11 +69,13 @@ const mostHeld = rows => {
 const ESTIMATE_SORTS = ['mid', 'high', 'low'];
 const withoutTips = () => ACCOUNTS && !tasteReady(D.taste.fit);
 
-/** Without an estimate the sorts by it have nothing to go by; the first stands for the number of libraries then. */
+/** Without an estimate the sorts by it have nothing to go by, and one of them stands for the number of libraries: the
+    selected one, so that the choice is still there when the estimate comes. */
 function sortNames(none) {
-  [...(F('sort').options || [])].filter(o => ESTIMATE_SORTS.includes(o.value)).forEach((o, i) => {
-    o.disabled = none && i > 0;
-    if (!i) o.textContent = none ? 'Podle počtu knihoven' : SORTS.candidates[0][1];
+  const sel = F('sort'), kept = ESTIMATE_SORTS.includes(sel.value) ? sel.value : ESTIMATE_SORTS[0];
+  [...(sel.options || [])].filter(o => ESTIMATE_SORTS.includes(o.value)).forEach(o => {
+    o.disabled = none && o.value !== kept;
+    o.textContent = none && o.value === kept ? 'Podle počtu knihoven' : SORTS.candidates.find(([id]) => id === o.value)[1];
   });
 }
 
@@ -99,10 +101,14 @@ function starterRows() {
     .map(([id, rows]) => ({ id, title: START_AUDIENCE[id] || rvCap(termLabel(id)), rows }));
 }
 
+/** Stands above the books while the account could not load, or while it is tried again. */
+const tipsFault = () => readerFault && !Reader.user ? `<div class="startfault">${rvWaits()}
+  <p class="startnote">Vaše hodnocení ani skrytá témata teď neznáme. Proto tu nejsou tipy podle vás a vynecháváme knihy se všemi tématy, která jde skrýt.</p></div>` : '';
+
 function starterHtml(rows) {
   const n = rvRated();
-  return `<div class="start"><div class="startrate"><p>${n ? `Pro tipy zatím počítáme ${num(n)} z ${TASTE_MIN_RATED} knih.` : 'Ohodnoťte pět knih, které jste četli, a tipy budou podle vás.'}</p>
-      <button type="button" class="rvbtn primary" data-rv-round>Ohodnotit přečtené knihy</button></div>
+  return `<div class="start">${tipsFault() || `<div class="startrate"><p>${n ? `Pro tipy zatím počítáme ${num(n)} z ${TASTE_MIN_RATED} knih.` : 'Ohodnoťte pět knih, které jste četli, a tipy budou podle vás.'}</p>
+      <button type="button" class="rvbtn primary" data-rv-round>Ohodnotit přečtené knihy</button></div>`}
     <h2 class="grouphead">${START_TITLE}</h2>
     <p class="startnote">Pořadí určuje, kolik knihoven knihu má v tisku.${Library.mine ? ' Vybíráme jen z toho, co má i vaše knihovna.' : ''}</p>
     ${rows.map(({ id, title, rows: books }) => `<section class="startrow" aria-label="${esc(title)}">
@@ -144,7 +150,7 @@ function candidates() {
   const rows = fits.filter(route);
   setCount(plural(rows.length, ...TERM.book));
   const left = fits.filter(b => !route(b));
-  return (rows.length ? longGrid(accessGroups(rows), b => b.head || tipCard(b)) : EMPTY)
+  return tipsFault() + (rows.length ? longGrid(accessGroups(rows), b => b.head || tipCard(b)) : EMPTY)
     + loanOffer(left) + unsureCount(left);
 }
 

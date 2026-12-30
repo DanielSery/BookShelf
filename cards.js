@@ -105,7 +105,7 @@ const missingBefore = b => b.before.map(ref => ref.replace(/^\((.*)\)$/, '$1').r
 
 /** A blocking marker in words: with accounts it is a topic the reader hides, worded neutrally. */
 const topicName = (model, id) => (ACCOUNTS && model.byId[id].topic) || model.byId[id].label;
-const blockedBadge = (...what) => badge('blocked', [ACCOUNTS ? 'skryto podle vás' : TERM.blocked, ...what].join(' · '));
+const blockedBadge = (...what) => badge('blocked', [ACCOUNTS && D.taste.model.hidden ? 'skryto podle vás' : TERM.blocked, ...what].join(' · '));
 
 function applyTaste(b, model, te) {
   b.taste = te;
@@ -117,10 +117,13 @@ function applyTaste(b, model, te) {
 // Must match readlog.rows() in tools/readlog.py: a scored or not-finished entry, never a withdrawn one.
 const pageReview = b => { const rv = D.taste && D.taste.model.reviews['c:' + b.key]; return rv && 'score' in rv && !rv.withdrawn ? rv : null; };
 
+// Undefined, which blocks every topic, while the account could not load: the reader's choice is unknown then.
+// Compared by rvReader(), so it must be the array of Reader itself.
+const tasteHidden = () => readerFault && !Reader.user ? undefined : Reader.hidden;
+
 function tasteRefresh() {
   const { model } = D.taste;
-  // Compared by rvReader(), so it must be the array of Reader itself.
-  if (ACCOUNTS) model.hidden = Reader.hidden;
+  if (ACCOUNTS) model.hidden = tasteHidden();
   D.taste.rated = null;
   const scored = D.taste.scored = D.read.rows.map(r => ({ id: 'r:' + r.key, score: r.score }))
     .concat(D.books.filter(pageReview).map(b => ({ id: 'c:' + b.key, score: WORD[pageReview(b).score] ?? null })));
@@ -179,7 +182,7 @@ const TASTE_SAID = { endorse: 'Tu jste označili za skvělou.', recommend: 'Tu j
 
 function tasteWords(b) {
   const { model, scored } = D.taste, t = b.taste;
-  if (t.veto) return `<p class="why">Do tipů ji nedáváme, protože skrýváte téma <b>${esc(b.blocked)}</b>.</p>`;
+  if (t.veto) return `<p class="why">Do tipů ji nedáváme, protože ${model.hidden ? 'skrýváte téma' : 'má téma, které možná skrýváte:'} <b>${esc(b.blocked)}</b>.</p>`;
   const rated = D.taste.rated ||= scored.filter(r => r.score != null && !tasteLeftOut(model, r.id)).map(r => ({ ...r, m: tasteSeen(model, r.id) }));
   const told = Object.fromEntries(Object.entries(D.profileTags).filter(([, tag]) => !tag.spoiler).map(([id, tag]) => [id, tag.label]));
   const items = tasteReasons(model, t, rated, told).map(({ label, good, book, said }) => {

@@ -14,6 +14,8 @@
 .startrate { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 .startrate p { margin: 0; font-size: 17px; }
 .start > .grouphead { margin: 26px 0 8px; }
+.startfault { margin-bottom: 26px; }
+.startfault .startnote { margin-top: 14px; }
 .startnote { margin: 0; color: var(--ink-2); }
 .starthead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 16px; margin: 24px 0 10px; }
 .starthead h3 { margin: 0; font: 700 21px/1.2 var(--slab); }

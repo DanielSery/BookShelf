@@ -90,6 +90,7 @@ function accountDraw() {
 
 function accountShow() {
   accountDraw();
+  topicsLoad();
   topicsSay('');
   if (!F('accountpanel').open) F('accountpanel').showModal();
 }
@@ -224,7 +225,8 @@ function myDataStart() {
 
 // The consent is kept among the hidden topics. Every save of the list must keep this entry, and the score skips it.
 const TOPICS_CONSENT = 'consent:';
-const topicsAgreed = () => Reader.hidden.some(t => t.startsWith(TOPICS_CONSENT));
+const topicsIsConsent = t => t.startsWith(TOPICS_CONSENT);
+const topicsAgreed = () => Reader.hidden.some(topicsIsConsent);
 let topicsAsking = null;
 
 const topicsAsk = () => topicsAsking ||= new Promise(resolve => {
@@ -239,6 +241,16 @@ const topicsAsk = () => topicsAsking ||= new Promise(resolve => {
   dialog.showModal();
 });
 
+/** Saves what change() makes of the list the account holds now, which another tab or device may have changed since
+    the page loaded. Nothing is saved when it returns null. True when saved. */
+const topicsSave = change => readerRunSave(async () => {
+  readerNeeded();
+  const row = await readerAnswer(readerClient.from('profiles').select('*').eq('user_id', Reader.user.id).maybeSingle());
+  const now = (row && row.hidden_topics) || [], next = change(now);
+  readerChange({ hidden: next ? (await readerProfile({ hidden_topics: next })).hidden_topics : now });
+  return !!next;
+});
+
 /** True when the reader agreed that hidden topics are stored; asks first if they have not yet. */
 async function topicsConsent() {
   readerNeeded();
@@ -246,7 +258,7 @@ async function topicsConsent() {
   const reader = Reader.user.id;
   if (!await topicsAsk()) return false;
   if (!Reader.user || Reader.user.id !== reader) throw new Error('Mezitím se přihlásil někdo jiný, nic se neuložilo.');
-  if (!topicsAgreed()) await readerSetHidden([...Reader.hidden, TOPICS_CONSENT + rvToday()]);
+  await topicsSave(now => now.some(topicsIsConsent) ? now : [...now, TOPICS_CONSENT + rvToday()]);
   return true;
 }
 
@@ -256,16 +268,32 @@ const topicsRevoke = () => readerSetHidden([]);
 // Skrytá témata: the markers of kind veto, each a choice of the reader. None is set at first.
 const topicsSay = text => { const el = F('topics').querySelector('.acmsg'); if (el) el.textContent = text; };
 
+// The markers of kind veto, null until list.json is here.
+let topicsList = null;
+
+const topicsWait = words => { F('topics').innerHTML = `<h3 id="topicshead">Skrytá témata</h3><p role="status">${words}</p>`; };
+
+async function topicsLoad() {
+  if (topicsList) return;
+  topicsWait('Témata se načítají…');
+  try {
+    topicsList = (await dataFile('list.json')).markers.filter(m => m.kind === 'veto');
+  } catch (e) {
+    console.error(e);
+    return topicsWait('Témata se nepodařilo načíst. Zavřete účet a otevřete ho za chvíli znovu.');
+  }
+  topicsDraw();
+}
+
 /** Shows what the account holds. The choices are drawn once, so that a redraw leaves the focus on them. */
 function topicsDraw() {
+  if (!topicsList) return;
   const box = F('topics');
-  if (!D) { box.innerHTML = '<h3 id="topicshead">Skrytá témata</h3><p role="status">Témata se načítají…</p>'; return; }
   if (!box.querySelector('input')) {
-    const { model } = D.taste;
     box.innerHTML = `<h3 id="topicshead">Skrytá témata</h3>
       <p>Knihy s tématem, které tu označíte, vám nebudeme nabízet. Když je najdete hledáním, budou označené.</p>
-      <div class="topiclist" role="group" aria-labelledby="topicshead">${model.markers.filter(m => tasteTopic(model, m.id)).map(m =>
-        `<label class="chk"><input type="checkbox" value="${esc(m.id)}"> ${esc(rvCap(topicName(model, m.id)))}</label>`).join('')}</div>
+      <div class="topiclist" role="group" aria-labelledby="topicshead">${topicsList.map(m =>
+        `<label class="chk"><input type="checkbox" value="${esc(m.id)}"> ${esc(rvCap(m.topic || MARKER_CS[m.id] || m.label))}</label>`).join('')}</div>
       <p class="acmsg" role="status"></p>`;
   }
   box.querySelectorAll('input').forEach(el => { el.checked = Reader.hidden.includes(el.value); });
@@ -276,8 +304,11 @@ async function topicsSet(one) {
   all.forEach(el => { el.disabled = true; });
   topicsSay('Ukládá se…');
   try {
-    if (await topicsConsent()) {
-      await readerSetHidden([...Reader.hidden.filter(t => t !== id), ...(hide ? [id] : [])]);
+    const change = now => !hide || now.some(topicsIsConsent) ? [...now.filter(t => t !== id), ...(hide ? [id] : [])] : null;
+    let agreed, saved = false;
+    // Not saved means that the consent was taken back meanwhile, so it is asked for again.
+    do agreed = await topicsConsent(); while (agreed && !(saved = await topicsSave(change)));
+    if (saved) {
       topicsSay(hide ? 'Uloženo, téma je skryté.' : 'Uloženo, téma už neskrýváme.');
     } else topicsSay('Bez souhlasu se témata neukládají.');
   } catch (e) {
@@ -290,7 +321,6 @@ async function topicsSet(one) {
 }
 
 function topicsStart() {
-  topicsDraw();
   readerOn(topicsDraw);
   F('topics').addEventListener('change', e => topicsSet(e.target));
 }

@@ -236,6 +236,70 @@ test('a reader whose ratings are still on their way is not shown the rows', asyn
   assert.ok(p.cards().length > 10);
 });
 
+test('when the account cannot be opened, Tipy says so and leaves out every topic, also after another try', async () => {
+  // Arrange
+  const p = await page({ rows: ratings(6), hidden: ['consent:2026-12-30', 'detective-plot'], connect: false, kept: { 'bookshelf.libraryfrom': 'account' } });
+  const fail = async () => { await p.run("readerConnect(Promise.reject(new Error('x'))).catch(() => {})"); await p.settle(); };
+  const faulty = () => {
+    assert.match(p.html(), /Účet se nepodařilo načíst/);
+    assert.match(p.html(), /data-rv-retry/);
+    assert.doesNotMatch(p.html(), /data-rv-round|Načítáme/);
+    assert.deepEqual(Object.fromEntries(p.rows()).Fantasy, ['fantasy-0', ...names('fantasy', 2, 8)]);
+  };
+  // Act / Assert
+  await fail();
+  faulty();
+  p.run('rvKnown = false');
+  assert.match(await p.draw(), /Načítáme vaše hodnocení/);
+  await fail();
+  faulty();
+  p.els.q.value = 'fantasy-1';
+  assert.match(await p.draw(), /Účet se nepodařilo načíst/);
+  assert.doesNotMatch(p.html(), /skryto podle vás|skrýváte téma/);
+  p.els.q.value = '';
+  await p.connect();
+  assert.doesNotMatch(p.html(), /Účet se nepodařilo načíst/);
+  assert.equal(p.rows().length, 0);
+  assert.ok(p.cards().length > 10);
+});
+
+test('a chosen sort by the estimate stays chosen under the name of the order it has without one', async () => {
+  const p = await page(), sorts = () => p.els.sort.options.slice(0, 3).map(o => [o.textContent, o.disabled]);
+  p.els.sort.value = 'high';
+  await p.draw();
+  assert.deepEqual(sorts(), [['Podle odhadu', true], ['Podle počtu knihoven', false], ['Od nejjistějších', true]]);
+  p.run('sortNames(false)');
+  assert.deepEqual(sorts(), [['Podle odhadu', false], ['Od nejlepší možnosti', false], ['Od nejjistějších', false]]);
+});
+
+test('a choice of a topic builds on what the account holds now', async () => {
+  // Arrange
+  const p = await page({ rows: [], hidden: ['consent:2026-12-01', 'other'] });
+  p.run("topicsConsent = async () => topicsAgreed(); globalThis.one = { value: 'detective-plot', checked: true, focus() {} }");
+  // Act / Assert: another tab hid a topic
+  p.server.profile.hidden_topics = ['consent:2026-12-01', 'other', 'third'];
+  await p.run('topicsSet(one)');
+  assert.deepEqual(p.server.profile.hidden_topics, ['consent:2026-12-01', 'other', 'third', 'detective-plot']);
+  // Act / Assert: the consent was taken back on another device
+  p.server.profile.hidden_topics = [];
+  await p.run('one.checked = true, topicsSet(one)');
+  assert.deepEqual(p.server.profile.hidden_topics, []);
+  assert.deepEqual(p.get('Reader.hidden'), []);
+});
+
+test('the choices of topics come without the panel being opened again, and a failure is said', async () => {
+  const p = await page({ rows: [] });
+  p.els.topics = { innerHTML: '', querySelector: () => null, querySelectorAll: () => [] };
+  const loading = p.run('topicsLoad()');
+  assert.match(p.els.topics.innerHTML, /Témata se načítají/);
+  await loading;
+  assert.match(p.els.topics.innerHTML, /value="detective-plot"> Detektivky</);
+  p.run("topicsList = null; dataFile = async () => { throw new Error('x'); }");
+  await p.run('topicsLoad()');
+  assert.match(p.els.topics.innerHTML, /nepodařilo načíst/);
+  assert.equal(errors.splice(0).length, 1);
+});
+
 test('without the number of libraries the whole list shows', async () => {
   const { 'popular.json': gone, ...data } = DATA, p = await page({ data });
   assert.equal(errors.splice(0).length, 1);
