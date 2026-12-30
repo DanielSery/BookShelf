@@ -52,7 +52,7 @@
 .seriescard .cardacts:not(:last-child) { margin: 10px 0 14px; }
 .card.seriescard .cardacts button.rvopen { width: auto; padding: 6px 16px; }
 .slplan { font-size: 14px; color: var(--ink-2); }
-[data-planslot]:empty ~ .slplan, [data-planslot]:has(.planned) + .slplan > span { display: none; }
+[data-planslot]:empty ~ .slplan, .slplan:empty { display: none; }
 
 ol.vols li.unnumbered { list-style: none; }
 .dtpart .sl { margin-bottom: 0; }

@@ -424,13 +424,22 @@ async function rvCommit(token, id, entry, message, without = []) {
   throw new Error('Mezitím se ukládaly jiné změny, takže se nic neuložilo. Zkuste to znovu.');
 }
 
+const RV_SIDES = ['helped', 'hurt', 'removed'];
+const rvWritten = rv => !!rv.notes || RV_SIDES.some(side => (rv[side] || []).length) || Object.keys(rv.added || {}).length > 0;
+
+/** Whether `rv` holds all that the reader wrote in `old`, except for its word. */
+const rvHolds = (rv, old) => (!old.notes || old.notes === rv.notes) && RV_SIDES.every(side => (old[side] || []).every(t => (rv[side] || []).includes(t)))
+  && Object.entries(old.added || {}).every(([t, s]) => (rv.added || {})[t] === s);
+
 /** Saves to the account of this reader; null deletes. Resolves once the server confirmed it. */
 async function rvStore(id, entry, reader = rvReaderId()) {
   // store.js compares the readers only when one is known at the call, which is not so while an account loads.
   await readerRun(() => {});
   readerNeeded();
   if (Reader.user.id !== reader) throw new Error('Mezitím se přihlásil někdo jiný, nic se neuložilo.');
-  const old = D?.moved?.[id] || [];
+  const old = D?.moved?.[id] || [], seen = old.length ? D.taste.model.reviews[id] : null;
+  // An older rating with notes the reader was never shown stays stored.
+  const replaced = old.filter(was => rvHolds(seen, D.given[was]));
   // The old ids go first here, or the rating would come back from one of them.
   if (!entry) for (const was of old) await readerSaveReview(was, null);
   if (entry || !old.length || id in Reader.reviews) await readerSaveReview(id, entry);
@@ -438,7 +447,7 @@ async function rvStore(id, entry, reader = rvReaderId()) {
   if (!entry) return;
   document.dispatchEvent(new CustomEvent('review-saved', { detail: { id, entry } }));
   try {
-    for (const was of old) if (Reader.user && Reader.user.id === reader) await readerSaveReview(was, null);
+    for (const was of replaced) if (Reader.user && Reader.user.id === reader) await readerSaveReview(was, null);
   } catch {
     // The rating is saved and wins over the old one, which the next change deletes.
   }
@@ -497,6 +506,7 @@ function rvReader() {
   if (changed) readFill(Reader.reviews);
   if (changed && SORTS[state.view]) viewFacets();
   if (!rvRoundPatch() && (changed || state.view === 'read')) render();
+  volumesPlanned();
   if (RV && rvGated()) {
     if (!Reader.user) rvRender();
     else if (RV.adding) rvAdd();
@@ -692,7 +702,7 @@ async function rvQuick(key, score) {
   const id = 'c:' + key, round = ROUND, had = D.taste.model.reviews[id] || {}, { logged, withdrawn, ...kept } = had;
   if (round.busy.has(id)) return;
   const same = had.score === score && !withdrawn;
-  const more = had.notes || ['helped', 'hurt', 'removed'].some(side => (had[side] || []).length) || Object.keys(had.added || {}).length;
+  const more = [had, ...(D.moved[id] || []).map(was => D.given[was])].some(rvWritten);
   if (rvDraft(id) || (same && more)) return rvOpen(key, { score });
   const { title, author } = rvBook(id), reader = Reader.user.id;
   round.busy.add(id);

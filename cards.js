@@ -237,7 +237,8 @@ const VOLUMES_LEFT = '+';
 
 /** The volumes of a series in order: [{ id, n, to, units, title, alt, author, book, cs, holds, rated }]. `book` is the shelf book that has the
     volume, null when the page does not have it; `rated` is { word, ref } once this reader rated it, on its own or in an omnibus. An omnibus
-    of the shelf is one row from `n` to `to` that stands for all its `units`. */
+    of the shelf is one row from `n` to `to` that stands for all its `units`. A book numbered past the total, a companion of the series, has no units:
+    it is in the list and never counted. */
 function seriesVolumes(sid) {
   const s = D.series[sid] || (D.readSeries || {})[sid] || D.seriesDoc[sid], others = (D.seriesMedia[sid] || {}).others || [];
   const reads = ((D.readSeries || {})[sid] || {}).reads || [], readRow = new Map(reads.map(r => [r.key, r]));
@@ -245,25 +246,25 @@ function seriesVolumes(sid) {
   const shelfBook = key => key && Object.hasOwn(D.byBook, key) ? D.byBook[key] : null;
   const byRow = r => r ? { word: r.score == null ? '' : band(r.score), ref: 'r:' + r.key } : null;
   const byBook = b => { const rv = b && pageReview(b); return rv ? { word: rv.score ? SCORE_CS[rv.score] : '', ref: b.key } : null; };
-  const own = [s.name, s.nameEn].filter(Boolean).map(t => t.toLowerCase());
+  const own = [s.name, s.nameEn].filter(Boolean).map(t => t.toLowerCase()), counts = v => !(s.volumes && v.n > s.volumes);
 
   const shelf = members.map(m => {
     const b = D.byBook[m.key], { czTitle, title, author } = b.cache, inside = others.filter(v => v.in === m.key), holds = inside.filter(v => !readRow.has(v.id));
     const numbers = [m.n, ...holds.map(v => v.n)].filter(n => n != null).map(Number);
     return { id: 'c:' + m.key, n: numbers.length ? Math.min(...numbers) : null, to: numbers.length ? Math.max(...numbers) : null,
-      units: inside.length ? holds.length : 1, title: czTitle || title || m.key, alt: czTitle && title && czTitle !== title ? title : '', author: author || '',
+      units: inside.length ? holds.filter(counts).length : +counts(m), title: czTitle || title || m.key, alt: czTitle && title && czTitle !== title ? title : '', author: author || '',
       book: b, holds: holds.map(v => v.title), rated: byBook(b) };
   });
   const more = others.filter(v => readRow.has(v.id) || !onShelf.has(v.in)).map(v => {
     const book = shelfBook(v.in);
-    return { id: 'r:' + v.id, n: v.n ?? null, to: v.n ?? null, units: 1, title: v.title, alt: v.orig || '', author: v.author || '', book, cs: v.cs, holds: [],
+    return { id: 'r:' + v.id, n: v.n ?? null, to: v.n ?? null, units: +counts(v), title: v.title, alt: v.orig || '', author: v.author || '', book, cs: v.cs, holds: [],
       rated: byRow(readRow.get(v.id)) || byBook(book) || byRow(readRow.get(v.in)) };
   });
   // Read books that the list of the volumes does not name, such as "Nadace #3".
   const listed = new Set(others.flatMap(v => [v.id, v.in]));
   const rest = reads.filter(r => !r.book && !listed.has(r.key)).map(r => {
     const m = /^(.*?)\s*#(\d+)(?:\s*[-–]\s*(\d+))?/.exec(r.title), numbered = m && own.includes(m[1].toLowerCase()), n = numbered ? +m[2] : null, to = numbered ? +(m[3] || m[2]) : null;
-    return { id: 'r:' + r.key, n, to, units: numbered ? to - n + 1 : 1, title: r.title, alt: '', author: r.author, book: null, holds: [], rated: byRow(r) };
+    return { id: 'r:' + r.key, n, to, units: !counts({ n }) ? 0 : numbered ? to - n + 1 : 1, title: r.title, alt: '', author: r.author, book: null, holds: [], rated: byRow(r) };
   });
   const at = v => v.n ?? Infinity;
   return [...shelf, ...more, ...rest].sort((a, b) => at(a) === at(b) ? 0 : at(a) - at(b));
@@ -301,15 +302,15 @@ function volumesHead(sid, vols, next) {
 }
 
 /** [style, words] of the state of a volume in its row; both empty when there is nothing to say. */
-function volumeState(v, { next, vols }) {
+function volumeState(v, { next, vols, left }) {
   if (v.rated) return v.rated.word ? ['read', `<span aria-hidden="true">✓</span> ${TERM.read}`] : ['', TERM.unfinished];
   const a = v.book && accessOf(v.book), loans = b => b.book && accessOf(b.book).loan;
   const [cls, word] = v.book && v.book.blocked ? ['', TERM.blocked]
     : !v.book ? ['', v.cs === false ? TERM.notCzech : TERM.notOffered]
-    // The line above the list says it once when it holds for all volumes.
-    : a.loan ? vols.every(loans) ? ['', ''] : ['loan', TERM.byLoan]
+    // The line above the list says it once when it holds for all volumes; the list of those left to read has no such line.
+    : a.loan ? !left && vols.every(loans) ? ['', ''] : ['loan', TERM.byLoan]
     : a.mine || !tellsUnknown() ? ['', '']
-    : a.ebook ? vols.some(b => b.book && accessOf(b.book).mine || loans(b)) ? ['', TERM.asEbook] : ['', '']
+    : a.ebook ? left || vols.some(b => b.book && accessOf(b.book).mine || loans(b)) ? ['', TERM.asEbook] : ['', '']
     : ['', TERM.unknownPlace];
   return !next ? [cls, word] : word ? [cls || 'next', `${TERM.nextShort} · ${word}`] : ['next', TERM.nextUp];
 }
@@ -326,7 +327,7 @@ function volumeOpened(v, at) {
 }
 
 function volumeRow(v, { next, open, at, vols, waiting }) {
-  const here = !!v.book && v.book.key === at, [cls, words] = waiting && !v.rated ? ['', ''] : volumeState(v, { next, vols });
+  const here = !!v.book && v.book.key === at, [cls, words] = waiting && !v.rated ? ['', ''] : volumeState(v, { next, vols, left: at === VOLUMES_LEFT });
   return `<li class="${[open && 'open', next && 'nx', !v.book && !v.rated && 'gone', here && 'cur'].filter(Boolean).join(' ')}">
     <button type="button" class="slline" data-vol="${esc(v.id)}" aria-expanded="${open}"${here ? ' aria-current="page"' : ''}><span class="no">${volumeNumber(v)}</span>
       <span class="slname">${esc(v.title)}${here ? ' <small>(tato kniha)</small>' : ''}</span><span class="slstate ${cls}">${words}</span><span class="slgo" aria-hidden="true">›</span></button>
@@ -398,8 +399,10 @@ document.addEventListener('click', e => {
   if (!line && !rest) return;
   const list = (line || rest).closest('[data-vols]'), key = list.dataset.vols, kept = VOLUME_LISTS.get(key) || {};
   if (line) {
-    VOLUME_LISTS.set(key, { ...kept, open: line.getAttribute('aria-expanded') === 'true' ? null : line.dataset.vol });
-    return volumesRedraw(list, line.dataset.vol);
+    const id = line.dataset.vol;
+    // Also in `shown`: closed again, a row of a long series would fold away under the finger.
+    VOLUME_LISTS.set(key, { open: line.getAttribute('aria-expanded') === 'true' ? null : id, shown: new Set([...(kept.shown || []), id]) });
+    return volumesRedraw(list, id);
   }
   const [from, to] = rest.dataset.volRest.split('|'), ids = volumesOf(...key.split('|')).slice(from, to).map(v => v.id);
   VOLUME_LISTS.set(key, { ...kept, shown: new Set([...(kept.shown || []), ...ids]) });
@@ -410,7 +413,12 @@ document.addEventListener('click', e => {
 function volumePlanned(sid) {
   const vols = seriesVolumes(sid), next = vols[volumeNext(vols)], id = planSlotId('series:' + sid), v = vols.find(x => x.id === id);
   if (!v || v === next) return '';
-  return `<span class="slplan"><span>zařadí</span> ${v.n != null && v.n === v.to ? `${num(v.n)}. díl` : esc(v.title)}</span>`;
+  return `${Reader.plan[id] ? '' : 'zařadí '}${v.n != null && v.n === v.to ? `${num(v.n)}. díl` : esc(v.title)}`;
+}
+
+/** Draws those names again after a change of the plan, which redraws only the buttons. */
+function volumesPlanned() {
+  document.querySelectorAll('[data-planned]').forEach(el => { el.innerHTML = volumePlanned(el.dataset.planned); });
 }
 
 function seriesCard(e) {
@@ -424,7 +432,7 @@ function seriesCard(e) {
       e.blocked && badge('blocked', `${TERM.blocked} · ${e.blocked} · ${e.blockedVol.cache.czTitle || e.blockedVol.cache.title}`),
       gapped && badge('risk high', 'nejdřív předchozí svazky', NEEDS_EARLIER),
     ].filter(Boolean),
-    under: true, actions: planSlot(e.key) + late(mapId, () => volumePlanned(s.id)),
+    under: true, actions: planSlot(e.key) + late(mapId, () => `<span class="slplan" data-planned="${esc(s.id)}">${volumePlanned(s.id)}</span>`),
     body: late(mapId, () => pitchOf(e.media)) + seriesList(s.id) + late(mapId, note),
   });
 }

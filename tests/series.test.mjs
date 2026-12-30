@@ -52,10 +52,10 @@ async function page({ members = { a: 1, b: 2 }, others = [], open, volumes = nul
     };
     return chain;
   };
-  const els = {};
+  const els = {}, names = [];
   const scope = vm.createContext({
     document: new Proxy({}, { set: () => true, get: (_, key) => ({
-      addEventListener: (type, fn) => (listeners[type] ||= []).push(fn), dispatchEvent: e => (listeners[e.type] || []).forEach(fn => fn(e)), querySelectorAll: () => [],
+      addEventListener: (type, fn) => (listeners[type] ||= []).push(fn), dispatchEvent: e => (listeners[e.type] || []).forEach(fn => fn(e)), querySelectorAll: s => s === '[data-planned]' ? names : [],
       getElementById: id => ['q', 'minscore', 'form', 'audience', 'origin', 'kind', 'sort'].includes(id) ? els[id] ||= { value: id === 'sort' ? 'title' : '', addEventListener() {} } : anything(),
     })[key] || anything() }),
     navigator: { userAgent: '' }, location: { hostname: 'x', hash: '', href: 'https://x/' }, history: anything(), matchMedia: anything(), IntersectionObserver: anything(),
@@ -92,7 +92,7 @@ async function page({ members = { a: 1, b: 2 }, others = [], open, volumes = nul
   });
   const list = (at = '') => parse(run(`volumeList('cyklus', '${at}')`));
   return {
-    run, settle, server, words, list, get: code => plain(run(code)), card: () => run('seriesCard(seriesEntry(D.series.cyklus))'),
+    run, settle, server, words, list, names, get: code => plain(run(code)), card: () => run('seriesCard(seriesEntry(D.series.cyklus))'),
     states: () => list().rows.map(r => r[2]), opened: () => /<div class="slmore">.*?<\/div>\s*<\/div>/s.exec(list().html)?.[0],
     readCards: () => run('groupReadSeries(D.read.rows.concat(D.books.filter(pageReview).map(pageReadRow)))').map(e => e.isSeries ? run('readSeriesCard')(e) : run('readCard')(e)),
     ids: () => server.rows.map(r => r.book_id).sort(),
@@ -176,6 +176,23 @@ test('what all volumes share stands only above the list', async () => {
   assert.deepEqual(some.states(), ['další · e-kniha', '']);
 });
 
+test('the unread volumes on Přečtené say each what all of them share', async () => {
+  const left = async way => (await page({ members: { a: 1, b: 2, c: 3 }, ways: { a: 'mine', b: way, c: way }, rows: [row('c:a', 'A')] })).list('+').rows.map(r => r[2]);
+  assert.deepEqual(await left('loan'), ['další · meziknihovně', 'meziknihovně']);
+  assert.deepEqual(await left('ebook'), ['další · e-kniha', 'e-kniha']);
+});
+
+test('a book numbered past the total stands in the list and is not counted', async () => {
+  const ways = { a: 'mine', b: 'mine', c: 'mine' };
+  const read = await page({ members: { a: 1, b: 2, c: 3 }, volumes: 2, ways, rows: [row('c:a', 'A'), row('c:b', 'B')] });
+  assert.equal(read.list().sum, '✓ Celá ve vaší knihovně přečteno všechno');
+  assert.equal(read.list().bar, 'rr');
+  assert.deepEqual(read.list().rows.map(r => r[0]), ['1', '2', '3']);
+  assert.deepEqual(read.list('+').rows, []);
+  const gap = await page({ members: { a: 1, b: 2, c: 4 }, volumes: 3, others: null, ways });
+  assert.equal(gap.list().sum, '✓ Ve vaší knihovně 2 z 3 přečteno 0 z 3 Seznam nemusí být úplný.');
+});
+
 test('a list that may lack a volume says so, and claims no total that nobody knows', async () => {
   const rows = [row('c:a', 'A')];
   assert.match((await page({ open: true, rows })).list().sum, /přečteno 1 Seznam nemusí být úplný\.$/);
@@ -215,6 +232,14 @@ test('a long series shows five rows around the next one and buttons for the rest
   assert.equal(twelve.list().rows.length, 12);
 });
 
+test('a volume closed again keeps its row in a long series', async () => {
+  const p = await page({ members: Object.fromEntries(Array.from({ length: 24 }, (_, i) => ['k' + (i + 1), i + 1])), rows: Array.from({ length: 18 }, (_, i) => row('c:k' + (i + 1), 'x')) });
+  p.run("volumesRedraw = () => {}; VOLUME_LISTS.set('cyklus|', { open: 'c:k3' })");
+  const list = { dataset: { vols: 'cyklus|' } }, line = { dataset: { vol: 'c:k3' }, getAttribute: () => 'true', closest: () => list };
+  p.run('document').dispatchEvent({ type: 'click', target: { closest: s => s === '[data-vol]' ? line : null } });
+  assert.deepEqual(p.list().rows.find(r => r[0] === '3'), ['3', 'Díl k3', '✓ přečteno', false]);
+});
+
 test('the book page marks its own volume and has no link to it', async () => {
   const p = await page({ ways: { a: 'mine', b: 'mine' } });
   assert.match(p.list('a').html, /Díl a <small>\(tato kniha\)/);
@@ -224,11 +249,19 @@ test('the book page marks its own volume and has no link to it', async () => {
 
 test('"Chci číst" of a series names the volume it plans when another is next', async () => {
   const p = await page({ others: [volume('z', 0.5, 'Předehra')], ways: { a: 'mine', b: 'mine' } });
-  assert.match(p.words(p.run("volumePlanned('cyklus')")), /^zařadí 1\. díl$/);
-  p.run("Reader.plan = { 'c:b': { state: 'want', position: 1 } }");
-  assert.match(p.words(p.run("volumePlanned('cyklus')")), /2\. díl$/);
+  assert.equal(p.run("volumePlanned('cyklus')"), 'zařadí 1. díl');
+  assert.match(p.card(), /<span class="slplan" data-planned="cyklus">zařadí 1\. díl<\/span>/);
   const same = await page({ ways: { a: 'mine', b: 'mine' } });
   assert.equal(same.run("volumePlanned('cyklus')"), '');
+});
+
+test('the volume named beside "Chci číst" follows the plan, and "zařadí" goes once it is in it', async () => {
+  const p = await page({ others: [volume('z', 0.5, 'Předehra')], ways: { a: 'mine', b: 'mine' } }), name = { dataset: { planned: 'cyklus' }, innerHTML: '' };
+  p.names.push(name);
+  for (const [plan, words] of [["{ 'c:b': { state: 'want', position: 1 } }", '2. díl'], ["{ 'c:b': { state: 'reading', position: 1 } }", '2. díl'], ['{}', 'zařadí 1. díl']]) {
+    p.run(`readerChange({ plan: ${plan} })`);
+    assert.equal(name.innerHTML, words, plan);
+  }
 });
 
 test('the card has the list once, before the note, and no label with the number of volumes', async () => {
@@ -315,6 +348,28 @@ test('a changed rating moves to the shelf id, the old one is deleted only after 
   await p.run('rvSave(false)');
   assert.deepEqual(p.ids(), ['c:a']);
   assert.deepEqual(p.server.log.slice(-2), ['upsert c:a', 'delete r:kdysi']);
+});
+
+test('a save never deletes an older rating with notes the reader was not shown', async () => {
+  const change = async (id, given) => {
+    const p = await page(given);
+    p.run(`rvOpen('${id}'); RV.score = 'neutral'`);
+    await p.run('rvSave(false)');
+    return p.ids();
+  };
+  const both = notes => ({ was: { a: 'kdysi' }, rows: [row('r:kdysi', 'Kdysi', { notes }), row('c:a', 'Díl a')] });
+  assert.deepEqual(await change('a', both('Moje.')), ['c:a', 'r:kdysi']);
+  assert.deepEqual(await change('a', both('')), ['c:a']);
+  const twice = { singles: [SLEPOTA], rows: [row('r:slepota-jose-saramago', 'Slepota', { notes: 'První.' }), row('r:ensaio-sobre-a-cegueira-jose-saramago', 'Slepota', { notes: 'Druhé.' })] };
+  assert.deepEqual(await change('slepota', twice), ['c:slepota', 'r:ensaio-sobre-a-cegueira-jose-saramago']);
+});
+
+test('a second tap on the word opens the sheet when an older rating has notes', async () => {
+  const p = await page({ was: { a: 'kdysi' }, rows: [row('r:kdysi', 'Kdysi', { notes: 'Moje.' }), row('c:a', 'Díl a')] });
+  p.run('rvRoundNow()');
+  await p.run("rvQuick('a', 'recommend')");
+  assert.equal(p.run('RV.ref'), 'a');
+  assert.deepEqual(p.ids(), ['c:a', 'r:kdysi']);
 });
 
 test('a deleted rating does not come back from the older id', async () => {
