@@ -41,7 +41,7 @@ async function page(code = 'mkvalmez') {
   const history = { state: null, replaceState(state, _, hash) { this.state = state; if (hash) location.hash = hash; }, pushState(state) { this.state = state; } };
   const context = vm.createContext({
     document: standIn({
-      getElementById: element, activeElement: null, title: '',
+      getElementById: element, activeElement: null, title: '', readyState: 'complete',
       body: standIn({ classList: { toggle: (name, on) => open[on ? 'add' : 'delete'](name), contains: name => open.has(name), add: name => open.add(name) } }),
       addEventListener: (type, fn) => { (listeners[type] ||= []).push(fn); }, querySelectorAll: () => [],
     }),
@@ -403,12 +403,25 @@ test('a page that gets lower above the book does not give the stored place up, a
   assert.deepEqual([p.run('scrollY'), p.run('detailHeld')], [20, null]);
 });
 
-test('a similar list opened from a book leaves the way back of the browser on for the list of a tab', async () => {
+test('a similar list opened from a book has no way back of the browser, the list of a tab after it has', async () => {
   const p = await heldPage();
-  p.run("mapReady = async () => {}; mapStart = () => setView('candidates')");
+  p.run("mapReady = async () => {}; mapStart = () => setView('similar')");
   p.click({ '[data-detail-similar]': { dataset: { detailSimilar: 'books' }, textContent: '' } });
   await p.settle();
-  assert.equal(p.run('detailDrawn'), false);
+  assert.deepEqual([p.run('detailDrawn'), p.run('state.view'), p.history.scrollRestoration], [false, 'similar', 'manual']);
+  p.run("setView('candidates')");
+  assert.equal(p.history.scrollRestoration, 'auto');
+});
+
+test('a list drawn in place of a similar one on a reload gets the way back of the browser only once the page has loaded', async () => {
+  const p = await page();
+  p.run("document.readyState = 'interactive'");
+  p.history.scrollRestoration = 'manual';
+  p.run("setView('candidates')");
+  await p.settle();
+  assert.equal(p.history.scrollRestoration, 'manual');
+  p.fire('load');
+  await new Promise(done => setTimeout(done, 5));
   assert.equal(p.history.scrollRestoration, 'auto');
 });
 
