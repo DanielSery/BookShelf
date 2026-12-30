@@ -225,18 +225,19 @@ class LookUp(unittest.TestCase):
 
     def test_a_refused_later_page_keeps_the_others(self):
         # Arrange
-        first = [record("Babička", "Božena Němcová", ids=(f"mkp.{n}",)) for n in range(100)]
+        every = [record("Babička", "Božena Němcová", ids=(f"mkp.{n}",)) for n in range(230)]
 
         def get(path, params):
-            if dict(params).get("page"):
+            page = int(dict(params).get("page", 1))
+            if page == 2:
                 raise h.Refused("500")
-            return json.dumps({"resultCount": 130, "records": first, "status": "OK"})
+            return json.dumps({"resultCount": 230, "records": every[100 * page - 100:100 * page], "status": "OK"})
 
         # Act
         entries, unfinished = h.look_up([book("Babička", "Božena Němcová")], CODES, get)
 
         # Assert
-        self.assertEqual((len(entries["k"]["r"]), unfinished), (100, {"k"}))
+        self.assertEqual((len(entries["k"]["r"]), unfinished), (130, {"k"}))
 
     def test_a_refused_first_search_leaves_the_lookup_unfinished(self):
         for by_title in ([], [record("Dívka ve vlaku", "Paula Hawkins")]):

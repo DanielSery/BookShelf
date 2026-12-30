@@ -340,16 +340,19 @@ def search_batch(books: list[dict], language: tuple[str, str], get=fetch) -> tup
     One request for each SEARCH_MAX records. Also returns the books for which the portal refused a part of the records.
     """
     search = [*batch_query(books), *PRINTED_OR_EBOOK, language, ("limit", str(SEARCH_MAX)), *fields(FIELDS)]
-    found, page, pages = [], 1, 1
-    try:
-        while page <= pages:
+    found, page, pages, refused = [], 1, 1, False
+    while page <= pages:
+        try:
             more, count = records("/api/v1/search", search if page == 1 else [*search, ("page", str(page))], get)
             found += more
-            page, pages = page + 1, -(-count // SEARCH_MAX)
-        whole = len({r["id"] for r in found}) >= count
-    except Refused as err:
-        print(f"  {books[0]['key']} and {len(books) - 1} more, page {page}: {err}", file=sys.stderr, flush=True)
-        whole = False
+            pages = -(-count // SEARCH_MAX)
+        except Refused as err:
+            print(f"  {books[0]['key']} and {len(books) - 1} more, page {page}: {err}", file=sys.stderr, flush=True)
+            refused = True
+            if len(books) > 1:
+                break
+        page += 1
+    whole = not refused and len({r["id"] for r in found}) >= count
     if whole or len(books) == 1:
         return found, set() if whole else {books[0]["key"]}
     half = len(books) // 2
