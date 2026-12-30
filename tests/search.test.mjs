@@ -258,6 +258,22 @@ test('on a phone Enter tells the number of books once the list is drawn', async 
   assert.equal(p.element('qsay').textContent, 'Nalezeno: 2 knihy');
 });
 
+test('on a phone a second Enter while the screen closes leaves the choice just made', async () => {
+  // Arrange
+  const p = await page(), history = p.run('history'), { back } = history;
+  let leave;
+  history.back = () => { leave = back; };
+  p.run("fsAlone = () => {}; setView = v => { state.view = v; }; fsOpen(true); SEARCH.rows = [{ t: 'k:r:stara-kniha' }]; SEARCH.at = 0");
+
+  // Act
+  p.run("for (let n = 0; n < 2; n++) searchKey({ key: 'Enter', preventDefault() {} })");
+  leave();
+
+  // Assert
+  assert.equal(p.run('state.view'), 'read');
+  assert.match(p.element('qsay').textContent, /^Přidáno: Stará kniha/);
+});
+
 test('the descriptions are asked for only once the books are here', async () => {
   const p = await page(), wanted = () => p.asked.includes('data/search.json');
   p.run('globalThis.loaded = D; D = null; searchTyped()');

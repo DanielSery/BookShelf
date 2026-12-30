@@ -181,6 +181,8 @@ function searchKey(e) {
   } else if (key === 'Enter') {
     e.preventDefault();
     if (SEARCH.open && SEARCH.at >= 0) return searchChoose(SEARCH.rows[SEARCH.at], true);
+    // A choice made just before still waits for the screen to close.
+    if (fsLeaving) return;
     const covered = !!fsShown;
     fsOpen(false, () => {
       if (covered && D) render();
