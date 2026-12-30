@@ -40,13 +40,23 @@ for (const [view, list] of Object.entries(VIEWS)) {
       mapWaiting++;
       detailHeld?.stop();
     }
-    // The browser's own way back, which detailHold() and detailKeep() switched off, is all a list has on a reload.
-    if (key == null && detailLast != null) history.scrollRestoration = 'auto';
+    if (detailListed() && history.scrollRestoration === 'manual') detailFree();
     detailLast = key;
     document.body.classList.toggle('detail-open', detailDrawn);
     document.title = b ? `${detailName(b)} · ${APP_NAME}` : APP_NAME;
     return !detailDrawn ? list() : b ? detailHtml(b) : detailUnknown();
   };
+}
+
+// A similar list cannot be loaded again: a reload draws another list in its place, which must not open where the similar one was.
+const detailListed = () => !detailDrawn && state.view !== 'similar';
+
+/** Gives a list the browser's own way back to its place, all it has on a reload, which detailHold() and detailKeep() switched off. */
+function detailFree() {
+  const free = () => { if (detailListed()) history.scrollRestoration = 'auto'; };
+  // Until the page has loaded, the browser would still use it for what this entry of the history showed before.
+  if (document.readyState === 'complete') free();
+  else addEventListener('load', () => setTimeout(free), { once: true });
 }
 
 function detailLand(y = 0) {
@@ -379,8 +389,6 @@ document.addEventListener('click', e => {
       history.pushState(null, '', location.hash);
       mapStart(similar.dataset.detailSimilar, 'c:' + key, true);
       detailKeep();
-      // A tab pressed here draws its list into this entry.
-      history.scrollRestoration = 'auto';
     });
   } else if (e.target.closest('[data-detail-back]')) {
     if (history.state?.app) history.back();
