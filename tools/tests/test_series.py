@@ -113,7 +113,8 @@ class Bibliography(unittest.TestCase):
                             ("První díl románového cyklu Milenec z temnot", "Milenec z temnot"), ("Dvacátý první díl románového cyklu Lassiter", "Lassiter"),
                             ("(3) Zimní naděje", "Zimní naděje"), ("[Morgawr]", "Morgawr"), ("1. Část", "Dílo 1"), ("Kniha druhá", "Dílo"),
                             ("V Kůň a jeho chlapec", "Kůň a jeho chlapec"), ("V zajetí draka", "V zajetí draka"), ("7 dní", "7 dní"),
-                            ("Kniha posledního soudu", "Kniha posledního soudu"), ("1. díl, 2. část Průmysl", "Průmysl"), ("hodina draka", "Hodina draka")):
+                            ("Kniha posledního soudu", "Kniha posledního soudu"), ("1. díl, 2. část Průmysl", "Průmysl"), ("hodina draka", "Hodina draka"),
+                            ("2. hodina draka", "Hodina draka"), ("Díl 1. a 2.", "Dílo 1"), ("Šestnáctý díl", "Dílo")):
             self.assertEqual(se.czech_title({"title": "Dílo.", "part": part}), title)
 
     def test_not_in_czech_is_never_a_guess(self):
@@ -129,6 +130,10 @@ class Bibliography(unittest.TestCase):
     def test_a_czech_writer_s_volume_is_never_out_of_czech(self):
         own = {"title": "Vlastní", "year": 2010}
         self.assertIsNone(se.in_czech([own], ["Hořící andělé"], 2006)[0])
+
+    def test_the_number_of_a_part(self):
+        for part, n in (("Díl druhý", 2), ("XIV. Noc", 14), ("Svazek 9", 9), ("Šestnáctý díl", None), ("Noc", None)):
+            self.assertEqual(se.part_number({"part": part}), n)
 
     def test_a_title_common_to_several_volumes_needs_the_number(self):
         parts = [{"title": "Příběh kovu", "part": p, "year": 2018 + n} for n, p in ((1, "1"), (2, "Díl druhý"))]
@@ -253,6 +258,20 @@ class Filling(InAFolder):
         self.assertNotIn("cs", e)
         self.assertIn("has a Czech title and no Czech record", out)
 
+    def test_a_czech_title_that_equals_the_original(self):
+        self.assertNotIn("cs", self.one(title="Chrzest ognia")[0])
+
+    def test_a_correction_takes_away_what_no_longer_holds(self):
+        self.one()
+        _, out = self.run_tool(se.fill, {"id": "witcher", "list": [volume(5, "Chrzest ognia", title="Křest ohněm", id="chrzest-ognia-andrzej-sapkowski")]})
+        self.assertNotIn("cs", self.series()["witcher"]["others"][0])
+        self.assertIn("cs False is now None", out)
+
+    def test_authors_of_one_surname_are_all_kept(self):
+        for given, kept in (("A. Strugatsky, B. Strugatsky",) * 2, ("Frank Herbert, Brian Herbert",) * 2,
+                            ("Henri Loevenbruck, Henri Lœvenbruck", "Henri Loevenbruck"), ("A. Sapkowski, Jan Novák", "Andrzej Sapkowski, Jan Novák")):
+            self.assertEqual(self.one(author=given)[0]["author"], kept)
+
     def test_an_agent_settles_only_a_list_it_saw_whole(self):
         def records(count):
             rows = [{"id": "x", "author": ["Sapkowski, Andrzej"], "title": "Cizí", "from": ["pol"], "year": 2020}]
@@ -270,9 +289,12 @@ class Filling(InAFolder):
     def test_a_wikidata_volume(self):
         works = [{"id": "Q1", "n": "5", "titles": {"en": "Baptism of Fire", "pl": "Chrzest ognia", "cs": "Křest ohněm"}, "author": ["Andrzej Sapkowski"], "year": 1996},
                  {"id": "Q2", "n": "6", "titles": {"en": "Garden"}, "author": ["Adam Sapkowski"], "year": 1997},
-                 {"id": "Q3", "n": "7", "titles": {"en": "Coins"}, "author": ["Jan Novák"], "year": 1998}]
+                 {"id": "Q3", "n": "7", "titles": {"en": "Coins"}, "author": ["Jan Novák"], "year": 1998},
+                 {"id": "Q4", "n": "4", "titles": {"en": "Watch Us", "fr": "Regardez-nous"}, "author": ["Leïla Slimani"], "year": 2022}]
         extra = [{"id": "n1", "author": ["Novák, Jan"], "title": "Mince", "orig": ["Coins"], "from": ["eng"], "year": 1999},
-                 {"id": "n2", "author": ["Sapkowski, Andrzej"], "title": "Zahrádka", "orig": ["Garden"], "from": ["eng"], "year": 1999}]
+                 {"id": "n2", "author": ["Sapkowski, Andrzej"], "title": "Zahrádka", "orig": ["Garden"], "from": ["eng"], "year": 1999},
+                 {"id": "n3", "author": ["Slimani, Leïla"], "title": "Koukejte", "orig": ["Regardez-nous"], "from": ["fre"], "year": 2023},
+                 {"id": "n4", "author": ["Slimani, Leïla"], "title": "Jiná", "orig": ["Another"], "from": ["eng"], "year": 2020}]
         Path("cnb.jsonl").write_text("".join(json.dumps(r) + "\n" for r in CNB + extra), encoding="utf-8")
         Path("wd.jsonl").write_text(json.dumps({"id": "Q9", "names": {}, "volumes": works}) + "\n", encoding="utf-8")
         code, out = self.run_tool(se.fill, {"id": "witcher", "volumes": 7, "open": True, "list": [{"w": w["id"], "n": int(w["n"])} for w in works]}, wikidata="wd.jsonl")
@@ -281,6 +303,7 @@ class Filling(InAFolder):
         self.assertEqual((by[5]["title"], by[5]["cs"]), ("Chrzest ognia", False))
         self.assertEqual((by[6]["title"], by[6]["cs"]), ("Zahrádka", True))
         self.assertEqual((by[7]["title"], by[7]["author"], by[7]["cs"]), ("Mince", "Jan Novák", True))
+        self.assertEqual((by[4]["title"], by[4]["orig"], by[4]["cs"]), ("Koukejte", "Regardez-nous", True))
 
     def test_a_new_record_and_a_book_that_joins_one(self):
         new = {"id": "samotari", "name": "Samotáři", "nameEn": "Samotáři", "volumes": 2, "sources": ["https://example.org/n"],

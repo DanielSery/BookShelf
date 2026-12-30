@@ -70,6 +70,7 @@ WORDED_LABEL = (rf"{NUMERAL}\.?\s*{PART_WORD}(?!\w)|{PART_WORD}[\s.]*(?:{NUMERAL
 # "V Kůň a jeho chlapec" is part five, "V zajetí draka" and "7 dní" are titles.
 PART_LABEL = re.compile(rf"\(?(?:{WORDED_LABEL}|{NUMERAL}(?=[.,:)]|\s*$|\s+[^\sa-záčďéěíňóřšťúůýž]))[\s.,:)]*")
 NEXT_LABEL = re.compile(rf"\(?(?:{WORDED_LABEL})[\s.,:)]*")
+LABEL_REST = re.compile(rf"(?:\S+\s+)?(?:cyklu|série|ságy|trilogie)(?!\w)|(?:a|až|pro)\s+(?:{NUMERAL}|{ORDINAL})(?!\w)")
 
 
 def load(path):
@@ -415,7 +416,7 @@ def own_part(part):
     rest = PART_LABEL.sub("", part, count=1) if PART_LABEL.match(part) else part
     while NEXT_LABEL.match(rest):
         rest = NEXT_LABEL.sub("", rest, count=1)
-    if rest != part and rest[:1].islower():
+    if rest != part and LABEL_REST.match(rest):
         return ""
     rest = rest.split(" : ")[0].strip(" .,:")
     return rest[:1].upper() + rest[1:]
@@ -423,7 +424,7 @@ def own_part(part):
 
 def part_number(r):
     """The number of a record in its series, from the part's label or else from the cycle."""
-    label = re.search(rf"\d+|\b[IVXL]+\b|{ORDINAL}", r.get("part") or "")
+    label = re.search(rf"\d+|\b[IVXL]+\b|{ORDINAL}(?!\w)", r.get("part") or "")
     if not label:
         return next((number(g) for _, g in r.get("cycle", []) if number(g)), None)
     if label[0].isdigit():
@@ -431,7 +432,7 @@ def part_number(r):
     if label[0].isupper():
         values = [{"I": 1, "V": 5, "X": 10, "L": 50}[c] for c in label[0]]
         return sum(-v if v < max(values[i:]) else v for i, v in enumerate(values))
-    return next((i for i, o in enumerate(ORDINALS, 1) if label[0].lower().startswith(o)), None)
+    return next((i for i, o in enumerate(ORDINALS, 1) if re.fullmatch(o + "n?[íýáéa]", label[0].lower())), None)
 
 
 def czech_title(r):
@@ -473,7 +474,7 @@ def in_czech(records, titles, year, n=None):
     if yes:
         return True, yes
     unsure = any(a is None or r.get("from") and not r.get("orig") and (r.get("year") or 9999) >= (year or 0) for a, r in answers)
-    return (None if unsure or writes_in_czech(records) else False), None
+    return (None if unsure or not records or writes_in_czech(records) else False), None
 
 
 def wikidata_series(path):
@@ -511,11 +512,12 @@ def on_wikidata(wd, names, books):
 def wikidata_volume(v, records):
     """One volume for `fill`. The Czech label is no proof of a Czech edition, so it is never the `title`."""
     languages = collections.Counter(r["from"][0] for r in records if r.get("from"))
-    english = 2 * languages["eng"] >= languages.total()  # a stray record can be a namesake's or a translation of a translation
+    english = not languages or 2 * languages["eng"] > languages.total()  # a stray record can be a namesake's or a translation of a translation
     t = v["titles"]
     own = [t[k] for k in t if k not in ("cs", "en", "mul")]
     orig = next((x for x in ([t.get("en"), t.get("mul")] if english else []) + own + [t.get("en"), t.get("mul"), t.get("cs")] if x), None)
-    return {"n": number(v.get("n")), "label": t.get("cs"), "orig": orig, "author": ", ".join(v["author"]), "year": v.get("year")}
+    return {"n": number(v.get("n")), "label": t.get("cs"), "orig": orig, "names": sorted(set(t.values())), "author": ", ".join(v["author"]),
+            "year": v.get("year")}
 
 
 def volumes_on_wikidata(s, records):
@@ -718,9 +720,9 @@ class Fill:
                 raise Refused(f"{name}: no Czech record {item['cnb']!r} of this author")
             cs = True
         else:
-            cs, record = in_czech(both, [item.get("title"), item.get("orig"), item.get("label")], item.get("year"), item.get("n"))
+            cs, record = in_czech(both, [item.get("title"), item.get("orig"), item.get("label"), *item.get("names", ())], item.get("year"), item.get("n"))
             cs = cs if records else cs or None
-        if not cs and item.get("title") and item.get("orig") and norm(item["title"]) != norm(item["orig"]):
+        if not cs and item.get("title"):
             cs = None
             notes.append(f"{name} has a Czech title and no Czech record")
         elif cs is None and item.get("cs") is False and records and not writes_in_czech(records):
@@ -730,11 +732,11 @@ class Fill:
             else:
                 cs = False
         title = item.get("title") or (czech_title(record) if record and not own_title else None) or item["orig"]
-        names = []
+        names = {}
         for n in natural(item["author"]):
-            if all(namesake([a], [n]) for a in names):
-                names.append(next((a for a in authors if not namesake([a], [n])), n))
-        author = ", ".join(names)
+            n = next((a for a in authors if not namesake([a], [n])), n)
+            names.setdefault(re.sub("ova$", "", norm(n)), n)
+        author = ", ".join(names.values())
         e = {"id": new_id(title, author), "n": item.get("n"), "title": title}
         if item.get("orig") and norm(item["orig"]) != norm(title):
             e["orig"] = item["orig"]
@@ -794,11 +796,15 @@ class Fill:
             sources += [v["source"]] if v.get("source") else []
             if old:
                 differs = {k: x for k, x in e.items() if k != "id" and x is not None and old.get(k) != x}
+                if v.get("id"):
+                    differs |= {k: None for k in ("orig", "cs") if k in old and k not in e}
                 told += [f"{old['title']!r}: {k} {old.get(k)!r} {'is now' if v.get('id') else 'stays, the answer has'} {x!r}" for k, x in differs.items()]
                 if v.get("id"):
                     if "title" in differs or "author" in differs:
                         old.setdefault("idTitle", old["title"])
                     old.update(differs)
+                    for k in [k for k, x in differs.items() if x is None]:
+                        del old[k]
                 continue
             if v.get("id"):
                 raise Refused(f"no entry {v['id']!r} to correct")
