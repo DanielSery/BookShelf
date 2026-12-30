@@ -70,7 +70,8 @@ README = {"_readme": "Every library title an agent has screened, by work key: ta
                      "2026-12-29. Written by tools/screen.py merge; its `add` puts the good ones on the shelf.", "schema": 1}
 RUNS, TOKEN_LIMIT = "book-runs.jsonl", 8_000_000
 RUNS_README = {"_readme": "What the agents' runs for the new books cost, one line a batch: date, step, books, tokens as the run "
-                          "reports them. Written by tools/screen.py spent. At 8 million in all the work stops and asks.",
+                          "reports them. Written by tools/screen.py spent. The marking "
+                          "and its trial stop at 8 million together and ask; any other step has a `limit` of its own.",
                "schema": 1}
 WIDER_PROMPT, WIDER_KEYS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wider-prompt.md"), "wider_keys.json"
 WIDER_FIELDS = {"g": "genre", "f": "form", "e": "en", "s": "series", "n": "n", "v": "volumes", "m": "manyAuthors"}
@@ -627,14 +628,23 @@ def merge(a):
 def spent(a):
     rows = jsonl(RUNS)
     if a.tokens:
-        rows.append({"date": datetime.date.today().isoformat(), "step": a.step, "books": a.books, "tokens": a.tokens})
+        rows.append({"date": datetime.date.today().isoformat(), "step": a.step, "books": a.books, "tokens": a.tokens,
+                     **({"limit": a.limit} if a.limit else {})})
         with io.open(RUNS, "w", encoding="utf-8", newline="\n") as f:
             f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in [RUNS_README, *rows])
     for step in dict.fromkeys(r["step"] for r in rows):
         books, tokens = (sum(r[x] for r in rows if r["step"] == step) for x in ("books", "tokens"))
         print(f"{step:24} {books:6} books {tokens:9,} tokens")
-    total = sum(r["tokens"] for r in rows)
-    print(f"{total:,} of {TOKEN_LIMIT:,} tokens" + ("; stop and ask the user up to what number to go on" if total >= TOKEN_LIMIT else ""))
+    totals, limits = {"marking": 0}, {"marking": TOKEN_LIMIT}
+    for r in rows:
+        name = "marking" if r["step"].startswith(("marking", "trial")) else r["step"]
+        totals[name] = totals.get(name, 0) + r["tokens"]
+        if name != "marking" and r.get("limit"):
+            limits[name] = r["limit"]
+    for name, total in totals.items():
+        limit = limits.get(name)
+        print(f"{name}: {total:,} of {limit:,} tokens" + ("; stop and ask the user up to what number to go on" if total >= limit else "")
+              if limit else f"{name}: {total:,} tokens and no limit yet; ask the user for one and give it with --limit")
 
 
 def open_rows(decided):
@@ -799,6 +809,7 @@ def main():
     s.add_argument("files", nargs="+")
     s = sub.add_parser("spent")
     s.add_argument("--step", default="marking"), s.add_argument("--books", type=int, default=0), s.add_argument("--tokens", type=int)
+    s.add_argument("--limit", type=int, help="tokens the user allowed for this step; marking and its trial have theirs")
     s = sub.add_parser("list")
     s.add_argument("--min", type=int, default=65)
     s = sub.add_parser("add")

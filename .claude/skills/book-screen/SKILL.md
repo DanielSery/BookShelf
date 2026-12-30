@@ -65,15 +65,17 @@ and novels for teenagers and children (by the genre heading, or by the keywords 
 3. **Pick.** `python tools/screen.py batches <scratchdir> --popular 4000 --dry` prints the share of each genre and lists
    the picks with their library counts in `popular.tsv`. Without `--dry` it also writes the batches, `wider_NNN.txt`.
 4. **Mark, the cheaper way.** Each `wider_NNN.txt` holds all an agent needs: the instructions of `tools/wider-prompt.md` and
-   the books, without what the catalogue already says. One agent per file, told only: read this file once, whole (`Read` with
+   the books, without what the catalogue already says. One Opus agent per file, told only: read this file once, whole (`Read` with
    `allow_large: true`), write the result with one `Write` to `wider_NNN.out` beside it, read and run nothing else, answer
    `done`. It writes short codes and one Czech sentence a book: no English blurb, no `pitch` and no `treasure`, so the card
    shows the Czech blurb alone. Then `python tools/screen.py merge <scratchdir>/wider_*.out`. The books of refused and missing
    lines go to `again.txt`: one more agent for that file, which writes `again.out`, and merge that. Repeat until merge names no
    `again.txt` and no batch without an answer.
    **Count every run**, also a repeated one: `python tools/screen.py spent --step marking --books <n> --tokens <n>`, with the
-   tokens the agent's run reports, notes it in `book-runs.jsonl`. At 8 million tokens in all, every step together, stop after
-   the running batch and ask the user up to what number to go on.
+   tokens the agent's run reports, notes it in `book-runs.jsonl`. The marking of the first
+   9,279 books may cost 8 million, its trial included: then stop after the running batch and ask the user up to what number to
+   go on. Any other step (`series`, a later round of books) needs a number of its own from the user: name it with `--step` and
+   give the number with `--limit`.
 5. **Add.** `python tools/screen.py add --all --picked <scratchdir>/popular.tsv`, first with `--dry`. Without `--picked`
    it takes every marked title, also those the owner's floor left out. Only a `drop` reason keeps a title off; blocking
    markers are stored with the book, for the readers who hide that topic. The Czech blurbs go to `texts-cs/wider.jsonl`.

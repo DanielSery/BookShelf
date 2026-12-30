@@ -435,10 +435,19 @@ class Wider(Folder):
 
 class Spent(Folder):
     def test_adds_up_and_says_when_to_stop(self):
-        run = lambda **more: quiet(screen.spent, types.SimpleNamespace(**{"step": "marking", "books": 0, "tokens": None, **more}))
+        run = lambda **more: quiet(screen.spent, types.SimpleNamespace(**{"step": "marking", "books": 0, "tokens": None, "limit": None, **more}))
         self.assertIn("60,000 of 8,000,000", run(books=120, tokens=60000))
-        self.assertIn("stop and ask", run(step="series", tokens=7950000))
-        self.assertEqual([("marking", 120, 60000), ("series", 0, 7950000)], [(r["step"], r["books"], r["tokens"]) for r in screen.jsonl("book-runs.jsonl")])
+        self.assertIn("marking: 8,010,000 of 8,000,000 tokens; stop and ask", run(step="trial, 120 a batch", tokens=7950000))
+        self.assertEqual([("marking", 120, 60000), ("trial, 120 a batch", 0, 7950000)],
+                         [(r["step"], r["books"], r["tokens"]) for r in screen.jsonl("book-runs.jsonl")])
+
+    def test_another_step_has_a_limit_of_its_own_that_is_remembered(self):
+        run = lambda **more: quiet(screen.spent, types.SimpleNamespace(**{"step": "series", "books": 0, "tokens": None, "limit": None, **more}))
+        self.assertIn("series: 100 tokens and no limit yet", run(tokens=100))
+        run(tokens=100, limit=250)
+        out = run(tokens=100)
+        self.assertIn("series: 300 of 250 tokens; stop and ask", out)
+        self.assertIn("marking: 0 of 8,000,000", out)
 
 
 class Add(Folder):
