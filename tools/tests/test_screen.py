@@ -397,9 +397,9 @@ class Wider(Folder):
 class Spent(Folder):
     def test_adds_up_and_says_when_to_stop(self):
         run = lambda **more: quiet(screen.spent, types.SimpleNamespace(**{"step": "marking", "books": 0, "tokens": None, **more}))
-        self.assertIn("60,000 of 5,000,000", run(books=120, tokens=60000))
-        self.assertIn("stop and ask", run(step="series", tokens=4950000))
-        self.assertEqual([("marking", 120, 60000), ("series", 0, 4950000)], [(r["step"], r["books"], r["tokens"]) for r in screen.jsonl("book-runs.jsonl")])
+        self.assertIn("60,000 of 8,000,000", run(books=120, tokens=60000))
+        self.assertIn("stop and ask", run(step="series", tokens=7950000))
+        self.assertEqual([("marking", 120, 60000), ("series", 0, 7950000)], [(r["step"], r["books"], r["tokens"]) for r in screen.jsonl("book-runs.jsonl")])
 
 
 class Add(Folder):

@@ -71,7 +71,7 @@ and novels for teenagers and children (by the genre heading, or by the keywords 
    shows the Czech blurb alone. Then `python tools/screen.py merge <scratchdir>/wider_*.out`. The books of refused and missing
    lines go to `again.txt`: one more agent for that file, which writes `again.out`, and merge that.
    **Count every run**, also a repeated one: `python tools/screen.py spent --step marking --books <n> --tokens <n>`, with the
-   tokens the agent's run reports, notes it in `book-runs.jsonl`. At 5 million tokens in all, every step together, stop after
+   tokens the agent's run reports, notes it in `book-runs.jsonl`. At 8 million tokens in all, every step together, stop after
    the running batch and ask the user up to what number to go on.
 5. **Add.** `python tools/screen.py add --all --picked <scratchdir>/popular.tsv`, first with `--dry`. Without `--picked`
    it takes every marked title, also those the owner's floor left out. Only a `drop` reason keeps a title off; blocking

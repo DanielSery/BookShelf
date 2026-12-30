@@ -68,9 +68,9 @@ README = {"_readme": "Every library title an agent has screened, by work key: ta
                      "the facts a shelf entry needs. `drop` says why a title is no candidate. `blurbCs` is a Czech blurb, "
                      "`tagsVd` the digest of the tag vocabulary; a row without one was marked before the tags of "
                      "2026-12-29. Written by tools/screen.py merge; its `add` puts the good ones on the shelf.", "schema": 1}
-RUNS, TOKEN_LIMIT = "book-runs.jsonl", 5_000_000
+RUNS, TOKEN_LIMIT = "book-runs.jsonl", 8_000_000
 RUNS_README = {"_readme": "What the agents' runs for the new books cost, one line a batch: date, step, books, tokens as the run "
-                          "reports them. Written by tools/screen.py spent. At 5 million in all the work stops and asks.",
+                          "reports them. Written by tools/screen.py spent. At 8 million in all the work stops and asks.",
                "schema": 1}
 WIDER_PROMPT, WIDER_KEYS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wider-prompt.md"), "wider_keys.json"
 WIDER_FIELDS = {"g": "genre", "f": "form", "e": "en", "s": "series", "n": "n", "v": "volumes", "m": "manyAuthors"}

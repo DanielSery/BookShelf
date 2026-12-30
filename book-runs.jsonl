@@ -1,4 +1,4 @@
-{"_readme": "What the agents' runs for the new books cost, one line a batch: date, step, books, tokens as the run reports them. Written by tools/screen.py spent. At 5 million in all the work stops and asks.", "schema": 1}
+{"_readme": "What the agents' runs for the new books cost, one line a batch: date, step, books, tokens as the run reports them. Written by tools/screen.py spent. At 8 million in all the work stops and asks.", "schema": 1}
 {"date": "2026-12-30", "step": "trial, 120 a batch", "books": 120, "tokens": 81446}
 {"date": "2026-12-30", "step": "trial, 60 a batch", "books": 60, "tokens": 57603}
 {"date": "2026-12-30", "step": "trial, 60 a batch", "books": 60, "tokens": 54600}
