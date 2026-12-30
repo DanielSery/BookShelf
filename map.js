@@ -767,6 +767,7 @@ document.addEventListener('toggle', e => {
   if (e.target.id !== 'simpick' || !e.target.open) return;
   // The button can stand near the right edge, where the panel would run out of the window.
   const panel = e.target.querySelector('.poppanel');
+  panel.style.left = '';
   panel.style.left = Math.min(0, document.documentElement.clientWidth - 16 - panel.getBoundingClientRect().right) + 'px';
   F('simq').focus();
 }, true);
