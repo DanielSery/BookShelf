@@ -143,7 +143,7 @@ test('a tap made while the account loads never takes a planned book out', async 
 
 test('the plan is not drawn under a drag, a press or a date being typed, and once after it', async () => {
   const p = await page({ duna: ['reading', 1], hobit: ['want', 2] }), drawn = () => p.run('drawn');
-  p.run("state.view = 'plan'; var drawn = 0; render = () => { drawn++; }");
+  p.run("state.view = 'plan'; var drawn = 0; render = () => { drawn++; }; readerOn(planDraw)");
   p.focus.on = { dataset: { planDue: 'c:duna' }, matches: s => s === '[data-plan-due]' };
   await p.run("planRun(() => planPatch('c:duna', { due: '2027-01-22' }))");
   assert.equal(drawn(), 0);
