@@ -59,7 +59,22 @@
 .badge svg { flex: none; }
 a.badge.ebook { padding: 3px 9px; font-weight: 600; text-decoration: none; }
 a.badge.ebook:hover { border-color: var(--accent); color: var(--accent); }
-.cardacts > .route.borrow { min-height: 36px; padding: 6px 12px; font-size: 15px; }
+.where { margin: 0 0 8px; font-size: 15px; font-weight: 600; }
+.where.in { color: var(--accent); }
+.where.loan { color: var(--stamp-text); }
+.where.unsure { font-weight: 400; color: var(--ink-2); }
+.where small { font-size: 14px; font-weight: 400; color: var(--ink-2); }
+.where a { white-space: nowrap; text-underline-offset: 3px; }
+.where a:hover { color: var(--accent); }
+.mainbtn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 6px 16px;
+  border: 1px solid var(--accent); border-radius: var(--radius); background: var(--accent); color: var(--on-accent);
+  font-size: 15px; font-weight: 600; text-align: center; text-decoration: none;
+}
+.mainbtn:hover { border-color: var(--ink); }
+.mainbtn.outlined { background: none; color: var(--accent); }
+.mainbtn.outlined:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+span.mainbtn { visibility: hidden; }
 span.route.borrow { visibility: hidden; display: inline-block; border: 1px solid; }
 [data-planslot]:empty { display: none; }
 .access + ol.vols { margin-top: 10px; }
@@ -77,6 +92,39 @@ details.pop.cardinfo { position: static; }
 .cardinfo > .poppanel { left: 14px; right: 14px; top: auto; min-width: 0; margin-top: 6px; scroll-margin: 80px 0; font-size: 15px; }
 .cardinfo .markers, .cardinfo .edition { margin: 0; }
 .vols .cardinfo > summary { width: 30px; height: 30px; font-size: 16px; }
+
+.infobtn {
+  position: relative; flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 0;
+  border: 1px solid var(--control); border-radius: 50%; background: none; font: 700 15px/1 var(--slab);
+}
+/* A finger needs more room than the circle shows. */
+.infobtn::after { content: ""; position: absolute; inset: -7px; }
+.infobtn:hover, .infobtn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.infopanel { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--plane); font-size: 15px; }
+.infopanel .markers, .infopanel .edition { margin: 0; font-size: inherit; }
+.infopanel .markers + .edition, .infopanel .markers + [data-late] .edition { margin-top: 6px; }
+
+/* The card of a single book. In a list its width depends on the number of columns, not only on the screen, so it asks for its own. */
+.card.bookcard { container-type: inline-size; grid-template: auto 1fr / auto minmax(0, 1fr); row-gap: 0; }
+/* Some browsers stack each such card on its own, so an open menu would hang under the next one. */
+.card.bookcard:has(.pop[open]) { z-index: 1; }
+.bookcard > .colside { grid-row: 1 / span 2; width: 104px; }
+.card.bookcard .cover, .card.bookcard .cover-ph { width: 104px; height: 156px; }
+.bookcard .cardacts { margin-top: 0; }
+.bookcard .cardacts:not(:has(button, .mainbtn)) { display: none; }
+.bookcard .cardacts [data-late] { display: contents; }
+.bookcard .cardacts button.rvopen { justify-content: center; min-height: 44px; padding: 6px 16px; }
+@container (width < 600px) {
+  .bookcard > .colside { grid-row: 1; width: 76px; }
+  .card.bookcard .cover, .card.bookcard .cover-ph { width: 76px; height: 114px; font-size: 12px; }
+  .bookcard > .cardbody { grid-column: 1 / -1; margin-top: 12px; }
+  .bookcard .badges { margin-bottom: 0; }
+  .bookcard .colside .tomap { display: none; }
+  .bookcard details.cardmore { display: block; }
+  .bookcard .cardacts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bookcard .cardacts .mainbtn, .bookcard [data-planslot]:last-child, .bookcard [data-planslot]:empty + button.rvopen { grid-column: 1 / -1; }
+  .bookcard .cardacts button.rvopen { width: 100%; padding: 6px 8px; }
+}
 
 .wend { display: grid; justify-items: end; line-height: 1.3; }
 

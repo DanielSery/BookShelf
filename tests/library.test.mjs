@@ -150,12 +150,12 @@ test('the labels never call a book of other libraries borrowable', async () => {
   assert.match((await page('knir')).run('accessLabels(D.byBook.volano)'), /pokud vaše knihovna e-knihy půjčuje/);
 });
 
-test('a card of a book held elsewhere has no borrow link, and keeps a place for the plan', async () => {
+test('a card of a book held elsewhere does not offer to borrow it, and keeps a place for the plan', async () => {
   const p = await page('mkvalmez');
   await p.run("Promise.all(['fahrenheit', 'solaris'].map(key => loadWhere(whereFile(key))))");
   p.run("['fahrenheit', 'solaris'].forEach(key => DETAILS.ready.add(detailsFile('c:' + key)))");
-  assert.match(p.run('candidateCard(D.byBook.fahrenheit)'), /class="route borrow" href=.*<span data-planslot="fahrenheit"><\/span>/s);
-  assert.doesNotMatch(p.run('candidateCard(D.byBook.solaris)'), /class="route/);
+  assert.match(p.run('candidateCard(D.byBook.fahrenheit)'), /class="mainbtn" href="[^"]*vkta\.70412".*>Vypůjčit ↗.*<span data-planslot="fahrenheit"><\/span>/s);
+  assert.doesNotMatch(p.run('candidateCard(D.byBook.solaris)'), /Vypůjčit/);
   assert.match(p.run('accessWords(D.byBook.solaris)'), /^placená/);
 });
 

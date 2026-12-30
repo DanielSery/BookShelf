@@ -34,8 +34,6 @@ body.detail-open #banners:not(:empty) { padding: 16px 24px; }
 .dtpart h4 { margin: 0 0 4px; font: 700 18px/1.25 var(--slab); }
 .dtpart > :last-child, .dtway > :last-child { margin-bottom: 0; }
 .dtpart .score { margin-top: 0; }
-.dttips .treasure { margin: 0; font-size: 16px; }
-.dttips .treasure b { margin-bottom: 8px; font: 700 24px/1.15 var(--slab); }
 
 .dtway + .dtway { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--hairline); }
 .dtway p { margin: 10px 0 12px; }

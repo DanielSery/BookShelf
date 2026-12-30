@@ -2,8 +2,8 @@
 header.top:has(.tab[data-view="plan"][aria-selected="true"]) ~ .band #filters { display: none; }
 header.top:has(.tab[data-view="plan"][aria-selected="true"]) ~ .band .mylibrary { padding-bottom: 14px; }
 
-.planadd[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
-.planadd[aria-pressed="true"] svg { fill: currentColor; }
+button.planadd.planned { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+.planadd.planned svg { fill: currentColor; }
 
 .plantitle { margin: 12px 0 0; font: 700 46px/1.12 var(--slab); }
 .plantitle:focus { outline: none; }

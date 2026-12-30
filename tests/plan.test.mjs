@@ -132,13 +132,14 @@ test('a second tap at once does not take the book out again, a later one does', 
 
 test('a tap made while the account loads never takes a planned book out', async () => {
   const p = await page({ hobit: ['want', 3] }, { connect: false });
-  assert.match(p.run("planSlotHtml('hobit')"), /data-plan="add\|hobit" aria-pressed="false"/);
+  assert.match(p.run("planSlotHtml('hobit')"), /data-plan="add\|hobit" aria-label="Chci číst, přidat do plánu">.*Chci číst</);
   const connecting = p.run('readerConnect(Promise.resolve(server))');
   await p.press('add|hobit');
   await connecting;
   assert.equal(p.server.plan['c:hobit'].position, 3);
   assert.match(p.run('toasts.at(-1)'), /v plánu už je/);
-  assert.match(p.run("planSlotHtml('hobit')"), /data-plan="out\|hobit" aria-pressed="true"/);
+  assert.match(p.run("planSlotHtml('hobit')"), /class="rvopen planadd planned" data-plan="out\|hobit" aria-label="V plánu, odebrat z plánu">.*V plánu</);
+  assert.doesNotMatch(p.run("planSlotHtml('hobit')"), /aria-pressed/);
 });
 
 test('the plan is not drawn under a drag, a press or a date being typed, and once after it', async () => {

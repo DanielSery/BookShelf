@@ -139,6 +139,10 @@ const recordUrl = id => 'https://www.knihovny.cz/Record/' + encodeURIComponent(i
 const HELD_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 const LOAN_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7zM7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg>';
 
+const lendsEbooks = () => !!(Library.mine && Library.mine.ebooks);
+// Without a library, and until its data are there, nothing is said of a book we know no way to get.
+const tellsUnknown = () => !!(Library.mine || Library.fault && Library.code);
+
 /** The labels of a book or a series: where it can be had. */
 function accessLabels(b) {
   const a = accessOf(b), n = way => b.isSeries ? `: ${plural(a.volumes[way], ...TERM.volume)}` : '', out = [];
@@ -148,9 +152,9 @@ function accessLabels(b) {
   if (a.ebook) {
     out.push(b.isSeries ? `<span class="badge">${ACCESS_LABEL.ebook}${n('ebook')}</span>`
       : `<a class="badge ebook" href="${esc(recordUrl(Library.ebooks[b.key]))}" target="_blank" rel="noreferrer">${ACCESS_LABEL.ebook} ↗</a>`);
-    if (!(Library.mine && Library.mine.ebooks)) out.push(`<span class="ebookif">${EBOOK_IF}</span>`);
+    if (!lendsEbooks()) out.push(`<span class="ebookif">${EBOOK_IF}</span>`);
   }
-  if (!out.length && (Library.mine || Library.fault && Library.code)) {
+  if (!out.length && tellsUnknown()) {
     out.push('<span class="badge" title="Nevíme, které knihovny tuto knihu mají">Nevíme</span>');
   }
   return out.join('');
@@ -210,6 +214,35 @@ function borrowLink(b) {
   }, meanwhile), meanwhile);
 }
 
+/** One line that says where a single book is to be had; empty when there is nothing to say. */
+function whereWords(b) {
+  const a = accessOf(b), line = (cls, words, more = '') => `<p class="where${cls}">${words}${more && ` <small>· ${more}</small>`}</p>`;
+  const also = a.ebook ? ` <small>· <a href="${esc(recordUrl(Library.ebooks[b.key]))}" target="_blank" rel="noreferrer">také e-kniha ↗</a></small>` : '';
+  if (a.mine) return line(' in', '<span aria-hidden="true">✓</span> Ve vaší knihovně' + also);
+  if (a.loan) return line(' loan', `Jen v jiné knihovně <small>· meziknihovní výpůjčka se platí</small>${also}`);
+  if (a.ebook) return lendsEbooks() ? line(' in', 'E-kniha', 'půjčí ji vaše knihovna') : line('', 'E-kniha', EBOOK_IF);
+  return tellsUnknown() ? line(' unsure', 'Nevíme, které knihovny ji mají') : '';
+}
+
+/** The main button of a single book: where it can be borrowed. `loan` are the words for a book only other libraries hold.
+    Until its address is known a hidden stand-in keeps its place; empty when we know no way to get the book. */
+function borrowMain(b, { loan = 'Najít na Knihovny.cz' } = {}) {
+  const a = accessOf(b);
+  const button = (url, words, cls = '') => url ? `<a class="mainbtn${cls}" href="${esc(url)}" target="_blank" rel="noreferrer">${words} ↗</a>` : '';
+  const wait = words => `<span class="mainbtn" aria-hidden="true">${words} ↗</span>`;
+  if (a.mine) {
+    const meanwhile = wait(TERM.borrow);
+    return lateFile(whereFile(b.key), () => late('c:' + b.key, () => button(borrowUrl(b), TERM.borrow), meanwhile), meanwhile);
+  }
+  if (a.loan) {
+    return lateFile(whereFile(b.key), () => {
+      const edition = (WHERE.get(whereFile(b.key))[b.key] || [])[0];
+      return edition ? button(recordUrl(edition.r), loan, ' outlined') : '';
+    }, wait(loan));
+  }
+  return a.ebook ? button(recordUrl(Library.ebooks[b.key]), 'Půjčit e-knihu', lendsEbooks() ? '' : ' outlined') : '';
+}
+
 /** draw(year and translator) of the edition the borrow link opens, or its year alone when we know no more of it. */
 function withEdition(b, draw) {
   if (!held(b.key)) return '';
@@ -223,13 +256,24 @@ function withEdition(b, draw) {
   }));
 }
 
-/** The round button that opens the reason of a tip and the edition; empty when there is neither. */
-function infoButton(b) {
-  const panel = inside => `<details class="pop cardinfo"><summary aria-label="Proč a které vydání"><span aria-hidden="true">i</span></summary>
-    <div class="poppanel">${inside}</div></details>`;
+const INFO_LABEL = 'Proč a které vydání';
+
+/** panel(the reason of a tip and the edition), or nothing when there is neither. */
+function infoInside(b, panel) {
   const edition = words => `<p class="edition"><b>Vydání</b> ${esc(words)}</p>`;
   return b.taste ? panel(tasteBlock(b) + withEdition(b, edition)) : withEdition(b, words => panel(edition(words)));
 }
+
+/** The round button that opens the reason and the edition over what stands under it. */
+const infoButton = b => infoInside(b, inside => `<details class="pop cardinfo"><summary aria-label="${INFO_LABEL}"><span aria-hidden="true">i</span></summary>
+    <div class="poppanel">${inside}</div></details>`);
+
+/** The same for the card of a single book: the button stands beside the estimate, and its panel moves the text under it. */
+function infoToggle(b) {
+  const button = () => `<button type="button" class="infobtn" data-info aria-expanded="false" aria-label="${INFO_LABEL}"><span aria-hidden="true">i</span></button>`;
+  return b.taste ? button() : withEdition(b, button);
+}
+const infoPanel = b => infoInside(b, inside => `<div class="infopanel" hidden>${inside}</div>`);
 
 const PICK_BUTTON = text => `<button type="button" class="libbtn" data-library aria-haspopup="dialog">${text}</button>`;
 
@@ -325,7 +369,12 @@ document.addEventListener('app-start', () => {
   libraryLoad();
 });
 document.addEventListener('click', e => {
-  if (e.target.closest('[data-library]')) libraryPick();
+  const info = e.target.closest('[data-info]');
+  if (info) {
+    const panel = info.closest('.card').querySelector('.infopanel');
+    panel.hidden = !panel.hidden;
+    info.setAttribute('aria-expanded', String(!panel.hidden));
+  } else if (e.target.closest('[data-library]')) libraryPick();
   else if (e.target.closest('[data-library-retry]')) libraryLoad();
   else if (e.target.closest('[data-loan-show]')) {
     F(ACCESS_BOX.loan).checked = true;

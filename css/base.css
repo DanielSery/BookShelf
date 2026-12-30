@@ -162,7 +162,6 @@ main { padding: 24px 24px 48px; }
 .bF { --bandcolor: var(--b-F); } .bN { --bandcolor: var(--ink-muted); }
 
 .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(390px, 100%), 1fr)); }
-.grid .card.has-tips { grid-template-columns: 128px minmax(0, 1fr); }
 .card {
   display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 18px; align-content: start;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px;
@@ -202,16 +201,6 @@ main { padding: 24px 24px 48px; }
 
 .pitch, .blurb { margin: 0 0 12px; text-wrap: pretty; }
 .blurb { color: var(--ink-2); }
-.treasure { margin: 0 0 12px; font-size: 15px; color: var(--ink-2); }
-.treasure b { display: block; font-weight: 600; color: var(--ink); }
-.tips.side { display: none; width: 100%; margin-top: 6px; }
-.tips.side .treasure { font-size: 14px; line-height: 1.4; hyphens: auto; overflow-wrap: break-word; margin-bottom: 10px; }
-.grid .card .tips.side { display: block; }
-.grid .card .tips.inline { display: none; }
-@media (max-width: 640px) {
-  .grid .card .tips.side { display: none; }
-  .grid .card .tips.inline { display: block; }
-}
 .why { margin: 0 0 6px; }
 .why.clip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
 .why.clip.open { display: block; -webkit-line-clamp: unset; }
@@ -295,6 +284,8 @@ button.rvopen {
 }
 button.rvopen:hover { border-color: var(--accent); color: var(--accent); }
 button.rvinline { font-size: inherit; color: var(--ink-2); }
+.scoreline { display: flex; align-items: center; gap: 8px; }
+.scoreline .score { min-width: 0; }
 details.cardmore { display: none; margin-left: auto; }
 .cardmore > summary.icon { width: 44px; height: 36px; }
 .cardmore > .poppanel { left: auto; right: 0; min-width: 200px; gap: 2px; padding: 6px; }
@@ -410,7 +401,6 @@ details.cardmore { display: none; margin-left: auto; }
   .card { grid-template-columns: 76px minmax(0, 1fr); gap: 14px; padding: 14px; }
   .card .cover, .card .cover-ph { width: 76px; height: 114px; }
   .card .cover-ph { font-size: 12px; }
-  .grid .card.has-tips { grid-template-columns: 76px minmax(0, 1fr); }
   .grid .card .colside .tomap { display: none; }
   .grid .card details.cardmore { display: block; }
   .install { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }

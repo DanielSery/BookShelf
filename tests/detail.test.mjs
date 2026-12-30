@@ -87,7 +87,7 @@ async function page(code = 'mkvalmez') {
 }
 
 test('the borrow link and the edition are those of the card, and change with the library', async () => {
-  const p = await page(), link = html => /<a class="route borrow" href="([^"]+)"/.exec(html)?.[1], edition = html => /<b>Vydání<\/b> ([^<]+)/.exec(html)?.[1];
+  const p = await page(), link = html => /<a class="(?:route borrow|mainbtn)" href="([^"]+)"/.exec(html)?.[1], edition = html => /<b>Vydání<\/b> ([^<]+)/.exec(html)?.[1];
   const both = at => {
     const card = p.run('candidateCard(D.byBook.ma)'), html = p.show('ma');
     assert.equal(link(html), link(card), at);

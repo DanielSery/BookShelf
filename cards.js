@@ -20,10 +20,6 @@ function whyBlock(html) {
 const badge = (cls, text, title = '') =>
   `<span class="badge ${cls}"${title ? ` title="${esc(title)}"` : ''}>${esc(text)}</span>`;
 const pitchOf = m => m.pitch ? `<p class="pitch">${esc(m.pitch)}</p>` : m.blurb ? `<p class="blurb">${esc(m.blurb)}</p>` : '';
-const tipsOf = (m = {}) => m.treasure ? `<p class="treasure"><b>Co v knize najdete</b>${esc(m.treasure)}</p>` : '';
-// Drawn twice: under the cover on a card in the grid, in the text column on a phone and in
-// the map panel, where the side column is too narrow to read. CSS shows one of the two.
-const inlineTips = (has, mapId, draw) => has ? `<div class="tips inline">${late(mapId, draw)}</div>` : '';
 
 // The parts of the drawn cards that wait for a details file: {number: [file, draw]}.
 const LATE = new Map();
@@ -65,13 +61,13 @@ document.addEventListener('cards-drawn', e => {
     .forEach(card => { if (card) nearCards.observe(card); });
 });
 
-// On a phone the side column is too narrow for the map links, so the action row repeats them
-// behind a ⋯ menu and CSS shows one of the two.
-function cardActions(o) {
+// On a phone and on a narrow card the side column is too narrow for the map links, so the line with
+// the estimate repeats them behind a ⋯ menu and CSS shows one of the two.
+function scoreLine(o) {
   const more = o.mapId && mapHas(o.mapId) ? `<details class="pop cardmore"><summary class="icon" aria-label="${esc('Další možnosti: ' + o.title)}">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary>
     <div class="poppanel">${mapCardLinks(o.mapId)}</div></details>` : '';
-  return o.actions || more ? `<div class="cardacts">${o.actions || ''}${more}</div>` : '';
+  return `<div class="scoreline"><div class="score">${o.score}</div>${o.info || ''}${more}</div>`;
 }
 
 // Read by detail.js.
@@ -84,19 +80,19 @@ function detailLink(mapId = '') {
   return key && D.byBook[key] ? DETAIL_AT + encodeURIComponent(key) : '';
 }
 
+// With `under` the body stands in a box of its own, which a narrow card puts under the cover.
 function shell(o) {
-  const page = detailLink(o.mapId);
-  return `<article class="card ${o.tone || 'bN'}${o.dim ? ' dim' : ''}${o.hasTips ? ' has-tips' : ''}" data-key="${esc(o.key)}">
-    <div class="colside">${cover(o.media, o.fallback)}${o.mapId && mapHas(o.mapId) ? mapCardLinks(o.mapId) : ''}${
-      o.hasTips ? `<div class="tips side">${late(o.mapId, o.tips)}</div>` : ''}</div>
+  const page = detailLink(o.mapId), body = `${o.body || ''}${o.actions ? `<div class="cardacts">${o.actions}</div>` : ''}`;
+  return `<article class="card ${o.tone || 'bN'}${o.dim ? ' dim' : ''}${o.under ? ' bookcard' : ''}" data-key="${esc(o.key)}">
+    <div class="colside">${cover(o.media, o.fallback)}${o.mapId && mapHas(o.mapId) ? mapCardLinks(o.mapId) : ''}</div>
     <div>
       <div class="bk-title">${page ? `<a href="${esc(page)}">${esc(o.title)}</a>` : esc(o.title)}${o.alt ? ` <span class="bk-alt">(${esc(o.alt)})</span>` : ''}</div>
       ${o.author ? `<div class="bk-author">${esc(o.author)}</div>` : ''}
-      ${o.score != null ? `<div class="score">${o.score}</div>` : ''}
+      ${scoreLine(o)}
       ${o.badges.length ? `<div class="badges">${o.badges.join('')}</div>` : ''}
-      ${o.body || ''}
-      ${cardActions(o)}
+      ${o.under ? '' : body}
     </div>
+    ${o.under ? `<div class="cardbody">${body}</div>` : ''}
   </article>`;
 }
 
@@ -187,7 +183,6 @@ const NEEDS_EARLIER = 'Navazuje na knihu, která v nabídce není';
 
 function candidateCard(b) {
   const gaps = missingBefore(b), czt = b.cache.czTitle, en = b.cache.title, mapId = 'c:' + b.key;
-  const hasTips = !!(b.flags & FLAG.tips), tips = () => tipsOf(b.media);
   return shell({
     key: b.key, media: b.media, fallback: b.cache.author || '', dim: !!b.blocked, mapId,
     tone: b.est ? tone(b.mid) : 'bN', score: b.est ? rng(b.est[0], b.est[1]) : '—',
@@ -201,9 +196,8 @@ function candidateCard(b) {
       b.blocked && badge('blocked', `${TERM.blocked} · ${b.blocked}`),
       ...gaps.map(g => badge('risk high', 'nejdřív ' + g, NEEDS_EARLIER)),
     ].filter(Boolean),
-    hasTips, tips, actions: borrowLink(b) + infoButton(b) + planSlot(b.key) + reviewButton(b.key),
-    body: `${late(mapId, () => pitchOf(b.media))}${inlineTips(hasTips, mapId, tips)}
-      <div class="access">${accessLabels(b)}</div>`,
+    under: true, info: infoToggle(b), actions: borrowMain(b) + planSlot(b.key) + reviewButton(b.key),
+    body: infoPanel(b) + late(mapId, () => pitchOf(b.media)) + whereWords(b),
   });
 }
 
@@ -250,7 +244,6 @@ const volumeList = s => `<ol class="vols">${s.members.map(m =>
 
 function seriesCard(e) {
   const s = e.s, gapped = e.vols.some(b => missingBefore(b).length), mapId = 's:' + s.id;
-  const hasTips = !!(s.flags & FLAG.tips), tips = () => tipsOf(D.seriesMedia[s.id]);
   const note = () => { const m = D.seriesMedia[s.id]; return m && m.note ? `<div class="leaned">${esc(m.note)}</div>` : ''; };
   // s.read is what the owner of the page has read.
   const read = ACCOUNTS ? ((D.readSeries[s.id] || {}).reads || []).map(r => r.title) : s.read;
@@ -267,8 +260,8 @@ function seriesCard(e) {
       e.blocked && badge('blocked', `${TERM.blocked} · ${e.blocked} · ${e.blockedVol.cache.czTitle || e.blockedVol.cache.title}`),
       gapped && badge('risk high', 'nejdřív předchozí svazky', NEEDS_EARLIER),
     ].filter(Boolean),
-    hasTips, tips, actions: planSlot(e.key),
-    body: `${late(mapId, () => pitchOf(e.media))}${inlineTips(hasTips, mapId, tips)}
+    actions: planSlot(e.key),
+    body: `${late(mapId, () => pitchOf(e.media))}
       ${done.length ? `<div class="vols-done">${done.map(esc).join(' · ')}</div>` : ''}
       <div class="access">${accessLabels(e)}</div>
       ${volumeList(s)}
@@ -322,7 +315,6 @@ const readScore = x => x.score == null ? '—' : band(x.score);
 
 function readSeriesCard(e, guess = false) {
   const s = e.s, n = e.vols.length, mapId = e.mapId || 'rs:' + s.id, own = guess && n === 1 ? readId(e.vols[0]) : '';
-  const hasTips = !!(s.flags & FLAG.tips), tips = () => tipsOf(D.seriesMedia[s.id]);
   const left = D.series[s.id] ? D.series[s.id].members.filter(m => !pageReview(m.book)).length : 0;
   return shell({
     key: e.key, media: e.media, fallback: e.author, title: e.title, alt: e.alt, author: e.author, mapId,
@@ -331,8 +323,8 @@ function readSeriesCard(e, guess = false) {
       badge('series', `${TERM.series} · ${s.readWhole ? 'celá přečtená' : `${TERM.read} ${num(n)}${s.volumes ? ' z ' + num(s.volumes) : ''}`}`),
       left && badge('', `zbývá přečíst: ${num(left)}`),
     ].filter(Boolean),
-    hasTips, tips, actions: n > 1 ? '' : reviewButton(editRef(e.vols[0]), 'edit'),
-    body: inlineTips(hasTips, mapId, tips) + (n > 1 ? readVolumes(e.vols, guess) : e.notes ? whyBlock(esc(e.notes)) : '')
+    actions: n > 1 ? '' : reviewButton(editRef(e.vols[0]), 'edit'),
+    body: (n > 1 ? readVolumes(e.vols, guess) : e.notes ? whyBlock(esc(e.notes)) : '')
       + (own && readGuess(own, 'detail')),
   });
 }
@@ -351,12 +343,12 @@ function pageReadRow(b) {
 // Unscored books already sit under a heading of their own.
 function readCard(r, guess = false) {
   const dnf = r.score != null && /(^|[^A-Za-z])DNF([^A-Za-z]|$)|abandon|unfinished/i.test(r.notes);
-  const mapId = readId(r), hasTips = !!(r.flags & FLAG.tips), tips = () => tipsOf(r.media);
+  const mapId = readId(r);
   return shell({
     key: r.key, media: r.media, fallback: r.author, title: r.title, author: r.author, mapId,
     tone: r.score == null ? 'bN' : tone(r.score), score: readScore(r) + (guess ? readGuess(mapId, 'score') : ''),
     badges: [beliefBadge(r.belief), dnf && badge('', TERM.unfinished), r.at && badge('', 'hodnoceno ' + day(r.at))].filter(Boolean),
-    hasTips, tips, actions: reviewButton(editRef(r), 'edit'),
-    body: inlineTips(hasTips, mapId, tips) + (r.notes ? whyBlock(esc(r.notes)) : '') + (guess ? readGuess(mapId, 'detail') : ''),
+    actions: reviewButton(editRef(r), 'edit'),
+    body: (r.notes ? whyBlock(esc(r.notes)) : '') + (guess ? readGuess(mapId, 'detail') : ''),
   });
 }

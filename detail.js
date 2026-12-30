@@ -223,7 +223,6 @@ function detailHtml(b) {
       <p class="dtfault" id="dtfault" role="status" hidden>Část údajů o knize se nepodařilo načíst. <button type="button" class="linkish" data-detail-retry>Zkusit znovu</button></p>
       <div class="dtside">${detailPart('Kde si ji půjčit', detailWays(b))}${detailSeries(b)}</div>
       <div class="dtside">${detailWhy(b, rv)}
-        ${b.flags & FLAG.tips ? `<section class="dtpart dttips">${late(mapId, () => tipsOf(b.media))}</section>` : ''}
         ${detailTags(b)}</div>
       ${mapHas(mapId) ? detailPart(TERM.similarBooks, `<div id="dtsimilar">${D.sim ? detailSimilar(b) : '<p role="status">Načítá se…</p>'}</div>
         <div class="dtlinks"><button type="button" class="tomap" data-detail-similar="books">Všechny podobné knihy</button>${

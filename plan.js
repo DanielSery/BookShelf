@@ -81,7 +81,8 @@ function planSlotHtml(key) {
   if (!id) return '';
   const { state } = Reader.plan[id] || {};
   return state === 'reading' ? `<button type="button" class="rvopen planadd" data-plan="open|${esc(key)}">${PLAN_ICON.mark}Právě čtu</button>`
-    : `<button type="button" class="rvopen planadd" data-plan="${state ? 'out' : 'add'}|${esc(key)}" aria-pressed="${!!state}">${PLAN_ICON.mark}Chci číst</button>`;
+    : state ? `<button type="button" class="rvopen planadd planned" data-plan="out|${esc(key)}" aria-label="V plánu, odebrat z plánu">${PLAN_ICON.mark}V plánu</button>`
+    : `<button type="button" class="rvopen planadd" data-plan="add|${esc(key)}" aria-label="Chci číst, přidat do plánu">${PLAN_ICON.mark}Chci číst</button>`;
 }
 
 function planSlots(root) {

@@ -99,9 +99,9 @@ test('a result shows its percentage, a bar, the label of the library and the lin
   assert.match(near, /Ve vaší knihovně/);
   assert.match(near, /data-similar="books:c:near"/);
   assert.match(near, /data-simadd="b\d+"/);
-  assert.match(paid, /Meziknihovní výpůjčka, placená/);
+  assert.match(paid, /meziknihovní výpůjčka se platí/);
   assert.match(series, /Impérium/);
-  assert.match(ebook, /E-kniha z knihovny/);
+  assert.match(ebook, /Půjčit e-knihu/);
 });
 
 test('the other books of a similar author carry the label too', () => {
