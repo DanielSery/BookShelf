@@ -93,7 +93,8 @@ A file `volumes_NN.jsonl`, one JSON object per line, one line per author:
 - `books` — single books somebody tagged as a volume of a series that we do not know. `raw` is
   often only a publisher's line.
 - `czech` — what the Czech National Bibliography has by this author, one line a work: record id,
-  year of the Czech edition, title, `= original title`, `[series number]`. Namesakes can be among them.
+  year of the Czech edition, title, `= original title`, `[series number]`. Namesakes can be among them. `czechMore` is the number of works
+  left out of a list that was too long.
 
 ## What to find out
 
@@ -127,8 +128,9 @@ this:
   publication, not the Czech edition; leave it out if the source does not say) and `source` (the page that names it).
 - `title` — the Czech title, only if the volume came out in Czech. `cnb` — its record id in
   `czech`. Leave both out when the original titles agree: the program matches those.
-- `"cs": false` — only if `czech` has other books of this very author and you are sure that none of
-  them is this volume. Else say nothing.
+  A Czech edition that `czech` lacks: `title` alone, the page then says nothing about it.
+- `"cs": false` — only if `czech` has other books of this very author, translated ones, the line has no `czechMore`, and
+  you are sure that none of them is this volume. Else say nothing. That a volume came out in Czech is said by `cnb` alone.
 - `n` — the numbers of the shelf books are fixed. Where one is wrong, leave it, name it in `problem`, and give every
   other volume its true number, even if two are then the same. A novella or story
   collection between two volumes has 1.5, or null where the place is not known. It does not count in `volumes`.
@@ -136,6 +138,7 @@ this:
 - `volumes` — how many whole-numbered volumes are published today.
 - `"open": true` — the list may lack a volume: no page lists the whole series, sources disagree, or you could not
   confirm one. A running series whose published volumes are all here is not open.
+- `id` — only to correct a volume that is already in the file: its id there, with all its fields.
 - `read` — a title from the input's `read`, exactly, on the volume it is. If one title stands for
   several volumes, put it on each of them as `in` instead. `in` also takes the `key` of a shelf book that
   contains the volume.

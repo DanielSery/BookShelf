@@ -34,8 +34,9 @@ import urllib.parse
 import urllib.request
 
 import readlog
-from booklists import book_forms, people, same_person, similar, title_forms
-from screen import surnames
+import booklists
+import screen
+from booklists import book_forms, same_person, similar, title_forms
 
 for _s in (sys.stdout, sys.stderr):
     try:
@@ -59,8 +60,16 @@ README = ("Which shelf candidates belong to one series, written by tools/series.
           "keeps it as `was`, one with a corrected title has the first one as `idTitle`.")
 ID_MAX = 150  # must match RV_ID_MAX in review.js
 CZECH_MAX = 60
-PART_NUMBER = re.compile(r"^(?:(?:\d+|[IVXL]+)(?:\.|,|:|(?=\s|$))|(?:kniha|díl|část|svazek|oddělení|sv\.)\s+(?:\w+)|"
-                         r"\w+\s+(?:kniha|díl|část|svazek)(?:\s+(?:trilogie|série|ságy|cyklu))?)[\s.,:]*", re.I)
+FOLD = str.maketrans({"ß": "ss", "œ": "oe", "Œ": "Oe", "æ": "ae", "Æ": "Ae", "ø": "o", "Ø": "O", "ł": "l", "Ł": "L"})
+ORDINALS = ("prv", "druh", "třet", "čtvrt", "pát", "šest", "sedm", "osm", "devát", "desát")
+NUMERAL = r"(?:\d+|[IVXL]+)"
+ORDINAL = rf"(?i:(?:{'|'.join(ORDINALS)}|\w+náct|\w+cát|\w+desát)(?:n?[íýáéa]))"
+PART_WORD = r"(?i:kniha|díl|část|svazek|oddělení|sv\.)"
+WORDED_LABEL = (rf"{NUMERAL}\.?\s*{PART_WORD}(?!\w)|{PART_WORD}[\s.]*(?:{NUMERAL}|{ORDINAL})(?!\w)|"
+                rf"(?:{ORDINAL}\s+)+{PART_WORD}(?!\w)(?i:\s+(?:\w+ého\s+)?(?:trilogie|série|ságy|cyklu))?|{PART_WORD}(?=[\s.,:]*$)")
+# "V Kůň a jeho chlapec" is part five, "V zajetí draka" and "7 dní" are titles.
+PART_LABEL = re.compile(rf"\(?(?:{WORDED_LABEL}|{NUMERAL}(?=[.,:)]|\s*$|\s+[^\sa-záčďéěíňóřšťúůýž]))[\s.,:)]*")
+NEXT_LABEL = re.compile(rf"\(?(?:{WORDED_LABEL})[\s.,:)]*")
 
 
 def load(path):
@@ -73,8 +82,16 @@ def lines(path):
         yield from f
 
 
+def surnames(author):
+    return screen.surnames((author or "").translate(FOLD))
+
+
+def people(author):
+    return booklists.people((author or "").translate(FOLD))
+
+
 def norm(s):
-    s = "".join(c for c in unicodedata.normalize("NFKD", s or "") if not unicodedata.combining(c))
+    s = "".join(c for c in unicodedata.normalize("NFKD", (s or "").translate(FOLD)) if not unicodedata.combining(c))
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
@@ -237,7 +254,7 @@ def natural(author):
         names = [x.strip() for x in part.split(",") if x.strip()]
         if len(names) == 2 and " " not in names[0]:
             names = [f"{names[1]} {names[0]}"]
-        out += names
+        out += [n for n in names if not re.search(r"\bpřeložil|\boriginálu\b", n)]
     return out
 
 
@@ -293,12 +310,13 @@ def wikidata(a):
     for r in in_parts(things | {"wd:" + x for x in found}, """SELECT ?w ?l WHERE { VALUES ?w { %s } { ?w rdfs:label ?l.
             FILTER(LANG(?l) IN ("cs", "en", "mul")) } UNION { ?w wdt:P1476 ?l } }""", 400):
         label[r["w"]].setdefault(r["lang"], r["l"])
-    by = collections.defaultdict(set)
-    for r in in_parts(things, """SELECT ?w ?l WHERE { VALUES ?w { %s } ?w wdt:P50 ?a. ?a rdfs:label ?l. FILTER(LANG(?l) IN ("en", "mul")) }""", 400):
-        by[r["w"]].add(r["l"])
+    by = collections.defaultdict(dict)
+    for r in in_parts(things, """SELECT ?w ?a ?l WHERE { VALUES ?w { %s } ?w wdt:P50 ?a. ?a rdfs:label ?l. FILTER(LANG(?l) IN ("en", "mul")) }""", 400):
+        if r["lang"] == "en" or r["a"] not in by[r["w"]]:
+            by[r["w"]][r["a"]] = r["l"]
     out = collections.defaultdict(dict)
     for r in rows:
-        v = out[r["s"]].setdefault((r["w"], r.get("n")), {"id": r["w"], "n": r.get("n"), "titles": label[r["w"]], "author": sorted(by[r["w"]])})
+        v = out[r["s"]].setdefault((r["w"], r.get("n")), {"id": r["w"], "n": r.get("n"), "titles": label[r["w"]], "author": sorted(set(by[r["w"]].values()))})
         if r.get("y"):
             v["year"] = min(int(r["y"]), v.get("year", 9999))
     with io.open(a.out, "w", encoding="utf-8", newline="\n") as f:
@@ -392,8 +410,28 @@ def czech_titles(r):
 
 
 def own_part(part):
-    part = PART_NUMBER.sub("", part).split(" : ")[0]
-    return part.strip(" .,:")
+    """A part's own name without its label, empty when it has none."""
+    part = re.sub(r"[\[\]]", "", part)
+    rest = PART_LABEL.sub("", part, count=1) if PART_LABEL.match(part) else part
+    while NEXT_LABEL.match(rest):
+        rest = NEXT_LABEL.sub("", rest, count=1)
+    if rest != part and rest[:1].islower():
+        return ""
+    rest = rest.split(" : ")[0].strip(" .,:")
+    return rest[:1].upper() + rest[1:]
+
+
+def part_number(r):
+    """The number of a record in its series, from the part's label or else from the cycle."""
+    label = re.search(rf"\d+|\b[IVXL]+\b|{ORDINAL}", r.get("part") or "")
+    if not label:
+        return next((number(g) for _, g in r.get("cycle", []) if number(g)), None)
+    if label[0].isdigit():
+        return int(label[0])
+    if label[0].isupper():
+        values = [{"I": 1, "V": 5, "X": 10, "L": 50}[c] for c in label[0]]
+        return sum(-v if v < max(values[i:]) else v for i, v in enumerate(values))
+    return next((i for i, o in enumerate(ORDINALS, 1) if label[0].lower().startswith(o)), None)
 
 
 def czech_title(r):
@@ -410,15 +448,32 @@ def fits(r, titles):
     return None if any(similar(x, y) for x in ours for y in theirs) else False
 
 
-def in_czech(records, titles, year):
+def other_number(r, records, titles, n):
+    """Whether a record that fits only by a title common to several volumes has another number than the wanted one."""
+    head, mine = norm(r["title"].split(" : ")[0]), part_number(r)
+    if own_part(r.get("part") or "") or not isinstance(n, int) or mine in (None, n):
+        return False
+    if not r.get("part") and not any(norm(o["title"].split(" : ")[0]) == head and part_number(o) not in (None, mine) for o in records):
+        return False
+    common = {f for t in czech_titles(r) for f in title_forms(t)}
+    return not {f for t in r.get("orig", []) for f in title_forms(t)} & {f for t in titles if t for f in title_forms(t)} - common
+
+
+def writes_in_czech(records):
+    """A volume by such an author came out in Czech even if the bibliography file lacks it or names it otherwise."""
+    return 2 * sum(not r.get("from") and not r.get("orig") for r in records) > len(records)
+
+
+def in_czech(records, titles, year, n=None):
     """(cs, record): cs is None when the bibliography does not settle it. A translation that does not name its
     original could be any volume, so beside one `False` would be a guess."""
     answers = [(fits(r, titles), r) for r in reversed(records)]  # the newest edition has today's title
+    answers = [(None if a and other_number(r, records, titles, n) else a, r) for a, r in answers]
     yes = next((r for a, r in answers if a), None)
     if yes:
         return True, yes
     unsure = any(a is None or r.get("from") and not r.get("orig") and (r.get("year") or 9999) >= (year or 0) for a, r in answers)
-    return (None if unsure or not records else False), None
+    return (None if unsure or writes_in_czech(records) else False), None
 
 
 def wikidata_series(path):
@@ -453,16 +508,19 @@ def on_wikidata(wd, names, books):
     return series[max(hits, key=lambda i: (hits[i], -len(series[i]["volumes"])))] if hits else None
 
 
+def wikidata_volume(v, records):
+    """One volume for `fill`. The Czech label is no proof of a Czech edition, so it is never the `title`."""
+    languages = collections.Counter(r["from"][0] for r in records if r.get("from"))
+    english = 2 * languages["eng"] >= languages.total()  # a stray record can be a namesake's or a translation of a translation
+    t = v["titles"]
+    own = [t[k] for k in t if k not in ("cs", "en", "mul")]
+    orig = next((x for x in ([t.get("en"), t.get("mul")] if english else []) + own + [t.get("en"), t.get("mul"), t.get("cs")] if x), None)
+    return {"n": number(v.get("n")), "label": t.get("cs"), "orig": orig, "author": ", ".join(v["author"]), "year": v.get("year")}
+
+
 def volumes_on_wikidata(s, records):
     """The volumes of a Wikidata series as a list for `fill`."""
-    english = not any(r.get("from") and r["from"][0] != "eng" for r in records)
-    out = []
-    for v in s["volumes"]:
-        t = dict(v["titles"])
-        own = [t[k] for k in t if k not in ("cs", "en", "mul")]
-        orig = next((x for x in ([t.get("en"), t.get("mul")] if english else []) + own + [t.get("en"), t.get("mul"), t.get("cs")] if x), None)
-        out.append({"n": number(v.get("n")), "title": t.get("cs"), "orig": orig, "author": ", ".join(v["author"]), "year": v.get("year"),
-                    "source": WIKIDATA + v["id"]})
+    out = [{**wikidata_volume(v, records), "source": WIKIDATA + v["id"]} for v in s["volumes"]]
     return sorted(out, key=lambda v: (v["n"] is None, v["n"] or 0, v["year"] or 0))
 
 
@@ -477,7 +535,7 @@ def settled(s, listed, books):
     years = [at[n][0]["year"] for n in range(1, s["volumes"] + 1)]
     if None in years or years != sorted(years):
         return False
-    return all(any(book_forms(books[m["key"]])[0] & {f for t in (v["title"], v["orig"]) if t for f in title_forms(t)} for v in at.get(m["n"], []))
+    return all(any(book_forms(books[m["key"]])[0] & {f for t in (v["label"], v["orig"]) if t for f in title_forms(t)} for v in at.get(m["n"], []))
                for m in s["members"])
 
 
@@ -551,7 +609,7 @@ def cycle_of(s, books, records):
 
 
 def short(listed):
-    return [[v["n"], v["orig"], *([v["title"]] if v["title"] and v["title"] != v["orig"] else [None]), v["year"], v["source"].removeprefix(WIKIDATA)] for v in listed]
+    return [[v["n"], v["orig"], v["label"] if v["label"] != v["orig"] else None, v["year"], v["source"].removeprefix(WIKIDATA)] for v in listed]
 
 
 def brief(sid, s, shelf, w, listed):
@@ -563,18 +621,23 @@ def brief(sid, s, shelf, w, listed):
     return {k: v for k, v in out.items() if v not in (None, [], "")}
 
 
-def czech_lines(records, cycles):
-    """The Czech books of an author, one line for each work, those of the wanted series first."""
-    wanted = {r["id"] for c in cycles for _, r in c}
+def works_of(records):
+    """{original or Czech title: record} of the author's Czech books, one for each work."""
     works = {}
     for r in records:
         key = norm((r.get("orig") or [czech_title(r)])[0])
         if key not in works or r.get("cycle") and not works[key].get("cycle"):
             works[key] = r
-    rows = sorted(works.values(), key=lambda r: (r["id"] not in wanted, not r.get("cycle"), r.get("year") or 0))[:CZECH_MAX]
+    return works
+
+
+def czech_lines(records, cycles):
+    """(the Czech books of an author, one line for each work, those of the wanted series first; how many were left out)."""
+    wanted = {r["id"] for c in cycles for _, r in c}
+    rows = sorted(works_of(records).values(), key=lambda r: (r["id"] not in wanted, not r.get("cycle"), r.get("year") or 0))
     return [" ".join(x for x in (r["id"], str(r.get("year") or ""), r["title"].split(" : ")[0], r.get("part"),
                                  r.get("orig") and "= " + r["orig"][0].strip(" ."), *(f"[{t} {g or ''}]" for t, g in r.get("cycle", []))) if x)
-            for r in rows]
+            for r in rows[:CZECH_MAX]], max(0, len(rows) - CZECH_MAX)
 
 
 def write_batches(a, found, left):
@@ -592,12 +655,12 @@ def write_batches(a, found, left):
         with io.open(f"{a.outdir}/volumes_{n:02d}.jsonl", "w", encoding="utf-8", newline="\n") as f:
             for group in chunk:
                 records = {r["id"]: r for x in group for r in x["czech"]}.values()
+                czech, more = czech_lines(records, [x["cycle"] for x in group])
                 f.write(json.dumps({"author": group[0]["author"], "series": [x["series"] for x in group if "id" in x["series"]],
                                     "books": [x["series"] for x in group if "book" in x["series"]],
-                                    "czech": czech_lines(records, [x["cycle"] for x in group])}, ensure_ascii=False) + "\n")
+                                    "czech": czech, **({"czechMore": more} if more else {})}, ensure_ascii=False) + "\n")
     print(f"{len(found)} series from the first sources -> {a.outdir}/found.jsonl; {sum('id' in x['series'] for x in left)} series and "
           f"{sum('book' in x['series'] for x in left)} books left in {len(chunks) if left else 0} batches")
-
 
 
 def whole_numbers(s, members=True):
@@ -605,8 +668,13 @@ def whole_numbers(s, members=True):
     return {v["n"] for v in listed if isinstance(v["n"], int) and v["n"] > 0}
 
 
+def companions(s):
+    """Shelf books numbered past the total: cards.js counts them as books beside the series, not as its volumes."""
+    return [m for m in s["members"] if s["volumes"] and isinstance(m["n"], int) and m["n"] > s["volumes"]]
+
+
 def adds_up(s):
-    return bool(s["volumes"]) and whole_numbers(s) == set(range(1, s["volumes"] + 1))
+    return bool(s["volumes"]) and whole_numbers(s) - {m["n"] for m in companions(s)} == set(range(1, s["volumes"] + 1))
 
 
 class Refused(Exception):
@@ -616,8 +684,7 @@ class Refused(Exception):
 class Fill:
     def __init__(self, shelf, czech, wd):
         self.shelf, self.czech = shelf, czech
-        self.works = {v["source"].removeprefix(WIKIDATA): {**v, "source": WIKIDATA + s["id"]} for s in wd for v in volumes_on_wikidata(s, [])}
-        self.english = {v["id"]: v["titles"].get("en") for s in wd for v in s["volumes"]}
+        self.works = {v["id"]: (v, WIKIDATA + s["id"]) for s in wd for v in s["volumes"]}
         self.used = {e["id"]: sid for sid, s in shelf.series.items() for e in s.get("others", ())}
         self.told = []
 
@@ -629,14 +696,15 @@ class Fill:
             return name
         raise Refused(f"unknown book {name!r} in `in`")
 
-    def entry(self, sid, item, authors, records, own_title=False):
+    def entry(self, sid, item, authors, records, filed, notes, own_title=False):
+        """`records` are the Czech books of the volume's author, `filed` those of the series' authors: a volume by
+        somebody else can be filed under them."""
         if item.get("w"):
             if item["w"] not in self.works:
                 raise Refused(f"unknown Wikidata volume {item['w']!r}")
-            known = self.works[item["w"]]
-            english = not any(r.get("from") and r["from"][0] != "eng" for r in records)
-            known = {**known, "orig": english and self.english.get(item["w"]) or known["orig"]}
-            item = {**known, "label": known["title"], "title": None, **{k: v for k, v in item.items() if v is not None}}
+            work, source = self.works[item["w"]]
+            item = {**wikidata_volume(work, records), "source": source, **{k: v for k, v in item.items() if v is not None}}
+        both = [*(r for r in filed if r not in records), *records]
         name = item.get("title") or item.get("orig")
         if not name:
             raise Refused("a volume without a title")
@@ -645,17 +713,28 @@ class Fill:
         if not item.get("author"):
             raise Refused(f"{name}: no author")
         if item.get("cnb"):
-            record = next((r for r in records if r["id"] == item["cnb"]), None)
+            record = next((r for r in both if r["id"] == item["cnb"]), None)
             if not record:
                 raise Refused(f"{name}: no Czech record {item['cnb']!r} of this author")
             cs = True
         else:
-            cs, record = in_czech(records, [item.get("title"), item.get("orig"), item.get("label")], item.get("year"))
-        if cs is None or cs is False and item.get("cs"):
+            cs, record = in_czech(both, [item.get("title"), item.get("orig"), item.get("label")], item.get("year"), item.get("n"))
+            cs = cs if records else cs or None
+        if not cs and item.get("title") and item.get("orig") and norm(item["title"]) != norm(item["orig"]):
+            cs = None
+            notes.append(f"{name} has a Czech title and no Czech record")
+        elif cs is None and item.get("cs") is False and records and not writes_in_czech(records):
             # An agent has read the author's Czech books and can say of the unsure ones that none is this volume.
-            cs = item.get("cs") if item.get("cs") or records else None
+            if len(works_of(records)) > CZECH_MAX:
+                notes.append(f"{name}: `cs` false from a list that was cut is not taken")
+            else:
+                cs = False
         title = item.get("title") or (czech_title(record) if record and not own_title else None) or item["orig"]
-        author = ", ".join(dict.fromkeys(next((a for a in authors if not namesake([a], [n])), n) for n in natural(item["author"])))
+        names = []
+        for n in natural(item["author"]):
+            if all(namesake([a], [n]) for a in names):
+                names.append(next((a for a in authors if not namesake([a], [n])), n))
+        author = ", ".join(names)
         e = {"id": new_id(title, author), "n": item.get("n"), "title": title}
         if item.get("orig") and norm(item["orig"]) != norm(title):
             e["orig"] = item["orig"]
@@ -702,20 +781,24 @@ class Fill:
         for v in d.get("list") or []:
             if v.get("key"):
                 continue
-            theirs = self.czech.of(natural(v["author"])) if v.get("author") and not share_author(
-                people_of(authors), people(v["author"])) else records
-            e = self.entry(sid, v, authors, theirs)
+            by = v.get("author") or (", ".join(self.works[v["w"]][0]["author"]) if v.get("w") in self.works else "")
+            theirs = self.czech.of(natural(by)) if by and not share_author(people_of(authors), people(by)) else records
+            e = self.entry(sid, v, authors, theirs, records, told)
             if e["id"] in listed:  # "Series: One" and "Series: Two" have the same Czech title without the subtitle
-                e = self.entry(sid, v, authors, theirs, own_title=True)
+                e = self.entry(sid, v, authors, theirs, records, [], own_title=True)
             if e["id"] in listed:
                 raise Refused(f"{e['title']}: listed twice")
-            listed.add(e["id"])
+            old = next((o for o in others if o["id"] == (v.get("id") or e["id"])), None) or next(
+                (o for o in others if not v.get("id") and same_entry(o, e)), None)
+            listed.add(old["id"] if old else e["id"])
             sources += [v["source"]] if v.get("source") else []
-            old = next((o for o in others if o["id"] == (v.get("id") or e["id"])), None)
             if old:
-                if v.get("id") and old["title"] != e["title"]:
-                    told.append(f"{old['title']!r} is now {e['title']!r}")
-                    old.update({k: x for k, x in e.items() if k != "id"}, idTitle=old.get("idTitle", old["title"]))
+                differs = {k: x for k, x in e.items() if k != "id" and x is not None and old.get(k) != x}
+                told += [f"{old['title']!r}: {k} {old.get(k)!r} {'is now' if v.get('id') else 'stays, the answer has'} {x!r}" for k, x in differs.items()]
+                if v.get("id"):
+                    if "title" in differs or "author" in differs:
+                        old.setdefault("idTitle", old["title"])
+                    old.update(differs)
                 continue
             if v.get("id"):
                 raise Refused(f"no entry {v['id']!r} to correct")
@@ -737,9 +820,11 @@ class Fill:
             s["volumes"] = max(whole_numbers(s), default=None)
         if before and s["volumes"] != before:
             told.append(f"total {before} -> {s['volumes']}")
-        s.pop("open", None)
-        if d.get("open") or not adds_up(s):
+        was_open = s.pop("open", False)
+        if d.get("open") or not adds_up(s) or was_open and not d.get("volumes"):
             s["open"] = True
+        elif was_open:
+            told.append("the list is whole now, no longer `open`")
         if d.get("problem"):
             told.append(d["problem"])
         self.told += [f"{sid}: {t}" for t in told]
@@ -808,6 +893,13 @@ def same_volume(book, e):
     return bool(book_forms(book)[0] & {f for t in (e["title"], e.get("orig")) if t for f in title_forms(t)})
 
 
+def same_entry(old, new):
+    """One volume under two titles: before and after its Czech title was found or corrected."""
+    def titles(e):
+        return {new_id(e[k], "") for k in ("title", "orig", "idTitle") if e.get(k)}
+    return new["n"] is not None and old["n"] == new["n"] and bool(titles(old) & titles(new))
+
+
 def disputed(s, m, book, e):
     # The shelf can have the original title of one volume and the Czech title of another.
     czech = norm(book.get("czTitle") or "")
@@ -825,15 +917,24 @@ def volume_problems(shelf):
     problems, named, used = [], [], {}
     rows = {r["key"] for r in shelf.reads.values()}
     ids = {e["id"] for s in shelf.series.values() for e in s.get("others", ())}
+    lists = collections.defaultdict(list)
     for sid, s in shelf.series.items():
         if s["kind"] != "series":
             continue
+        for source in s.get("from", ()):
+            if source.startswith(WIKIDATA):
+                lists[source].append(sid)
+        numbered = collections.defaultdict(list)
+        for e in s.get("others", ()):
+            if isinstance(e["n"], int):
+                numbered[e["n"]].append(e["title"])
+        problems += [f"{sid}: volume {n} is listed as {' and as '.join(titles)}" for n, titles in numbered.items() if len(titles) > 1]
         for e in s.get("others", ()):
             if e["id"] in used:
                 problems.append(f"{sid}: id {e['id']} is also used in {used[e['id']]}")
             used[e["id"]] = sid
             if e["id"] != new_id(e["title"], e["author"]):
-                if e["id"] in rows or e.get("idTitle") and e["id"] == new_id(e["idTitle"], e["author"]):
+                if e["id"] in rows or e.get("idTitle") and e["id"].startswith(new_id(e["idTitle"], "")):
                     named.append(f"{sid}: {e['title']} keeps the id {e['id']}")
                 else:
                     problems.append(f"{sid}: id {e['id']} does not fit {e['title']!r} by {e['author']}")
@@ -847,9 +948,15 @@ def volume_problems(shelf):
                     else:
                         problems.append(f"{sid}: {e['title']} is on the shelf as {m['key']} (run settle)")
         if not s.get("open") and not adds_up(s):
-            problems.append(f"{sid}: volumes {sorted(whole_numbers(s))} of {s['volumes']}, and not marked `open`")
+            # A record that /book-screen or `merge` made has no `from` until its volumes are looked up.
+            numbers = f"{sid}: volumes {sorted(whole_numbers(s))} of {s['volumes']}"
+            if s.get("from"):
+                problems.append(f"{numbers}, and not marked `open`")
+            else:
+                named.append(f"{numbers}, the others were never looked up (run volumes and fill)")
+        named += [f"{sid}: {m['key']} is number {m['n']} of {s['volumes']}, a companion book" for m in companions(s)]
+    named += [f"{' and '.join(sids)} have the same list, {source}" for source, sids in lists.items() if len(sids) > 1]
     return problems, named
-
 
 
 def check(_):

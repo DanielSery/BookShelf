@@ -457,16 +457,14 @@
      "n": 6,
      "title": "Se smrtí v zádech",
      "author": "Miroslav Žamboch",
-     "year": 2006,
-     "cs": false
+     "year": 2006
     },
     {
      "id": "horici-andele-miroslav-zamboch",
      "n": 7,
      "title": "Hořící andělé",
      "author": "Miroslav Žamboch",
-     "year": 2006,
-     "cs": false
+     "year": 2006
     },
     {
      "id": "kalibr-45-petr-schink",
@@ -481,8 +479,7 @@
      "n": 9,
      "title": "Zatmění",
      "author": "Jan Hlávka",
-     "year": 2007,
-     "cs": false
+     "year": 2007
     },
     {
      "id": "jeruzalemsky-masakr-ondrej-neff",
@@ -496,24 +493,21 @@
      "n": 13,
      "title": "Prokletí legendy I. – Dámská hra",
      "author": "Miroslav Žamboch",
-     "year": 2007,
-     "cs": false
+     "year": 2007
     },
     {
      "id": "prokleti-legendy-ii-hra-gentlemanu-miroslav-zamboch",
      "n": 14,
      "title": "Prokletí legendy II. – Hra gentlemanů",
      "author": "Miroslav Žamboch",
-     "year": 2008,
-     "cs": false
+     "year": 2008
     },
     {
      "id": "vek-mloku-karolina-francova",
      "n": 15,
      "title": "Věk mloků",
      "author": "Karolina Francová",
-     "year": 2008,
-     "cs": false
+     "year": 2008
     },
     {
      "id": "paseraci-v-oblacich-vlado-risa",
@@ -542,16 +536,14 @@
      "n": 19,
      "title": "Odplata 1 – Země prokletých",
      "author": "Jan Hlávka",
-     "year": 2009,
-     "cs": false
+     "year": 2009
     },
     {
      "id": "odplata-2-vzpoura-vyvolenych-jan-hlavka",
      "n": 20,
      "title": "Odplata 2 – Vzpoura vyvolených",
      "author": "Jan Hlávka",
-     "year": 2009,
-     "cs": false
+     "year": 2009
     },
     {
      "id": "budiz-vam-mesic-lehky-josef-pecinovsky",
@@ -566,16 +558,14 @@
      "n": 22,
      "title": "Vincent Vega",
      "author": "Miroslav Žamboch",
-     "year": 2009,
-     "cs": false
+     "year": 2009
     },
     {
      "id": "apokalypsa-jaroslav-a-polak",
      "n": 23,
      "title": "Apokalypsa",
      "author": "Jaroslav A. Polák",
-     "year": 2010,
-     "cs": false
+     "year": 2010
     },
     {
      "id": "valka-paseraku-vlado-risa",
@@ -589,8 +579,7 @@
      "n": 25,
      "title": "Soumrak Camelotu",
      "author": "Karolina Francová",
-     "year": 2011,
-     "cs": false
+     "year": 2011
     },
     {
      "id": "par-kapek-krve-vladimir-slechta",
@@ -605,8 +594,7 @@
      "n": 28,
      "title": "Na vlastní pěst",
      "author": "Miroslav Žamboch",
-     "year": 2012,
-     "cs": false
+     "year": 2012
     },
     {
      "id": "v-prachu-a-krvi-mila-linc",
@@ -621,8 +609,7 @@
      "n": 30,
      "title": "Přežít",
      "author": "Zbyněk Kučera Holub",
-     "year": 2013,
-     "cs": false
+     "year": 2013
     },
     {
      "id": "invaze-jan-kotouc",
@@ -659,40 +646,35 @@
      "n": 35,
      "title": "Vlci severu",
      "author": "Libor Machala",
-     "year": 2015,
-     "cs": false
+     "year": 2015
     },
     {
      "id": "horka-puda-vaclava-molcarova",
      "n": 36,
      "title": "Horká půda",
      "author": "Václava Molcarová",
-     "year": 2016,
-     "cs": false
+     "year": 2016
     },
     {
      "id": "mesto-mrtvych-i-miroslav-zamboch",
      "n": 37,
      "title": "Město mrtvých I.",
      "author": "Miroslav Žamboch",
-     "year": 2016,
-     "cs": false
+     "year": 2016
     },
     {
      "id": "mesto-mrtvych-ii-miroslav-zamboch",
      "n": 38,
      "title": "Město mrtvých II.",
      "author": "Miroslav Žamboch",
-     "year": 2017,
-     "cs": false
+     "year": 2017
     },
     {
      "id": "smrt-v-zari-neonu-libor-machala",
      "n": 39,
      "title": "Smrt v záři neonů",
      "author": "Libor Machala",
-     "year": 2017,
-     "cs": false
+     "year": 2017
     },
     {
      "id": "konec-projektu-gotteskampfer-petr-totek",
@@ -713,8 +695,7 @@
      "n": 42,
      "title": "Lebka černého démona",
      "author": "Františka Vrbenská",
-     "year": 2024,
-     "cs": false
+     "year": 2024
     }
    ],
    "from": [
@@ -3885,27 +3866,27 @@
      "cs": false
     },
     {
-     "id": "romanoveho-cyklu-milenec-z-temnot-j-r-ward",
+     "id": "milenec-z-temnot-j-r-ward",
      "n": 1,
-     "title": "románového cyklu Milenec z temnot",
+     "title": "Milenec z temnot",
      "orig": "Dark Lover",
      "author": "J.R. Ward",
      "year": 2005,
      "cs": true
     },
     {
-     "id": "romanoveho-cyklu-milenec-z-vecnosti-j-r-ward",
+     "id": "milenec-z-vecnosti-j-r-ward",
      "n": 2,
-     "title": "románového cyklu Milenec z věčnosti",
+     "title": "Milenec z věčnosti",
      "orig": "Lover Eternal",
      "author": "J.R. Ward",
      "year": 2006,
      "cs": true
     },
     {
-     "id": "romanoveho-cyklu-probuzeny-milenec-j-r-ward",
+     "id": "probuzeny-milenec-j-r-ward",
      "n": 3,
-     "title": "románového cyklu Probuzený milenec",
+     "title": "Probuzený milenec",
      "orig": "Lover Awakened",
      "author": "J.R. Ward",
      "year": 2006,
@@ -3955,9 +3936,9 @@
      "cs": true
     },
     {
-     "id": "romanoveho-cyklu-milenec-jen-muj-j-r-ward",
+     "id": "milenec-jen-muj-j-r-ward",
      "n": 8,
-     "title": "románového cyklu Milenec jen můj",
+     "title": "Milenec jen můj",
      "orig": "Lover Mine",
      "author": "J.R. Ward",
      "year": 2010,
@@ -4052,28 +4033,27 @@
      "cs": true
     },
     {
-     "id": "romanoveho-cyklu-odhaleny-milenec-j-r-ward",
+     "id": "odhaleny-milenec-j-r-ward",
      "n": 19,
-     "title": "románového cyklu Odhalený milenec",
+     "title": "Odhalený milenec",
      "orig": "Lover Unveiled",
      "author": "J.R. Ward",
      "year": 2021,
      "cs": true
     },
     {
-     "id": "romanoveho-cyklu-procitly-milenec-j-r-ward",
+     "id": "procitly-milenec-j-r-ward",
      "n": 20,
-     "title": "románového cyklu Procitlý milenec",
+     "title": "Procitlý milenec",
      "orig": "Lover Arisen",
      "author": "J.R. Ward",
      "year": 2022,
      "cs": true
     },
     {
-     "id": "dvacaty-prvni-dil-romanoveho-cyklu-lassiter-j-r-ward",
+     "id": "lassiter-j-r-ward",
      "n": 21,
-     "title": "Dvacátý první díl románového cyklu Lassiter",
-     "orig": "Lassiter",
+     "title": "Lassiter",
      "author": "J.R. Ward",
      "year": 2023,
      "cs": true
@@ -5004,8 +4984,7 @@
      "n": null,
      "title": "Strašidla & spol.",
      "author": "Vojtěch Steklač",
-     "year": 1993,
-     "cs": false
+     "year": 1993
     },
     {
      "id": "jak-jsme-se-ucili-slusne-nadavat-vojtech-steklac",
@@ -6876,11 +6855,11 @@
      "cs": true
     },
     {
-     "id": "lovec-duchu-jayne-ann-krentz-michelle-paverova",
+     "id": "lovec-duchu-michelle-paverova",
      "n": 6,
      "title": "Lovec duchů",
      "orig": "Ghost Hunter",
-     "author": "Jayne Ann Krentz, Michelle Paverová",
+     "author": "Michelle Paverová",
      "year": 2009,
      "cs": true
     },
@@ -8537,9 +8516,9 @@
      "cs": true
     },
     {
-     "id": "cast-alexandre-dumas",
+     "id": "tri-musketyri-jeste-po-deseti-letech-alexandre-dumas",
      "n": 3,
-     "title": "Část",
+     "title": "Tři mušketýři ještě po deseti letech",
      "orig": "Le Vicomte de Bragelonne",
      "author": "Alexandre Dumas",
      "year": 1847,
@@ -9975,7 +9954,7 @@
      "id": "zachrani-doktor-proktor-vanoce-jo-nesbø",
      "n": 5,
      "title": "Zachrání doktor Proktor Vánoce?",
-     "orig": "Silent (but Deadly) Night",
+     "orig": "Kan doktor Proktor redde jula?",
      "author": "Jo Nesbø",
      "year": 2016,
      "cs": true
@@ -11367,7 +11346,7 @@
     },
     {
      "key": "zastup-vzpominek",
-     "n": null
+     "n": 10
     }
    ],
    "read": [],
@@ -11378,11 +11357,11 @@
    "note": "Nine main novels; Memory's Legion is a 2022 story collection, not one of them. Abaddon's Gate, the third, is not on the shelf",
    "others": [
     {
-     "id": "abaddonova-brana-daniel-abraham-james-s-a-corey-ty-franck",
+     "id": "abaddonova-brana-james-s-a-corey",
      "n": 3,
      "title": "Abaddonova brána",
      "orig": "Abaddon's Gate",
-     "author": "Daniel Abraham, James S. A. Corey, Ty Franck",
+     "author": "James S. A. Corey",
      "year": 2013,
      "cs": true
     }
@@ -11672,11 +11651,13 @@
      "cs": true
     },
     {
-     "id": "the-citadel-of-chaos-steve-jackson",
+     "id": "citadela-chaosu-steve-jackson",
      "n": 2,
-     "title": "The Citadel of Chaos",
+     "title": "Citadela chaosu",
+     "orig": "The Citadel of Chaos",
      "author": "Steve Jackson",
-     "year": 1983
+     "year": 1983,
+     "cs": true
     },
     {
      "id": "proklety-hvozd-ian-livingstone",
@@ -11688,11 +11669,13 @@
      "cs": true
     },
     {
-     "id": "starship-traveller-steve-jackson",
+     "id": "raketoplan-poutnik-steve-jackson",
      "n": 4,
-     "title": "Starship Traveller",
+     "title": "Raketoplán Poutník",
+     "orig": "Starship Traveller",
      "author": "Steve Jackson",
-     "year": 1983
+     "year": 1983,
+     "cs": true
     },
     {
      "id": "mesto-zlodeju-ian-livingstone",
@@ -11722,11 +11705,13 @@
      "cs": true
     },
     {
-     "id": "scorpion-swamp-steve-jackson",
+     "id": "v-bazinach-skorpionu-steve-jackson",
      "n": 8,
-     "title": "Scorpion Swamp",
+     "title": "V bažinách škorpiónů",
+     "orig": "Scorpion Swamp",
      "author": "Steve Jackson",
-     "year": 1984
+     "year": 1984,
+     "cs": true
     },
     {
      "id": "jeskyne-snezne-carodejnice-ian-livingstone",
@@ -11738,18 +11723,22 @@
      "cs": true
     },
     {
-     "id": "house-of-hell-steve-jackson",
+     "id": "pekelny-dum-steve-jackson",
      "n": 10,
-     "title": "House of Hell",
+     "title": "Pekelný dům",
+     "orig": "House of Hell",
      "author": "Steve Jackson",
-     "year": 1984
+     "year": 1984,
+     "cs": true
     },
     {
-     "id": "talisman-of-death-jamie-thomson-mark-smith",
+     "id": "talisman-smrti-jamie-thomson-mark-smith",
      "n": 11,
-     "title": "Talisman of Death",
+     "title": "Talisman smrti",
+     "orig": "Talisman of Death",
      "author": "Jamie Thomson, Mark Smith",
-     "year": 1985
+     "year": 1985,
+     "cs": true
     },
     {
      "id": "vesmirny-zabijak-andrew-chapman",
@@ -11786,11 +11775,13 @@
      "year": 1985
     },
     {
-     "id": "seas-of-blood-andrew-chapman",
+     "id": "krvava-more-andrew-chapman",
      "n": 16,
-     "title": "Seas of Blood",
+     "title": "Krvavá moře",
+     "orig": "Seas of Blood",
      "author": "Andrew Chapman",
-     "year": 1985
+     "year": 1985,
+     "cs": true
     },
     {
      "id": "appointment-with-f-e-a-r-steve-jackson",
@@ -11816,11 +11807,13 @@
      "cs": true
     },
     {
-     "id": "sword-of-the-samurai-jamie-thomson-mark-smith",
+     "id": "samurajuv-mec-jamie-thomson-mark-smith",
      "n": 20,
-     "title": "Sword of the Samurai",
+     "title": "Samurajův meč",
+     "orig": "Sword of the Samurai",
      "author": "Jamie Thomson, Mark Smith",
-     "year": 1986
+     "year": 1986,
+     "cs": true
     },
     {
      "id": "zapas-mistru-ian-livingstone",
@@ -11855,11 +11848,13 @@
      "year": 1986
     },
     {
-     "id": "beneath-nightmare-castle-peter-darvill-evans",
+     "id": "pod-strasidelnym-zamkem-peter-darvill-evans",
      "n": 25,
-     "title": "Beneath Nightmare Castle",
+     "title": "Pod strašidelným zámkem",
+     "orig": "Beneath Nightmare Castle",
      "author": "Peter Darvill-Evans",
-     "year": 1987
+     "year": 1987,
+     "cs": true
     },
     {
      "id": "cernokneznikova-krypta-ian-livingstone",
@@ -11917,11 +11912,13 @@
      "cs": true
     },
     {
-     "id": "sky-lord-martin-allen",
+     "id": "nebesky-lord-martin-allen",
      "n": 33,
-     "title": "Sky Lord",
+     "title": "Nebeský lord",
+     "orig": "Sky Lord",
      "author": "Martin Allen",
-     "year": 1988
+     "year": 1988,
+     "cs": true
     },
     {
      "id": "stealer-of-souls-carl-sargent",
@@ -12158,11 +12155,13 @@
      "year": 2012
     },
     {
-     "id": "the-gates-of-death-charlie-higson",
+     "id": "brany-smrti-charlie-higson",
      "n": 67,
-     "title": "The Gates of Death",
+     "title": "Brány smrti",
+     "orig": "The Gates of Death",
      "author": "Charlie Higson",
-     "year": 2018
+     "year": 2018,
+     "cs": true
     },
     {
      "id": "assassins-of-allansia-ian-livingstone",
@@ -12181,11 +12180,13 @@
      "cs": true
     },
     {
-     "id": "secrets-of-salamonis-steve-jackson",
+     "id": "tajemstvi-salamonisu-steve-jackson",
      "n": 70,
-     "title": "Secrets of Salamonis",
+     "title": "Tajemství Salamonisu",
+     "orig": "Secrets of Salamonis",
      "author": "Steve Jackson",
-     "year": 2022
+     "year": 2022,
+     "cs": true
     },
     {
      "id": "stin-obru-ian-livingstone",
@@ -13238,8 +13239,7 @@
      "title": "Jedinečná dovolená Franka Derricka, 82 let",
      "orig": "Frank Derrick's Holiday of a Lifetime",
      "author": "J. B. Morrison",
-     "year": 2015,
-     "cs": false
+     "year": 2015
     }
    ],
    "from": [
@@ -13407,20 +13407,20 @@
    "note": "",
    "others": [
     {
-     "id": "gallica-kniha-druha-hlas-bajnych-stvoreni-henri-loevenbruck-henri-lœvenbruck",
+     "id": "hlas-bajnych-stvoreni-henri-loevenbruck",
      "n": 2,
-     "title": "Gallica. Kniha druhá Hlas Bájných stvoření",
+     "title": "Hlas Bájných stvoření",
      "orig": "La Voix des Brumes",
-     "author": "Henri Loevenbruck, Henri Lœvenbruck",
+     "author": "Henri Loevenbruck",
      "year": 2004,
      "cs": true
     },
     {
-     "id": "gallica-kniha-treti-osirele-deti-zeme-henri-loevenbruck-henri-lœvenbruck",
+     "id": "osirele-deti-zeme-henri-loevenbruck",
      "n": 3,
-     "title": "Gallica. Kniha třetí Osiřelé děti Země",
+     "title": "Osiřelé děti Země",
      "orig": "Les Enfants de la veuve",
-     "author": "Henri Loevenbruck, Henri Lœvenbruck",
+     "author": "Henri Loevenbruck",
      "year": 2005,
      "cs": true
     }
@@ -14334,7 +14334,7 @@
      "id": "zmatek-nad-zmatek-jules-verne",
      "n": 3,
      "title": "Zmatek nad zmatek",
-     "orig": "The Purchase of the North Pole",
+     "orig": "Sans dessus dessous",
      "author": "Jules Verne",
      "year": 1889,
      "cs": true
@@ -15286,24 +15286,26 @@
    "note": "",
    "others": [
     {
-     "id": "neues-vom-rauber-hotzenplotz-otfried-preussler-otfried-preußler",
+     "id": "loupeznik-zurivous-se-vraci-otfried-preussler",
      "n": 2,
-     "title": "Neues vom Räuber Hotzenplotz",
-     "author": "Otfried Preussler, Otfried Preußler",
-     "year": 1969
+     "title": "Loupežník Zuřivous se vrací",
+     "orig": "Neues vom Räuber Hotzenplotz",
+     "author": "Otfried Preussler",
+     "year": 1969,
+     "cs": true
     },
     {
-     "id": "hotzenplotz-3-otfried-preußler",
+     "id": "hotzenplotz-3-otfried-preussler",
      "n": 3,
      "title": "Hotzenplotz 3",
-     "author": "Otfried Preußler",
+     "author": "Otfried Preussler",
      "year": 1973
     },
     {
-     "id": "der-rauber-hotzenplotz-und-die-mondrakete-otfried-preußler",
+     "id": "der-rauber-hotzenplotz-und-die-mondrakete-otfried-preussler",
      "n": null,
      "title": "Der Räuber Hotzenplotz und die Mondrakete",
-     "author": "Otfried Preußler",
+     "author": "Otfried Preussler",
      "year": 2018
     }
    ],
@@ -15517,11 +15519,11 @@
    "note": "",
    "others": [
     {
-     "id": "jak-uloupit-draci-mec-ze-staroseverstiny-prelozila-cressida-cowellova",
+     "id": "jak-uloupit-draci-mec-cressida-cowell",
      "n": 9,
      "title": "Jak uloupit Dračí meč",
      "orig": "How to Steal a Dragon's Sword",
-     "author": "ze staroseverštiny přeložila Cressida Cowellová",
+     "author": "Cressida Cowell",
      "year": 2011,
      "cs": true
     }
@@ -15631,8 +15633,7 @@
      "n": 1,
      "title": "Naděje",
      "author": "Martin Šinkovský",
-     "year": 2021,
-     "cs": false
+     "year": 2021
     }
    ],
    "from": [
@@ -16033,8 +16034,7 @@
      "n": 3,
      "title": "Eternity's Wheel",
      "author": "Neil Gaiman",
-     "year": 2015,
-     "cs": false
+     "year": 2015
     }
    ],
    "from": [
@@ -16543,38 +16543,38 @@
      "cs": true
     },
     {
-     "id": "lepsi-byt-mrtvy-andrew-grant-lee-child",
+     "id": "lepsi-byt-mrtvy-lee-child-andrew-child",
      "n": 26,
      "title": "Lepší být mrtvý",
      "orig": "Better off Dead",
-     "author": "Andrew Grant, Lee Child",
+     "author": "Lee Child, Andrew Child",
      "year": 2021,
      "cs": true
     },
     {
-     "id": "dokonaly-plan-andrew-grant-lee-child",
+     "id": "dokonaly-plan-lee-child-andrew-child",
      "n": 27,
      "title": "Dokonalý plán",
      "orig": "No Plan B",
-     "author": "Andrew Grant, Lee Child",
+     "author": "Lee Child, Andrew Child",
      "year": null,
      "cs": true
     },
     {
-     "id": "tajemstvi-andrew-grant-lee-child",
+     "id": "tajemstvi-lee-child-andrew-child",
      "n": 28,
      "title": "Tajemství",
      "orig": "The Secret",
-     "author": "Andrew Grant, Lee Child",
+     "author": "Lee Child, Andrew Child",
      "year": 2023,
      "cs": true
     },
     {
-     "id": "na-tenkem-lede-andrew-grant-lee-child",
+     "id": "na-tenkem-lede-lee-child-andrew-child",
      "n": 29,
      "title": "Na tenkém ledě",
      "orig": "In Too Deep",
-     "author": "Andrew Grant, Lee Child",
+     "author": "Lee Child, Andrew Child",
      "year": 2024,
      "cs": true
     },
@@ -17911,8 +17911,7 @@
      "n": 0.5,
      "title": "Začátky a konce",
      "author": "Jan Kucin",
-     "year": 2025,
-     "cs": false
+     "year": 2025
     },
     {
      "id": "blazni-a-lhari-jan-kucin",
@@ -18506,9 +18505,10 @@
      "id": "zeme-tech-druhych-ii-koukejte-jak-tancime-leila-slimani",
      "n": 2,
      "title": "Země těch druhých II: Koukejte, jak tančíme",
-     "orig": "Watch Us Dance",
+     "orig": "Regardez-nous danser",
      "author": "Leïla Slimani",
-     "year": 2022
+     "year": 2022,
+     "cs": true
     },
     {
      "id": "j-emporterai-le-feu-leila-slimani",
@@ -18747,18 +18747,18 @@
    "note": "Machine Crusade is book 2",
    "others": [
     {
-     "id": "historie-duny-sluzebnicky-dzihad-brian-herbert-kevin-j-anderson",
+     "id": "sluzebnicky-dzihad-brian-herbert-kevin-j-anderson",
      "n": 1,
-     "title": "Historie Duny: Služebnický džihád",
+     "title": "Služebnický džihád",
      "orig": "Dune: The Butlerian Jihad",
      "author": "Brian Herbert, Kevin J. Anderson",
      "year": 2002,
      "cs": true
     },
     {
-     "id": "historie-duny-bitva-o-corrin-brian-herbert-kevin-j-anderson",
+     "id": "bitva-o-corrin-brian-herbert-kevin-j-anderson",
      "n": 3,
-     "title": "Historie Duny: Bitva o Corrin",
+     "title": "Bitva o Corrin",
      "orig": "Dune: The Battle of Corrin",
      "author": "Brian Herbert, Kevin J. Anderson",
      "year": 2004,
@@ -20889,7 +20889,7 @@
     {
      "id": "spaleniste-zkouska-james-dashner",
      "n": 2,
-     "title": "Spáleniště: Zkouška",
+     "title": "Spáleniště: zkouška",
      "orig": "The Scorch Trials",
      "author": "James Dashner",
      "year": 2010,
@@ -21165,8 +21165,7 @@
      "n": 2,
      "title": "Příběh kovu 2",
      "author": "Michael Newchop",
-     "year": 2022,
-     "cs": false
+     "year": 2022
     }
    ],
    "from": [
@@ -21444,7 +21443,7 @@
     },
     {
      "key": "povidky-podivnych",
-     "n": null
+     "n": 7
     }
    ],
    "read": [],
@@ -22719,8 +22718,7 @@
      "n": 9,
      "title": "Promrzlá volavka",
      "author": "Veronika Francová",
-     "year": 2021,
-     "cs": false
+     "year": 2021
     },
     {
      "id": "zranene-labutatko-jana-olivova",
@@ -22743,8 +22741,7 @@
      "n": 12,
      "title": "Nalezená srnčata",
      "author": "Veronika Francová",
-     "year": 2022,
-     "cs": false
+     "year": 2022
     },
     {
      "id": "sikovny-syslik-zuzana-pospisilova",
@@ -22759,8 +22756,7 @@
      "n": 14,
      "title": "Popletený ježeček",
      "author": "Ladislava Horová",
-     "year": 2023,
-     "cs": false
+     "year": 2023
     },
     {
      "id": "ztracena-lasicka-zuzana-pospisilova",
@@ -22783,8 +22779,7 @@
      "n": 17,
      "title": "Rozespalý netopýr",
      "author": "Ladislava Horová",
-     "year": 2026,
-     "cs": false
+     "year": 2026
     }
    ],
    "from": [
@@ -24243,8 +24238,7 @@
      "title": "Chlpáci z Park Avenue",
      "orig": "Pets of Park Avenue",
      "author": "Stefanie Londonová",
-     "year": 2022,
-     "cs": false
+     "year": 2022
     },
     {
      "id": "confessions-of-a-canine-drama-queen-stefanie-londonova",
@@ -28895,7 +28889,7 @@
     {
      "id": "morgawr-terry-brooks",
      "n": 11,
-     "title": "[Morgawr]",
+     "title": "Morgawr",
      "author": "Terry Brooks",
      "year": 2002,
      "cs": true
@@ -30804,16 +30798,14 @@
      "n": 12,
      "title": "Star Wars: Rebels and Rogues",
      "author": "Greg Pak",
-     "year": 2019,
-     "cs": false
+     "year": 2019
     },
     {
      "id": "star-wars-rogues-and-rebels-greg-pak",
      "n": 13,
      "title": "Star Wars: Rogues and Rebels",
      "author": "Greg Pak",
-     "year": 2020,
-     "cs": false
+     "year": 2020
     }
    ],
    "from": [
@@ -33736,27 +33728,27 @@
      "year": 2014
     },
     {
-     "id": "3-kdyz-jsme-to-tajili-sarina-bowen",
+     "id": "kdyz-jsme-to-tajili-sarina-bowen",
      "n": 3,
-     "title": "(3) Když jsme to tajili",
+     "title": "Když jsme to tajili",
      "orig": "The Understatement of the Year",
      "author": "Sarina Bowen",
      "year": 2014,
      "cs": true
     },
     {
-     "id": "4-kdyz-jsme-si-verili-sarina-bowen",
+     "id": "kdyz-jsme-si-verili-sarina-bowen",
      "n": 4,
-     "title": "(4) Když jsme si věřili",
+     "title": "Když jsme si věřili",
      "orig": "The Shameless Hour",
      "author": "Sarina Bowen",
      "year": 2015,
      "cs": true
     },
     {
-     "id": "5-kdyz-jsme-se-proslavili-sarina-bowen",
+     "id": "kdyz-jsme-se-proslavili-sarina-bowen",
      "n": 5,
-     "title": "(5) Když jsme se proslavili",
+     "title": "Když jsme se proslavili",
      "orig": "The Fifteenth Minute",
      "author": "Sarina Bowen",
      "year": 2015,
@@ -37840,8 +37832,7 @@
      "n": 0,
      "title": "Singularita",
      "author": "Aleš Pitzmos",
-     "year": 2022,
-     "cs": false
+     "year": 2022
     },
     {
      "id": "zare-supernovy-ales-pitzmos",
@@ -38274,36 +38265,36 @@
    "note": "",
    "others": [
     {
-     "id": "3-zimni-nadeje-lisa-kleypas",
+     "id": "zimni-nadeje-lisa-kleypas",
      "n": 3,
-     "title": "(3) Zimní naděje",
+     "title": "Zimní naděje",
      "orig": "Devil in Winter",
      "author": "Lisa Kleypas",
      "year": 2006,
      "cs": true
     },
     {
-     "id": "4-jarni-skandal-lisa-kleypas",
+     "id": "jarni-skandal-lisa-kleypas",
      "n": 4,
-     "title": "(4) Jarní skandál",
+     "title": "Jarní skandál",
      "orig": "Scandal in Spring",
      "author": "Lisa Kleypas",
      "year": 2006,
      "cs": true
     },
     {
-     "id": "5-vse-pro-lasku-lisa-kleypas",
+     "id": "vse-pro-lasku-lisa-kleypas",
      "n": 5,
-     "title": "(5) Vše pro lásku",
+     "title": "Vše pro lásku",
      "orig": "A Wallflower Christmas",
      "author": "Lisa Kleypas",
      "year": 2008,
      "cs": true
     },
     {
-     "id": "6-tajna-laska-lisa-kleypas",
+     "id": "tajna-laska-lisa-kleypas",
      "n": 6,
-     "title": "(6) Tajná láska",
+     "title": "Tajná láska",
      "orig": "Again the Magic",
      "author": "Lisa Kleypas",
      "year": 2004,
