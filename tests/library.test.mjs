@@ -404,6 +404,17 @@ test('a series chosen by name shows although the library does not hold it', asyn
   assert.deepEqual(p.pass(), ['fahrenheit', 'dil1']);
 });
 
+test('a series chosen by name stands where it can be had, also by a way that is switched off', async () => {
+  const p = await page('mkvalmez');
+  const rows = key => [...p.run(`series.s = { id: 'pern' }; series.vols = [D.byBook.${key}]; accessGroups([series])`)].map(b => b.head || 'card');
+  p.run("state.terms = [['k:s:pern']]");
+  const [head, card] = rows('dil2');
+  assert.match(head, /Jen meziknihovní výpůjčkou/);
+  assert.equal(card, 'card');
+  assert.deepEqual(rows('volano'), ['card']);
+  assert.match(rows('neznama')[0], /Nevíme/);
+});
+
 test('the first library picked turns its choice on', async () => {
   const p = await page(null);
   await p.run("readerSetLibrary('mkvalmez')");

@@ -164,12 +164,20 @@ function termLabel(term) {
   return t[1] === ':' && label && label() || null;
 }
 
+// The names of the read books come with the account, so until it is known a term without one may still be good.
+const nameWaits = t => ACCOUNTS && /^k:rs?:/.test(bare(t)) && !!rvWaits();
+const termKnown = t => !!termLabel(t) || nameWaits(t);
+const termText = t => termLabel(t) || (bare(t).startsWith('k:rs:') ? 'přečtená série' : 'přečtená kniha');
+
 const hasWords = (x, words) => x.vols ? x.vols.some(v => hasWords(v, words)) : words.every(w => ((x.book || x).about || '').includes(w));
+
+/** Whether the card of `mapId` is the one that shows `id`: a read volume of a series has no card of its own. */
+const showsCard = (id, mapId) => cardId(id) === cardId(mapId) || (id.startsWith('r:') && mapId === 'rs:' + D.readSeriesOf[id.slice(2)]);
 
 function hasTerm(x, mapId, term) {
   const t = bare(term), id = t.slice(2), kind = t[0];
   const has = kind === 'g' ? x.genre === id : kind === 't' ? x.tags.includes(id) : kind === 'a' ? authorsOf(x).includes(id)
-    : kind === 'd' ? hasWords(x, wordsOf(id)) : kind === 'k' ? cardId(id) === cardId(mapId) : mapTagged(mapId, id);
+    : kind === 'd' ? hasWords(x, wordsOf(id)) : kind === 'k' ? showsCard(id, mapId) : mapTagged(mapId, id);
   return has !== isNot(term);
 }
 

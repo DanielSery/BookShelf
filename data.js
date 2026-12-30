@@ -218,15 +218,15 @@ const textsWanted = () => queryWords().length > 0 || state.terms.flat().some(isT
 
 /** Adds the words of the descriptions to what the search field looks through. */
 function loadSearch() {
-  if (searchWords) return searchWords;
+  if (!D || searchWords) return searchWords;
   searchTexts = 'loading';
   searchWords = dataFile('search.json').then(words => {
-    searchTexts = 'ready';
     D.books.forEach(b => {
       b.about = words[b.key] || '';
       b.hay += ' ' + b.about;
       b.plainHay = null;
     });
+    searchTexts = 'ready';
     // The rows of the similar list copy the text of their volumes.
     MAP.built = null;
     searchDraw();

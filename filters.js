@@ -65,7 +65,7 @@ function switchTerm(t) {
 function renderTerms() {
   const word = (t, text) => `<span class="joiner" data-term-mode="${esc(t)}" aria-hidden="true">${text}</span>`;
   const chip = t => {
-    const { now, next } = termMode(t), label = termLabel(t), without = now === 'bez';
+    const { now, next } = termMode(t), label = termText(t), without = now === 'bez';
     const hint = `Přepnout na „${next}“`;
     return `<span class="term${without ? ' leftout' : ''}"><button type="button" class="termname" data-term-mode="${esc(t)}" title="${hint}" aria-label="${
       esc(`${without ? 'bez ' : ''}${label}${now === 'nebo' ? ', nebo' : ''}. ${hint}`)}">${without ? '<b>bez</b> ' : ''}${esc(label)}</button><button type="button" class="termdrop" data-term-drop="${

@@ -91,7 +91,7 @@ function searchMark(at) {
 function searchOpen() {
   if (!SEARCH.open) Object.assign(SEARCH, { open: true, at: -1, group: '' });
   searchTold = false;
-  if (D) loadSearch();
+  loadSearch();
   searchDraw();
 }
 
@@ -181,22 +181,25 @@ function searchKey(e) {
   } else if (key === 'Enter') {
     e.preventDefault();
     if (SEARCH.open && SEARCH.at >= 0) return searchChoose(SEARCH.rows[SEARCH.at], true);
-    fsOpen(false);
+    const covered = !!fsShown;
+    fsOpen(false, () => {
+      if (covered && D) render();
+      searchSay(`Nalezeno: ${F('count').textContent}`);
+    });
     searchClose();
     if (textsWanted()) loadSearch();
-    searchSay(`Nalezeno: ${F('count').textContent}`);
   } else if (key === 'Escape' && SEARCH.open && !fsShown) {
     // The browser would empty the field too.
     e.preventDefault();
     e.stopPropagation();
     searchClose();
-  } else if (key === 'Backspace' && !q.value && state.terms.length) {
+  } else if (key === 'Backspace' && !e.repeat && !q.value && state.terms.length) {
     e.preventDefault();
-    const last = state.terms.at(-1).at(-1);
+    const last = state.terms.at(-1).at(-1), name = termText(last);
     dropTerm(last);
     render();
     saveView();
-    searchSay(`Odebráno: ${termLabel(last)}. Nalezeno: ${F('count').textContent}`);
+    searchSay(`Odebráno: ${name}. Nalezeno: ${F('count').textContent}`);
   }
 }
 

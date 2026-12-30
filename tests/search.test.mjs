@@ -41,12 +41,12 @@ const SITE = {
   'book-reviews.json': { reviews: { 'r:stara-kniha': { title: 'Stará kniha', author: 'Eva Nová', score: 'recommend', at: '2026-12-01' } } },
 };
 
-async function page(site = SITE) {
+async function page(site = SITE, kept = {}) {
   const els = {}, asked = [], listeners = {}, past = [{ state: null }];
   const element = id => els[id] ||= standIn({ id, value: '', checked: false, hidden: false, innerHTML: '', textContent: '', addEventListener() {}, options: [] });
   const context = vm.createContext({
     document: standIn({ getElementById: element, activeElement: null, addEventListener() {}, querySelectorAll: () => [] }),
-    localStorage: { getItem: () => null, setItem() {} }, sessionStorage: anything(),
+    localStorage: { getItem: k => kept[k] ?? null, setItem() {} }, sessionStorage: anything(),
     history: { get state() { return past.at(-1).state; }, pushState: state => past.push({ state }), replaceState: state => { past.at(-1).state = state; },
       back() { past.pop(); (listeners.popstate || []).forEach(fn => fn()); } },
     matchMedia: () => ({ matches: false, addEventListener() {} }), IntersectionObserver: anything(), navigator: { userAgent: '' },
@@ -186,6 +186,17 @@ test('a book opens its page; a series and a read book show only their card, also
   assert.deepEqual(p.shown(['k:s:pern']), []);
 });
 
+test('a read book that is a volume of a series shows the card of the series', async () => {
+  const series = { ...LIST.series, read: [['Stará kniha']] };
+  const p = await page({ ...SITE, 'data/list.json': { ...LIST, series } });
+  p.run("state.view = 'read'");
+  assert.equal(p.json("searchGroups('stara').find(g => g.title === 'Kniha').rows[0]").t, 'k:r:stara-kniha');
+  assert.deepEqual(p.shown(['k:r:stara-kniha']), ['pern']);
+  assert.deepEqual(p.shown(['!k:r:stara-kniha']), []);
+  p.run("state.view = 'candidates'");
+  assert.deepEqual(p.shown(['k:r:stara-kniha']), []);
+});
+
 test('every book is listed, the best estimate first and those without one last', async () => {
   const p = await page();
   p.run("D.books.forEach((b, i) => { b.est = i % 2 ? null : [10 * i, 10 * i]; b.mid = b.est ? 10 * i : -1; }); D.series = {}; D.seriesOf = {}");
@@ -199,6 +210,62 @@ test('a view saved with a rating, a genre and a tag opens without an error', asy
   assert.equal('minscore' in p.run('captureView()'), false);
   const terms = [['a:Terry Pratchett', 'g:sf'], ['!p:suicide'], ['d:mag'], ['k:s:pern']];
   assert.deepEqual(p.json(`savedTerms(${JSON.stringify({ terms: [...terms, ['!p:gone'], ['k:s:gone'], ['d:'], ['x']] })})`), terms);
+});
+
+test('a read book chosen by name waits for the account, and goes when the account does not have it', async () => {
+  // Arrange
+  const p = await page(SITE, { 'bookshelf.accounts': '1' }), terms = [['k:r:stara-kniha', 'k:rs:gone'], ['g:sf']];
+  const saved = () => p.json(`savedTerms(${JSON.stringify({ terms: [...terms, ['k:s:gone']] })})`);
+
+  // Act
+  const waiting = saved();
+  p.run('state.terms = savedTerms({ terms: [["k:r:stara-kniha"]] }); renderTerms()');
+  const chip = p.element('terms').innerHTML;
+  p.run(`rvKnown = true; readFill(${JSON.stringify(SITE['book-reviews.json'].reviews)})`);
+
+  // Assert
+  assert.deepEqual(waiting, terms);
+  assert.match(chip, /přečtená kniha/);
+  assert.deepEqual(saved(), [['k:r:stara-kniha'], ['g:sf']]);
+  p.run('readFill({})');
+  assert.deepEqual(saved(), [['g:sf']]);
+});
+
+test('a key held down to clear the text leaves the chips', async () => {
+  const p = await page(), press = repeat => p.run(`searchKey({ key: 'Backspace', repeat: ${repeat}, preventDefault() {} })`);
+  p.run("state.terms = [['g:sf'], ['p:sea']]");
+  press(true);
+  assert.deepEqual(p.json('state.terms'), [['g:sf'], ['p:sea']]);
+  press(false);
+  assert.deepEqual(p.json('state.terms'), [['g:sf']]);
+});
+
+test('on a phone Enter tells the number of books once the list is drawn', async () => {
+  // Arrange
+  const p = await page(), history = p.run('history'), { back } = history;
+  let leave;
+  history.back = () => { leave = back; };
+  p.element('count').textContent = '812 knih';
+  p.run("fsAlone = () => {}; render = () => { F('count').textContent = '2 knihy'; }; fsOpen(true)");
+
+  // Act
+  p.run("searchKey({ key: 'Enter', preventDefault() {} })");
+  const before = p.element('qsay').textContent;
+  leave();
+
+  // Assert
+  assert.equal(before, '');
+  assert.equal(p.element('qsay').textContent, 'Nalezeno: 2 knihy');
+});
+
+test('the descriptions are asked for only once the books are here', async () => {
+  const p = await page(), wanted = () => p.asked.includes('data/search.json');
+  p.run('globalThis.loaded = D; D = null; searchTyped()');
+  assert.deepEqual([wanted(), p.run('searchTexts')], [false, '']);
+  p.run('D = loaded');
+  await p.run('loadSearch()');
+  assert.ok(wanted());
+  assert.deepEqual(p.shown(['d:mag']), ['zeme']);
 });
 
 test('words in the field look everywhere, as they did', async () => {

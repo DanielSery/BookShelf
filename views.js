@@ -163,7 +163,7 @@ function captureView() {
 // Views saved before 2026-12-27 hold one genre, one theme and one tag instead of `terms`.
 const savedTerms = was => withoutImplied((Array.isArray(was.terms) ? was.terms
   : [was.genre && ['g:' + was.genre], was.themetag && ['t:' + was.themetag], was.maptag && ['p:' + was.maptag]].filter(Boolean))
-  .map(any => [...new Set([].concat(any).flatMap(t => REPLACED_TERMS[t] || t))].filter(t => typeof t === 'string' && termLabel(t)))
+  .map(any => [...new Set([].concat(any).flatMap(t => REPLACED_TERMS[t] || t))].filter(t => typeof t === 'string' && termKnown(t)))
   .filter(any => any.length));
 // A replaced entry can repeat one that is already set. A group that another group is part of narrows nothing.
 const withoutImplied = groups => groups.filter((any, i) => !groups.some((other, k) =>
@@ -187,6 +187,7 @@ const savedView = () => { try { return JSON.parse(recall('bookshelf.view')) || {
 const cardsDrawn = el => document.dispatchEvent(new CustomEvent('cards-drawn', { detail: el }));
 
 function render() {
+  state.terms = state.terms.map(any => any.filter(termKnown)).filter(any => any.length);
   if (textsWanted()) loadSearch();
   renderNotices();
   renderTerms();

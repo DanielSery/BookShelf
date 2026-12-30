@@ -104,9 +104,11 @@ const loanNote = () => accessOn().loan ? `<p class="loannote">${LOAN_NOTE}</p>` 
 /** The rows with the books of the chosen library first, and a heading before those it does not hold. */
 function accessGroups(rows) {
   if (!Library.mine) return rows;
-  const on = accessOn(), all = !Object.values(on).includes(true), groups = [[], [], [], []], order = ['mine', 'ebook', 'loan'];
+  const on = accessOn(), all = !Object.values(on).includes(true), groups = [[], [], [], []], order = ['mine', 'ebook', 'loan'], named = namedCards();
   rows.forEach(b => {
-    const a = accessOf(b), at = order.findIndex(way => (way === 'loan' ? isLoan(a) : a[way]) && (all || on[way]));
+    const a = accessOf(b), has = way => way === 'loan' ? isLoan(a) : a[way];
+    let at = order.findIndex(way => has(way) && (all || on[way]));
+    if (at < 0 && named(b)) at = order.findIndex(has);
     groups[at < 0 ? 3 : at].push(b);
   });
   const headed = (list, title, note = '') => list.length
