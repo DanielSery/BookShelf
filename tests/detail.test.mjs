@@ -1,0 +1,177 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
+const files = [...read('index.html').matchAll(/<script src="([^"?]+)[^"]*"><\/script>/g)].map(m => m[1]).filter(name => name !== 'app.js');
+
+// Any read, write or call on it succeeds.
+const anything = () => new Proxy(function () {}, {
+  get: (_, key) => key === Symbol.toPrimitive ? () => '' : key === Symbol.iterator ? [][Symbol.iterator] : key === 'then' ? undefined : anything(),
+  set: () => true, apply: () => anything(), construct: () => anything(),
+});
+// The same, but what is set on it stays.
+const standIn = own => new Proxy(own, { get: (o, key) => key in o ? o[key] : anything() });
+
+const library = (code, town, region, more) => ({ code, name: `Knihovna ${town}`, town, region, public: true, ...more });
+const LIBRARIES = [
+  library('mkp', 'Praha', 'Hlavní město Praha'), library('ustav', 'Zlín', 'Zlínský kraj', { public: false }),
+  library('mkvalmez', 'Valašské Meziříčí', 'Zlínský kraj', { ebooks: true }), library('knir', 'Rožnov', 'Zlínský kraj'),
+  library('mkbrno', 'Brno', 'Jihomoravský kraj'),
+];
+// ma: in both home libraries, each with an edition of its own; jinde: in neither; nikde: in no library; hledana: looked up without a match;
+// dalsi: not looked up; prvni and druha: a series.
+const DATA = {
+  'libraries.json': { at: '2026-12-29', libraries: LIBRARIES, missed: ['hledana'] },
+  'popular.json': { ma: 2, jinde: 3, nikde: 0, prvni: 1, druha: 1 },
+  'ebooks.json': { nikde: 'palmknihy.1' },
+  'held/mkvalmez.json': ['ma', 'druha'], 'held/knir.json': ['ma'],
+};
+const EDITIONS = {
+  ma: [{ r: 'mkp.1', l: [2], y: 1999, m: ['mkvalmez.a', 'mkvalmez.b'] }, { r: 'knir.7', l: [3], y: 2010, m: ['knir.7'] }],
+  jinde: [{ r: 'mkp.5', l: [0, 4] }, { r: 'mkp.6', l: [0, 1, 3] }],
+};
+const BOOKS = ['ma', 'jinde', 'nikde', 'hledana', 'dalsi', 'prvni', 'druha'];
+
+async function page(code = 'mkvalmez') {
+  const stored = new Map(code ? [['bookshelf.library', code]] : []), els = {}, listeners = {}, site = {}, open = new Set();
+  const element = id => els[id] ||= standIn({ id, checked: false, value: id === 'sort' ? 'title' : '', hidden: false, innerHTML: '', contains: () => false, addEventListener() {} });
+  const location = { hostname: 'x', protocol: 'http:', hash: '', search: '' };
+  const history = { state: null, replaceState(state, _, hash) { this.state = state; if (hash) location.hash = hash; } };
+  const context = vm.createContext({
+    document: standIn({
+      getElementById: element, activeElement: null, title: '',
+      body: standIn({ classList: { toggle: (name, on) => open[on ? 'add' : 'delete'](name), contains: name => open.has(name), add: name => open.add(name) } }),
+      addEventListener: (type, fn) => { (listeners[type] ||= []).push(fn); }, querySelectorAll: () => [],
+    }),
+    localStorage: { getItem: k => stored.get(k) ?? null, setItem: (k, v) => stored.set(k, v) },
+    sessionStorage: anything(), history, matchMedia: () => anything(), IntersectionObserver: anything(), scrollTo() {}, scrollY: 0,
+    navigator: { userAgent: '' }, location, CSS: { escape: s => s },
+    addEventListener() {}, Event, CustomEvent, URL, URLSearchParams, TextEncoder, TextDecoder, setTimeout, clearTimeout,
+    console: { ...console, error() {} },
+    fetch: async path => path in site ? { ok: true, status: 200, json: async () => structuredClone(site[path]) } : { ok: false, status: 404 },
+  });
+  context.window = context;
+  for (const name of files) vm.runInContext(read(name), context, { filename: name });
+  const run = code => vm.runInContext(code, context);
+
+  const data = { ...DATA };
+  for (const key of BOOKS) {
+    const name = `where/${run(`chunkOf('${key}')`)}.json`;
+    data[name] = { ...data[name], ...(EDITIONS[key] && { [key]: EDITIONS[key] }) };
+  }
+  site['data/manifest.json'] = Object.fromEntries(Object.keys(data).map(name => [name, name]));
+  for (const [name, content] of Object.entries(data)) site['data/' + name] = content;
+
+  context.KEYS = BOOKS;
+  run(`globalThis.book = key => ({ key, cache: { czTitle: 'Kniha ' + key, title: key, author: 'Autor' }, media: {}, cz: {}, before: [], stale: [], tags: [], flags: 0,
+      belief: null, taste: null, est: null, mid: -1, hay: key, genre: 'sf', form: 'novel', audience: 'adult', origin: '' });
+    { const books = KEYS.map(book), byBook = Object.fromEntries(books.map(b => [b.key, b])), members = ['prvni', 'druha'].map((key, i) => ({ key, n: i + 1, book: byBook[key] }));
+      D = { books, byBook, seriesOf: { prvni: 's1', druha: 's1' }, series: { s1: { id: 's1', name: 'Cyklus', read: [], members } }, seriesMedia: {}, profiles: {}, profileTags: {},
+        taste: { model: { reviews: {}, byId: {} }, fit: null }, readCtx: { RF: {} } }; }
+    for (const name of ['growList', 'mapCloseAuthor', 'renderNotices', 'renderTerms', 'markMore', 'fillFacets']) globalThis[name] = () => {};
+    KEYS.forEach(key => DETAILS.ready.add(detailsFile('c:' + key)));`);
+  listeners['app-start'].forEach(fn => fn());
+  const settle = async () => { for (let i = 0; i < 50; i++) await new Promise(setImmediate); };
+  await settle();
+  await run("Promise.all(KEYS.map(key => loadWhere(whereFile(key))))");
+  const show = key => run(`detailHtml(D.byBook['${key}'])`).replace(/\s+/g, ' ');
+  return { run, settle, show, location, history, element, open };
+}
+
+test('the borrow link and the edition are those of the card, and change with the library', async () => {
+  const p = await page(), link = html => /<a class="route borrow" href="([^"]+)"/.exec(html)?.[1], edition = html => /<b>Vydání<\/b> ([^<]+)/.exec(html)?.[1];
+  const both = at => {
+    const card = p.run('candidateCard(D.byBook.ma)'), html = p.show('ma');
+    assert.equal(link(html), link(card), at);
+    assert.equal(edition(html), edition(card), at);
+    return [link(html), edition(html)];
+  };
+  assert.deepEqual(both('one of several ids'), ['https://katalog.mekvalmez.cz/records/a', '1999']);
+  p.run("Object.assign(D.byBook.ma.cz, { recordUrl: 'https://katalog.mekvalmez.cz/records/b', year: 2001, translator: 'Jan Novák' })");
+  assert.deepEqual(both('the known id'), ['https://katalog.mekvalmez.cz/records/b', '2001, přel. Jan Novák']);
+  await p.run("readerSetLibrary('knir')");
+  await p.settle();
+  assert.deepEqual(both('another library'), ['https://katalog.knir.cz/records/7', '2010']);
+});
+
+test('a held book says that the catalogue knows whether it is free', async () => {
+  const html = (await page()).show('ma');
+  assert.match(html, /badge held.*Ve vaší knihovně.*Knihovna Valašské Meziříčí.*Jestli je zrovna volná, ukáže katalog\..*Otevřít v katalogu knihovny/);
+  assert.doesNotMatch(html, /Meziknihovní/);
+});
+
+test('a book held elsewhere has the paid loan and its libraries, the same region first, and no borrow link', async () => {
+  const p = await page(), html = p.show('jinde');
+  assert.match(html, /Meziknihovní výpůjčka, placená.*V tisku ji má 4 knihovny/);
+  assert.doesNotMatch(html, /route borrow|Ve vaší knihovně/);
+  assert.deepEqual([...p.run("detailHolders('jinde').map(l => l.code)")], ['knir', 'ustav', 'mkp', 'mkbrno']);
+  assert.match(html, /Record\/mkp\.6"[^>]*>Knihovna Rožnov ↗<\/a> <span>Rožnov · ve vašem kraji/);
+  assert.match(html, /Record\/mkp\.5"[^>]*>Knihovna Praha/);
+});
+
+test('a book nobody is known to hold says what we know, and an e-book is a way of its own', async () => {
+  const p = await page();
+  assert.match(p.show('nikde'), /V tisku ji nemá žádná knihovna.*href="https:\/\/www\.knihovny\.cz\/Record\/palmknihy\.1"/);
+  assert.doesNotMatch(p.show('nikde'), /pokud vaše knihovna/);
+  assert.match((await page('knir')).show('nikde'), /pokud vaše knihovna e-knihy půjčuje/);
+  assert.match(p.show('hledana'), /Nevíme, které knihovny tuto knihu mají/);
+  assert.match(p.show('dalsi'), /ještě nehledali/);
+});
+
+test('without a library the page offers the choice and all who hold the book', async () => {
+  assert.match((await page(null)).show('jinde'), /data-library.*V tisku ji má 4 knihovny/);
+});
+
+test('tags that give the plot away wait for the button', async () => {
+  const p = await page();
+  assert.doesNotMatch(p.show('ma'), /dttags/);
+  p.run("D.profiles['c:ma'] = { a: 1, b: 3 }; D.profileTags = { a: { label: 'vesmír', group: 'Setting' }, b: { label: 'smrt dítěte', group: 'Sensitive', spoiler: true } }");
+  assert.match(p.show('ma'), /Prostředí.*vesmír.*data-detail-tell/);
+  assert.doesNotMatch(p.show('ma'), /smrt dítěte|Citlivá témata/);
+  p.run("detailTold = 'ma'");
+  assert.match(p.show('ma'), /Citlivá témata.*smrt dítěte/);
+  assert.doesNotMatch(p.show('ma'), /data-detail-tell/);
+  p.run("D.profileTags.b.spoiler = false; detailTold = null");
+  assert.doesNotMatch(p.show('ma'), /data-detail-tell/);
+});
+
+test('a series opens at its first volume, whose page links to the others', async () => {
+  const p = await page();
+  assert.deepEqual(['s:s1', 'c:ma', 'r:ma', 'rs:s1', 'c:neni', 's:neni'].map(id => p.run(`detailLink('${id}')`)), ['#kniha-prvni', '#kniha-ma', '', '', '', '']);
+  assert.match(p.show('prvni'), /Série: Cyklus.*aria-current="page">Kniha prvni<.*href="#kniha-druha".*ve vaší knihovně/);
+});
+
+test('the address decides what is drawn, and an unknown key offers the search', async () => {
+  const p = await page(), view = () => p.element('view').innerHTML;
+  assert.equal(p.run("detailOpen('#read')"), false);
+  p.location.hash = '#kniha-ma';
+  assert.equal(p.run('detailOpen(location.hash)'), true);
+  assert.match(view(), /id="dttitle"[^>]*>Kniha ma</);
+  assert.equal(p.open.has('detail-open'), true);
+  assert.equal(p.run('document.title'), 'Kniha ma · Co číst dál');
+  assert.equal(p.run('state.view'), 'candidates');
+  assert.equal(p.history.state.app, true);
+  // What a shared link starts with, so that its back button never leaves the page.
+  p.history.state = { app: false };
+  p.run('detailOpen(location.hash)');
+  assert.equal(p.history.state.app, false);
+  for (const key of ['neni', '%E0', 'constructor']) {
+    p.location.hash = '#kniha-' + key;
+    assert.equal(p.run('detailOpen(location.hash)'), true);
+    assert.match(view(), /Tuhle knihu tu nemáme.*data-detail-search/s, key);
+  }
+});
+
+test('leaving a book draws the list again, also when it was the open one', async () => {
+  const p = await page();
+  p.location.hash = '#kniha-ma';
+  p.run('detailOpen(location.hash)');
+  p.location.hash = '#candidates';
+  assert.equal(p.run('detailOpen(location.hash)'), true);
+  assert.doesNotMatch(p.element('view').innerHTML, /dttitle/);
+  assert.equal(p.open.has('detail-open'), false);
+  assert.equal(p.run('document.title'), 'Co číst dál');
+  assert.equal(p.run("detailOpen('#candidates')"), false);
+});

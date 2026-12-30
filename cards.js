@@ -74,12 +74,23 @@ function cardActions(o) {
   return o.actions || more ? `<div class="cardacts">${o.actions || ''}${more}</div>` : '';
 }
 
+// Read by detail.js.
+const DETAIL_AT = '#kniha-';
+
+/** The address of the page of a map id; a series opens at its first volume. Empty for a book that is not on the shelf. */
+function detailLink(mapId = '') {
+  const at = mapId.indexOf(':'), kind = mapId.slice(0, at), id = mapId.slice(at + 1);
+  const key = kind === 'c' ? id : kind === 's' ? D.series[id]?.members[0].key : null;
+  return key && D.byBook[key] ? DETAIL_AT + encodeURIComponent(key) : '';
+}
+
 function shell(o) {
+  const page = detailLink(o.mapId);
   return `<article class="card ${o.tone || 'bN'}${o.dim ? ' dim' : ''}${o.hasTips ? ' has-tips' : ''}" data-key="${esc(o.key)}">
     <div class="colside">${cover(o.media, o.fallback)}${o.mapId && mapHas(o.mapId) ? mapCardLinks(o.mapId) : ''}${
       o.hasTips ? `<div class="tips side">${late(o.mapId, o.tips)}</div>` : ''}</div>
     <div>
-      <div class="bk-title">${esc(o.title)}${o.alt ? ` <span class="bk-alt">(${esc(o.alt)})</span>` : ''}</div>
+      <div class="bk-title">${page ? `<a href="${esc(page)}">${esc(o.title)}</a>` : esc(o.title)}${o.alt ? ` <span class="bk-alt">(${esc(o.alt)})</span>` : ''}</div>
       ${o.author ? `<div class="bk-author">${esc(o.author)}</div>` : ''}
       ${o.score != null ? `<div class="score">${o.score}</div>` : ''}
       ${o.badges.length ? `<div class="badges">${o.badges.join('')}</div>` : ''}
