@@ -282,7 +282,6 @@ function infoToggle(b) {
 }
 const infoPanel = b => infoInside(b, inside => `<div class="infopanel" hidden>${inside}</div>`);
 
-
 const PICK_ARROW = '<svg width="14" height="9" viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1.5 1.5 5.5 5.5 5.5-5.5"/></svg>';
 const PICK_BUTTON = text => `<button type="button" class="libbtn" data-library aria-haspopup="dialog">${text}</button>`;
 

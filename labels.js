@@ -165,7 +165,7 @@ function termLabel(term) {
 }
 
 // The names of the read books come with the account, so until it is known a term without one may still be good.
-const nameWaits = t => ACCOUNTS && /^k:rs?:/.test(bare(t)) && !!rvWaits();
+const nameWaits = t => /^k:rs?:/.test(bare(t)) && ACCOUNTS && !!rvWaits();
 const termKnown = t => !!termLabel(t) || nameWaits(t);
 const termText = t => termLabel(t) || (bare(t).startsWith('k:rs:') ? 'přečtená série' : 'přečtená kniha');
 
