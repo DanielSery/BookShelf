@@ -68,6 +68,12 @@ class Texts(unittest.TestCase):
         self.assertEqual(media["jedna"], {"blurb": "English one."})
         self.assertNotIn("nowhere", media)
 
+    def test_a_book_with_a_czech_blurb_only_shows_it_from_the_second_file(self):
+        # Act
+        media = self.lay(shelf=[{"key": "dva", "blurb": "Česky."}], wider=[{"key": "sam", "blurb": "Sám.", "src": "library"}])["media"]
+        # Assert
+        self.assertEqual((media["dva"]["blurb"], media["sam"]), ("Česky.", {"coverNote": "none", "blurb": "Sám."}))
+
     def test_titles_and_read_books(self):
         # Act
         found = self.lay(titles=[{"key": "sam", "czTitle": "Sám"}], read=[{"key": "old", "treasure": "Starý."}])

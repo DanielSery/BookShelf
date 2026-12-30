@@ -19,7 +19,11 @@ For any reader, without the owner's taste (no blocks, no floor, the most widely 
                                                        # by `python tools/fetch-editions.py works <file>`
     python tools/screen.py popularity [--minutes 600]  # libraries per title, into book-popularity.jsonl; resumable
     python tools/screen.py batches <outdir> --popular 4000 [--dry]
-        -> <outdir>/popular.tsv with every pick, and the batch files of those not marked yet
+        -> <outdir>/popular.tsv with every pick, and <outdir>/wider_NNN.txt for those not marked yet: the instructions
+           of tools/wider-prompt.md and the books, one file for one agent, which writes wider_NNN.out beside it
+    python tools/screen.py merge <outdir>/wider_*.out  # refused lines go to <outdir>/again.txt, to be sent once more
+    python tools/screen.py spent [--step marking --books 120 --tokens 60000]
+        -> notes what a batch cost in book-runs.jsonl, and shows what all of them cost
     python tools/screen.py add --all [--picked <outdir>/popular.tsv] [--dry]
         -> every marked title without a `drop` reason, or only the picked ones
 """
@@ -39,6 +43,7 @@ import holdings
 import readlog
 import similarity
 import taste
+import texts
 
 fold = importlib.import_module("fetch-editions").fold
 
@@ -51,15 +56,24 @@ for _s in (sys.stdout, sys.stderr):
 SCREENED, REJECTS, EDITIONS, ORIGIN, SERIES = ("book-screened.jsonl", "book-rejects.jsonl", "book-editions.jsonl",
                                                "book-origin.json", "book-series.json")
 POPULARITY = "book-popularity.jsonl"
+NO_ORIGINAL = "no original title"
+WIDER_SIZE = 120
 RECORD_URL = {None: "https://katalog.mekvalmez.cz/records/", "roznov": "https://katalog.knir.cz/records/"}
 GENRE = {"sf", "fantasy", "litfic", "historical", "testimony", "allegory", "thriller", "ideas",
          "detective", "romance", "humor", "horror", "family"}
 FORM = {"novel", "novella", "stories", "nonfiction", "verse"}
 AUDIENCE = {"adult", "ya", "childrens"}
-FACTS = ("en", "series", "n", "volumes", "manyAuthors", "genre", "form", "audience", "blurb", "pitch", "drop")
+FACTS = ("en", "series", "n", "volumes", "manyAuthors", "genre", "form", "audience", "blurb", "blurbCs", "pitch", "drop")
 README = {"_readme": "Every library title an agent has screened, by work key: taste markers `m`, profile `tags` and "
-                     "the facts a shelf entry needs. `drop` says why a title is no candidate. Written by "
-                     "tools/screen.py merge; its `add` puts the good ones on the shelf.", "schema": 1}
+                     "the facts a shelf entry needs. `drop` says why a title is no candidate. `blurbCs` is a Czech blurb, "
+                     "`tagsVd` the digest of the tag vocabulary; a row without one was marked before the tags of "
+                     "2026-12-29. Written by tools/screen.py merge; its `add` puts the good ones on the shelf.", "schema": 1}
+RUNS, TOKEN_LIMIT = "book-runs.jsonl", 5_000_000
+RUNS_README = {"_readme": "What the agents' runs for the new books cost, one line a batch: date, step, books, tokens as the run "
+                          "reports them. Written by tools/screen.py spent. At 5 million in all the work stops and asks.",
+               "schema": 1}
+WIDER_PROMPT, WIDER_KEYS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wider-prompt.md"), "wider_keys.json"
+WIDER_FIELDS = {"g": "genre", "f": "form", "e": "en", "s": "series", "n": "n", "v": "volumes", "m": "manyAuthors"}
 POPULARITY_README = {
     "_readme": "How many libraries hold a title that is not on the shelf, by work key: `n`, beside the whole entry of "
                "the lookup in the shape of book-holdings.json (`r`, `h`, `e`, `q`, `at`, or `miss`). `tries`: how often "
@@ -81,6 +95,22 @@ SHELF_STALE = 365  # days; entries that merely got old do not hold `popularity` 
 MAX_TRIES = 3  # the portal never gives all records of some titles
 _SF = re.compile(r"sci|v[ěe]deckofant|fantastick|robot|kosmick|utopi|dystop", re.I)
 _FANTASY = re.compile(r"fantasy|poh[áa]dk|magi|[čc]arod[ěe]j|draci|dr[áa][čc]|mytolog", re.I)
+
+
+# What a heading says of a book nearly always: at least 95 % of the 3,400 titles marked by 2026-12-30 that carry it.
+# Thriller (92 %), detective (none on the shelf then), short stories and novellas were not clear enough.
+_NOVEL, _NO_NOVEL = re.compile(r"román", re.I), re.compile(r"povídk|novel[yi]|biograf|antolog|mluven|próz|příběh", re.I)
+_YOUNG = re.compile(r"dět|mládež|young|dívčí|pohádk|příběhy|fantasy|škol", re.I)
+_CRIME_OR_LOVE = re.compile(r"detektiv|thriller|milostn", re.I)
+_CLEAR_AUDIENCE = (("ya", re.compile(r"young adult|dívčí", re.I), re.compile(r"děti", re.I)),
+                   ("childrens", re.compile(r"pro děti", re.I), re.compile(r"mládež|young", re.I)))
+_MIXED = r"histor|thriller|detektiv|horor|humor|milostn|pro ženy|psycholog|satir"
+_CLEAR_GENRE = (("fantasy", re.compile(r"fantasy", re.I), re.compile(_MIXED + r"|vědecko|sci", re.I)),
+                ("sf", re.compile(r"vědecko-fantast|sci-fi", re.I), re.compile(_MIXED + r"|fantasy", re.I)),
+                ("historical", re.compile(r"historické romány", re.I),
+                 re.compile(_MIXED.replace("histor|", "") + r"|fantasy|vědecko|děti|mládež", re.I)))
+_CZECH = re.compile(r"\bčesk[éý]\b", re.I)
+_NO_ORIGINAL = re.compile(r"^\W*(?:přel|z(?:e)?\s+\w+[čš]t?iny|s přihl)|\w\?\w", re.I)
 
 
 def jsonl(path):
@@ -276,6 +306,129 @@ def batch_line(k, title, author, facts, cz, summary):
             "publisher": cz.get("publisher"), "summary": summary}
 
 
+def clear_fields(c, doc, authors):
+    """What the catalogue says of a candidate, without the fields it leaves open: `en` is None for a book written in Czech."""
+    f, out = c["facts"], {}
+    headings = " ; ".join(map(str, f.get("gf") or []))
+    words = " ; ".join([headings, *map(str, f.get("kw") or [])])
+    novel = _NOVEL.search(headings) or not headings and _CRIME_OR_LOVE.search(words)
+    if novel and not _NO_NOVEL.search(words):
+        out["form"] = "novel"
+    if novel and not _YOUNG.search(words):
+        out["audience"] = "adult"
+    out.update({"audience": a for a, rx, no in _CLEAR_AUDIENCE if rx.search(headings) and not no.search(headings)})
+    out.update({"genre": g for g, rx, no in _CLEAR_GENRE if rx.search(headings) and not no.search(headings)})
+    orig = re.sub(r"^[\s.…\"]+|[\s/:;\"\]]+$", "", f.get("orig") or "")
+    if any(x.isalpha() for x in orig) and not _NO_ORIGINAL.search(f["orig"]):
+        out["en"] = orig
+    elif _CZECH.search(headings) and not (c["cz"] or {}).get("translator"):
+        out["en"] = None
+    name = series_name(f.get("series"))
+    if name and (s := series_of(doc, {"series": name, "author": c["author"]}, authors, strict=True)):
+        out["series"] = s.get("nameEn") or s["name"]
+    return out
+
+
+def series_name(value):
+    """The name in a catalogue's series field: "Z cyklu: Jack Reacher (BB/art)" and "Jack Reacher 24" are Jack Reacher."""
+    name = re.sub(r"\s*\([^)]*\)\s*$", "", re.sub(r"^\s*Z cyklu:\s*", "", value or "")).strip(" ;,")
+    return re.sub(r"[\s,;:]+(?:sv\.?|svazek|díl)?\s*\d{1,3}\.?(?:\s*svazek)?$", "", name)
+
+
+def codes():
+    """{code: tag or marker} of tools/wider-prompt.md."""
+    text = io.open(WIDER_PROMPT, encoding="utf-8").read().split("## Hidden topics", 1)[1]
+    return dict(re.findall(r"\b([a-z]{3,4})=([a-z][a-z0-9-]+)", text))
+
+
+def wider_text(n, c, clear):
+    """The two lines an agent sees of a book."""
+    f = c["facts"]
+    headings = "; ".join(map(str, f.get("gf") or []))
+    headings = "; ".join(filter(None, [headings, *(str(k) for k in f.get("kw") or [] if str(k) not in headings)]))
+    title = c["title"] + (f" (= {clear['en']})" if clear.get("en") else "")
+    series = f"series: {clear['series']}" if clear.get("series") else f"series? {f['series'].strip(' ;')}" if f.get("series") else ""
+    if clear.get("series") and re.search(r"\d", f["series"]):
+        series += f" ({f['series'].strip(' ;')})"
+    left = " ".join(x for x in "gfe" if WIDER_FIELDS[x] not in clear)
+    return (" | ".join(filter(None, [f"{n}. {title}", c["author"], headings, series, left and f"open: {left}"]))
+            + "\n" + re.sub(r"\s+", " ", c["summary"] or ""))
+
+
+def write_wider(rows, outdir, size):
+    """One text file a batch with all an agent needs, and beside them what the numbers stand for."""
+    path = f"{outdir}/{WIDER_KEYS}"
+    if os.path.exists(path):
+        sys.exit(f"{path} is there already, and answers to it may still come; take a new folder")
+    doc = json.load(io.open(SERIES, encoding="utf-8"))
+    authors = {b["key"]: b["author"] for b in similarity.cache_books()}
+    rows, keys = sorted(rows, key=lambda c: flat(c["author"])), {}
+    for at in range(0, len(rows), size):
+        batch = f"wider_{at // size:03d}"
+        for n, c in enumerate(rows[at:at + size], at + 1):
+            clear = clear_fields(c, doc, authors)
+            keys[str(n)] = {"id": c["id"], "batch": batch, "clear": clear, "text": wider_text(n, c, clear)}
+        write_wider_file(f"{outdir}/{batch}.txt", [k["text"] for k in keys.values() if k["batch"] == batch])
+        print(f"{outdir}/{batch}.txt", min(size, len(rows) - at))
+    with io.open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(keys, ensure_ascii=False, indent=1) + "\n")
+
+
+def write_wider_file(path, books):
+    with io.open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(io.open(WIDER_PROMPT, encoding="utf-8").read() + "\n# Books\n\n" + "\n".join(books) + "\n")
+
+
+def decode(line, keys, names, markers):
+    """(the marks of one line of a wider batch in the shape of tools/screen-prompt.md, what is wrong with it)"""
+    n, *parts = [p.strip() for p in line.strip().split("|", 4)]
+    if n not in keys:
+        return {}, [f"unknown number {n[:40]!r}"]
+    d, bad = {"id": keys[n]["id"], "m": {}, "tags": {}}, []
+    if parts[:1] == ["drop"]:
+        return {"id": d["id"], "drop": " ".join(parts[1:])}, [] if any(parts[1:]) else ["no reason to drop it"]
+    if len(parts) != 4:
+        return d, [f"{len(parts) + 1} parts instead of 5"]
+    hidden, marks, fields, d["blurbCs"] = parts
+    if not hidden:
+        bad.append("nothing said of the hidden topics")
+    for x in hidden.split() if hidden != "-" else []:
+        t = names.get(x.rstrip("123"))
+        if markers.get(t, {}).get("kind") == "veto":
+            d["m"][t] = 3
+        else:
+            bad.append(f"unknown hidden topic {x}")
+    for x in marks.split() if marks != "-" else []:
+        found = re.fullmatch(r"([a-z]+)([0123])", x)
+        if found and found[2] == "0":  # how an agent takes back a code it has already written
+            continue
+        t = names.get(found[1]) if found else None
+        if not t or markers.get(t, {}).get("kind") == "veto":
+            bad.append(f"unknown code {x}")
+        else:
+            d["m" if t in markers else "tags"][t] = int(found[2])
+    given = {}
+    for x in fields.split(";") if fields not in ("-", "") else []:
+        f, _, v = (y.strip() for y in x.partition("="))
+        if f not in WIDER_FIELDS or not v:
+            bad.append(f"unknown field {x.strip()!r}")
+        elif f in "nv" and not re.fullmatch(r"\d+(?:\.\d+)?", v):
+            bad.append(f"{WIDER_FIELDS[f]} {v!r} is no number")
+        else:
+            given[WIDER_FIELDS[f]] = (float(v) if "." in v else int(v)) if f in "nv" else v == "1" if f == "m" else v
+    if given.get("en") == "cs":
+        given["en"] = None
+    clear = dict(keys[n]["clear"])
+    if clear.get("en") and given.get("en"):  # the agent corrects the catalogue, whose original titles have slips
+        del clear["en"]
+    d.update({**given, **clear})
+    young = next((a for t, a in (("for-children", "childrens"), ("for-teens", "ya")) if t in d["tags"]), None)
+    d["audience"] = young or d.get("audience") or "adult"
+    if not young and d["audience"] != "adult":
+        d["tags"]["for-children" if d["audience"] == "childrens" else "for-teens"] = 3
+    return d, bad
+
+
 def write_batches(rows, outdir, size):
     rows.sort(key=lambda r: flat(r["author"]))
     for n in range(0, len(rows), size):
@@ -311,10 +464,9 @@ def popular_batches(a):
         for c in picks:
             f.write("\t".join([c["genre"], str(held[c["id"]]), c["id"], c["title"], c["author"],
                                "marked" if c["marked"] else "to mark"]) + "\n")
-    todo = [batch_line(c["id"], c["title"], c["author"], c["facts"], c["cz"], c["summary"])
-            for c in picks if not c["marked"]]
+    todo = [c for c in picks if not c["marked"]]
     if not a.dry:
-        write_batches(todo, a.outdir, a.size)
+        write_wider(todo, a.outdir, a.size or WIDER_SIZE)
     print(f"{path}: {len(picks)} picked, {sum(c['marked'] for c in picks)} of them marked already, {len(todo)} to mark")
     if waiting:
         print(f"{waiting} candidates not looked up yet, so this is not the final pick")
@@ -356,7 +508,7 @@ def batches(a):
     rows = [r for _, r in rows[:a.limit]]
     os.makedirs(a.outdir, exist_ok=True)
     if not a.dry:
-        write_batches(rows, a.outdir, a.size)
+        write_batches(rows, a.outdir, a.size or 60)
     print(f"{len(rows)} titles to screen; left out: " + ", ".join(f"{n} with {why}" for why, n in left_out.items()))
 
 
@@ -364,7 +516,8 @@ def missing(r, markers):
     """What a shelf entry still needs from the agent; nothing for a dropped title."""
     if r.get("drop"):
         return []
-    return (["tags"] if len(r.get("tags") or {}) < similarity.MIN_TAGS else []) + ([] if r.get("blurb") else ["blurb"])
+    return ((["tags"] if len(r.get("tags") or {}) < similarity.MIN_TAGS else [])
+            + ([] if r.get("blurb") or r.get("blurbCs") else ["blurb"]))
 
 
 def problems(d, markers, tags, works):
@@ -374,7 +527,9 @@ def problems(d, markers, tags, works):
     if d.get("drop"):
         return out
     out += [f"unknown marker {t}" for t in d.get("m") or {} if t not in markers]
-    out += [f"unknown tag {t}" for t in d.get("tags") or {} if t not in tags]
+    allowed = similarity.given_by_agents(tags)
+    out += [f"tag {t} comes from book-lists.json only" if t in tags else f"unknown tag {t}"
+            for t in d.get("tags") or {} if t not in allowed]
     out += [f"strength {v!r} of {t}" for x in ("m", "tags") for t, v in (d.get(x) or {}).items() if v not in (1, 2, 3)]
     out += [f"{f} {d.get(f)!r}" for f, ok in (("genre", GENRE), ("form", FORM), ("audience", AUDIENCE)) if d.get(f) not in ok]
     return out + [f"no {x}" for x in missing(d, markers)]
@@ -386,28 +541,80 @@ def save(rows):
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
-def merge(a):
+def read_marks(paths):
+    """({id: row}, {(file, number or None): why refused}, notes) of what agents wrote, in either form."""
     markers, vd = taste.vocabulary()
-    tags, _ = similarity.vocabulary()
-    works, rows = ai_rank.load_works(), {r["id"]: r for r in jsonl(SCREENED)}
-    ok, refused, today = 0, [], datetime.date.today().isoformat()
-    for path in a.files:
-        for line in io.open(path, encoding="utf-8"):
+    tags, tags_vd = similarity.vocabulary()
+    works, summaries = ai_rank.load_works(), {r["k"]: r["a"] for r in jsonl(similarity.SUMMARIES)}
+    names, rows, refused, notes, today = codes(), {}, {}, [], datetime.date.today().isoformat()
+    for path in paths:
+        folder, batch = os.path.dirname(path) or ".", os.path.splitext(os.path.basename(path))[0]
+        known, seen = f"{folder}/{WIDER_KEYS}", set()
+        keys = json.load(io.open(known, encoding="utf-8")) if os.path.exists(known) else {}
+        for at, line in enumerate(io.open(path, encoding="utf-8"), 1):
             if not line.strip():
                 continue
-            d = json.loads(line)
-            bad = problems(d, markers, tags, works)
+            if line.lstrip().startswith("{"):
+                d, bad, n = json.loads(line), [], f"line {at}"
+            else:
+                (d, bad), n = decode(line, keys, names, markers), line.split("|")[0].strip()
+                seen.add(n)
+            w = works.get(d.get("id"))
+            if not bad:
+                bad = problems(d, markers, tags, works)
+            if w and d.get("blurbCs"):
+                d["blurbCs"] = texts.tidy(d["blurbCs"])
+                item = {"title": w["t"], "original": d.get("en"), "author": w["a"], "en": {}, "summary": summaries.get(d["id"])}
+                found = texts.problems("blurb", d["blurbCs"], item)
+                bad += [f"blurb: {p}" for p in found if texts.NAMES_WARNING not in p]
+                notes += [f"{w['t']}: {p}" for p in found if texts.NAMES_WARNING in p]
             if bad:
-                refused.append(f"{d.get('id')}: {'; '.join(bad)}")
+                refused[path, n] = f"{d.get('id')}: {'; '.join(bad)}"
                 continue
-            rows[d["id"]] = {"id": d["id"], "title": works[d["id"]]["t"], "author": works[d["id"]]["a"],
+            if "blurbCs" in d and "en" not in d:
+                notes.append(f"{w['t']}: {NO_ORIGINAL}")
+            rows[d["id"]] = {"id": d["id"], "title": w["t"], "author": w["a"],
                              **({} if d.get("drop") else {"m": d.get("m") or {}, "tags": d.get("tags") or {}}),
-                             **{f: d[f] for f in FACTS if d.get(f)}, "vd": vd, "at": today}
-            ok += 1
-    save(rows)
-    print(f"merged {ok}, refused {len(refused)}")
-    for r in refused:
-        print("  !", r)
+                             **{f: d[f] for f in FACTS if d.get(f)}, "vd": vd, "tagsVd": tags_vd, "at": today}
+        refused.update({(path, n): f"{k['id']}: no line" for n, k in keys.items() if k["batch"] == batch and n not in seen})
+    return rows, refused, notes
+
+
+def merge(a):
+    new, refused, notes = read_marks(a.files)
+    save({**{r["id"]: r for r in jsonl(SCREENED)}, **new})
+    print(f"merged {len(new)}, refused {len(refused)}")
+    for why in refused.values():
+        print("  !", why)
+    untitled = [x for x in notes if x.endswith(NO_ORIGINAL)]
+    for x in notes:
+        if x not in untitled:
+            print("  ? merged,", x)
+    if untitled:
+        print(f"{len(untitled)} without an original title: " + ", ".join(x[:-len(NO_ORIGINAL) - 2] for x in untitled))
+    again = {}
+    for path, n in refused:
+        folder = os.path.dirname(path) or "."
+        if os.path.exists(f"{folder}/{WIDER_KEYS}"):
+            again.setdefault(folder, []).append(n)
+    for folder, numbers in again.items():
+        keys = json.load(io.open(f"{folder}/{WIDER_KEYS}", encoding="utf-8"))
+        books = [keys[n]["text"] for n in numbers if n in keys]
+        write_wider_file(f"{folder}/again.txt", books)
+        print(f"{folder}/again.txt: {len(books)} to send once more; the answer goes to again.out")
+
+
+def spent(a):
+    rows = jsonl(RUNS)
+    if a.tokens:
+        rows.append({"date": datetime.date.today().isoformat(), "step": a.step, "books": a.books, "tokens": a.tokens})
+        with io.open(RUNS, "w", encoding="utf-8", newline="\n") as f:
+            f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in [RUNS_README, *rows])
+    for step in dict.fromkeys(r["step"] for r in rows):
+        books, tokens = (sum(r[x] for r in rows if r["step"] == step) for x in ("books", "tokens"))
+        print(f"{step:24} {books:6} books {tokens:9,} tokens")
+    total = sum(r["tokens"] for r in rows)
+    print(f"{total:,} of {TOKEN_LIMIT:,} tokens" + ("; stop and ask the user up to what number to go on" if total >= TOKEN_LIMIT else ""))
 
 
 def open_rows(decided):
@@ -425,12 +632,14 @@ def listing(a):
                   f"{r.get('series') or ''} {r.get('n') or ''} | {', '.join(f'{t} {x:+.0f}' for t, x in p['parts'][:5])}")
 
 
-def series_of(doc, r, authors):
+def series_of(doc, r, authors, strict=False):
     """The shelf's record of this book's series: by name and a shared author, else by name alone where the book or
-    the record is known to be of a series with several authors."""
+    the record is known to be of a series with several authors. With `strict`, only by a shared author."""
     names, by = {flat(r["series"])} - {""}, set(surnames(r["author"]))
     named = [s for s in doc["series"].values() if names & {flat(s["name"]), flat(s.get("nameEn"))}]
     of = {id(s): [x for x in (set(surnames(authors.get(m["key"]))) for m in s["members"]) if x] for s in named}
+    if strict:
+        return next((s for s in named if any(by & x for x in of[id(s)])), None)
     shared = [s for s in named if not s["members"] or any(by & x for x in of[id(s)])]
     several = [s for s in named if r.get("manyAuthors") or any(not x & y for x in of[id(s)] for y in of[id(s)])]
     return next(iter(shared + several), None)
@@ -460,12 +669,11 @@ def add(a):
     vetoed = [] if a.all else [(r, p) for r, p in rows if p["veto"]]
     score = {r["id"]: p["veto"] or ("-" if p["score"] is None else p["score"]) for r, p in rows}
     markers, vd = taste.vocabulary()
-    _, tags_vd = similarity.vocabulary()
     cache = json.load(io.open(similarity.CACHE, encoding="utf-8"))
     media = json.load(io.open(similarity.MEDIA, encoding="utf-8"))
     origin = json.load(io.open(ORIGIN, encoding="utf-8"))
     doc = json.load(io.open(SERIES, encoding="utf-8"))
-    marks, profiles = taste.load_taste(), similarity.load_profiles()
+    marks, profiles, czech = taste.load_taste(), similarity.load_profiles(), texts.written("shelf")
     veto_of = lambda m: any(markers.get(t, {}).get("kind") == "veto" for t in m)
 
     authors = {b["key"]: b["author"] for b in cache["books"]}
@@ -504,11 +712,13 @@ def add(a):
             "genre": r["genre"], "form": r["form"], "audience": r["audience"], "audienceSource": "hand",
             **({"czTitle": r["title"]} if r["title"] != title else {}), **({"series": r["series"]} if r.get("series") else {})})
         media["media"][key] = {f: r[f] for f in ("blurb", "pitch") if r.get(f)}
+        if r.get("blurbCs"):
+            czech[key,] = {"key": key, "blurb": r["blurbCs"], "src": "library"}
         if cz.get("translator"):
             origin["books"][key] = {"orig": "foreign", "src": "translator"}
         marks["c:" + key] = {"id": "c:" + key, "m": dict(sorted(r["m"].items())), "vd": vd}
         profiles["c:" + key] = {"id": "c:" + key, "tags": dict(sorted(r["tags"].items(), key=lambda x: (-x[1], x[0]))),
-                                "vd": tags_vd}
+                                **({"vd": r["tagsVd"]} if r.get("tagsVd") else {})}
         if r.get("series"):
             s = series_of(doc, r, authors) or doc["series"].setdefault(
                 next(i for i in [flat(r["series"]), f"{flat(r['series'])}-{by}"] if i not in doc["series"]), {"name": r["series"], "nameEn": r["series"], "kind": "series", "members": [], "read": [],
@@ -536,6 +746,7 @@ def add(a):
             f.write(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
     taste.save_taste(marks)
     similarity.save_profiles(profiles)
+    texts.save("shelf", czech)
     # Last: a book in the cache counts as added, so a run that failed before this can simply be repeated.
     with io.open(similarity.CACHE, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(cache, ensure_ascii=False, indent=1) + "\n")
@@ -557,7 +768,7 @@ def main():
     s.add_argument("outdir"), s.add_argument("--genre"), s.add_argument("--cls"), s.add_argument("--match")
     s.add_argument("--not-cls"), s.add_argument("--random", action="store_true", help="a random pick, not the best first")
     s.add_argument("--ranked", help="only titles the old quick ranking gave this or more, or a range; 4 and 5 need no summary")
-    s.add_argument("--size", type=int, default=60), s.add_argument("--limit", type=int, default=600)
+    s.add_argument("--size", type=int, help=f"titles a batch; 60, with --popular {WIDER_SIZE}"), s.add_argument("--limit", type=int, default=600)
     s.add_argument("--popular", type=int, metavar="N", help="the N most widely held for any reader; ignores the other filters")
     s.add_argument("--dry", action="store_true", help="only the counts, and with --popular the list of picks")
     s = sub.add_parser("editions")
@@ -566,6 +777,8 @@ def main():
     s.add_argument("--minutes", type=float, default=600)
     s = sub.add_parser("merge")
     s.add_argument("files", nargs="+")
+    s = sub.add_parser("spent")
+    s.add_argument("--step", default="marking"), s.add_argument("--books", type=int, default=0), s.add_argument("--tokens", type=int)
     s = sub.add_parser("list")
     s.add_argument("--min", type=int, default=65)
     s = sub.add_parser("add")
@@ -573,7 +786,8 @@ def main():
     s.add_argument("--all", action="store_true", help="every marked title without a drop reason: no blocks, no floor")
     s.add_argument("--picked", metavar="TSV", help="only the titles of a popular.tsv")
     a = ap.parse_args()
-    {"batches": batches, "editions": editions_to_find, "popularity": popularity, "merge": merge, "list": listing, "add": add}[a.cmd](a)
+    {"batches": batches, "editions": editions_to_find, "popularity": popularity, "merge": merge, "spent": spent,
+     "list": listing, "add": add}[a.cmd](a)
 
 
 if __name__ == "__main__":

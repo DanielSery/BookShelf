@@ -35,6 +35,7 @@ for _s in (sys.stdout, sys.stderr):
 
 CACHE, MEDIA, SERIES, WORLDS = "book-cache.json", "book-media.json", "book-series.json", "book-worlds.json"
 SUMMARIES, TRIAGE, OUT = "book-annotations.jsonl", "book-triage.jsonl", "texts-cs"
+WIDER = f"{OUT}/wider.jsonl"  # the shelf books whose blurb was written in Czech at once, without an English one
 PARTS = {"shelf": ("key",), "series": ("id",), "worlds": ("world", "path"), "read": ("key",)}
 LIMITS = {"blurb": (40, 330), "pitch": (120, 620), "treasure": (40, 260), "note": (0, 420), "text": (0, 900)}
 ONE_SENTENCE = {"blurb", "treasure"}
@@ -139,10 +140,9 @@ def sources():
         return {"title": b.get("czTitle") or b["title"], "original": b["title"] if b.get("czTitle") else None,
                 "author": b["author"], "genre": b.get("genre"), "audience": b.get("audience")}
 
-    for key, m in media["media"].items():
-        en = {f: m[f] for f in ("blurb", "pitch", "treasure") if m.get(f)}
-        if key in cache and en:
-            out["shelf"][(key,)] = {**about(cache[key]), "en": en, "summary": summary.get(key)}
+    for key, b in cache.items():
+        en = {f: media["media"].get(key, {})[f] for f in ("blurb", "pitch", "treasure") if media["media"].get(key, {}).get(f)}
+        out["shelf"][(key,)] = {**about(b), "en": en, "summary": summary.get(key)}
     for sid in sorted(set(series) | set(media["seriesMedia"])):
         s = series.get(sid, {})
         en = {"note": s.get("note"), "treasure": media["seriesMedia"].get(sid, {}).get("treasure")}
@@ -302,10 +302,12 @@ def path_of(part):
     return f"{OUT}/{part}.jsonl"
 
 
+def in_file(part, path):
+    return {tuple(r[f] for f in PARTS[part]): r for r in rows(path)} if os.path.exists(path) else {}
+
+
 def written(part):
-    if not os.path.exists(path_of(part)):
-        return {}
-    return {tuple(r[f] for f in PARTS[part]): r for r in rows(path_of(part))}
+    return {**in_file(part, path_of(part)), **(in_file(part, WIDER) if part == "shelf" else {})}
 
 
 def write(path, records):
@@ -315,7 +317,13 @@ def write(path, records):
 
 
 def save(part, records):
-    write(path_of(part), [records[k] for k in sorted(records)])
+    """A book of the shelf stays in the file that has it; a new one goes to WIDER."""
+    first = set(records)
+    if part == "shelf":
+        first &= set(in_file(part, path_of(part))) - set(in_file(part, WIDER))
+        if len(first) < len(records) or os.path.exists(WIDER):
+            write(WIDER, [records[k] for k in sorted(set(records) - first)])
+    write(path_of(part), [records[k] for k in sorted(first)])
 
 
 def ref(part, ident):
@@ -328,16 +336,18 @@ def deref(text):
 
 
 def record(part, ident, texts, item):
-    r = {**dict(zip(PARTS[part], ident)), **{f: texts[f] for f in item["en"]}}
+    r = {**dict(zip(PARTS[part], ident)), **{f: texts[f] for f in item["en"] or ["blurb"]}}
     if part == "shelf":
-        r["src"] = "en+library" if item.get("summary") else "en"
+        r["src"] = "library" if not item["en"] else "en+library" if item.get("summary") else "en"
     return r
 
 
 def line_problems(line, item, common=None, names=None):
-    extra = set(line) - {"id"} - set(item["en"])
+    """A book without English texts needs a blurb and nothing else."""
+    fields = item["en"] or {"blurb": None}
+    extra = set(line) - {"id"} - set(fields)
     out = [f"{f}: not in the English data" for f in sorted(extra) if line[f]]
-    return out + [f"{f}: {p}" for f in item["en"] for p in problems(f, line.get(f), item, common, names)]
+    return out + [f"{f}: {p}" for f in fields for p in problems(f, line.get(f), item, common, names)]
 
 
 # ---------------------------------------------------------------- commands
@@ -482,8 +492,8 @@ def proof(a):
     for ident in pick({i: x for i, x in items.items() if i in have}, a.n, a.seed):
         x = items[ident]
         print(f"## {ident[0]} | {x['title']} | {x['author']} | {x['genre']}\nSUMMARY {x['summary']}")
-        for f, t in x["en"].items():
-            print(f"{f} EN {t}\n{f} CS {have[ident].get(f)}")
+        for f in x["en"] or ["blurb"]:
+            print(f"{f} EN {x['en'].get(f)}\n{f} CS {have[ident].get(f)}")
         print()
 
 

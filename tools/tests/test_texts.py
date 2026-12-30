@@ -1,6 +1,7 @@
 """python -m unittest discover -s tools/tests"""
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -97,6 +98,30 @@ class Lines(unittest.TestCase):
         r = texts.record("shelf", ("x",), {"treasure": "T.", "blurb": "B."}, ITEM)
         self.assertEqual(["key", "blurb", "treasure", "src"], list(r))
         self.assertEqual("en+library", r["src"])
+
+
+class CzechOnly(unittest.TestCase):
+    BLURB = "Marek přijíždí po letech domů k moři, aby zjistil, co se stalo s Karlem."
+
+    def test_a_book_without_english_texts_needs_a_blurb_and_nothing_else(self):
+        item = {**ITEM, "en": {}}
+        self.assertEqual([], texts.line_problems({"blurb": self.BLURB}, item, COMMON, NAMES))
+        self.assertEqual(["blurb: no text"], texts.line_problems({}, item, COMMON, NAMES))
+        self.assertEqual(["pitch: not in the English data"],
+                         texts.line_problems({"blurb": self.BLURB, "pitch": "Navíc."}, item, COMMON, NAMES))
+
+    def test_a_key_stays_in_its_file_and_a_new_one_goes_to_the_second(self):
+        self.addCleanup(os.chdir, os.getcwd())
+        with tempfile.TemporaryDirectory() as folder:
+            os.chdir(folder)
+            os.mkdir("texts-cs")
+            texts.write("texts-cs/shelf.jsonl", [{"key": "a", "blurb": "A."}])
+            texts.write("texts-cs/wider.jsonl", [{"key": "b", "blurb": "B."}])
+            texts.save("shelf", {**texts.written("shelf"), ("c",): {"key": "c", "blurb": "C."}, ("b",): {"key": "b", "blurb": "B2."}})
+            first, second = (texts.rows(f"texts-cs/{f}.jsonl") for f in ("shelf", "wider"))
+            os.chdir("..")
+        self.assertEqual([{"key": "a", "blurb": "A."}], first)
+        self.assertEqual([{"key": "b", "blurb": "B2."}, {"key": "c", "blurb": "C."}], second)
 
 
 class Summaries(unittest.TestCase):

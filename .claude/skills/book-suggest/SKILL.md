@@ -33,6 +33,7 @@ For browsing, the page is better: `./serve.ps1`, then <http://localhost:8777/>. 
 - `python tools/readlog.py` — every read book, so nothing read is proposed.
 - `book-series.json` — which candidates are volumes of one series (`kind: series`).
 - `book-media.json`, `book-cache.json` — pitch, blurb, access and flags of the titles you shortlist (grep the key).
+  A book without a pitch or blurb there has its Czech text in `texts-cs/shelf.jsonl` or `texts-cs/wider.jsonl`.
 - `book-recommendations.md` — the Snoozed section, and only that.
 
 State today's date to yourself: Snoozed and the access dates both compare dates.
@@ -57,7 +58,7 @@ Default to **three** titles; give more if asked. Per title:
 
 - **The score as one of the reader's five words**, never a number (ruled 2026-11-09): Endorse 85, Recommend 65, Neutral
   55, Discourage 45, Oppose below.
-- **What it is**: the pitch, or the blurb.
+- **What it is**: the pitch, or the blurb, also the Czech one.
 - **Why he would like it, and what may cost it**: the markers that add and take most, in plain words. If the reader
   disagrees with one of them, the marker is wrong: say so, and leave the correction to a separate request.
 - **The access route**, Czech title first.

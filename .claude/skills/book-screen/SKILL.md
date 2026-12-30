@@ -63,12 +63,21 @@ and novels for teenagers and children (by the genre heading, or by the keywords 
    without an entry and `python tools/holdings.py due --stale 365` prints 0. Only one lookup may run on this computer, so it
    ends with a message when another one is going on. The computer must stay on and awake.
 3. **Pick.** `python tools/screen.py batches <scratchdir> --popular 4000 --dry` prints the share of each genre and lists
-   the picks with their library counts in `popular.tsv`. Without `--dry` it also writes the batches.
-4. **Mark** as in step 2 above.
+   the picks with their library counts in `popular.tsv`. Without `--dry` it also writes the batches, `wider_NNN.txt`.
+4. **Mark, the cheaper way.** Each `wider_NNN.txt` holds all an agent needs: the instructions of `tools/wider-prompt.md` and
+   the books, without what the catalogue already says. One agent per file, told only: read this file once, whole (`Read` with
+   `allow_large: true`), write the result with one `Write` to `wider_NNN.out` beside it, read and run nothing else, answer
+   `done`. It writes short codes and one Czech sentence a book: no English blurb, no `pitch` and no `treasure`, so the card
+   shows the Czech blurb alone. Then `python tools/screen.py merge <scratchdir>/wider_*.out`. The books of refused and missing
+   lines go to `again.txt`: one more agent for that file, which writes `again.out`, and merge that.
+   **Count every run**, also a repeated one: `python tools/screen.py spent --step marking --books <n> --tokens <n>`, with the
+   tokens the agent's run reports, notes it in `book-runs.jsonl`. At 5 million tokens in all, every step together, stop after
+   the running batch and ask the user up to what number to go on.
 5. **Add.** `python tools/screen.py add --all --picked <scratchdir>/popular.tsv`, first with `--dry`. Without `--picked`
    it takes every marked title, also those the owner's floor left out. Only a `drop` reason keeps a title off; blocking
-   markers are stored with the book, for the readers who hide that topic.
-6. Covers, map and check as in steps 4 and 5 above.
+   markers are stored with the book, for the readers who hide that topic. The Czech blurbs go to `texts-cs/wider.jsonl`.
+   Books from a row marked before the newer tags lack them: `python tools/similarity.py batches <scratchdir> --add`.
+6. Covers, map and check as in steps 4 and 5 above, without pitches and treasure lines, and `python tools/texts.py check`.
 
 **Shelf books without a score** ("not enough known" on the page): `python tools/taste.py batches <scratchdir> --thin`
 writes them out, to be marked again with `tools/taste-prompt.md` and `python tools/taste.py merge <outputs>`.

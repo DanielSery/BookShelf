@@ -16,8 +16,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import ai_rank  # noqa: E402
 import holdings  # noqa: E402
 import screen  # noqa: E402
+from site_parts import books as site_books  # noqa: E402
 
 PRINT = {"state": "verified", "edition": "print", "recordId": "1", "publisher": "Host", "year": 2020}
+PROMPT = str(Path(__file__).resolve().parents[1] / "similarity-prompt.md")
 MARKERS = {"detective-plot": {"id": "detective-plot", "label": "detective", "kind": "veto", "axis": "axis:detective"},
            "momentum": {"id": "momentum", "label": "momentum", "kind": "graded", "prior": 5}}
 TAGS = {"usa": 2, "love": 2, "series": 1, "big-city": 1}
@@ -51,7 +53,7 @@ class Folder(unittest.TestCase):
         write("book-screened.jsonl")
         write("book-rejects.jsonl")
         for target, value in ((ai_rank, {"load_works": lambda: self.works}),
-                              (screen.similarity, {"cache_books": lambda: []}),
+                              (screen.similarity, {"cache_books": lambda: [], "PROMPT": PROMPT}),
                               (screen.readlog, {"rows": lambda **_: []}),
                               (screen.taste, {"vocabulary": lambda: (MARKERS, "vd")})):
             patch = mock.patch.multiple(target, **value)
@@ -153,13 +155,14 @@ class PopularBatches(Folder):
 
     def test_marked_ones_are_picked_but_not_sent_and_ones_without_an_edition_are_left_out(self):
         write("book-screened.jsonl", self.screened(self.crime, {"momentum": 1}))
+        Path("book-series.json").write_text(json.dumps({"series": {}}), encoding="utf-8")
         write("book-popularity.jsonl", {"k": self.crime, "n": 50}, {"k": self.love, "n": 9}, {"k": self.fear, "n": 7},
               {"k": self.laugh, "miss": "none"})
         self.assertIn("1 candidates left out that have no row", self.run_it())
         picks = [l.split("\t") for l in Path("out/popular.tsv").read_text(encoding="utf-8").splitlines()[1:]]
         self.assertEqual({self.crime: "marked", self.love: "to mark"},
                          {p[2]: p[5] for p in picks})
-        sent = [json.loads(l)["id"] for l in Path("out/screen_000.jsonl").read_text(encoding="utf-8").splitlines()]
+        sent = [k["id"] for k in json.loads(Path("out/wider_keys.json").read_text(encoding="utf-8")).values()]
         self.assertEqual([self.love], sent)
 
     def test_says_what_the_pick_does_not_cover(self):
@@ -247,9 +250,162 @@ class Popularity(Folder):
         self.assertEqual([], self.asked)
 
 
+class ClearFields(unittest.TestCase):
+    DOC = {"series": {"jack-reacher": {"name": "Jack Reacher", "members": [{"key": "a", "n": 1}]}}}
+
+    def clear(self, author="Lee Child", translator="Jan Novák", **facts):
+        return screen.clear_fields({"author": author, "facts": facts, "cz": {"translator": translator}}, self.DOC, {"a": "Lee Child"})
+
+    def test_a_clear_heading_fills_fields_and_an_unclear_one_leaves_them_open(self):
+        for headings, fields in ((["historické romány", "anglické romány"], {"form": "novel", "audience": "adult", "genre": "historical"}),
+                                 (["detektivní romány"], {"form": "novel", "audience": "adult"}),
+                                 (["fantasy romány", "literatura young adult"], {"form": "novel", "audience": "ya", "genre": "fantasy"}),
+                                 (["publikace pro děti", "české příběhy"], {"audience": "childrens"}),
+                                 (["publikace pro mládež", "americké romány"], {"form": "novel"}),
+                                 (["detektivní povídky"], {}), ([], {})):
+            with self.subTest(headings):
+                self.assertEqual(fields, self.clear(gf=headings))
+
+    def test_the_original_title(self):
+        for orig, title in (("The naturalist", "The naturalist"), ('"Dolls & Daggers"', "Dolls & Daggers"), ("Are you watching?", "Are you watching?")):
+            with self.subTest(orig):
+                self.assertEqual(title, self.clear(orig=orig)["en"])
+        for orig in ("...", "... z němčiny", "přeložila Dana Melanová", "Hon som m?ste dö", None):
+            with self.subTest(orig):
+                self.assertNotIn("en", self.clear(orig=orig))
+
+    def test_a_czech_book_has_none(self):
+        self.assertIsNone(self.clear(gf=["české povídky"], translator=None)["en"])
+        self.assertNotIn("en", self.clear(gf=["české povídky"]))
+
+    def test_a_series_only_when_the_shelf_knows_it_by_this_author(self):
+        for value in ("Z cyklu: Jack Reacher (BB/art)", "Jack Reacher 24", "Jack Reacher ;", "Jack Reacher sv. 3"):
+            with self.subTest(value):
+                self.assertEqual("Jack Reacher", self.clear(series=value)["series"])
+        self.assertNotIn("series", self.clear(series="Kalibr"))
+        self.assertNotIn("series", self.clear(series="Jack Reacher", author="Eva Malá"))
+
+
+class Codes(unittest.TestCase):
+    def test_every_tag_and_marker_an_agent_gives_has_one_code(self):
+        # Arrange
+        tags, markers = screen.similarity.vocabulary()[0], screen.taste.vocabulary()[0]
+        given = screen.similarity.given_by_agents(tags) | set(markers)
+        # Act
+        found = screen.codes()
+        # Assert
+        self.assertEqual(sorted(given), sorted(found.values()))
+
+
+class Wider(Folder):
+    """A batch of the short form, from the text an agent reads to the rows and the shelf."""
+    BLURB = "Mladá lékařka se vrací do rodné vesnice a zjišťuje, že na ni nikdo nečeká."
+
+    def setUp(self):
+        super().setUp()
+        Path("book-series.json").write_text(json.dumps({"series": {}}), encoding="utf-8")
+        write("book-editions.jsonl", *({"k": k, "cz": PRINT} for k in self.works))
+        write("book-catalog.jsonl", {"k": self.crime, "gf": ["detektivní romány"], "series": "Kalibr"},
+              {"k": self.love, "gf": ["milostné romány", "české romány"]},
+              {"k": self.laugh, "gf": ["humoristické romány"], "orig": "The laugh"}, {"k": self.fear, "gf": ["horory (romány)"], "orig": "..."})
+        for name, value in (("common_words", lambda: {"mladá", "zjišťuje"}), ("names_seen", set)):
+            patch = mock.patch.object(screen.texts, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+        os.mkdir("out")
+        quiet(screen.write_wider, screen.candidates(), "out", 60)
+        self.keys = json.loads(Path("out/wider_keys.json").read_text(encoding="utf-8"))
+        self.number = {k["id"]: n for n, k in self.keys.items()}
+
+    def merge(self, lines, name="wider_000"):
+        Path(f"out/{name}.out").write_text("\n".join(lines), encoding="utf-8")
+        self.out = quiet(screen.merge, types.SimpleNamespace(files=[f"out/{name}.out"]))
+        return {r["id"]: r for r in screen.jsonl("book-screened.jsonl")}
+
+    def line(self, key, hidden="-", marks="usa2 lov2 ser1 cit1 mpu2", fields="g=litfic;e=Original", blurb=BLURB):
+        return "|".join([self.number[key], hidden, marks, fields, blurb])
+
+    def test_the_agent_gets_the_instructions_numbers_and_open_fields(self):
+        text = Path("out/wider_000.txt").read_text(encoding="utf-8")
+        self.assertTrue(text.startswith("# Mark library books"))
+        self.assertNotIn(self.crime, text)
+        for line in ("Vrah | Jan Novák | detektivní romány | series? Kalibr | open: g e", "Láska | Eva Malá | milostné romány; české romány | open: g",
+                     "Smích (= The laugh) | Petr Bílý | humoristické romány | open: g", "Strach | Ota Černý | horory (romány) | open: g e"):
+            with self.subTest(line):
+                self.assertIn(line + "\nO knize.", text)
+
+    def test_codes_become_tags_markers_and_facts(self):
+        row = self.merge([self.line(self.crime, "hde", fields="g=detective;e=The Killer;s=Harry Bosch;n=2;v=24")])[self.crime]
+        self.assertEqual({"detective-plot": 3, "momentum": 2}, row["m"])
+        self.assertEqual({"usa": 2, "love": 2, "series": 1, "big-city": 1}, row["tags"])
+        self.assertEqual(("detective", "novel", "adult", "The Killer", "Harry Bosch", 2, 24, self.BLURB),
+                         tuple(row[f] for f in ("genre", "form", "audience", "en", "series", "n", "volumes", "blurbCs")))
+        self.assertEqual(screen.similarity.vocabulary()[1], row["tagsVd"])
+
+    def test_the_agent_may_correct_the_original_title_of_the_catalogue(self):
+        self.assertEqual("Laughter", self.merge([self.line(self.laugh, fields="g=humor;e=Laughter")])[self.laugh]["en"])
+
+    def test_a_code_with_strength_0_is_taken_back(self):
+        row = self.merge([self.line(self.crime, marks="usa2 lov2 ser1 cit1 mpu0 abc0")])[self.crime]
+        self.assertEqual(({}, {"usa": 2, "love": 2, "series": 1, "big-city": 1}), (row["m"], row["tags"]))
+
+    def test_a_publishers_line_makes_no_series_and_an_unknown_title_is_counted(self):
+        rows = self.merge([self.line(self.crime, fields="g=detective"), self.line(self.love), self.line(self.laugh, fields="g=humor")])
+        self.assertNotIn("series", rows[self.crime])
+        self.assertNotIn("en", rows[self.love], "a Czech book, whatever the agent writes")
+        self.assertEqual("The laugh", rows[self.laugh]["en"])
+        self.assertIn("1 without an original title: Vrah", self.out)
+
+    def test_the_tag_for_the_young_decides_the_audience(self):
+        self.assertEqual("ya", self.merge([self.line(self.crime, marks="teen3 usa2 lov2 cit1")])[self.crime]["audience"])
+
+    def test_refused_lines_are_named_and_written_out_to_be_sent_again(self):
+        # Arrange
+        cases = {"unknown code qqq2": self.line(self.crime, marks="qqq2 usa2 lov2 cit1 ser1"), "unknown code usa": self.line(self.crime, marks="usa lov2 cit1 ser1 mpu2"),
+                 "unknown hidden topic usa": self.line(self.crime, "usa"), "nothing said of the hidden topics": self.line(self.crime, ""),
+                 "unknown code hde3": self.line(self.crime, marks="hde3 usa2 lov2 cit1 ser1"), "unknown field 'x=1'": self.line(self.crime, fields="g=sf;x=1"),
+                 "genre 'krimi'": self.line(self.crime, fields="g=krimi"), "no tags": self.line(self.crime, marks="usa2"),
+                 "more than one sentence": self.line(self.crime, blurb=self.BLURB + " Zůstane tam."), "3 parts": "1|-|usa2", "unknown number '99'": "99|-|usa2|-|x"}
+        for why, line in cases.items():
+            with self.subTest(why):
+                # Act
+                rows = self.merge([line])
+                # Assert
+                self.assertEqual({}, rows)
+                self.assertIn(why, self.out)
+        self.assertIn(self.keys[self.number[self.crime]]["text"], Path("out/again.txt").read_text(encoding="utf-8"))
+
+    def test_a_missing_line_is_asked_for_again_and_a_dropped_book_is_not(self):
+        rows = self.merge([f"{self.number[self.love]}|drop|a comic", self.line(self.crime)])
+        self.assertEqual("a comic", rows[self.love]["drop"])
+        self.assertIn(f"{self.fear}: no line", self.out)
+        again = Path("out/again.txt").read_text(encoding="utf-8")
+        self.assertIn("Strach", again)
+        self.assertNotIn("Láska", again)
+        self.assertEqual(3, len(self.merge([self.line(self.fear, fields="g=horror")], "again")))
+
+    def test_a_second_batch_does_not_take_over_the_numbers_of_the_first(self):
+        with self.assertRaises(SystemExit):
+            screen.write_wider(screen.candidates(), "out", 60)
+
+    def test_an_agents_classic_is_refused(self):
+        row = {"id": self.love, "m": {}, "tags": {**TAGS, "classic": 3}, "genre": "romance", "form": "novel", "audience": "adult", "blurb": "A book."}
+        self.assertEqual({}, self.merge([json.dumps(row)]))
+        self.assertIn("tag classic comes from book-lists.json only", self.out)
+
+
+class Spent(Folder):
+    def test_adds_up_and_says_when_to_stop(self):
+        run = lambda **more: quiet(screen.spent, types.SimpleNamespace(**{"step": "marking", "books": 0, "tokens": None, **more}))
+        self.assertIn("60,000 of 5,000,000", run(books=120, tokens=60000))
+        self.assertIn("stop and ask", run(step="series", tokens=4950000))
+        self.assertEqual([("marking", 120, 60000), ("series", 0, 4950000)], [(r["step"], r["books"], r["tokens"]) for r in screen.jsonl("book-runs.jsonl")])
+
+
 class Add(Folder):
     def setUp(self):
         super().setUp()
+        os.mkdir("texts-cs")
         for path, doc in (("book-cache.json", {"books": []}), ("book-media.json", {"media": {}}),
                           ("book-origin.json", {"books": {}}), ("book-series.json", {"series": {}})):
             Path(path).write_text(json.dumps(doc), encoding="utf-8")
@@ -290,6 +446,41 @@ class Add(Folder):
         write("book-screened.jsonl", self.screened(self.crime, {"detective-plot": 3}, series="Případy", n=2))
         self.add(all=True)
         self.assertIn("1 series on the shelf get a first blocked volume, so the owner no longer sees them: Případy", self.out)
+
+    def test_a_row_from_before_the_new_tags_gets_an_old_profile_and_a_new_one_todays(self):
+        write("book-screened.jsonl", self.screened(self.crime, {}), self.screened(self.love, {}, tagsVd="vd"))
+        self.add(all=True)
+        profiles = screen.similarity.save_profiles.call_args[0][0]
+        self.assertEqual((None, "vd"), (profiles["c:vrah"].get("vd"), profiles["c:laska"].get("vd")))
+        shelf = [{"id": i, "title": "T"} for i in profiles]
+        os.mkdir("out")
+        with mock.patch.multiple(screen.similarity, shelf=lambda: shelf, load_profiles=lambda: profiles):
+            quiet(screen.similarity.batches, types.SimpleNamespace(add=True, redo=False, size=60, outdir="out", compact=False))
+        self.assertEqual(["c:vrah"], [json.loads(l)["id"] for l in Path("out/profile_000.jsonl").read_text(encoding="utf-8").splitlines()])
+
+    def test_a_czech_blurb_goes_to_the_second_file_and_passes_the_check_and_the_page(self):
+        # Arrange
+        blurb = Wider.BLURB
+        row = self.screened(self.love, {}, blurbCs=blurb)
+        del row["blurb"]
+        write("book-screened.jsonl", row)
+        texts = screen.texts
+        # Act
+        self.add(all=True)
+        # Assert
+        self.assertEqual([{"key": "laska", "blurb": blurb, "src": "library"}], texts.rows("texts-cs/wider.jsonl"))
+        media = json.loads(Path("book-media.json").read_text(encoding="utf-8"))
+        self.assertEqual({}, media["media"]["laska"])
+        Path("book-media.json").write_text(json.dumps({**media, "readMedia": {}, "seriesMedia": {}}), encoding="utf-8")
+        Path("book-worlds.json").write_text(json.dumps({"worlds": {}}), encoding="utf-8")
+        with mock.patch.multiple(texts, common_words=lambda: {"mladá"}, names_seen=set):
+            texts.sources.cache_clear()
+            self.addCleanup(texts.sources.cache_clear)
+            out = quiet(texts.check, None)
+        self.assertIn("0 problems", out)
+        page = {"books": [], "media": media["media"], "readMedia": {}, "seriesMedia": {}, "series": {}, "worlds": {}}
+        site_books.apply_texts(page, Path("texts-cs"))
+        self.assertEqual({"blurb": blurb}, page["media"]["laska"])
 
     def test_picked_takes_only_the_listed_ones(self):
         Path("popular.tsv").write_text(f"genre\tlibraries\tid\nromance\t9\t{self.love}\n", encoding="utf-8")

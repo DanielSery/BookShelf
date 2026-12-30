@@ -78,7 +78,7 @@ def apply_texts(shelf: dict, folder: Path) -> None:
     for r in _rows(folder / "titles.jsonl"):
         if r["key"] in books:
             books[r["key"]]["czTitle"] = r["czTitle"]
-    for r in _rows(folder / "shelf.jsonl"):
+    for r in _rows(folder / "shelf.jsonl") + _rows(folder / "wider.jsonl"):
         if r["key"] in media:
             kept = {f: v for f, v in media[r["key"]].items() if f not in TEXTS}
             media[r["key"]] = {**kept, **{f: r[f] for f in TEXTS if r.get(f)}}
