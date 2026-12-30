@@ -60,7 +60,7 @@ PACE = 30
 ANSWER = 7  # seconds an answer takes, for estimates
 RETRY_WAITS = (30, 120, 600)
 
-BATCH = 24         # books in one search
+BATCH = 48         # books in one search
 SEARCH_MAX = 100   # the most records the interface returns for one search
 REFRESH_IDS = 100  # editions in one refresh request; 98 were answered in full
 # With ~ the portal takes any of the two.
