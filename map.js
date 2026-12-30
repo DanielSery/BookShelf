@@ -229,13 +229,19 @@ const mapLinkTo = (kind, value) => `[data-${kind}="${CSS.escape(value)}"]`;
 // Where on the screen the card with this link is, or undefined when the list does not have it.
 const mapCardTop = link => document.querySelector(`#view .card ${link}`)?.closest('.card').getBoundingClientRect().top;
 
-// Chrome gives boxes to what a closed <details> hides, too.
-const mapSeen = el => !!el.getClientRects().length && !el.closest('details:not([open]) > :not(summary)');
+// The closed <details> that hides an element, or null. Chrome gives boxes to what is inside, too.
+function mapFold(el) {
+  for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) {
+    if (!d.open && !d.querySelector('summary').contains(el)) return d;
+  }
+  return null;
+}
+const mapSeen = el => !!el.getClientRects().length && !mapFold(el);
 
 // A card has each link twice, and CSS shows one of the two; on a phone that one is in a closed menu, whose button stands in for it.
 function mapFocus(selector) {
   const all = selector ? [...document.querySelectorAll(selector)] : [];
-  const el = all.find(mapSeen) || all.map(x => x.closest('details:not([open])')?.querySelector('summary')).find(x => x && mapSeen(x));
+  const el = all.find(mapSeen) || all.map(x => mapFold(x)?.querySelector('summary')).find(x => x && mapSeen(x));
   if (el) el.focus({ preventScroll: true });
 }
 
