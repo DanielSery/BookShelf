@@ -1,0 +1,330 @@
+"""python -m unittest discover -s tools/tests"""
+import contextlib
+import copy
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import series as se  # noqa: E402
+
+BOOKS = [{"key": "krev-elfu", "title": "Krew elfów", "czTitle": "Krev elfů", "author": "Andrzej Sapkowski"},
+         {"key": "cas-opovrzeni", "title": "Czas pogardy", "czTitle": "Čas opovržení", "author": "Sapkowski, Andrzej"},
+         {"key": "samotar", "title": "Samotář", "author": "Jan Novák"}]
+READS = {"r:posledni-prani-andrzej-sapkowski": {"title": "Poslední přání", "author": "Andrzej Sapkowski", "score": "endorse"},
+         "r:witcher-6-7": {"title": "Witcher #6-7", "author": "Andrzej Sapkowski", "score": "endorse"}}
+WITCHER = {"name": "Zaklínač", "nameEn": "The Witcher", "kind": "series",
+           "members": [{"key": "krev-elfu", "n": 3}], "read": ["Poslední přání", "Witcher #6-7"], "rejected": ["Paní jezera"],
+           "volumes": 7, "note": "numbered by story", "readWhole": True}
+WORLD = {"name": "Svět", "nameEn": "World", "kind": "universe", "members": [], "read": [], "rejected": [], "volumes": None, "note": ""}
+CNB = [{"id": "nkc1", "author": ["Sapkowski, Andrzej"], "title": "Zaklínač.", "part": "II. Meč osudu : povídky", "orig": ["Miecz przeznaczenia"],
+        "from": ["pol"], "year": 2000},
+       {"id": "nkc2", "author": ["Sapkowski, Andrzej"], "title": "Husitská trilogie", "part": "1 Narrenturm", "orig": ["Narrenturm"], "from": ["pol"],
+        "cycle": [["Husitská trilogie", "1"]], "year": 2003},
+       {"id": "nkc3", "author": ["Sapkowski, Adam"], "title": "Zahrada", "year": 2003}]
+
+
+def volume(n, orig, **more):
+    return {"n": n, "orig": orig, "author": "Andrzej Sapkowski", "year": 1990 + n, "source": "https://example.org/witcher", **more}
+
+
+ANSWER = {"id": "witcher", "volumes": 7, "sources": ["https://example.org/witcher"], "list": [
+    volume(1, "Ostatnie życzenie", title="Poslední přání", read="Poslední přání"), volume(2, "Miecz przeznaczenia"),
+    {"key": "krev-elfu", "n": 3}, volume(4, "Czas pogardy", title="Čas opovržení"), volume(5, "Chrzest ognia"),
+    volume(6, "Wieża Jaskółki", **{"in": "Witcher #6-7"}), volume(7, "Pani Jeziora", **{"in": "Witcher #6-7"})]}
+
+
+class InAFolder(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.addCleanup(os.chdir, os.getcwd())
+        os.chdir(folder.name)
+        self.put("book-cache.json", {"books": BOOKS})
+        self.put("book-reviews.json", {"reviews": READS})
+        self.put("book-series.json", {"series": {"witcher": WITCHER, "world": WORLD}})
+        Path("cnb.jsonl").write_text("".join(json.dumps(r) + "\n" for r in CNB), encoding="utf-8")
+
+    def put(self, name, doc):
+        Path(name).write_text(json.dumps(doc), encoding="utf-8")
+
+    def series(self):
+        return json.loads(Path("book-series.json").read_text(encoding="utf-8"))["series"]
+
+    def run_tool(self, command, *answers):
+        """(exit code, what it printed)"""
+        Path("answers.jsonl").write_text("".join(json.dumps(x) + "\n" for x in answers), encoding="utf-8")
+        out, code = io.StringIO(), 0
+        with contextlib.redirect_stdout(out):
+            try:
+                command(SimpleNamespace(files=["answers.jsonl"], cnb="cnb.jsonl", wikidata=None))
+            except SystemExit as e:
+                code = e.code
+        return code, out.getvalue()
+
+    def change(self, sid, do):
+        doc = {"series": self.series()}
+        do(doc["series"][sid])
+        self.put("book-series.json", doc)
+
+
+class Ids(unittest.TestCase):
+    def test_the_same_as_the_page_gives(self):
+        cases = [("Čas opovržení", "Andrzej Sapkowski"), ("  1984: Román!", "George Orwell"), ("Ёлка — ½ “x”", "Łukasz Ω"), ("a" * 200, "b"), ("a" * 149 + " b", "c"),
+                 ("Straße", "J. R. R. Tolkien")]
+        source = {f: (ROOT / f).read_text(encoding="utf-8") for f in ("labels.js", "review.js")}
+        code = "\n".join([re.search(r"^const plain = .*$", source["labels.js"], re.M)[0], re.search(r"^const RV_ID_MAX = .*$", source["review.js"], re.M)[0],
+                          re.search(r"^function rvNewId.*?^}", source["review.js"], re.M | re.S)[0],
+                          f"process.stdout.write(JSON.stringify({json.dumps(cases)}.map(([t, a]) => rvNewId(t, a))))"])
+        page = json.loads(subprocess.run(["node", "-"], input=code, capture_output=True, text=True, encoding="utf-8", check=True).stdout)
+        self.assertEqual(page, ["r:" + se.new_id(*c) for c in cases])
+
+
+class Bibliography(unittest.TestCase):
+    MARC = ('<record><leader>     nam a22        4500</leader><controlfield tag="001">nkc1</controlfield>'
+            '<controlfield tag="008">040101s2003    xr            000 1 cze d</controlfield>'
+            '<datafield tag="100" ind1="1" ind2=" "><subfield code="a">Sapkowski, Andrzej,</subfield><subfield code="4">aut</subfield></datafield>'
+            '<datafield tag="245" ind1="1" ind2="0"><subfield code="a">Zaklínač.</subfield><subfield code="n">II.,</subfield>'
+            '<subfield code="p">Meč osudu /</subfield></datafield>'
+            '<datafield tag="700" ind1="1" ind2=" "><subfield code="a">Komárek, Stanislav</subfield><subfield code="4">trl</subfield></datafield>'
+            '<datafield tag="765" ind1=" " ind2=" "><subfield code="t">Miecz przeznaczenia</subfield></datafield>'
+            '<datafield tag="787" ind1=" " ind2=" "><subfield code="i">Z cyklu:</subfield><subfield code="t">Zaklínač</subfield>'
+            '<subfield code="g">2</subfield></datafield>')
+
+    def test_a_record(self):
+        self.assertEqual(se.cnb_record(self.MARC), {"id": "nkc1", "author": ["Sapkowski, Andrzej"], "title": "Zaklínač.", "part": "II. Meč osudu",
+                                                    "orig": ["Miecz przeznaczenia"], "cycle": [["Zaklínač", "2"]], "year": 2003})
+
+    def test_only_printed_czech_books(self):
+        self.assertIsNone(se.cnb_record(self.MARC.replace("cze d", "slo d")))
+        self.assertIsNone(se.cnb_record(self.MARC.replace("nam a22", "nim a22")))
+
+    def test_the_volume_s_own_title(self):
+        for part, title in (("II. Meč osudu : povídky", "Meč osudu"), ("2 Spáleniště: zkouška", "Spáleniště: zkouška"),
+                            ("Kniha první Příslib krve", "Příslib krve"), ("1984", "Dílo 1984"), ("Vražedná léčba", "Vražedná léčba")):
+            self.assertEqual(se.czech_title({"title": "Dílo.", "part": part}), title)
+
+    def test_not_in_czech_is_never_a_guess(self):
+        known = {"title": "Jiná", "orig": ["Other"], "from": ["eng"], "year": 2010}
+        self.assertIs(se.in_czech([known], ["Missing"], 2000)[0], False)
+        self.assertIs(se.in_czech([known], ["Others"], 2000)[0], None)
+        self.assertIs(se.in_czech([known], ["Other"], 2000)[0], True)
+        self.assertIsNone(se.in_czech([], ["Missing"], 2000)[0])
+        nameless = {"title": "Cizí", "from": ["eng"], "year": 2010}
+        self.assertIsNone(se.in_czech([known, nameless], ["Missing"], 2000)[0])
+        self.assertIs(se.in_czech([known, nameless], ["Missing"], 2015)[0], False)
+
+    def test_a_namesake_is_another_author(self):
+        self.assertTrue(se.namesake(["Blake Charlton"], ["Charlton, Bobby"]))
+        for name in ("Charlton, B.", "Charlton, Blake", "Blake Charltonová"):
+            self.assertFalse(se.namesake(["Blake Charlton"], [name]))
+
+
+class Filling(InAFolder):
+    def test_adds_the_volumes_and_loses_nothing(self):
+        code, out = self.run_tool(se.fill, ANSWER)
+        self.assertEqual(code, 0, out)
+        s = self.series()
+        self.assertEqual({k: v for k, v in s["witcher"].items() if k not in ("others", "from")}, WITCHER)
+        self.assertEqual(s["world"], WORLD)
+        self.assertEqual(s["witcher"]["from"], ["https://example.org/witcher"])
+        by = {e["n"]: e for e in s["witcher"]["others"]}
+        self.assertEqual(sorted(by), [1, 2, 4, 5, 6, 7])
+        self.assertEqual(by[1]["id"], "posledni-prani-andrzej-sapkowski")
+        self.assertEqual(by[2], {"id": "mec-osudu-andrzej-sapkowski", "n": 2, "title": "Meč osudu", "orig": "Miecz przeznaczenia",
+                                 "author": "Andrzej Sapkowski", "year": 1992, "cs": True})
+        self.assertIs(by[5]["cs"], False)
+        self.assertEqual(by[6]["in"], "witcher-6-7")
+
+    def test_a_second_time_changes_nothing(self):
+        self.run_tool(se.fill, ANSWER)
+        once = self.series()
+        self.assertEqual(self.run_tool(se.fill, ANSWER)[0], 0)
+        self.assertEqual(self.series(), once)
+
+    def test_a_shelf_book_listed_without_its_key_is_not_added(self):
+        answer = {**ANSWER, "list": [v for v in ANSWER["list"] if v.get("key") != "krev-elfu"]
+                  + [{"n": 3, "orig": "Krew elfów", "author": "Andrzej Sapkowski", "year": 1994, "source": "https://a"}]}
+        self.run_tool(se.fill, answer)
+        self.assertNotIn(3, [e["n"] for e in self.series()["witcher"]["others"]])
+
+    def test_volumes_that_differ_only_in_the_subtitle_are_all_kept(self):
+        records = [{"id": f"nkc1{n}", "author": ["Sapkowski, Andrzej"], "title": f"Škola : {t}", "year": 2010 + n} for n, t in ((1, "začátek"), (2, "druhý rok"))]
+        Path("cnb.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records), encoding="utf-8")
+        answer = {"id": "skola", "name": "Škola", "volumes": 3, "sources": ["https://a"], "list": [
+            volume(1, "Škola: Začátek"), volume(2, "Škola: Druhý rok"), {"key": "krev-elfu", "n": 3}]}
+        self.change("witcher", lambda s: s.update(members=[]))
+        for _ in range(2):
+            code, out = self.run_tool(se.fill, answer)
+            self.assertEqual(code, 0, out)
+            self.assertEqual([(e["n"], e["title"]) for e in self.series()["skola"]["others"]], [(1, "Škola"), (2, "Škola: Druhý rok")])
+        answer["list"].append(volume(4, "Škola: Druhý rok"))
+        self.assertIn("listed twice", self.run_tool(se.fill, answer)[1])
+
+    def test_a_list_with_a_gap_is_open(self):
+        self.run_tool(se.fill, {**ANSWER, "list": ANSWER["list"][:5]})
+        self.assertIs(self.series()["witcher"]["open"], True)
+        self.run_tool(se.fill, ANSWER)
+        self.assertNotIn("open", self.series()["witcher"])
+
+    def test_names_a_changed_total(self):
+        _, out = self.run_tool(se.fill, {**ANSWER, "volumes": 8, "open": True})
+        self.assertIn("witcher: total 7 -> 8", out)
+        self.assertEqual(self.series()["witcher"]["volumes"], 8)
+
+    def test_a_corrected_title_keeps_its_id(self):
+        self.run_tool(se.fill, ANSWER)
+        self.run_tool(se.fill, {"id": "witcher", "list": [volume(5, "Chrzest ognia", title="Křest ohněm", id="chrzest-ognia-andrzej-sapkowski")]})
+        e = next(e for e in self.series()["witcher"]["others"] if e["n"] == 5)
+        self.assertEqual((e["id"], e["title"], e["idTitle"]), ("chrzest-ognia-andrzej-sapkowski", "Křest ohněm", "Chrzest ognia"))
+        code, out = self.run_tool(se.check)
+        self.assertIn("Křest ohněm keeps the id", out)
+
+    def test_a_new_record_and_a_book_that_joins_one(self):
+        new = {"id": "samotari", "name": "Samotáři", "nameEn": "Samotáři", "volumes": 2, "sources": ["https://example.org/n"],
+               "list": [{"key": "samotar", "n": 1}, {"n": 2, "orig": "Samotář se vrací", "author": "Jan Novák", "year": 2020, "source": "https://example.org/n"}]}
+        self.assertEqual(self.run_tool(se.fill, new, {"book": "x", "none": "stands alone"})[0], 0)
+        s = self.series()["samotari"]
+        self.assertEqual((s["note"], s["kind"], s["members"], s["volumes"]), ("", "series", [{"key": "samotar", "n": 1}], 2))
+
+    def test_refuses_a_wrong_answer_whole(self):
+        before = self.series()
+        for wrong, why in ((dict(ANSWER, id="unknown"), "unknown series"), (dict(ANSWER, id="world"), "shared world"),
+                           (dict(ANSWER, list=[volume(2, "Miecz", source=None)]), "no source"),
+                           (dict(ANSWER, list=[volume(2, "Miecz", author="")]), "no author"),
+                           (dict(ANSWER, list=[volume(2, "Miecz", w="Q1")]), "unknown Wikidata volume"),
+                           (dict(ANSWER, list=[volume(2, "Miecz", cnb="nkc3")]), "no Czech record"),
+                           (dict(ANSWER, list=[volume(2, "Miecz", **{"in": "nothing"})]), "unknown book"),
+                           (dict(ANSWER, list=[{"key": "nothing", "n": 2}]), "not on the shelf")):
+            code, out = self.run_tool(se.fill, copy.deepcopy(wrong))
+            self.assertEqual(code, 1)
+            self.assertIn(why, out)
+            self.assertEqual(self.series(), before)
+
+    def test_refuses_an_id_used_in_another_series(self):
+        other = {"name": "Jiná", "nameEn": "Other", "kind": "series", "members": [{"key": "samotar", "n": 1}], "read": [], "rejected": [], "volumes": None, "note": ""}
+        self.put("book-series.json", {"series": {"witcher": WITCHER, "world": WORLD, "jina": other}})
+        code, out = self.run_tool(se.fill, ANSWER, {"id": "jina", "list": [volume(2, "Chrzest ognia")]})
+        self.assertEqual(code, 1)
+        self.assertIn("already used in witcher", out)
+        self.assertEqual(self.series()["jina"], other)
+
+
+class Settling(InAFolder):
+    def setUp(self):
+        super().setUp()
+        self.run_tool(se.fill, ANSWER)
+
+    def test_a_volume_that_came_to_the_shelf(self):
+        self.change("witcher", lambda s: s["members"].append({"key": "cas-opovrzeni", "n": 4}))
+        self.change("witcher", lambda s: s["others"].append({**s["others"][0], "id": "x", "n": None, "title": "x", "in": "cas-opovrzeni-andrzej-sapkowski"}))
+        before = self.series()["witcher"]
+        self.run_tool(se.settle)
+        after = self.series()["witcher"]
+        self.assertEqual(after["members"][-1], {"key": "cas-opovrzeni", "n": 4, "was": "cas-opovrzeni-andrzej-sapkowski"})
+        self.assertEqual([e["n"] for e in after["others"]], [1, 2, 5, 6, 7, None])
+        self.assertEqual(after["others"][-1]["in"], "cas-opovrzeni")
+        self.assertEqual({k: v for k, v in after.items() if k not in ("members", "others")},
+                         {k: v for k, v in before.items() if k not in ("members", "others")})
+
+    def test_an_unsure_one_is_named_and_stays(self):
+        self.change("witcher", lambda s: s["members"].append({"key": "cas-opovrzeni", "n": 5}))
+        before = self.series()
+        _, out = self.run_tool(se.settle)
+        self.assertEqual(self.series(), before)
+        self.assertIn("cas-opovrzeni is volume 5, 'Čas opovržení' is volume 4", out)
+        self.assertIn("cas-opovrzeni is volume 5, 'Chrzest ognia' is volume 5", out)
+
+    def test_a_read_one_stays(self):
+        self.put("book-cache.json", {"books": BOOKS + [{"key": "prani", "title": "Poslední přání", "author": "Andrzej Sapkowski"}]})
+        self.change("witcher", lambda s: s["members"].append({"key": "prani", "n": 1}))
+        before = self.series()
+        self.run_tool(se.settle)
+        self.assertEqual(self.series(), before)
+
+
+class Merging(InAFolder):
+    def setUp(self):
+        super().setUp()
+        self.run_tool(se.fill, ANSWER)
+
+    def test_keeps_what_the_volumes_part_wrote(self):
+        self.change("witcher", lambda s: s["members"][0].update(was="old-id"))
+        before = self.series()["witcher"]
+        self.run_tool(se.merge, {"id": "witcher", "name": "Zaklínač", "nameEn": "The Witcher", "kind": "series", "note": "numbered by story",
+                                 "members": [{"key": "krev-elfu", "n": 3}], "read": WITCHER["read"], "rejected": WITCHER["rejected"], "volumes": 5})
+        self.assertEqual(self.series()["witcher"], before)
+
+    def test_keeps_a_record_no_agent_named(self):
+        self.change("witcher", lambda s: s.update(read=[]))
+        before = self.series()["witcher"]
+        self.run_tool(se.merge, {"id": "samotari", "name": "Samotáři", "kind": "series", "members": [{"key": "samotar", "n": 1}]})
+        self.assertEqual(self.series()["witcher"], before)
+
+
+class Checking(InAFolder):
+    def setUp(self):
+        super().setUp()
+        self.run_tool(se.fill, ANSWER)
+
+    def problems(self, do):
+        self.change("witcher", do)
+        code, out = self.run_tool(se.check)
+        self.assertEqual(code, 1)
+        return out
+
+    def test_a_whole_series_is_fine_and_a_read_id_is_named(self):
+        code, out = self.run_tool(se.check)
+        self.assertEqual(code, 0, out)
+        self.assertNotIn("keeps the id", out)
+        self.change("witcher", lambda s: s["others"][0].update(title="Přání"))
+        code, out = self.run_tool(se.check)
+        self.assertEqual(code, 0, out)
+        self.assertIn("Přání keeps the id posledni-prani-andrzej-sapkowski", out)
+
+    def test_an_id_used_twice(self):
+        self.assertIn("is also used in witcher", self.problems(lambda s: s["others"].append(s["others"][1])))
+
+    def test_an_id_that_does_not_fit(self):
+        self.assertIn("does not fit 'Jiný meč'", self.problems(lambda s: s["others"][1].update(title="Jiný meč")))
+
+    def test_a_volume_that_is_also_a_member(self):
+        self.assertIn("Čas opovržení is on the shelf as cas-opovrzeni", self.problems(lambda s: s["members"].append({"key": "cas-opovrzeni", "n": 4})))
+
+    def test_a_member_with_the_name_of_another_volume(self):
+        self.put("book-cache.json", {"books": BOOKS + [{"key": "vez", "title": "Wieża Jaskółki", "czTitle": "Čas opovržení", "author": "Andrzej Sapkowski"}]})
+        self.change("witcher", lambda s: s["members"].append({"key": "vez", "n": 6}))
+        self.assertEqual(self.run_tool(se.check)[0], 0)
+
+    def test_a_book_with_the_original_title_of_another_volume(self):
+        self.put("book-cache.json", {"books": BOOKS + [{"key": "spatny", "title": "Chrzest ognia", "czTitle": "Čas opovržení", "author": "Andrzej Sapkowski"}]})
+        self.change("witcher", lambda s: s["members"].append({"key": "spatny", "n": 5}))
+        before = self.series()
+        code, out = self.run_tool(se.check)
+        self.assertEqual(code, 0, out)
+        self.assertIn("spatny, volume 5, has the title of volume 5", out)
+        self.run_tool(se.settle)
+        self.assertEqual(self.series(), before)
+
+    def test_in_a_book_that_is_not_there(self):
+        self.assertIn("is in 'nowhere', which is no book", self.problems(lambda s: s["others"][1].update({"in": "nowhere"})))
+
+    def test_volumes_that_do_not_add_up(self):
+        def lose(s):
+            for f in ("others", "from"):
+                del s[f]
+        self.assertIn("witcher: volumes [3] of 7, and not marked `open`", self.problems(lose))
+        self.change("witcher", lambda s: s.update(open=True))
+        self.assertEqual(self.run_tool(se.check)[0], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,5 +1,8 @@
 # Series assigner — which shelf books belong to one series
 
+For a file `series_NN.jsonl`. A file `volumes_NN.jsonl` asks for all volumes of series that are
+already known: follow only the second part, [Every volume of a series](#every-volume-of-a-series).
+
 The reader does not read single titles out of a series: he reads a series whole, so
 the viewer and `/book-suggest` propose a series as ONE entry (ruled 2026-10-25). Your
 job is to say which books on the shelf belong together, and in what order.
@@ -74,3 +77,82 @@ default; say nothing about them.
 
 Your final message: one line — how many series and universes you wrote, and the
 output path.
+
+# Every volume of a series
+
+The page shows a series whole, also the volumes no library here has. Your job is to complete the
+list of each series, from sources and never from memory.
+
+## Input
+
+A file `volumes_NN.jsonl`, one JSON object per line, one line per author:
+
+- `series` — the series to complete: `id`, names, `volumes` (the total as believed so far, often a
+  guess), `shelf` (its books on our shelf: `key`, `n`, titles), `read` (titles read before),
+  `wikidata` ([name, address, [[n, title, Czech title, year, id], …]], may have gaps and mistakes).
+- `books` — single books somebody tagged as a volume of a series that we do not know. `raw` is
+  often only a publisher's line.
+- `czech` — what the Czech National Bibliography has by this author, one line a work: record id,
+  year of the Czech edition, title, `= original title`, `[series number]`. Namesakes can be among them.
+
+## What to find out
+
+1. The published volumes of the series, their order and the total. If the input leaves no doubt
+   (Wikidata or `czech` number every volume from 1 to `volumes`), do not search. Else look for one
+   page that lists the whole series: the author's or the publisher's page, Wikipedia, a review or a
+   shop. One or two searches a series are normal, four the most. The number of searches is limited: open the page of
+   the series or the author on Wikipedia (also in the author's language) or at the publisher directly where its address
+   is plain, for Czech books that on databazeknih.cz, and search only for what these do not give. When searches are
+   used up, go on with pages alone, never by way of another search engine, a proxy or an archive.
+   Never open Knihovny.cz (also not its interface): our lookups of the books need the pace it allows.
+2. For a single book: whether a source says it is a volume of a series, and which. The series may
+   be one of `series` or have no record yet. If no source says so, it stands alone.
+3. For each volume that is not on the shelf, its record in `czech`, if one is that book under a
+   Czech title. The number in square brackets and the year help where no original title is given.
+
+## Output
+
+JSONL to the path you are given, one line per series, written with the Write tool, each as short as
+this:
+
+```
+{"id": "witcher", "volumes": 8, "sources": ["https://…"], "list": [
+  {"key": "krev-elfu", "n": 3},
+  {"w": "Q1135129", "n": 4},
+  {"n": 5, "orig": "Chrzest ognia", "title": "Křest ohněm", "cnb": "nkc20071234", "author": "Andrzej Sapkowski", "year": 1996, "source": "https://…"}]}
+```
+
+- `list` has **every** volume, in one of three forms: a shelf book by its `key`; a volume of the
+  input's `wikidata` by its id as `w` (always with `n`; else only the fields that are missing or wrong there, such as a null year); any other with `orig` (original title), `author` (first name first), `year` (first
+  publication, not the Czech edition; leave it out if the source does not say) and `source` (the page that names it).
+- `title` — the Czech title, only if the volume came out in Czech. `cnb` — its record id in
+  `czech`. Leave both out when the original titles agree: the program matches those.
+- `"cs": false` — only if `czech` has other books of this very author and you are sure that none of
+  them is this volume. Else say nothing.
+- `n` — the numbers of the shelf books are fixed. Where one is wrong, leave it, name it in `problem`, and give every
+  other volume its true number, even if two are then the same. A novella or story
+  collection between two volumes has 1.5, or null where the place is not known. It does not count in `volumes`.
+  Leave out single short stories, omnibus editions, picture guides, comics of a novel series and announced books.
+- `volumes` — how many whole-numbered volumes are published today.
+- `"open": true` — the list may lack a volume: no page lists the whole series, sources disagree, or you could not
+  confirm one. A running series whose published volumes are all here is not open.
+- `read` — a title from the input's `read`, exactly, on the volume it is. If one title stands for
+  several volumes, put it on each of them as `in` instead. `in` also takes the `key` of a shelf book that
+  contains the volume.
+- `sources` — the pages that give the list.
+- `problem` — one short sentence when something in the input is wrong: a shelf book with a wrong number or in
+  the wrong series, two records of one series. Do not correct it yourself.
+
+A single book whose series has no second published volume gets `none` too, with that as the reason.
+One that belongs to a series: a line for that series with the book as `key` and all other volumes. If the
+series has no record yet, add `name` (Czech, else original), `nameEn` (original) and an `id`, a
+lowercase ascii slug of the original name. A book that belongs to none:
+
+```
+{"book": "tlumocnice", "none": "raw is a publisher's line; databazeknih.cz names no series"}
+```
+
+**A volume you know but found on no page is left out, and the series gets `open`.** A missing volume can
+be added later, an invented one misleads.
+
+Your final message: one line with the numbers of series, open series and single books.
