@@ -40,6 +40,8 @@ for (const [view, list] of Object.entries(VIEWS)) {
       mapWaiting++;
       detailHeld?.stop();
     }
+    // A list that takes over the entry of a book gets the browser's own way back, which detailHold() switched off.
+    if (key == null && detailLast != null && !history.state) history.scrollRestoration = 'auto';
     detailLast = key;
     document.body.classList.toggle('detail-open', detailDrawn);
     document.title = b ? `${detailName(b)} · ${APP_NAME}` : APP_NAME;
@@ -57,7 +59,7 @@ function detailLand(y = 0) {
 
 /** Returns to y each time a part that came late changes the height, until all of them are there or the reader takes over. */
 function detailHold(y) {
-  const takeovers = ['wheel', 'pointerdown', 'keydown', 'scroll'], height = () => document.documentElement.scrollHeight;
+  const takeovers = ['wheel', 'pointerdown', 'keydown', 'scroll'], page = document.documentElement, height = () => F('view').offsetHeight;
   let at = scrollY, high = height();
   const grown = new ResizeObserver(() => {
     scrollTo(0, y);
@@ -70,17 +72,21 @@ function detailHold(y) {
   });
   const stop = () => {
     grown.disconnect();
+    page.style.overflowAnchor = '';
     takeovers.forEach(type => removeEventListener(type, taken, true));
     detailHeld = null;
   };
   const taken = e => {
     // The key that reloads the page is not the reader taking over.
-    if (e.type === 'keydown' && (e.ctrlKey || e.metaKey || e.altKey || !/^(Arrow|Page|Home$|End$|Tab$|Enter$| $)/.test(e.key))) return;
-    // The browser itself scrolls when a part above grows, so only a scroll at the same height is the reader's.
+    if (e.type === 'keydown' && (e.altKey || !(e.ctrlKey || e.metaKey ? /^(ArrowUp|ArrowDown|Home|End)$/ : /^(Arrow|Page|Home$|End$|Tab$|Enter$| $)/).test(e.key))) return;
+    // The browser itself scrolls when the page gets lower, so only a scroll at the same height is the reader's.
     if (e.type === 'scroll' && (scrollY === at || height() !== high)) return;
     stop();
   };
   detailHeld = { y, stop };
+  // Otherwise the browser scrolls on its own when a part above grows, and when the page has loaded.
+  page.style.overflowAnchor = 'none';
+  history.scrollRestoration = 'manual';
   takeovers.forEach(type => addEventListener(type, taken, true));
   grown.observe(F('view'));
 }
@@ -159,11 +165,12 @@ function detailKeep(card = null) {
 }
 
 function detailLeave(hash) {
-  const was = history.state || {}, view = hash.slice(1);
+  const was = history.state || {}, view = hash.slice(1), { scrollRestoration } = history;
   const show = to => {
     if (to === state.view && to === view) render();
     else setView(to);
     history.replaceState(was, '');
+    history.scrollRestoration = scrollRestoration;
     growList(was.y || 0);
     scrollTo(0, was.y || 0);
     if (was.card) document.querySelector(`#view .card[data-key="${CSS.escape(was.card)}"] .bk-title a`)?.focus({ preventScroll: true });

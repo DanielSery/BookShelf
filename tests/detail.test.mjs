@@ -321,7 +321,8 @@ async function heldPage() {
   const p = await page();
   p.run(`globalThis.max = 200; globalThis.watching = false; globalThis.lateParts = [{ closest: () => null }];
     document.querySelectorAll = selector => selector.includes('data-late') ? lateParts : [];
-    document.documentElement = { get scrollHeight() { return max; } };
+    document.documentElement = { style: {} };
+    Object.defineProperty(document.getElementById('view'), 'offsetHeight', { get: () => max });
     scrollTo = (x, y) => { scrollY = Math.min(y, max); };
     ResizeObserver = class { constructor(fn) { globalThis.resized = fn; } observe() { watching = true; } disconnect() { watching = false; } };`);
   p.location.hash = '#kniha-ma';
@@ -352,7 +353,8 @@ test('similar books that wait below the reached place do not hold it', async () 
 });
 
 test('the stored place is given up when the reader takes over or another page is drawn', async () => {
-  for (const take of [p => p.fire('wheel'), p => p.fire('pointerdown'), p => p.fire('keydown', { key: 'PageDown' }), p => p.run("setView('candidates')")]) {
+  for (const take of [p => p.fire('wheel'), p => p.fire('pointerdown'), p => p.fire('keydown', { key: 'PageDown' }),
+    p => p.fire('keydown', { key: 'Home', ctrlKey: true }), p => p.fire('keydown', { key: 'ArrowUp', metaKey: true }), p => p.run("setView('candidates')")]) {
     const p = await heldPage();
     take(p);
     p.grow(900);
@@ -373,9 +375,26 @@ test('a scroll of the reader gives the stored place up, one that comes with a ne
   assert.deepEqual([p.run('scrollY'), p.run('detailHeld')], [0, null]);
 });
 
+test('the browser does not scroll on its own while a book returns to its place, and does again for a list', async () => {
+  const p = await heldPage(), anchor = () => p.run('document.documentElement.style.overflowAnchor');
+  assert.deepEqual([anchor(), p.history.scrollRestoration], ['none', 'manual']);
+  p.fire('wheel');
+  assert.deepEqual([anchor(), p.history.scrollRestoration], ['', 'manual']);
+  p.run("setView('candidates')");
+  assert.equal(p.history.scrollRestoration, 'auto');
+});
+
+test('going back to a list keeps the way its own entry returns to its place', async () => {
+  const p = await heldPage();
+  Object.assign(p.history, { state: { app: true, y: 0 }, scrollRestoration: 'manual' });
+  p.location.hash = '#candidates';
+  p.run('detailOpen(location.hash)');
+  assert.equal(p.history.scrollRestoration, 'manual');
+});
+
 test('a reload by keyboard keeps the place not reached yet', async () => {
   const p = await heldPage();
-  for (const event of [{ key: 'F5' }, { key: 'Control', ctrlKey: true }, { key: 'r', ctrlKey: true }]) p.fire('keydown', event);
+  for (const event of [{ key: 'F5' }, { key: 'Control', ctrlKey: true }, { key: 'r', ctrlKey: true }, { key: 'ArrowLeft', altKey: true }, { key: 'PageDown', ctrlKey: true }]) p.fire('keydown', event);
   p.grow(900);
   assert.equal(p.run('scrollY'), 700);
 });
