@@ -410,6 +410,14 @@ class Looking(InAFolder):
         self.assertEqual(({"bare"}, {"samotar"}), self.looked_up())
         self.assertEqual(({"bare"}, set()), self.looked_up("bare"))
 
+    def test_a_named_series_of_a_researched_world_with_a_volume_the_world_lacks(self):
+        line = lambda n, key: {"line": "whole", "n": n, "cz": key, "en": key, "year": 2000 + n, "key": key}
+        for books, settled in (([line(1, "krev-elfu"), line(2, "cas-opovrzeni")], True), ([line(1, "krev-elfu")], False)):
+            with self.subTest(settled):
+                self.put("book-worlds.json", {"worlds": {"w": {"author": "Andrzej Sapkowski", "lines": [{"id": "whole"}], "books": books}}})
+                self.assertEqual(set() if settled else {"whole"}, self.looked_up("whole")[0])
+                self.assertEqual(settled, bool(Path("found.jsonl").read_text(encoding="utf-8")))
+
     def test_an_unknown_id_or_a_shared_world_stops_it(self):
         with self.assertRaises(SystemExit) as end:
             self.looked_up("whole", "nothing", "world")
@@ -463,6 +471,12 @@ class Checking(InAFolder):
 
     def test_a_volume_that_is_also_a_member(self):
         self.assertIn("Čas opovržení is on the shelf as cas-opovrzeni", self.problems(lambda s: s["members"].append({"key": "cas-opovrzeni", "n": 4})))
+
+    def test_a_rated_volume_that_is_also_a_member(self):
+        self.put("book-reviews.json", {"reviews": {**READS, "r:cas-opovrzeni-andrzej-sapkowski": {
+            "title": "Čas opovržení", "author": "Andrzej Sapkowski", "score": "endorse"}}})
+        self.assertIn("Čas opovržení is on the shelf as cas-opovrzeni (run settle)",
+                      self.problems(lambda s: s["members"].append({"key": "cas-opovrzeni", "n": 4})))
 
     def test_a_member_with_the_name_of_another_volume(self):
         self.put("book-cache.json", {"books": BOOKS + [{"key": "vez", "title": "Wieża Jaskółki", "czTitle": "Čas opovržení", "author": "Andrzej Sapkowski"}]})

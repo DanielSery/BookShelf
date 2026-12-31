@@ -72,7 +72,9 @@ class Folder(unittest.TestCase):
     def rated_volumes(self):
         """The owner rated all four: two as volumes that are not on the shelf, one of them read before, and two single books."""
         self.put_series(pripady={"name": "Případy", "kind": "series", "members": [], "read": ["Láska"], "others": [
-            {"id": "vrah-jan-novak", "n": 2, "title": "Vrah"}, {"id": "laska-eva-mala", "n": 3, "title": "Láska"}]})
+            {"id": "vrah-jan-novak", "n": 2, "title": "Vrah", "author": "Jan Novák"},
+            {"id": "laska-eva-mala", "n": 3, "title": "Láska", "author": "Eva Malá"},
+            {"id": "x", "n": 1, "title": "První", "author": "Jan Novák", "in": "vrah-jan-novak"}]})
         self.rated(("r:vrah-jan-novak", "Vrah", "Jan Novák"), ("r:laska-eva-mala", "Láska", "Eva Malá"),
                    ("r:smich-petr-bily", "Smích", "Petr Bílý"), ("r:strach-ota-cerny", "Strach", "Ota Černý"))
 
@@ -592,6 +594,26 @@ class Add(Folder):
         self.assertEqual(["Vrah"], [r["title"] for r, _ in screen.open_rows(screen.Decided(any_reader=True))])
         self.assertEqual([], screen.open_rows(screen.Decided()))
         self.assertEqual({"Vrah"}, set(self.add(all=True)))
+
+    def test_a_rated_volume_takes_its_place_whatever_series_the_marking_pass_named(self):
+        for more in ({}, {"series": "Jiná řada"}, {"series": "Případy", "n": 2}):
+            with self.subTest(more):
+                Path("book-cache.json").write_text(json.dumps({"books": []}), encoding="utf-8")
+                write("book-screened.jsonl", self.screened(self.crime, {}, **more))
+                self.rated_volumes()
+                self.add(all=True)
+                series = json.loads(Path("book-series.json").read_text(encoding="utf-8"))["series"]
+                self.assertEqual(["pripady"], list(series))
+                s = series["pripady"]
+                self.assertEqual([{"key": "vrah", "n": 2, "was": "vrah-jan-novak"}], s["members"])
+                self.assertEqual({"laska-eva-mala": None, "x": "vrah"}, {e["id"]: e.get("in") for e in s["others"]})
+                self.assertNotIn("open", s)
+
+    def test_a_rated_volume_under_another_number_is_left_out_and_named(self):
+        write("book-screened.jsonl", self.screened(self.crime, {}, series="Případy", n=5))
+        self.rated_volumes()
+        self.assertEqual({}, self.add(all=True))
+        self.assertIn("Vrah: the owner rated volume 2 of Případy, Vrah; which one this is needs a look", self.out)
 
     def series_after(self, n, **series):
         self.put_series(**series)

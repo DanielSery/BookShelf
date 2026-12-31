@@ -155,10 +155,12 @@ class Decided:
             self.keys.add(b["key"])
             for t in (b.get("czTitle"), b.get("title")):
                 self.note(t, b.get("author"))
-        volumes = off_shelf_volumes() if any_reader else {}
+        volumes, self.rated = off_shelf_volumes() if any_reader else {}, {}
         for r in readlog.rows(withdrawn=True):
             if r["id"] not in volumes or r["title"] in volumes[r["id"]]:
                 self.note(r["title"], r["author"])
+            else:
+                self.rated[r["id"]] = r["title"]
         for r in jsonl(REJECTS):
             if any_reader and (r.get("filter") or "").startswith("axis:"):
                 continue
@@ -172,8 +174,7 @@ class Decided:
                     self.keys.add(r["key"])
 
     def note(self, title, author):
-        title = fold(title)
-        for x in {flat(x) for x in [title, *re.split(r"[()]", title)]} - {""}:
+        for x in title_names(title):
             self.titles.add(x)
             self.pairs.update((x, a) for a in surnames(fold(author)))
 
@@ -183,6 +184,20 @@ class Decided:
             return t in self.titles
         return any(a in self.authors or (t, a) in self.pairs
                    or any(a == sa and len(sn) > 4 and t.startswith(sn) for sn, sa in self.series) for a in names)
+
+
+def title_names(title):
+    """`Czech (Original)` as a whole and both its parts."""
+    title = fold(title)
+    return {flat(x) for x in [title, *re.split(r"[()]", title)]} - {""}
+
+
+def rated_volumes(doc, rated, r):
+    """[(series, entry)] of the volumes in `others` that the owner rated, `rated` {r: id: title}, and that this book can be."""
+    names, by = title_names(r["title"]) | title_names(r.get("en")), set(surnames(fold(r["author"])))
+    return [(s, e) for s in doc["series"].values() for e in s.get("others", ())
+            if "r:" + e["id"] in rated and by & set(surnames(fold(e["author"])))
+            and any(names & title_names(t) for t in (rated["r:" + e["id"]], e["title"], e.get("orig")))]
 
 
 def off_shelf_volumes():
@@ -740,6 +755,9 @@ def add(a):
         why = left_out(r) or (None if a.all else cannot_start(doc, r, authors, ready)) or (
             "already here under another title or spelling"
             if decided.has(r["title"], r["author"]) or decided.has(r.get("en"), r["author"]) else None)
+        volume = rated_volumes(doc, decided.rated, r) if decided.rated and not why else []
+        if len(volume) > 1 or volume and r.get("n") is not None and r["n"] != volume[0][1]["n"]:
+            why = "the owner rated " + " or ".join(f"volume {e['n']} of {s['name']}, {e['title']}" for s, e in volume) + "; which one this is needs a look"
         if why:
             print(f"  ~ {score[r['id']]} {r['title']}: {why}")
             continue
@@ -767,13 +785,21 @@ def add(a):
         marks["c:" + key] = {"id": "c:" + key, "m": dict(sorted(r["m"].items())), "vd": vd}
         profiles["c:" + key] = {"id": "c:" + key, "tags": dict(sorted(r["tags"].items(), key=lambda x: (-x[1], x[0]))),
                                 **({"vd": r["tagsVd"]} if r.get("tagsVd") else {})}
-        if r.get("series"):
+        if volume:
+            # The rating hangs on the id of the volume, so the book takes it over whatever series the marking pass named.
+            s, e = volume[0]
+            s["others"].remove(e)
+            s["members"].append({"key": key, "n": e["n"], "was": e["id"]})
+            for x in (x for o in doc["series"].values() for x in o.get("others", ()) if x.get("in") == e["id"]):
+                x["in"] = key
+        elif r.get("series"):
             s = series_of(doc, r, authors) or doc["series"].setdefault(
                 next(i for i in [flat(r["series"]), f"{flat(r['series'])}-{by}"] if i not in doc["series"]), {"name": r["series"], "nameEn": r["series"], "kind": "series", "members": [], "read": [],
                                     "rejected": [], "volumes": None, "note": ""})
             if s.get("kind") != "universe" and (r.get("n") is None or all(e["n"] != r["n"] for e in s.get("others", ()))):
                 s["open"] = True
                 unconfirmed.add(next(i for i, x in doc["series"].items() if x is s))
+        if volume or r.get("series"):
             before = [m["key"] for m in s["members"] if m["key"] in authors and m["key"] != key]
             if veto_of(r["m"]) and any(k in open_before for k in before) and not any(
                     veto_of(marks.get("c:" + k, {}).get("m", {})) for k in before):

@@ -353,6 +353,10 @@ class Shelf:
                 out.append(key)
         return out
 
+    def read_before(self, s):
+        """The ids of the volumes read before the series was on the shelf: they stay in `others` for good."""
+        return {self.reads[t]["key"] for t in s["read"] if t in self.reads}
+
     def authors(self, s):
         """The authors of a series, first name first, the most frequent first."""
         names = [n for m in s["members"] for n in natural(self.books[m["key"]]["author"])]
@@ -538,8 +542,14 @@ def settled(s, listed, books):
     years = [at[n][0]["year"] for n in range(1, s["volumes"] + 1)]
     if None in years or years != sorted(years):
         return False
-    return all(any(book_forms(books[m["key"]])[0] & {f for t in (v["label"], v["orig"]) if t for f in title_forms(t)} for v in at.get(m["n"], []))
-               for m in s["members"])
+    return at_their_numbers(s, listed, books)
+
+
+def at_their_numbers(s, listed, books):
+    """Whether a list has every shelf book of the series at its number."""
+    def is_it(v, key):
+        return v.get("key") == key or book_forms(books[key])[0] & {f for t in (v.get("label"), v.get("title"), v["orig"]) if t for f in title_forms(t)}
+    return all(any(v["n"] == m["n"] and is_it(v, m["key"]) for v in listed) for m in s["members"])
 
 
 def from_world(sid, s, world):
@@ -571,8 +581,9 @@ def volumes(a):
     for sid, s in shelf.series.items():
         if s["kind"] != "series" or (sid not in named if a.ids else "others" in s and s["volumes"] and not a.all):
             continue
-        if sid in worlds:
-            listed = from_world(sid, s, worlds[sid])
+        listed = from_world(sid, s, worlds[sid]) if sid in worlds else []
+        # A named series can have a new volume that the world does not know; its old list would pass for the whole one.
+        if sid in worlds and (not a.ids or at_their_numbers(s, listed, shelf.books)):
             found.append({"id": sid, "volumes": max((v["n"] for v in listed if v["n"]), default=None), "sources": ["book-worlds.json"], "list": listed})
             continue
         authors = shelf.authors(s)
@@ -874,7 +885,7 @@ def settle(_):
     shelf = Shelf()
     moved, unsure = {}, []
     for sid, s in shelf.series.items():
-        read = {shelf.reads[t]["key"] for t in s["read"] if t in shelf.reads}
+        read = shelf.read_before(s)
         for m in s["members"]:
             for e in list(s.get("others", ())):
                 if e["id"] in read or e.get("in"):
@@ -934,7 +945,7 @@ def volume_problems(shelf):
         for source in s.get("from", ()):
             if source.startswith(WIKIDATA):
                 lists[source].append(sid)
-        numbered = collections.defaultdict(list)
+        numbered, read = collections.defaultdict(list), shelf.read_before(s)
         for e in s.get("others", ()):
             if isinstance(e["n"], int):
                 numbered[e["n"]].append(e["title"])
@@ -952,7 +963,7 @@ def volume_problems(shelf):
                 problems.append(f"{sid}: {e['title']} is in {e['in']!r}, which is no book")
             for m in s["members"]:
                 book = shelf.books.get(m["key"])
-                if book and e["id"] not in rows and not e.get("in") and same_volume(book, e):
+                if book and e["id"] not in read and not e.get("in") and same_volume(book, e):
                     if disputed(s, m, book, e):
                         named.append(f"{sid}: {m['key']}, volume {m['n']}, has the title of volume {e['n']}, {e['title']}")
                     else:

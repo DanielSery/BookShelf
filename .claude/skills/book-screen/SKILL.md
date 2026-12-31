@@ -88,6 +88,8 @@ and novels for teenagers and children (by the genre heading, or by the keywords 
    it takes every marked title, also those the owner's floor left out. Only a `drop` reason keeps a title off; blocking
    markers are stored with the book, for the readers who hide that topic. The Czech blurbs go to `texts-cs/wider.jsonl`.
    Rows marked before the newer tags are marked again in steps 3 and 4; `add --picked` leaves out and names one that was not.
+   A volume the owner rated before it was here takes its place in its series and its rating; one whose number does not fit is
+   left out and named.
 6. Series, covers, lists, map and check as in steps 4 and 5 above, without pitches, and `python tools/texts.py check`.
 
 **Shelf books without a score** ("not enough known" on the page): `python tools/taste.py batches <scratchdir> --thin`
