@@ -615,6 +615,27 @@ class Add(Folder):
         self.assertEqual({}, self.add(all=True))
         self.assertIn("Vrah: the owner rated volume 2 of Případy, Vrah; which one this is needs a look", self.out)
 
+    def test_a_rated_volume_with_another_original_title_and_no_number_is_left_out_and_named(self):
+        for en, orig, here in (("Blood", "Murder", False), ("Murder", "Murder", True), (None, "Murder", True), ("Murder", None, True)):
+            with self.subTest(en=en, orig=orig):
+                Path("book-cache.json").write_text(json.dumps({"books": []}), encoding="utf-8")
+                write("book-screened.jsonl", self.screened(self.crime, {}, en=en))
+                self.put_series(pripady={"name": "Případy", "kind": "series", "members": [], "read": [], "others": [
+                    {"id": "vrah-jan-novak", "n": 2, "title": "Vrah", "author": "Jan Novák", **({"orig": orig} if orig else {})}]})
+                self.rated(("r:vrah-jan-novak", "Vrah", "Jan Novák"))
+                self.assertEqual({"Vrah"} if here else set(), set(self.add(all=True)))
+                self.assertEqual(not here, "Vrah: the owner rated volume 2 of Případy, Vrah; which one this is needs a look" in self.out)
+
+    def test_a_run_that_failed_can_be_repeated_for_a_rated_volume(self):
+        write("book-screened.jsonl", self.screened(self.crime, {}))
+        self.rated_volumes()
+        before = Path("book-series.json").read_text(encoding="utf-8")
+        for target, name in ((screen.taste, "save_taste"), (screen.similarity, "save_profiles"), (screen.texts, "save")):
+            with self.subTest(name), mock.patch.object(target, name, side_effect=OSError), self.assertRaises(OSError):
+                self.add(all=True)
+            self.assertEqual(before, Path("book-series.json").read_text(encoding="utf-8"))
+        self.assertEqual({"Vrah"}, set(self.add(all=True)))
+
     def series_after(self, n, **series):
         self.put_series(**series)
         write("book-screened.jsonl", self.screened(self.crime, {}, series="Případy", n=n, volumes=9))

@@ -200,6 +200,13 @@ def rated_volumes(doc, rated, r):
             and any(names & title_names(t) for t in (rated["r:" + e["id"]], e["title"], e.get("orig")))]
 
 
+def may_be(r, e):
+    """By the number, else by the original titles: the Czech title can be only the name of the series."""
+    if r.get("n") is not None:
+        return r["n"] == e["n"]
+    return not (r.get("en") and e.get("orig")) or bool(title_names(r["en"]) & title_names(e["orig"]))
+
+
 def off_shelf_volumes():
     """{r: id of a volume that is not on the shelf: the titles the owner had read of its series before}"""
     doc = json.load(io.open(SERIES, encoding="utf-8"))
@@ -756,7 +763,7 @@ def add(a):
             "already here under another title or spelling"
             if decided.has(r["title"], r["author"]) or decided.has(r.get("en"), r["author"]) else None)
         volume = rated_volumes(doc, decided.rated, r) if decided.rated and not why else []
-        if len(volume) > 1 or volume and r.get("n") is not None and r["n"] != volume[0][1]["n"]:
+        if len(volume) > 1 or volume and not may_be(r, volume[0][1]):
             why = "the owner rated " + " or ".join(f"volume {e['n']} of {s['name']}, {e['title']}" for s, e in volume) + "; which one this is needs a look"
         if why:
             print(f"  ~ {score[r['id']]} {r['title']}: {why}")
@@ -821,15 +828,14 @@ def add(a):
     if a.dry:
         return
     doc["series"] = dict(sorted(doc["series"].items()))
-    for path, d in ((similarity.MEDIA, media), (ORIGIN, origin), (SERIES, doc)):
-        with io.open(path, "w", encoding="utf-8", newline="\n") as f:
-            f.write(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
     taste.save_taste(marks)
     similarity.save_profiles(profiles)
     texts.save("shelf", czech)
-    # Last: a book in the cache counts as added, so a run that failed before this can simply be repeated.
-    with io.open(similarity.CACHE, "w", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(cache, ensure_ascii=False, indent=1) + "\n")
+    # Last the series and the cache: a rated volume in `members` and a book in the cache count as here, so a run that
+    # failed before these two can simply be repeated.
+    for path, d in ((similarity.MEDIA, media), (ORIGIN, origin), (SERIES, doc), (similarity.CACHE, cache)):
+        with io.open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
     with io.open(REJECTS, "a", encoding="utf-8", newline="\n") as f:
         for r, p in vetoed:
             f.write(json.dumps({"entity": r["title"], "key": flat(r["title"])[:44].strip("-"), "level": "title",
