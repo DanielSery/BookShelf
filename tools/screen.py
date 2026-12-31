@@ -18,14 +18,15 @@ For any reader, without the owner's taste (no blocks, no floor, the most widely 
     python tools/screen.py editions <file>             # candidates without a row in book-editions.jsonl, to be found
                                                        # by `python tools/fetch-editions.py works <file>`
     python tools/screen.py popularity [--minutes 600]  # libraries per title, into book-popularity.jsonl; resumable
-    python tools/screen.py batches <outdir> --popular 4000 [--dry]
+    python tools/screen.py batches <outdir> --popular 4000 [--unmatched] [--dry]
         -> <outdir>/popular.tsv with every pick, and <outdir>/wider_NNN.txt for those not marked yet: the instructions
-           of tools/wider-prompt.md and the books, one file for one agent, which writes wider_NNN.out beside it
+           of tools/wider-prompt.md and the books, one file for one agent, which writes wider_NNN.out beside it;
+           --unmatched fills up with titles that no library was found for, after all others
     python tools/screen.py merge <outdir>/wider_*.out  # refused lines go to <outdir>/again.txt, to be sent once more
     python tools/screen.py spent [--step marking --books 120 --tokens 60000]
         -> notes what a batch cost in book-runs.jsonl, and shows what all of them cost
     python tools/screen.py add --all [--picked <outdir>/popular.tsv] [--dry]
-        -> every marked title without a `drop` reason, or only the picked ones
+        -> every marked title without a `drop` reason, or only the picked ones that have the newer tags
 """
 import argparse
 import datetime
@@ -145,7 +146,8 @@ def surnames(author):
 
 class Decided:
     """What is on the shelf, read or rejected, matched on title and author; `Czech (Original)` counts as both.
-    With `any_reader`, a reject by the owner's taste does not count."""
+    With `any_reader`, a reject by the owner's taste does not count, nor a volume of a series that the owner rated
+    while it was not on the shelf."""
 
     def __init__(self, any_reader=False):
         self.keys, self.pairs, self.titles, self.authors, self.series = set(), set(), set(), set(), set()
@@ -153,8 +155,10 @@ class Decided:
             self.keys.add(b["key"])
             for t in (b.get("czTitle"), b.get("title")):
                 self.note(t, b.get("author"))
+        volumes = off_shelf_volumes() if any_reader else {}
         for r in readlog.rows(withdrawn=True):
-            self.note(r["title"], r["author"])
+            if r["id"] not in volumes or r["title"] in volumes[r["id"]]:
+                self.note(r["title"], r["author"])
         for r in jsonl(REJECTS):
             if any_reader and (r.get("filter") or "").startswith("axis:"):
                 continue
@@ -179,6 +183,12 @@ class Decided:
             return t in self.titles
         return any(a in self.authors or (t, a) in self.pairs
                    or any(a == sa and len(sn) > 4 and t.startswith(sn) for sn, sa in self.series) for a in names)
+
+
+def off_shelf_volumes():
+    """{r: id of a volume that is not on the shelf: the titles the owner had read of its series before}"""
+    doc = json.load(io.open(SERIES, encoding="utf-8"))
+    return {"r:" + e["id"]: s.get("read", ()) for s in doc["series"].values() for e in s.get("others", ())}
 
 
 def print_here(cz):
@@ -455,14 +465,14 @@ def write_batches(rows, outdir, size):
 
 def popular_batches(a):
     known = {r["k"]: r for r in jsonl(POPULARITY)}
-    held = {k: r["n"] for k, r in known.items() if r.get("n")}
-    by_genre = {g: [] for g in POPULAR}
+    held = {k: r.get("n") or 0 for k, r in known.items()}
+    by_genre, unmatched = {g: [] for g in POPULAR}, {g: [] for g in POPULAR}
     waiting, unsure = 0, 0
     for c in in_print():
         waiting += c["id"] not in known
         unsure += "tries" in known.get(c["id"], {})
         if c["id"] in held:
-            by_genre[c["genre"]].append(c)
+            (by_genre if held[c["id"]] else unmatched)[c["genre"]].append(c)
     share = shares(a.popular, {g: len(cs) for g, cs in by_genre.items()})
     os.makedirs(a.outdir, exist_ok=True)
     picks = []
@@ -472,6 +482,11 @@ def popular_batches(a):
         got = cs[:share[g]]
         picks += got
         print(f"{g:10} {len(cs):6} {len(got):6}  " + (f"{held[got[0]['id']]} to {held[got[-1]['id']]}" if got else "-"))
+    if a.unmatched:
+        share = shares(a.popular - len(picks), {g: len(cs) for g, cs in unmatched.items()})
+        rest = [c for g, cs in unmatched.items() for c in sorted(cs, key=lambda c: c["id"])[:share[g]]]
+        picks += rest
+        print(f"{len(rest)} of {sum(map(len, unmatched.values()))} picked that no library was found for")
     path = f"{a.outdir}/popular.tsv"
     with io.open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("genre\tlibraries\tid\ttitle\tauthor\tstate\n")
@@ -715,9 +730,11 @@ def add(a):
             return "no Czech print here"
         if missing(r, markers):
             return "no " + " and no ".join(missing(r, markers)) + "; batches sends it again"
+        if a.picked and not r.get("tagsVd"):
+            return "marked before the newer tags; mark it again first"
         return None
 
-    ready, added = [r for r in good if not left_out(r)], 0
+    ready, added, unconfirmed = [r for r in good if not left_out(r)], 0, set()
     for r in good:
         cz = editions.get(r["id"], {})
         why = left_out(r) or (None if a.all else cannot_start(doc, r, authors, ready)) or (
@@ -753,7 +770,10 @@ def add(a):
         if r.get("series"):
             s = series_of(doc, r, authors) or doc["series"].setdefault(
                 next(i for i in [flat(r["series"]), f"{flat(r['series'])}-{by}"] if i not in doc["series"]), {"name": r["series"], "nameEn": r["series"], "kind": "series", "members": [], "read": [],
-                                    "rejected": [], "volumes": r.get("volumes"), "note": ""})
+                                    "rejected": [], "volumes": None, "note": ""})
+            if s.get("kind") != "universe" and (r.get("n") is None or all(e["n"] != r["n"] for e in s.get("others", ()))):
+                s["open"] = True
+                unconfirmed.add(next(i for i, x in doc["series"].items() if x is s))
             before = [m["key"] for m in s["members"] if m["key"] in authors and m["key"] != key]
             if veto_of(r["m"]) and any(k in open_before for k in before) and not any(
                     veto_of(marks.get("c:" + k, {}).get("m", {})) for k in before):
@@ -769,6 +789,9 @@ def add(a):
     if now_blocked:
         print(f"{len(now_blocked)} series on the shelf get a first blocked volume, so the owner no longer sees them: "
               + ", ".join(sorted(now_blocked)))
+    if unconfirmed:
+        print(f"{len(unconfirmed)} series whose list of volumes is not confirmed, the ids for `series.py volumes --ids`:\n"
+              + "\n".join(sorted(unconfirmed)))
     if a.dry:
         return
     doc["series"] = dict(sorted(doc["series"].items()))
@@ -788,7 +811,8 @@ def add(a):
                                 "why": f"Blocked by the marker \"{markers[p['veto']]['label']}\".", "at": today,
                                 "source": "screen"}, ensure_ascii=False) + "\n")
     if added:
-        print(f"\nNext: python tools/fetch-library.py {today}      (covers)\n"
+        print("\nNext: python tools/series.py settle, volumes and fill\n"
+              f"      python tools/fetch-library.py {today}      (covers)\n"
               "      python tools/similarity.py build           (map; about 3 minutes)")
 
 
@@ -801,6 +825,7 @@ def main():
     s.add_argument("--ranked", help="only titles the old quick ranking gave this or more, or a range; 4 and 5 need no summary")
     s.add_argument("--size", type=int, help=f"titles a batch; 60, with --popular {WIDER_SIZE}"), s.add_argument("--limit", type=int, default=600)
     s.add_argument("--popular", type=int, metavar="N", help="the N most widely held for any reader; ignores the other filters")
+    s.add_argument("--unmatched", action="store_true", help="with --popular: also titles looked up without a library, after all others")
     s.add_argument("--dry", action="store_true", help="only the counts, and with --popular the list of picks")
     s = sub.add_parser("editions")
     s.add_argument("file")
@@ -816,7 +841,7 @@ def main():
     s = sub.add_parser("add")
     s.add_argument("ids", nargs="*"), s.add_argument("--min", type=int, default=65), s.add_argument("--dry", action="store_true")
     s.add_argument("--all", action="store_true", help="every marked title without a drop reason: no blocks, no floor")
-    s.add_argument("--picked", metavar="TSV", help="only the titles of a popular.tsv")
+    s.add_argument("--picked", metavar="TSV", help="only the titles of a popular.tsv, marked with the newer tags")
     a = ap.parse_args()
     {"batches": batches, "editions": editions_to_find, "popularity": popularity, "merge": merge, "spent": spent,
      "list": listing, "add": add}[a.cmd](a)

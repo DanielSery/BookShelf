@@ -360,12 +360,60 @@ class Settling(InAFolder):
         self.assertIn("cas-opovrzeni is volume 5, 'Čas opovržení' is volume 4", out)
         self.assertIn("cas-opovrzeni is volume 5, 'Chrzest ognia' is volume 5", out)
 
+    def test_one_rated_while_it_was_not_here_takes_its_rating_along(self):
+        self.put("book-reviews.json", {"reviews": {**READS, "r:cas-opovrzeni-andrzej-sapkowski": {
+            "title": "Čas opovržení", "author": "Andrzej Sapkowski", "score": "endorse"}}})
+        self.change("witcher", lambda s: s["members"].append({"key": "cas-opovrzeni", "n": 4}))
+        self.run_tool(se.settle)
+        after = self.series()["witcher"]
+        self.assertEqual("cas-opovrzeni-andrzej-sapkowski", after["members"][-1].get("was"))
+        self.assertNotIn(4, [e["n"] for e in after["others"]])
+        self.assertEqual(["c:cas-opovrzeni"], [r["id"] for r in se.readlog.rows(kind="c")])
+
     def test_a_read_one_stays(self):
         self.put("book-cache.json", {"books": BOOKS + [{"key": "prani", "title": "Poslední přání", "author": "Andrzej Sapkowski"}]})
         self.change("witcher", lambda s: s["members"].append({"key": "prani", "n": 1}))
         before = self.series()
         self.run_tool(se.settle)
         self.assertEqual(self.series(), before)
+
+
+class Looking(InAFolder):
+    """What `volumes` looks up; no source knows any volume."""
+
+    def setUp(self):
+        super().setUp()
+        whole = {**WITCHER, "members": [{"key": "krev-elfu", "n": 1}, {"key": "cas-opovrzeni", "n": 2}], "read": [], "volumes": 2, "others": []}
+        self.put("book-series.json", {"series": {"whole": whole, "bare": {**whole, "volumes": None, "members": [{"key": "samotar", "n": 1}]},
+                                                 "world": WORLD}})
+        self.put("book-worlds.json", {"worlds": {}})
+        self.put("book-profiles.jsonl", {"id": "c:samotar", "tags": {}})
+        Path("wd.jsonl").write_text("", encoding="utf-8")
+
+    def looked_up(self, *ids, **more):
+        Path("ids.txt").write_text("\n".join(ids), encoding="utf-8")
+        for old in Path().glob("volumes_*.jsonl"):
+            old.unlink()
+        with contextlib.redirect_stdout(io.StringIO()):
+            se.volumes(SimpleNamespace(**{"outdir": ".", "cnb": "cnb.jsonl", "wikidata": "wd.jsonl", "size": 20, "all": False,
+                                          "ids": "ids.txt" if ids else None, **more}))
+        groups = [json.loads(l) for p in sorted(Path().glob("volumes_*.jsonl")) for l in p.read_text(encoding="utf-8").splitlines()]
+        return {s["id"] for g in groups for s in g["series"]}, {b["book"] for g in groups for b in g["books"]}
+
+    def test_only_the_named_series_also_a_whole_one(self):
+        self.assertEqual(({"whole"}, set()), self.looked_up("whole"))
+
+    def test_without_ids_those_that_lack_a_total_and_loose_books(self):
+        self.put("book-profiles.jsonl", {"id": "c:samotar", "tags": {"series": 1}})
+        self.assertEqual(({"bare"}, set()), self.looked_up())
+        self.change("bare", lambda s: s.update(members=[{"key": "krev-elfu", "n": 1}]))
+        self.assertEqual(({"bare"}, {"samotar"}), self.looked_up())
+        self.assertEqual(({"bare"}, set()), self.looked_up("bare"))
+
+    def test_an_unknown_id_or_a_shared_world_stops_it(self):
+        with self.assertRaises(SystemExit) as end:
+            self.looked_up("whole", "nothing", "world")
+        self.assertIn("no such series: nothing, world", str(end.exception.code))
 
 
 class Merging(InAFolder):

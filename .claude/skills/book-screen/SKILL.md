@@ -37,10 +37,16 @@ What it gives up: of 30 books blocked after research, the summary alone caught 1
 3. **Add.** `python tools/screen.py add --dry`, then without `--dry`. It takes scores of 65 or more (`--min`; the floor of Recommend, set by the reader 2026-12-27), leaves out a
    later volume when the shelf lacks the first, and records a clearly blocked title in `book-rejects.jsonl`. After the
    reader has reviewed more books, `add` alone can find more: the stored markers are scored again with the new weights.
-4. **Covers, pitches and map.** `python tools/fetch-library.py <today>` (record link and Czech cover),
+4. **Series, covers, pitches and map.** First the volumes: `python tools/series.py settle`, or a volume that came to the shelf
+   stands in its series twice. `add` marks a series `open` when its list of volumes is not confirmed, and prints the ids: put
+   them into a file for `python tools/series.py volumes <scratchdir> --cnb F --wikidata F --ids <file>` (both sources come from
+   its commands `cnb` and `wikidata`), one agent per batch with `tools/series-prompt.md`, then `fill` with `found.jsonl` and the
+   answers. A list confirmed whole is no longer `open`. Then `python tools/fetch-library.py <today>` (record link and Czech cover),
    `python tools/fetch-media.py <today>` (Open Library cover for the published page), `python tools/fetch-origin.py`,
-   `python tools/pitch.py batches <scratchdir> --min 65` with `tools/pitch-prompt.md`, the same with `tools/tips.py` and `tools/tips-prompt.md` (the treasure line), and last
-   `python tools/similarity.py build` in the background.
+   `python tools/pitch.py batches <scratchdir> --min 65` with `tools/pitch-prompt.md`, then the lists:
+   `python tools/booklists.py match`, `ages` and `match` again. When `python tools/similarity.py status` reports books on an
+   older vocabulary, `similarity.py batches <scratchdir> --add` with `tools/similarity-prompt.md` and `merge --add`. Last
+   `python tools/similarity.py build` in the background. The treasure line of `tools/tips.py` is no longer written, as no page shows it.
 5. **Check.** `python tools/series.py check`, `python tools/taste.py status` and `python tools/similarity.py status` report
    nothing missing.
 6. **Report** what was added with its score word (Endorse 85, Recommend 65, Neutral 55, Discourage 45), what was
@@ -64,6 +70,8 @@ and novels for teenagers and children (by the genre heading, or by the keywords 
    ends with a message when another one is going on. The computer must stay on and awake.
 3. **Pick.** `python tools/screen.py batches <scratchdir> --popular 4000 --dry` prints the share of each genre and lists
    the picks with their library counts in `popular.tsv`. Without `--dry` it also writes the batches, `wider_NNN.txt`.
+   `--unmatched` also takes titles that were looked up and not found in any library, as 0 libraries and after all others; use it
+   only to bring in the rest of the candidates.
 4. **Mark, the cheaper way.** Each `wider_NNN.txt` holds all an agent needs: the instructions of `tools/wider-prompt.md` and
    the books, without what the catalogue already says. One Opus agent per file, told only: read this file once, whole (`Read` with
    `allow_large: true`), write the result with one `Write` to `wider_NNN.out` beside it, read and run nothing else, answer
@@ -79,8 +87,8 @@ and novels for teenagers and children (by the genre heading, or by the keywords 
 5. **Add.** `python tools/screen.py add --all --picked <scratchdir>/popular.tsv`, first with `--dry`. Without `--picked`
    it takes every marked title, also those the owner's floor left out. Only a `drop` reason keeps a title off; blocking
    markers are stored with the book, for the readers who hide that topic. The Czech blurbs go to `texts-cs/wider.jsonl`.
-   Rows marked before the newer tags are marked again in steps 3 and 4; finish those first, or `add` takes the old row.
-6. Covers, map and check as in steps 4 and 5 above, without pitches and treasure lines, and `python tools/texts.py check`.
+   Rows marked before the newer tags are marked again in steps 3 and 4; `add --picked` leaves out and names one that was not.
+6. Series, covers, lists, map and check as in steps 4 and 5 above, without pitches, and `python tools/texts.py check`.
 
 **Shelf books without a score** ("not enough known" on the page): `python tools/taste.py batches <scratchdir> --thin`
 writes them out, to be marked again with `tools/taste-prompt.md` and `python tools/taste.py merge <outputs>`.

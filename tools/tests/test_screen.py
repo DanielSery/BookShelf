@@ -52,6 +52,7 @@ class Folder(unittest.TestCase):
         write("book-annotations.jsonl", *({"k": k, "a": "O knize."} for k in self.works))
         write("book-screened.jsonl")
         write("book-rejects.jsonl")
+        self.put_series()
         for target, value in ((ai_rank, {"load_works": lambda: self.works}),
                               (screen.similarity, {"cache_books": lambda: [], "PROMPT": PROMPT}),
                               (screen.readlog, {"rows": lambda **_: []}),
@@ -59,6 +60,21 @@ class Folder(unittest.TestCase):
             patch = mock.patch.multiple(target, **value)
             patch.start()
             self.addCleanup(patch.stop)
+
+    def put_series(self, **series):
+        Path("book-series.json").write_text(json.dumps({"series": series}), encoding="utf-8")
+
+    def rated(self, *rows):
+        patch = mock.patch.object(screen.readlog, "rows", lambda **_: [dict(zip(("id", "title", "author"), r)) for r in rows])
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def rated_volumes(self):
+        """The owner rated all four: two as volumes that are not on the shelf, one of them read before, and two single books."""
+        self.put_series(pripady={"name": "Případy", "kind": "series", "members": [], "read": ["Láska"], "others": [
+            {"id": "vrah-jan-novak", "n": 2, "title": "Vrah"}, {"id": "laska-eva-mala", "n": 3, "title": "Láska"}]})
+        self.rated(("r:vrah-jan-novak", "Vrah", "Jan Novák"), ("r:laska-eva-mala", "Láska", "Eva Malá"),
+                   ("r:smich-petr-bily", "Smích", "Petr Bílý"), ("r:strach-ota-cerny", "Strach", "Ota Černý"))
 
     def screened(self, key, m, **more):
         w = self.works[key]
@@ -132,6 +148,11 @@ class Candidates(Folder):
               {"level": "title", "entity": "Smích", "author": "Petr Bílý", "filter": "access"})
         self.assertEqual({self.crime, self.love, self.fear}, self.ids())
 
+    def test_a_volume_the_owner_rated_before_it_was_here_stays_a_candidate(self):
+        self.rated_volumes()
+        self.assertEqual({self.crime}, self.ids())
+        self.assertTrue(screen.Decided().has("Vrah", "Jan Novák"), "for the owner it is read")
+
     def test_a_dropped_title_and_one_known_to_have_no_print_copy_are_left_out(self):
         write("book-screened.jsonl", {"id": self.love, "title": "Láska", "author": "Eva Malá", "drop": "a guide"})
         write("book-editions.jsonl", {"k": self.crime, "cz": PRINT}, {"k": self.laugh, "cz": {"state": "none"}})
@@ -151,7 +172,7 @@ class Candidates(Folder):
 
 class PopularBatches(Folder):
     def run_it(self, **more):
-        return quiet(screen.batches, types.SimpleNamespace(**{"popular": 4, "outdir": "out", "size": 60, "dry": False, **more}))
+        return quiet(screen.batches, types.SimpleNamespace(**{"popular": 4, "outdir": "out", "size": 60, "dry": False, "unmatched": False, **more}))
 
     def test_marked_ones_are_picked_but_not_sent_and_ones_without_an_edition_are_left_out(self):
         write("book-screened.jsonl", self.screened(self.crime, {"momentum": 1}, tagsVd="vd"))
@@ -172,6 +193,22 @@ class PopularBatches(Folder):
         self.run_it()
         self.assertIn("\tto mark", Path("out/popular.tsv").read_text(encoding="utf-8"))
         self.assertIn(self.crime, Path("out/wider_keys.json").read_text(encoding="utf-8"))
+
+    def test_unmatched_ones_come_after_all_others_and_only_on_request(self):
+        # Arrange
+        write("book-editions.jsonl", *({"k": k, "cz": PRINT} for k in self.works))
+        write("book-popularity.jsonl", {"k": self.love, "n": 1}, {"k": self.crime, "miss": "none"}, {"k": self.laugh, "r": [], "h": [], "n": 0})
+        picks = lambda **more: (self.run_it(dry=True, **more), [
+            l.split("\t")[1:3] for l in Path("out/popular.tsv").read_text(encoding="utf-8").splitlines()[1:]])
+        # Act
+        _, today = picks()
+        out, full = picks(unmatched=True)
+        _, one = picks(unmatched=True, popular=1)
+        # Assert
+        self.assertEqual([["1", self.love]], today)
+        self.assertEqual([["1", self.love], ["0", self.crime], ["0", self.laugh]], full)
+        self.assertEqual([["1", self.love]], one)
+        self.assertIn("1 candidates not looked up yet", out)
 
     def test_says_what_the_pick_does_not_cover(self):
         write("book-popularity.jsonl", {"k": self.love, "miss": "unsure", "tries": 1})
@@ -539,8 +576,47 @@ class Add(Folder):
         self.assertEqual({"blurb": blurb}, page["media"]["laska"])
 
     def test_picked_takes_only_the_listed_ones(self):
+        write("book-screened.jsonl", self.screened(self.crime, {}, tagsVd="vd"), self.screened(self.love, {}, tagsVd="vd"))
         Path("popular.tsv").write_text(f"genre\tlibraries\tid\nromance\t9\t{self.love}\n", encoding="utf-8")
         self.assertEqual({"Láska"}, set(self.add(all=True, picked="popular.tsv")))
+
+    def test_picked_leaves_out_and_names_one_marked_before_the_newer_tags(self):
+        write("book-screened.jsonl", self.screened(self.crime, {}), self.screened(self.love, {}, tagsVd="vd"))
+        Path("popular.tsv").write_text(f"genre\tlibraries\tid\ndetective\t9\t{self.crime}\nromance\t9\t{self.love}\n", encoding="utf-8")
+        self.assertEqual({"Láska"}, set(self.add(all=True, picked="popular.tsv")))
+        self.assertIn("Vrah: marked before the newer tags", self.out)
+
+    def test_a_volume_the_owner_rated_before_it_was_here_comes_for_everyone(self):
+        write("book-screened.jsonl", *(self.screened(k, {}) for k in (self.crime, self.love, self.laugh)))
+        self.rated_volumes()
+        self.assertEqual(["Vrah"], [r["title"] for r, _ in screen.open_rows(screen.Decided(any_reader=True))])
+        self.assertEqual([], screen.open_rows(screen.Decided()))
+        self.assertEqual({"Vrah"}, set(self.add(all=True)))
+
+    def series_after(self, n, **series):
+        self.put_series(**series)
+        write("book-screened.jsonl", self.screened(self.crime, {}, series="Případy", n=n, volumes=9))
+        self.add(all=True)
+        return json.loads(Path("book-series.json").read_text(encoding="utf-8"))["series"]["pripady"]
+
+    def test_a_new_series_has_no_total_and_an_open_list(self):
+        s = self.series_after(1)
+        self.assertEqual((True, None, [{"key": "vrah", "n": 1}]), (s["open"], s["volumes"], s["members"]))
+        self.assertIn("1 series whose list of volumes is not confirmed, the ids for `series.py volumes --ids`:\npripady\n", self.out)
+
+    def test_a_volume_opens_the_list_only_when_the_list_lacks_its_number(self):
+        known = {"name": "Případy", "kind": "series", "members": [], "read": [], "volumes": 2,
+                 "others": [{"id": "a", "n": 1, "title": "První"}, {"id": "b", "n": 2, "title": "Druhý"}]}
+        for n, is_open in ((2, False), (3, True), (None, True)):
+            with self.subTest(n):
+                Path("book-cache.json").write_text(json.dumps({"books": []}), encoding="utf-8")
+                s = self.series_after(n, pripady=known)
+                self.assertEqual((is_open, 2), (s.get("open", False), s["volumes"]))
+                self.assertEqual(is_open, "not confirmed" in self.out)
+
+    def test_a_shared_world_gets_no_list(self):
+        s = self.series_after(None, pripady={"name": "Případy", "kind": "universe", "members": [], "read": [], "volumes": None})
+        self.assertNotIn("open", s)
 
 
 if __name__ == "__main__":

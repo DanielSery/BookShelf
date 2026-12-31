@@ -11,8 +11,9 @@ so a series is one decision. book-series.json holds the grouping; book-cache.jso
     python tools/series.py cnb <cnb.xml.gz> <out>  # the shelf's authors in the Czech National Bibliography,
                                                   # https://aleph.nkp.cz/data/cnb.xml.gz
     python tools/series.py wikidata <out>         # their series on Wikidata, asked one request at a time
-    python tools/series.py volumes <outdir> --cnb F --wikidata F [--size 20]
-        -> found.jsonl, what these sources settle, and one Sonnet agent per batch file for the rest
+    python tools/series.py volumes <outdir> --cnb F --wikidata F [--size 20] [--ids F]
+        -> found.jsonl, what these sources settle, and one Sonnet agent per batch file for the rest;
+           --ids: only the series of this file, which `screen.py add` names, also those with a whole list
     python tools/series.py fill <files...> --cnb F --wikidata F   # adds the volumes that are not on the shelf
     python tools/series.py settle                 # after new books: volumes that are now on the shelf
     python tools/series.py check                  # stale or duplicate members, mistakes in the lists of volumes
@@ -563,9 +564,12 @@ def volumes(a):
     are for agents following tools/series-prompt.md."""
     shelf, czech, wd = Shelf(), Czech(a.cnb), wikidata_series(a.wikidata)
     worlds = {line["id"]: w for w in load(WORLDS)["worlds"].values() for line in w["lines"]}
+    named = set(io.open(a.ids, encoding="utf-8").read().split()) if a.ids else set()
+    if unknown := sorted(i for i in named if shelf.series.get(i, {}).get("kind") != "series"):
+        sys.exit(f"{a.ids}: no such series: {', '.join(unknown)}")
     found, left = [], []
     for sid, s in shelf.series.items():
-        if s["kind"] != "series" or "others" in s and s["volumes"] and not a.all:
+        if s["kind"] != "series" or (sid not in named if a.ids else "others" in s and s["volumes"] and not a.all):
             continue
         if sid in worlds:
             listed = from_world(sid, s, worlds[sid])
@@ -579,7 +583,7 @@ def volumes(a):
         cycle = cycle_of(s, books, records)
         known = max([v["n"] or 0 for v in listed] + [number(n) or 0 for n, _ in cycle], default=0)
         whole = {m["n"] for m in s["members"]} >= set(range(1, (s["volumes"] or 0) + 1)) and s["volumes"]
-        if whole and known <= s["volumes"]:
+        if whole and known <= s["volumes"] and not a.ids:
             continue
         if listed and s["volumes"] and not s["read"] and settled(s, listed, shelf.books):
             for v in listed:
@@ -587,7 +591,7 @@ def volumes(a):
             found.append({"id": sid, "volumes": s["volumes"], "sources": [WIKIDATA + w["id"]], "list": listed})
             continue
         left.append({"author": authors, "series": brief(sid, s, shelf, w, listed), "czech": records, "cycle": cycle})
-    for key in shelf.loose():
+    for key in shelf.loose() if not a.ids else ():
         b = shelf.books[key]
         authors = natural(b["author"])
         records = czech.of(authors)
@@ -868,9 +872,9 @@ def fill(a):
 def settle(_):
     """After new books came to the shelf: a volume that is now a member leaves `others`, its id stays as `was`."""
     shelf = Shelf()
-    read = {r["key"] for r in shelf.reads.values()}
     moved, unsure = {}, []
     for sid, s in shelf.series.items():
+        read = {shelf.reads[t]["key"] for t in s["read"] if t in shelf.reads}
         for m in s["members"]:
             for e in list(s.get("others", ())):
                 if e["id"] in read or e.get("in"):
@@ -1002,7 +1006,7 @@ def main():
     s.add_argument("out")
     s = sub.add_parser("volumes")
     s.add_argument("outdir"), s.add_argument("--cnb"), s.add_argument("--wikidata"), s.add_argument("--size", type=int, default=20)
-    s.add_argument("--all", action="store_true")
+    s.add_argument("--all", action="store_true"), s.add_argument("--ids", metavar="FILE", help="only the series whose ids stand in this file")
     s = sub.add_parser("fill")
     s.add_argument("files", nargs="+"), s.add_argument("--cnb"), s.add_argument("--wikidata")
     sub.add_parser("settle")
