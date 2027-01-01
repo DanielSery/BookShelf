@@ -171,7 +171,7 @@ class Asking(unittest.TestCase):
 class Records(unittest.TestCase):
     def test_pages(self):
         for text, pages in (("462 s. ; 21 cm", 462), ("63, 63, 63 s.", 189), ("285 ; 21 cm", 285), ("[8], 460 stran : il.", 468),
-                            ("ca 300 s.", 300), ("136 nečíslovaných stran", 136), ("1 CD (5 hod.)", None), ("3 svazky ; 21 cm", None)):
+                            ("ca 300 s.", 300), ("321 + [2] s. ; 21 cm", 323), ("356 [2] s.", 358), ("269 - [1] s ; 8°", 270), ("136 nečíslovaných stran", 136), ("1 CD (5 hod.)", None), ("3 svazky ; 21 cm", None)):
             self.assertEqual(ll.page_count(text), pages, text)
 
     def test_only_fiction_and_the_wanted_numbers_are_taken_from_the_bibliography(self):
@@ -277,6 +277,9 @@ class Merging(unittest.TestCase):
     def test_volumes_of_one_length_stay_apart(self):
         self.assertEqual(len(build([record("Vlci. 1", titleSection="1"), record("Vlci. 2", ids=("mkp.2",), titleSection="2")])[0]), 2)
 
+    def test_only_the_national_catalogue_shares_its_numbers_with_the_bibliography(self):
+        self.assertEqual(ll.national_numbers({"id": "x", "dedupIds": ["nkp.SLK01-000000001", "nkp.NKC01-000000002", "mkp.3"]}), {"000000002"})
+
     def test_editions_are_counted_without_reprints(self):
         title = [("a", "Den kobylek /")]
         records = bibliography(marc("000000001", title, year=1996), marc("000000002", title, year=1996),
@@ -313,6 +316,17 @@ class LeavingOut(unittest.TestCase):
 
     def test_a_missing_value_leaves_nothing_out(self):
         self.assertIsNone(self.out(year=None, pages=None))
+
+    def test_ordinary_series_are_no_booklets(self):
+        for name in ("2x detektivní román", "3x (Odeon)", "Veronika", "Veronika (Albatros)", "Desire"):
+            self.assertIsNone(self.out(series=[{"name": name}]), name)
+        for name in ("6x Western ;", "3x výběr Western Star", "Veronika (MOBA)"):
+            self.assertEqual(self.out(series=[{"name": name}]), "booklet", name)
+
+    def test_a_left_out_book_takes_a_short_line(self):
+        row = {"k": "vlci~jan-novak", "t": "Vlci", "r": ["mkp.1", "mkp.2"], "n": 2, "g": ["české romány"]}
+        self.assertEqual(ll.shortened(row), row)
+        self.assertEqual(ll.shortened({**row, "out": "booklet"}), {"t": "Vlci", "r": ["mkp.1"], "n": 2, "out": "booklet"})
 
     def test_one_long_or_new_edition_is_enough(self):
         rows, _ = build([record("Vlci", year="1970", pages="90 s."), record("Vlci", ids=("mkp.2",), year="2001", pages="140 s.")])

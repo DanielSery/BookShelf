@@ -224,7 +224,8 @@ def bibliography_records(stream, wanted: set[str]):
 
 
 def national_numbers(record: dict) -> set[str]:
-    return {i.rsplit("-", 1)[-1] for i in record.get("dedupIds") or [record["id"]] if i.startswith("nkp.")}
+    # The other catalogues of the National Library, as SLK01, number their records on their own.
+    return {i.removeprefix("nkp.NKC01-") for i in record.get("dedupIds") or [record["id"]] if i.startswith("nkp.NKC01-")}
 
 
 def asked(raw: Path) -> dict[str, dict]:
@@ -257,7 +258,7 @@ def page_count(text: str) -> int | None:
     """468 for "[8], 460 s. : il. ; 21 cm" and 189 for "63, 63, 63 s."; None for discs and for volumes without pages."""
     alone = re.match(r"\s*(?:ca\s*)?(\d+)\s*(?:;|:|$)", text)
     runs = [alone[1]] if alone else re.findall(
-        r"((?:\[?\d+\]?\s*,\s*)*\[?\d+\]?)\s*(?:nečíslovan\w*\s+)?(?:s\b|str\b|stran)", text)
+        r"((?:\[?\d+\]?\s*[,+\-–\s]\s*)*\[?\d+\]?)\s*(?:nečíslovan\w*\s+)?(?:s\b|str\b|stran|strán)", text)
     return sum(int(n) for run in runs for n in re.findall(r"\d+", run)) or None
 
 
@@ -661,10 +662,10 @@ ABOUT_BOOKS = re.compile(r"^(?:studie|monografie|kolektivní monografie|literár
 # Series of thin booklets sold at newsstands, found by looking through the names in the data. Series of ordinary
 # paperbacks, as those of Harlequin, are not here.
 BOOKLETS = re.compile(
-    r"^\W*(?:(?:knihovnička )?večer[yů] pod lampou|kvpl|(?:knihovnička )?rodokaps|kr\b|\dx |g\.\s?f\.? ?unger|(?:pohotovost|ordinace|primář)\b"
+    r"^\W*(?:(?:knihovnička )?večer[yů] pod lampou|kvpl|(?:knihovnička )?rodokaps|kr\b|\dx (?:výběr )?western|g\.\s?f\.? ?unger|(?:pohotovost|ordinace|primář)\b"
     r"|dr\.? (?:norden|stefan frank)|doktor (?:norden|winter)|chirurg barbara|dětská sestra angelika|na stopě hrůzy|kabinet hrůzy"
     r"|western[- ](?:bestseller|star)|colorado western|texas[- ]marshal|jack slade|dostavník|dobrodružný weekend|zlatá růže"
-    r"|silvia\b|veronika\b|sissi\b|vampýra\b|šlechtické romance|zámeck[éý] (?:lásky|román)|s knížecí korunkou|na výsluní"
+    r"|silvia\b|veronika \(moba|sissi\b|vampýra\b|šlechtické romance|zámeck[éý] (?:lásky|román)|s knížecí korunkou|na výsluní"
     r"|pouta lásky|mateřská láska|(?:růžová|modrá) řada|hedwiga courths|frieda birkner|inspektor martin rust|g-man jerry)", re.I)
 BOOKLET_PAGES = 100
 README = {"_readme": "Every Czech novel at least one library on Knihovny.cz holds, the most widely held first. `k` key made of title "
@@ -673,6 +674,7 @@ README = {"_readme": "Every Czech novel at least one library on Knihovny.cz hold
                      "`l` lists of book-lists.json it is on, `s` 0 when neither source has a summary, `on` shelf (on the page or read "
                      "before) or wider (among the candidates of tools/screen.py), `out` why it does not come onto the page, `maybe` "
                      "the first record id of books that may be the same one. A field that is missing is unknown or empty. "
+                     "A book with `out` has only t, a, y, p, n and one of its record ids. "
                      "Written by tools/library-list.py merge.", "schema": 1}
 
 
@@ -804,9 +806,17 @@ def lines_of(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
 
 
+LEFT_OUT_FIELDS = ("t", "a", "y", "p", "r", "n", "out")
+
+
+def shortened(row: dict) -> dict:
+    """A book that does not come onto the page takes less room: the file stays under 20 MB."""
+    return {**{k: row[k] for k in LEFT_OUT_FIELDS if k in row}, "r": row["r"][:1]} if "out" in row else row
+
+
 def merge(raw: Path) -> None:
     rows, pairs = build(asked(raw), lines_of(raw / "bibliography.jsonl"), holdings.library_codes())
-    write(LIST, "".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in [README, *rows]))
+    write(LIST, "".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) + "\n" for r in [README, *map(shortened, rows)]))
     write(raw / "doubtful.jsonl", "".join(json.dumps(p, ensure_ascii=False) + "\n" for p in pairs))
     print(f"{len(rows)} books, {len(pairs)} doubtful pairs; {LIST.stat().st_size / 1e6:.1f} MB")
 
