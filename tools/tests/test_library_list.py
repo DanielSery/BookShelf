@@ -185,10 +185,11 @@ class Records(unittest.TestCase):
 
     def test_one_person_or_two(self):
         for a, b in (("J. R. R. Tolkien", "John Ronald Reuel Tolkien"), ("Arkadij Strugackij", "Arkady Strugatsky"), ("Liu Cixin", "Cixin Liu"),
-                     ("Joanne K. Rowlingová", "J. K. Rowling"), ("Chris Carter", "Christopher Carter"), ("Lucinda", "Lucinda Riley")):
+                     ("Joanne K. Rowlingová", "J. K. Rowling"), ("Chris Carter", "Christopher Carter"), ("Lucinda", "Lucinda Riley"),
+                     ("Anne Jacobs", "Anna Jacobsová")):
             self.assertTrue(ll.same_person(a, b), (a, b))
         for a, b in (("Jan Novák", "Petr Novák"), ("Jan Novák", "Jana Nováková"), ("Dulce Maria Cardoso", "Marie Nováková"),
-                     ("Chris Ryan", "Anthony Ryan")):
+                     ("Chris Ryan", "Anthony Ryan"), ("Brian Herbert", "Frank Herbert"), ("Pavel Novák", "Pavla Nováková")):
             self.assertFalse(ll.same_person(a, b), (a, b))
 
     def test_the_author_is_spelled_as_in_most_records(self):
@@ -234,6 +235,33 @@ class Merging(unittest.TestCase):
                          record("Drákula", "Bram Stoker, 1847-1912", ("nkp.NKC01-000000002",), pages="400 s.")],
                         records, shelf=[("Drákula", "Bram Stoker")])
         self.assertEqual({r["a"]: (r["p"], r.get("on")) for r in rows}, {"Steve Owen": (68, None), "Bram Stoker": (400, "shelf")})
+
+    def test_a_record_with_both_writers_does_not_join_the_original_with_its_retelling(self):
+        both = {"primary": {"Daniel Defoe": [], "Josef Věromír Pleva": []}, "secondary": [], "corporate": []}
+        for year, pages, home in (("2001", "300 s.", "Josef Věromír Pleva"), ("2010", "400 s.", "Daniel Defoe")):
+            rows, _ = build([record("Robinson Crusoe", ids=("mkp.1",), authors=both, year=year, pages=pages),
+                             record("Robinson Crusoe", "Daniel Defoe", ("mkp.2", "mkjar.2"), year="2010", pages="400 s."),
+                             record("Robinson Crusoe", "Josef Věromír Pleva", ("mkp.3", "mkjar.3"), year="1956", pages="258 s.")])
+            self.assertEqual({r["a"]: len(r["r"]) for r in rows}, {"Daniel Defoe": 1, "Josef Věromír Pleva": 1, home: 2})
+
+    def test_a_retelling_under_the_name_of_the_original_author_is_not_on_the_shelf(self):
+        records = bibliography(marc("000000001", [("a", "Tři mušketýři /")], author="Vogel, Malvina G.", source="Dumas, Alexandre", pages=112))
+        portal = [record("Tři mušketýři", "Alexandre Dumas, 1802-1870", ("nkp.NKC01-000000001",), pages="112 s.")]
+        rows, _ = build(portal, records, shelf=[("Tři mušketýři", "Alexandre Dumas")])
+        self.assertEqual([(r["a"], r.get("on")) for r in rows], [("Malvina G. Vogel", None)])
+
+    def test_a_retelling_joins_when_only_one_record_is_linked_to_the_bibliography(self):
+        retold = marc("000000001", [("a", "Tom Sawyer /")], author="Twain, Mark", pages=55).replace(">aut<", ">ant<")
+        rows, _ = build([record("Tom Sawyer", "Jana Eislerová", ("nkp.NKC01-000000001",), pages="55 s."),
+                         record("Tom Sawyer", "Jana Eislerová", ("mkp.2",), pages="55 s.")], bibliography(retold))
+        self.assertEqual([(r["a"], r["n"]) for r in rows], [("Jana Eislerová", 2)])
+
+    def test_two_records_without_an_author(self):
+        helpers = [{"primary": [], "secondary": {name: []}, "corporate": []} for name in ("Petr Kotrle", "Eva Malá")]
+        rows, _ = build([record("Bing", authors=helpers[0]), record("Bing", ids=("mkjar.2",), authors=helpers[1])])
+        self.assertEqual([r["n"] for r in rows], [2])
+        rows, pairs = build([record("Bing", authors=helpers[0]), record("Bing", ids=("mkjar.2",), authors=helpers[1], year="1999")])
+        self.assertEqual((len(rows), [p["why"] for p in pairs]), (2, ["neither names an author"]))
 
     def test_a_record_that_names_only_the_translator_joins_the_printing_of_its_length(self):
         translator = {"primary": [], "secondary": {"Petr Kotrle": []}, "corporate": []}
@@ -323,6 +351,12 @@ class Merging(unittest.TestCase):
     def test_the_number_of_a_publishers_series_is_dropped(self):
         rows, _ = build([record("Vlci. 27", titleSection="27"), record("Vlci", ids=("mkjar.2",))])
         self.assertEqual([(r["t"], r["n"]) for r in rows], [("Vlci", 2)])
+
+    def test_a_number_is_dropped_within_three_pages_only_when_there_is_no_other_volume(self):
+        plain, second = record("Vlci", pages="165 s."), record("Vlci. 2", ids=("mkjar.2",), titleSection="2", pages="163 s.")
+        self.assertEqual([r["n"] for r in build([plain, second])[0]], [2])
+        fourth = record("Vlci. 4, Zahrada", ids=("mkmil.3",), titleSection="4, Zahrada", pages="101 s.")
+        self.assertEqual({r["t"] for r in build([plain, second, fourth])[0]}, {"Vlci", "Vlci 2", "Vlci 4: Zahrada"})
 
     def test_years_in_the_title_do_not_hide_the_number(self):
         parts = "Druhý díl, léta 1921-1945", "Třetí díl, léta 1945-1961"
