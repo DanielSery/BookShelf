@@ -1115,7 +1115,7 @@ def same_title(node: dict, titles: set[str]) -> bool:
                or any(alike(o, t) or t.endswith("-" + o) or t.startswith(o + "-aneb-") for o in own) for t in titles)
 
 
-def later_part(node: dict, titles: list[str], group: list[dict]) -> bool:
+def later_part(node: dict, titles: list[str], group: list[dict], place: int | None) -> bool:
     """Is this record only a later part of the book? Its number can also be the place of the whole book in a series."""
     number, ours = node["number"] or 1, {flat(t) for t in titles}
     if number == 1 or node["name"] and unnumbered(node["head"]) or node["all"] or flat(node["title"]) in ours:
@@ -1124,14 +1124,16 @@ def later_part(node: dict, titles: list[str], group: list[dict]) -> bool:
         return False
     if any(re.fullmatch(re.escape(flat(node["head"])) + "-[a-z]+", t) for t in ours):
         return False  # "Bylo nás 5" is "Bylo nás pět"
-    in_series = any(n["number"] == number and flat(n["name"]) in ours and unnumbered(n["head"])
+    in_series = number == place or any(n["number"] == number and flat(n["name"]) in ours and unnumbered(n["head"])
                     or str(number) in {c for _, c in n["cycle"]} for n in group)
     return not in_series or bool(re.search(r"\d/[2-9]\b", node["title"]))
 
 
-def records_of(titles: list[str], group: list[dict]) -> tuple[list[str], list[str]]:
-    """The records of a matched row that are the book: by their title, or by the original title of those that are; and the others."""
-    ours, whole = {flat(t) for t in titles}, [n for n in group if not later_part(n, titles, group)]
+def records_of(titles: list[str], group: list[dict], place: int | None = None) -> tuple[list[str], list[str]]:
+    """The records of a matched row that are the book: by their title, or by the original title of those that are; and the others.
+
+    place: the number of the book in its series, where it is known."""
+    ours, whole = {flat(t) for t in titles}, [n for n in group if not later_part(n, titles, group, place)]
     originals = {booklists.bare(o) for o in (*titles, *(o for n in whole if same_title(n, ours) for o in n["orig"]))}
     translated = {flat(t) for n in whole if not n["all"] and not COLLECTION.search(n["title"])
                   and originals & {booklists.bare(o) for o in n["orig"]} for t in titles_of(n, False)}
@@ -1145,8 +1147,8 @@ def records_of(titles: list[str], group: list[dict]) -> tuple[list[str], list[st
 class Entries:
     """The entries of one data file, found by title and author; `books` has the titles and the author of each key."""
 
-    def __init__(self, entries: dict[str, dict], books: dict[str, tuple[list[str], str]]):
-        self.entries, self.books = entries, books
+    def __init__(self, entries: dict[str, dict], books: dict[str, tuple[list[str], str]], places: dict[str, int] | None = None):
+        self.entries, self.books, self.places = entries, books, places or {}
         self.by_title, self.by_record = collections.defaultdict(set), collections.defaultdict(set)
         for key in entries.keys() & books.keys():
             for title in books[key][0]:
@@ -1213,7 +1215,9 @@ def popularity_entries(works: dict[str, dict]) -> Entries:
 
 
 def shelf_entries() -> Entries:
-    return Entries(holdings.load(), {b["key"]: (holdings.in_any_language(b)["titles"], b["author"]) for b in holdings.shelf()})
+    cache = json.loads(holdings.CACHE.read_text(encoding="utf-8"))["books"]
+    places = {b["key"]: int(place[1]) for b in cache if (place := re.search(r"#(\d+)$", b.get("series") or ""))}
+    return Entries(holdings.load(), {b["key"]: (holdings.in_any_language(b)["titles"], b["author"]) for b in holdings.shelf()}, places)
 
 
 def completed(entries: Entries, taken: dict[str, list[dict]], group_of: dict[str, list[dict]], portal: dict[str, dict], codes: list[str],
@@ -1223,7 +1227,7 @@ def completed(entries: Entries, taken: dict[str, list[dict]], group_of: dict[str
     for key, rows in taken.items():
         records = []
         for row in rows:
-            fit, other = records_of(entries.books[key][0], group_of[row["r"][0]])
+            fit, other = records_of(entries.books[key][0], group_of[row["r"][0]], entries.places.get(key))
             records += [portal[r] for r in fit]
             others += [(key, r) for r in other if r not in entries.entries[key].get("r", ())]
         entry = with_records(entries.entries[key], records, codes, day)

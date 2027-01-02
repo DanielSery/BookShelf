@@ -535,7 +535,7 @@ class Completing(unittest.TestCase):
         self.addCleanup(patcher.stop)
 
     def complete(self, portal, shelf=(), wider=(), records=()):
-        """shelf and wider: (key, title, author, entry)."""
+        """shelf and wider: (key, title, author, entry), on the shelf also the series."""
         page = self.raw / "asked" / "novel-2023.0.0001.json"
         page.write_text(json.dumps({"resultCount": len(portal), "records": portal}), encoding="utf-8")
         day = 1798700000  # 2026-12-31
@@ -543,7 +543,8 @@ class Completing(unittest.TestCase):
         ll.write(self.raw / "bibliography.jsonl", "".join(json.dumps(r) + "\n" for r in records))
         rows = [r | {"on": "wider"} for r in ll.build({r["id"]: r for r in portal}, list(records), CODES, (ll.Known(), {}, ll.Known()), {})[0]]
         ll.write(self.dir / "list.jsonl", "".join(json.dumps(r) + "\n" for r in rows))
-        (self.dir / "cache.json").write_text(json.dumps({"books": [{"key": k, "title": t, "author": a} for k, t, a, _ in shelf]}), encoding="utf-8")
+        (self.dir / "cache.json").write_text(json.dumps({"books": [{"key": k, "title": t, "author": a, "series": "".join(s)}
+                                                               for k, t, a, _, *s in shelf]}), encoding="utf-8")
         self.patch(ll, "LIST", self.dir / "list.jsonl")
         self.patch(holdings, "HOLDINGS", self.dir / "holdings.json")
         self.patch(holdings, "CACHE", self.dir / "cache.json")
@@ -551,7 +552,7 @@ class Completing(unittest.TestCase):
         self.patch(holdings, "only_lookup", contextlib.nullcontext)
         self.patch(ll.screen, "POPULARITY", str(self.dir / "popularity.jsonl"))
         self.patch(ll.screen.ai_rank, "load_works", lambda: {k: {"t": t, "a": a} for k, t, a, _ in wider})
-        holdings.save({k: e for k, _, _, e in shelf})
+        holdings.save({k: e for k, _, _, e, *_ in shelf})
         ll.screen.save_popularity({k: {"k": k, **e} for k, _, _, e in wider})
         return self.again()
 
@@ -626,6 +627,15 @@ class Completing(unittest.TestCase):
                    record("Odvaha. 2. díl, Láska v Galway", "John Gwynne", ids=("mkp.2",), titleSection="2. díl, Láska v Galway")]
         shelf, _, _ = self.complete(volumes, shelf=[("k", "Láska v Galway", "John Gwynne", miss)])
         self.assertEqual(shelf, {"k": miss})
+
+    def test_a_number_the_shelf_gives_the_book_in_its_series_does_not_make_a_part(self):
+        miss = {"miss": "none", "at": "2026-12-30", "q": "1"}
+        portal = [record("Prevítovy první krůčky : prevítem snadno a rychle. Kniha druhá", "Simon Brett", ids=("mkp.1",),
+                         subTitle="prevítem snadno a rychle.", titleSection="Kniha druhá")]
+        for series, editions in (("Prevít #2", ["mkp.1"]), ("Prevít #3", None), ("Prevít", None)):
+            with self.subTest(series):
+                shelf, _, _ = self.complete(portal, shelf=[("k", "Prevítovy první krůčky: prevítem snadno a rychle", "Simon Brett", miss, series)])
+                self.assertEqual(shelf["k"].get("r"), editions)
 
     def test_an_edition_known_under_another_id_is_not_added_again(self):
         known = holdings.matched([{**CLONA[0], "id": "mkp.62244"}], CODES)
