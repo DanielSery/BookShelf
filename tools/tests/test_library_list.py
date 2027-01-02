@@ -43,11 +43,13 @@ MARC = """<record><leader>     nam a22      a 4500</leader><controlfield tag="00
 
 
 def marc(doc, title, *orig, author="West, Nathanael", year=2000, publisher="Odeon", pages=200, genre="americké romány",
-         edition="1. vyd."):
+         edition="1. vyd.", source=None):
+    retold = (f'<datafield tag="700" ind1="1" ind2=" "><subfield code="a">{source},</subfield><subfield code="4">ant</subfield></datafield>\n'
+              if source else "")
     return MARC.format(
         id="x" + doc, doc=doc, year=year, author=author, publisher=publisher, pages=pages, genre=genre, edition=edition,
         title="".join(f'<subfield code="{c}">{v}</subfield>' for c, v in title),
-        orig="".join(f'<datafield tag="765" ind1="0" ind2=" "><subfield code="t">{o}</subfield></datafield>\n' for o in orig))
+        orig=retold + "".join(f'<datafield tag="765" ind1="0" ind2=" "><subfield code="t">{o}</subfield></datafield>\n' for o in orig))
 
 
 def bibliography(*texts, wanted=frozenset()):
@@ -72,14 +74,8 @@ def record(title, author="Jan Novák", ids=("mkp.1",), year="2010", pages="250 s
 CODES = ["mkp", "mkclk", "mkjar", "mkhnm", "mkturnov", "mkmil", "nkp", "knir"]
 
 
-def nobody_known():
-    books = ll.screen.Decided.__new__(ll.screen.Decided)
-    books.keys, books.pairs, books.titles, books.authors, books.series = set(), set(), set(), set(), set()
-    return books
-
-
 def build(portal, records=(), shelf=(), wider=(), marked=None):
-    known = nobody_known(), marked or {}, nobody_known()
+    known = ll.Known(), marked or {}, ll.Known()
     for books, titles in ((known[0], shelf), (known[2], wider)):
         for title, author in titles:
             books.note(title, author)
@@ -158,6 +154,12 @@ class Asking(unittest.TestCase):
         self.assertEqual(len(ll.asked(self.raw)), 99)
         self.assertEqual(ll.progress(self.raw, "novel-2003")["refused"], 2)  # once in each order
 
+    def test_a_page_refused_as_a_whole_does_not_end_its_slice(self):
+        get = Portal({"2003": [f"a.{n}" for n in range(250)]}, refused=[f"a.{n}" for n in range(100, 200)])
+        self.assertTrue(self.ask(get))
+        self.assertEqual(len(ll.asked(self.raw)), 150)
+        self.assertEqual(ll.progress(self.raw, "novel-2003"), {"count": 250, "read": 150, "refused": 200, "next": None})
+
     def test_a_portal_that_refuses_everything_stops_the_run(self):
         def get(path, params):
             raise holdings.Refused("403")
@@ -171,8 +173,38 @@ class Asking(unittest.TestCase):
 class Records(unittest.TestCase):
     def test_pages(self):
         for text, pages in (("462 s. ; 21 cm", 462), ("63, 63, 63 s.", 189), ("285 ; 21 cm", 285), ("[8], 460 stran : il.", 468),
-                            ("ca 300 s.", 300), ("321 + [2] s. ; 21 cm", 323), ("356 [2] s.", 358), ("269 - [1] s ; 8°", 270), ("136 nečíslovaných stran", 136), ("1 CD (5 hod.)", None), ("3 svazky ; 21 cm", None)):
+                            ("ca 300 s.", 300), ("321 + [2] s. ; 21 cm", 323), ("356 [2] s.", 358), ("269 - [1] s ; 8°", 270), ("136 nečíslovaných stran", 136),
+                            ("699-1354 s.", 656), ("60–120 s.", 61), ("1 CD (5 hod.)", None), ("3 svazky ; 21 cm", None)):
             self.assertEqual(ll.page_count(text), pages, text)
+
+    def test_names(self):
+        for name, plain in (("Irving, John,", "John Irving"), ("John Irving, 1942-", "John Irving"), ("Owen, Steve.", "Steve Owen"),
+                            ("Tolkien, J. R. R.", "J. R. R. Tolkien"), ("Lucinda, 1965-2021 Riley", "Lucinda Riley")):
+            self.assertEqual(ll.natural(name), plain)
+        self.assertEqual(ll.persons(["Jo Nesbø", "Jo Nesbo", "Jana Jašová"]), ["Jo Nesbø", "Jana Jašová"])
+
+    def test_one_person_or_two(self):
+        for a, b in (("J. R. R. Tolkien", "John Ronald Reuel Tolkien"), ("Arkadij Strugackij", "Arkady Strugatsky"), ("Liu Cixin", "Cixin Liu"),
+                     ("Joanne K. Rowlingová", "J. K. Rowling"), ("Chris Carter", "Christopher Carter"), ("Lucinda", "Lucinda Riley")):
+            self.assertTrue(ll.same_person(a, b), (a, b))
+        for a, b in (("Jan Novák", "Petr Novák"), ("Jan Novák", "Jana Nováková"), ("Dulce Maria Cardoso", "Marie Nováková"),
+                     ("Chris Ryan", "Anthony Ryan")):
+            self.assertFalse(ll.same_person(a, b), (a, b))
+
+    def test_the_author_is_spelled_as_in_most_records(self):
+        rows, _ = build([record("Vlci", "Jo Nesbo"), record("Vlci", "Jo Nesbø", ids=("mkp.2",)), record("Vlci", "Jo Nesbø", ids=("mkp.3",))])
+        self.assertEqual([r["a"] for r in rows], ["Jo Nesbø"])
+
+    def test_a_book_with_its_volumes_and_the_whole_has_no_number(self):
+        nodes = [{"all": None, "head": "Tři mušketýři", "name": "", "number": n, "held": set(held), "years": []}
+                 for n, held in ((1, "abc"), (2, "ab"), (None, "a"))]
+        self.assertEqual(ll.title_of(nodes), "Tři mušketýři")
+        self.assertEqual(ll.title_of(nodes[:1] + nodes[2:]), "Tři mušketýři 1")
+
+    def test_a_number_zero_and_a_volume_named_as_the_series_are_dropped(self):
+        self.assertIsNone(ll.split_title("Church", "", "0")["number"])
+        self.assertIsNone(ll.split_title("Church 0", "", "")["number"])
+        self.assertEqual(ll.split_title("Carmen", "", "Carmen")["name"], "")
 
     def test_only_fiction_and_the_wanted_numbers_are_taken_from_the_bibliography(self):
         cookbook = marc("000000009", [("a", "Polévky /")], genre="kuchařské recepty")
@@ -191,6 +223,28 @@ class Merging(unittest.TestCase):
 
     def test_the_same_title_of_another_author_is_another_book(self):
         self.assertEqual(len(build([record("Vlci"), record("Vlci", "Petra Malá", ids=("mkp.2",))])[0]), 2)
+
+    def test_a_namesake_is_another_author(self):
+        self.assertEqual(len(build([record("Návrat"), record("Návrat", "Petr Novák", ids=("mkp.2",))])[0]), 2)
+
+    def test_a_retelling_is_another_book_than_its_original(self):
+        records = bibliography(marc("000000001", [("a", "Drákula /")], author="Owen, Steve", source="Stoker, Bram", pages=68),
+                               marc("000000002", [("a", "Drákula /")], author="Stoker, Bram", pages=400))
+        rows, _ = build([record("Drákula", "Steve Owen", ("nkp.NKC01-000000001",), pages="68 s."),
+                         record("Drákula", "Bram Stoker, 1847-1912", ("nkp.NKC01-000000002",), pages="400 s.")],
+                        records, shelf=[("Drákula", "Bram Stoker")])
+        self.assertEqual({r["a"]: (r["p"], r.get("on")) for r in rows}, {"Steve Owen": (68, None), "Bram Stoker": (400, "shelf")})
+
+    def test_a_record_that_names_only_the_translator_joins_the_printing_of_its_length(self):
+        translator = {"primary": [], "secondary": {"Petr Kotrle": []}, "corporate": []}
+        rows, _ = build([record("Kód horečky", "James Dashner"), record("Kód horečky", ids=("mkjar.2",), authors=translator)])
+        self.assertEqual([(r["a"], r["n"]) for r in rows], [("James Dashner", 2)])
+        rows, pairs = build([record("Kód horečky", "James Dashner"), record("Kód horečky", ids=("mkjar.2",), year="1999", authors=translator)])
+        self.assertEqual((len(rows), [p["why"] for p in pairs]), (2, ["one names no author"]))
+
+    def test_a_subtitle_equal_to_the_title_is_no_volume(self):
+        rows = by_title([record("Carmen : Carmen"), record("Carmen : Karmen", ids=("mkp.2",), pages="90 s.", year="1999")])
+        self.assertNotIn("Carmen: Carmen", rows)
 
     def test_another_translation_joins_by_the_original_title(self):
         records = bibliography(marc("000000001", [("a", "Žena cestovatele časem /")], "Time traveler's wife", year=2004),
@@ -314,6 +368,15 @@ class LeavingOut(unittest.TestCase):
         self.assertIsNone(self.out(genres=genres, pages="180 s."))
         self.assertEqual(self.out(genres=genres, pages="120 s."), "no novel")
 
+    def test_the_headings_of_the_portal_count_when_the_bibliography_has_no_genre(self):
+        records = bibliography(marc("000000001", [("a", "Vlci /")], author="Novák, Jan", genre="psi"), wanted={"000000001"})
+        rows, _ = build([record("Vlci", ids=("nkp.NKC01-000000001",), pages="200 s.", genres=("české příběhy", "publikace pro děti"))], records)
+        self.assertNotIn("out", rows[0])
+
+    def test_a_graphic_novel_is_pictures(self):
+        self.assertEqual(self.out(genres=("grafické romány",)), "pictures")
+        self.assertIsNone(self.out(genres=("biografické romány",)))
+
     def test_a_missing_value_leaves_nothing_out(self):
         self.assertIsNone(self.out(year=None, pages=None))
 
@@ -336,7 +399,27 @@ class LeavingOut(unittest.TestCase):
         old = {"year": "1960", "pages": "50 s."}
         self.assertIsNone(self.out(**old, shelf=[("Vlci", "Jan Novák")]))
         self.assertIsNone(self.out(**old, wider=[("Vlci", "Jan Novák")]))
-        self.assertIsNone(self.out(**old, marked={"mkp.1": "shelf"}))
+        self.assertIsNone(self.out(**old, marked={"mkp.1": ("shelf", "vlci", "Jan Novák")}))
+
+    def test_a_later_volume_is_not_on_the_shelf_with_the_first(self):
+        first = record("Pán ledové zahrady", year="2007")
+        second = record("Pán ledové zahrady. 2", ids=("mkp.2",), year="2008", pages="473 s.", titleSection="2")
+        shelf = [("Pán ledové zahrady", "Jan Novák")]
+        self.assertEqual({r["t"]: r.get("on") for r in build([first, second], shelf=shelf)[0]},
+                         {"Pán ledové zahrady": "shelf", "Pán ledové zahrady 2": None})
+        self.assertEqual([r.get("on") for r in build([second], shelf=shelf)[0]], ["shelf"])
+
+    def test_a_comic_made_of_a_shelf_book_is_pictures(self):
+        rows, _ = build([record("Duna"), record("Duna", ids=("mkp.2",), genres=("komiksy",))], shelf=[("Duna", "Jan Novák")])
+        self.assertEqual({r["r"][0]: (r.get("on"), r.get("out")) for r in rows}, {"mkp.1": ("shelf", None), "mkp.2": (None, "pictures")})
+
+    def test_a_record_id_marks_the_book_whose_author_fits_best(self):
+        known = "shelf", "vyvrhel", "Anthony Ryan"
+        rows, _ = build([record("Vyvrhel", "Anthony Ryan"), record("Vyvrhel", "Chris Ryan", ids=("mkp.2",))],
+                        marked={"mkp.1": known, "mkp.2": known})
+        self.assertEqual({r["a"]: r.get("on") for r in rows}, {"Anthony Ryan": "shelf", "Chris Ryan": None})
+        rows, _ = build([record("Vlci", "Tilly Bagshawe")], marked={"mkp.1": ("shelf", "vlci", "Sidney Sheldon")})
+        self.assertEqual(rows[0]["on"], "shelf")
 
     def test_a_book_no_known_library_holds_is_not_in_the_list(self):
         self.assertEqual(build([record("Vlci", ids=("caslin.1",))])[0], [])
@@ -352,7 +435,7 @@ class KnownBooks(unittest.TestCase):
         self.assertIn("George R. R. Martin", {r["author"] for r in rejected})
         rows = ll.build({"mkp.1": record("Hrdinové z jiné knihy", "George R. R. Martin")}, [], CODES, (shelf, ids, wider), lists={})[0]
         self.assertEqual([(r.get("on"), r.get("out")) for r in rows], [(None, None)])
-        self.assertTrue(shelf.pairs and not shelf.authors)
+        self.assertTrue(shelf.writers)
 
 
 if __name__ == "__main__":
