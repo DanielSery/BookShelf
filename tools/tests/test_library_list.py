@@ -500,5 +500,157 @@ class KnownBooks(unittest.TestCase):
         self.assertTrue(shelf.writers)
 
 
+# Answers of /api/v1/search recorded on 2026-12-31, the lists of libraries shortened.
+def recorded(ids, title, section, author, year, pages, sub="", translator="Pavel Černovský"):
+    return {"id": ids[0], "dedupIds": list(ids), "publicationDates": [year], "title": title, "shortTitle": title, "subTitle": sub,
+            "titleSection": section, "authors": {"primary": {author: []}, "secondary": {translator: []}, "corporate": []},
+            "formats": ["0/BOOKS/"], "physicalDescriptions": [pages], "publishers": ["Host,"], "subjects": [["fantasy"], ["anglické romány"]],
+            "series": []}
+
+
+MOC = [recorded(("mkostrov.864337", "mkp.719978"), "Věrní a padlí. Kniha první, Moc", "Kniha první, Moc /", "John Gwynne, 1968-", "2023",
+                "661 stran ; 22 cm"),
+       recorded(("mktri.1652315", "knir.533248"), "Moc : věrní a padlí. Kniha první", "Kniha první,", "John Gwynne, 1968-", "2023",
+                "661 stran ; 22 cm", "věrní a padlí."),
+       recorded(("mkkolin.457415", "mkjar.136920"), "Moc. Kniha první", "Kniha první /", "John Gwynne, 1968-", "2023", "661 stran ; 22 cm")]
+ODVAHA = [recorded(("slavoj.67239", "mkmil.413225"), "Věrní a padlí. Kniha druhá, Odvaha", "Kniha druhá, Odvaha /", "John Gwynne, 1968-",
+                   "2024", "685 stran ; 22 cm"),
+          recorded(("mktri.1880881", "mkhnm.1097957"), "Odvaha : věrní a padlí. Kniha druhá", "Kniha druhá /", "John Gwynne, 1968-",
+                   "2024", "685 stran ; 22 cm", "věrní a padlí.")]
+CLONA = [recorded(("mkchot.214145", "mkp.62244"), "Clona", "", "Samuel Bjork, 1969-", "2019", "362 stran ; 21 cm",
+                  translator="Daniela Mrázová, 1976-")]
+
+
+class Completing(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.dir = Path(folder.name)
+        self.raw = self.dir / "raw"
+        (self.raw / "asked").mkdir(parents=True)
+
+    def patch(self, owner, name, value):
+        patcher = mock.patch.object(owner, name, value)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def complete(self, portal, shelf=(), wider=(), records=()):
+        """shelf and wider: (key, title, author, entry)."""
+        page = self.raw / "asked" / "novel-2023.0.0001.json"
+        page.write_text(json.dumps({"resultCount": len(portal), "records": portal}), encoding="utf-8")
+        day = 1798700000  # 2026-12-31
+        os.utime(page, (day, day))
+        ll.write(self.raw / "bibliography.jsonl", "".join(json.dumps(r) + "\n" for r in records))
+        rows = [r | {"on": "wider"} for r in ll.build({r["id"]: r for r in portal}, list(records), CODES, (ll.Known(), {}, ll.Known()), {})[0]]
+        ll.write(self.dir / "list.jsonl", "".join(json.dumps(r) + "\n" for r in rows))
+        (self.dir / "cache.json").write_text(json.dumps({"books": [{"key": k, "title": t, "author": a} for k, t, a, _ in shelf]}), encoding="utf-8")
+        self.patch(ll, "LIST", self.dir / "list.jsonl")
+        self.patch(holdings, "HOLDINGS", self.dir / "holdings.json")
+        self.patch(holdings, "CACHE", self.dir / "cache.json")
+        self.patch(holdings, "library_codes", lambda: CODES)
+        self.patch(holdings, "only_lookup", contextlib.nullcontext)
+        self.patch(ll.screen, "POPULARITY", str(self.dir / "popularity.jsonl"))
+        self.patch(ll.screen.ai_rank, "load_works", lambda: {k: {"t": t, "a": a} for k, t, a, _ in wider})
+        holdings.save({k: e for k, _, _, e in shelf})
+        ll.screen.save_popularity({k: {"k": k, **e} for k, _, _, e in wider})
+        return self.again()
+
+    def again(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            ll.complete(self.raw)
+        return holdings.load(), {r["k"]: r for r in ll.screen.jsonl(ll.screen.POPULARITY)}, out.getvalue()
+
+    def held(self, entry):
+        return holdings.held_by(entry, CODES) if "h" in entry else set()
+
+    def test_a_title_behind_the_name_of_its_series_gets_its_editions_and_no_other_volume(self):
+        # Arrange: the lookup found the one record that has the title alone
+        entry = holdings.matched(MOC[2:], CODES) | {"at": "2026-12-29", "q": "1", "e": "palmknihy.1"}
+
+        # Act
+        shelf, _, _ = self.complete(MOC + ODVAHA, shelf=[("moc", "Moc", "John Gwynne", entry)])
+
+        # Assert
+        self.assertEqual(sorted(shelf["moc"]["r"]), sorted(r["id"] for r in MOC))
+        self.assertEqual(self.held(shelf["moc"]), {"mkjar", "mkp", "knir"})
+        self.assertEqual({k: shelf["moc"][k] for k in ("at", "q", "e")}, {"at": "2026-12-29", "q": "1", "e": "palmknihy.1"})
+        self.assertEqual(shelf["moc"]["m"][shelf["moc"]["r"].index("mktri.1652315")], ["knir.533248"])
+
+    def test_a_miss_that_gets_an_edition_has_the_day_of_the_answers(self):
+        miss = {"miss": "unsure", "at": "2026-12-30", "q": "1", "tries": 2}
+        _, wider, _ = self.complete(CLONA, wider=[("clona~samuel-bj-rk", "Clona", "Samuel Bjørk", miss)])
+        self.assertEqual(wider["clona~samuel-bj-rk"], {
+            "k": "clona~samuel-bj-rk", "n": 1, "r": ["mkchot.214145"], "h": [holdings.bitset({"mkp"}, CODES)], "y": [2019], "m": [[]],
+            "at": "2026-12-31", "q": "1", "tries": 2})
+
+    def test_a_book_in_both_files_gets_its_editions_in_both_and_a_second_run_changes_nothing(self):
+        miss = {"miss": "none", "at": "2026-12-30", "q": "1"}
+        shelf, wider, _ = self.complete(CLONA, shelf=[("clona", "Clona", "Samuel Bjørk", miss)],
+                                        wider=[("clona~samuel-bj-rk", "Clona", "Samuel Bjørk", miss)])
+        self.assertEqual((shelf["clona"]["r"], wider["clona~samuel-bj-rk"]["r"]), (["mkchot.214145"],) * 2)
+        files = [Path(f).read_bytes() for f in (holdings.HOLDINGS, ll.screen.POPULARITY)]
+        self.again()
+        self.assertEqual([Path(f).read_bytes() for f in (holdings.HOLDINGS, ll.screen.POPULARITY)], files)
+
+    def test_two_books_that_fit_are_left_and_listed(self):
+        miss = {"miss": "none", "at": "2026-12-30", "q": "1"}
+        shelf, _, out = self.complete(CLONA, shelf=[(k, "Clona", "Samuel Bjørk", miss) for k in ("clona", "clona-bjork")])
+        self.assertEqual(shelf, {"clona": miss, "clona-bjork": miss})
+        self.assertIn("fits clona, clona-bjork", out)
+
+    def test_of_two_books_that_fit_the_one_with_a_record_of_the_row_is_it(self):
+        miss = {"miss": "none", "at": "2026-12-30", "q": "1"}
+        known = holdings.matched(MOC[2:], CODES)
+        shelf, _, _ = self.complete(MOC, shelf=[("moc", "Moc", "John Gwynne", known), ("moc-gwynne", "Moc", "John Gwynne", miss)])
+        self.assertEqual((len(shelf["moc"]["r"]), shelf["moc-gwynne"]), (3, miss))
+
+    def test_what_is_doubtful_is_left_and_listed(self):
+        miss = {"miss": "none", "at": "2026-12-30", "q": "1"}
+        nobody = {**CLONA[0], "authors": {"primary": [], "secondary": {"Daniela Mrázová, 1976-": []}, "corporate": []}}
+        comic = {**CLONA[0], "subjects": [["komiksy"]]}
+        omnibus = {**CLONA[0], "title": "Clona ; Sova", "shortTitle": "Clona ; Sova"}
+        cases = {"an unknown author": ([nobody], "Clona", "Samuel Bjørk"), "another author": (CLONA, "Clona", "Petr Novák"),
+                 "no author on the shelf": (CLONA, "Clona", ""), "a comic": ([comic], "Clona", "Samuel Bjørk"),
+                 "an omnibus": ([omnibus], "Clona", "Samuel Bjørk"), "another volume": (ODVAHA, "Moc", "John Gwynne"),
+                 "a book named as the series": (MOC + ODVAHA, "Věrní a padlí", "John Gwynne")}
+        for name, (portal, title, author) in cases.items():
+            with self.subTest(name):
+                shelf, _, out = self.complete(portal, shelf=[("k", title, author, miss)])
+                self.assertEqual(shelf, {"k": miss})
+                self.assertIn("undecided: ", out)
+
+    def test_an_edition_known_under_another_id_is_not_added_again(self):
+        known = holdings.matched([{**CLONA[0], "id": "mkp.62244"}], CODES)
+        shelf, _, _ = self.complete(CLONA, shelf=[("clona", "Clona", "Samuel Bjørk", known)])
+        self.assertEqual(shelf["clona"], known)
+
+
+class RecordsOfABook(unittest.TestCase):
+    """The list can have another book among the records of a row."""
+
+    def taken(self, titles, *nodes):
+        group = [{**ll.portal_node(record(t, ids=(t,))), "orig": orig} for t, orig in nodes]
+        return ll.records_of(titles, group)[0]
+
+    def test_another_translation_counts_by_the_original_title(self):
+        nodes = ("Vdovou proti své vůli", ["Reluctant widow"]), ("Elinor", ["The reluctant widow"])
+        self.assertEqual(self.taken(["Vdovou proti své vůli"], *nodes), ["Vdovou proti své vůli", "Elinor"])
+        self.assertEqual(self.taken(["Reviver"], ("Oživovatel", ["Reviver"])), ["Oživovatel"])
+
+    def test_a_collection_with_the_original_title_of_all_collections_does_not(self):
+        self.assertEqual(self.taken(["Ortel"], ("Ortel", ["Erzählungen"]), ("Proměna a jiné povídky", ["Erzählungen"])), ["Ortel"])
+
+    def test_another_book_or_volume_does_not(self):
+        self.assertEqual(self.taken(["Lásky černého barona"], ("Lásky černého barona", []), ("Černí baroni", [])), ["Lásky černého barona"])
+        self.assertEqual(self.taken(["Historky z Tinderu, aneb, Láska"], ("Historky z Tinderu 2 aneb Láska", [])), [])
+
+    def test_a_title_spelled_or_shortened_another_way_does(self):
+        for ours, theirs in (("Dolores Claiborneová", "Dolores Claibornová"), ("Jatka č. 5, aneb, Křížová výprava dětí", "Jatka č. 5"),
+                             ("Star Wars: Dědic impéria", "Dědic impéria")):
+            with self.subTest(theirs):
+                self.assertEqual(self.taken([ours], (theirs, [])), [theirs])
+
+
 if __name__ == "__main__":
     unittest.main()

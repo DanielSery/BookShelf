@@ -444,15 +444,20 @@ def all_editions(known: dict, found: dict) -> dict:
     return {name: [e[name] for e in order] for name in ("r", "h", "y", "m")}
 
 
-def take(entries: dict[str, dict], found: dict[str, dict], unfinished: set[str]) -> None:
+def take(entries: dict[str, dict], found: dict[str, dict], unfinished: set[str], answered: dict[str, dict] | None = None) -> None:
     """Put what a lookup found into entries.
 
-    An unfinished one takes neither known editions nor a known e-book of the same title away. The entry
+    An unfinished one takes neither known editions nor a known e-book of the same title away, and a finished
+    one not those whose records still answer, which `answered` has as they are now. The entry
     is dated today all the same, or the workflow would start itself again for it without end.
     """
     for key, entry in found.items():
-        known = entries.get(key, {})
-        if key in unfinished and entry.get("q") == known.get("q"):
+        known, still = entries.get(key, {}), (answered or {}).get(key, {})
+        if entry.get("q") == known.get("q") and (key in unfinished or still):
+            if key not in unfinished:
+                known = still
+            elif still.get("r"):
+                known = known | all_editions(known, still)
             if "r" in known:
                 entry = {k: v for k, v in entry.items() if k != "miss"} | all_editions(known, entry)
             if "e" in known:
@@ -460,30 +465,48 @@ def take(entries: dict[str, dict], found: dict[str, dict], unfinished: set[str])
         entries[key] = entry
 
 
-def refresh(entries: dict[str, dict], keys: list[str], codes: list[str], get=fetch) -> list[str]:
+def refresh(entries: dict[str, dict], keys: list[str], codes: list[str], get=fetch) -> dict[str, dict]:
     """Bring the libraries of known editions up to date.
 
-    Returns the books with a record that is gone, unchanged: the edition may live on under the id of
-    another library, which only a new search finds.
+    Returns the books with a record that is gone, each with what still answers, and leaves their entries unchanged:
+    the edition may live on under the id of another library, which only a new search finds.
     """
     ids = [i for key in keys for i in record_ids(entries[key])]
     try:
         found, _ = records("/api/v1/record", [*(("id[]", i) for i in ids), *fields(EDITION_FIELDS)], get)
     except Refused:
         if len(keys) == 1:
-            return keys
+            return {keys[0]: answering(entries[keys[0]], halved(ids, get), codes)}
         half = len(keys) // 2
-        return refresh(entries, keys[:half], codes, get) + refresh(entries, keys[half:], codes, get)
+        return refresh(entries, keys[:half], codes, get) | refresh(entries, keys[half:], codes, get)
     if not found and len(keys) > 1:
         raise LookupFailed("a refresh of known records found none of them")
     by_id = {r["id"]: r for r in found}
-    search_again = []
+    search_again = {}
     for key in keys:
         if all(i in by_id for i in record_ids(entries[key])):
             entries[key] |= matched([by_id[i] for i in entries[key]["r"]], codes)
         else:
-            search_again.append(key)
+            search_again[key] = answering(entries[key], by_id, codes)
     return search_again
+
+
+def halved(ids: list[str], get=fetch) -> dict[str, dict]:
+    """The records that answer, after the portal refused them together."""
+    found, half = {}, len(ids) // 2
+    for part in (ids[:half], ids[half:]) if half else ():
+        try:
+            found |= {r["id"]: r for r in records("/api/v1/record", [*(("id[]", i) for i in part), *fields(EDITION_FIELDS)], get)[0]}
+        except Refused:
+            found |= halved(part, get)
+    return found
+
+
+def answering(entry: dict, by_id: dict[str, dict], codes: list[str]) -> dict:
+    """The editions and the e-book of an entry whose records still answer."""
+    printed = [by_id[i] for i in entry.get("r", ()) if i in by_id]
+    return ({k: v for k, v in matched(printed, codes).items() if k != "at"} if printed else {}) | (
+        {"e": entry["e"]} if entry.get("e") in by_id else {})
 
 
 # --- commands ---------------------------------------------------------------------------------
@@ -541,25 +564,25 @@ def run(minutes: float, limit: int | None, stale: int) -> None:
         ask = ask[:limit]
         known = known[:limit - len(ask)]
 
-    def look_up_all(keys: list[str]) -> None:
+    def look_up_all(keys: list[str], answered: dict[str, dict] | None = None) -> None:
         for start in range(0, len(keys), BATCH):
             if time.monotonic() > deadline:
                 return
             group = keys[start:start + BATCH]
-            take(entries, *look_up([books[k] for k in group], codes))
+            take(entries, *look_up([books[k] for k in group], codes), answered)
             save(entries)
             print(f"{start + len(group)}/{len(keys)} looked up", flush=True)
 
     look_up_all(ask)
-    search_again, done = [], 0
+    search_again, done = {}, 0
     for group in refresh_groups(entries, known):
         if time.monotonic() > deadline:
             break
-        search_again += refresh(entries, group, codes)
+        search_again |= refresh(entries, group, codes)
         save(entries)
         done += len(group)
         print(f"{done}/{len(known)} refreshed", flush=True)
-    look_up_all(search_again)
+    look_up_all(list(search_again), search_again)
 
 
 def status() -> int:

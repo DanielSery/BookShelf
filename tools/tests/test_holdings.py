@@ -1,4 +1,5 @@
 """python -m unittest discover -s tools/tests"""
+import contextlib
 import io
 import json
 import socket
@@ -334,6 +335,12 @@ class LookUp(unittest.TestCase):
         self.assertEqual({k: e["miss"] for k, e in entries.items()}, {"k": "unsure", "t": "unsure"})
 
 
+def patched_records(get):
+    """h.records with another way to ask; its default was bound when the module was read."""
+    real = h.records
+    return lambda path, params, _get=None: real(path, params, get)
+
+
 class Refresh(unittest.TestCase):
     def test_libraries_change_and_a_book_with_a_record_gone_is_searched_again(self):
         # Arrange
@@ -349,7 +356,7 @@ class Refresh(unittest.TestCase):
         search_again = h.refresh(entries, ["a", "b", "c"], CODES, answering(answer))
 
         # Assert
-        self.assertEqual(search_again, ["b"])
+        self.assertEqual(search_again, {"b": {"r": ["mkp.4"], "h": [one], "y": [None], "m": [[]]}})
         self.assertEqual(h.held_by(entries["a"], CODES), {"mkp", "knir"})
         self.assertEqual(entries["b"], before)
         self.assertEqual(entries["c"], {"r": ["mkp.4"], "h": [one], "y": [None], "m": [[]], "e": "palmknihy.5",
@@ -364,7 +371,7 @@ class Refresh(unittest.TestCase):
         search_again = h.refresh(entries, ["k"], CODES, answering(ODYSSEY[::-1]))
 
         # Assert
-        self.assertEqual(search_again, [])
+        self.assertEqual(search_again, {})
         by_id = dict(zip(entries["k"]["r"], zip(entries["k"]["y"], entries["k"]["m"], strict=True), strict=True))
         self.assertEqual(by_id, {
             "mkjihlava.490824": (2016, ["mkvalmez.38ea0f34-83d8-4d77-bf91-bdb0e3e994ed"]),
@@ -429,6 +436,58 @@ class Refresh(unittest.TestCase):
                 entries = {"k": known | {"q": "1", "at": "2026-01-01"}}
                 h.take(entries, {"k": found | {"q": "1", "at": h.today()}}, {"k"})
                 self.assertEqual(entries["k"], expected | {"q": "1", "at": h.today()})
+
+    def test_a_refresh_with_a_record_gone_keeps_the_editions_that_still_answer(self):
+        # Arrange: the search by title finds neither the first volume behind the name of its series nor the record that is gone
+        wanted = book("Moc", "John Gwynne")
+        behind_series = {"id": "mkp.1", "dedupIds": ["mkp.1", "knir.2"], "publicationDates": ["2023"]}
+        found_again = record("Moc", "John Gwynne", ids=("mzk.8", "nkp.5")) | {"publicationDates": ["2025"]}
+        entry = {"r": ["mkp.1", "vkol.9"], "h": [h.bitset({"mkp"}, CODES), h.bitset({"vkol"}, CODES)], "y": [2023, 2025],
+                 "m": [[], []], "at": "2026-01-01", "q": h.asked_with(wanted)}
+        for name, answers, editions in (("found again", [found_again], ["mkp.1", "mzk.8"]), ("not found", [], ["mkp.1"])):
+            with self.subTest(name):
+                entries, sent = {"k": dict(entry)}, []
+                replies = answering([behind_series], answers, [])
+
+                def get(path, params):
+                    sent.append(path)
+                    return replies(path, params)
+
+                # Act
+                with mock.patch.object(h, "shelf", return_value=[wanted]), mock.patch.object(h, "load", return_value=entries), \
+                        mock.patch.object(h, "save") as save, mock.patch.object(h, "library_codes", return_value=CODES), \
+                        mock.patch.object(h, "LOCK_PORT", free_port()), mock.patch.object(h, "records", patched_records(get)), \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    h.run(1, None, 25)
+
+                # Assert: with the libraries the record has now
+                saved = save.call_args[0][0]["k"]
+                self.assertEqual(saved["r"], editions)
+                self.assertNotIn("miss", saved)
+                self.assertEqual(saved["at"], h.today())
+                self.assertLessEqual({"mkp", "knir"}, h.held_by(saved, CODES))
+                self.assertNotIn("vkol", h.held_by(saved, CODES))
+
+    def test_a_record_that_makes_the_portal_fail_costs_only_itself(self):
+        # Arrange
+        entries = {"k": {"r": ["mkp.1", "mzk.3", "nkp.5"], "h": ["", "", ""], "at": "2026-01-01"}}
+
+        def get(path, params):
+            ids = [v for k, v in params if k == "id[]"]
+            if "mzk.3" in ids:
+                raise h.Refused("500")
+            return json.dumps({"resultCount": len(ids), "records": [{"id": i, "dedupIds": [i]} for i in ids], "status": "OK"})
+
+        # Act and assert
+        self.assertEqual(sorted(h.refresh(entries, ["k"], CODES, get)["k"]["r"]), ["mkp.1", "nkp.5"])
+
+    def test_an_unfinished_search_keeps_the_gone_record_and_the_new_libraries_of_the_others(self):
+        one, two = h.bitset({"mkp"}, CODES), h.bitset({"mkp", "knir"}, CODES)
+        known = {"r": ["mkp.1", "vkol.9"], "h": [one, one], "y": [1, 2], "m": [[], []], "q": "1", "at": "2026-01-01"}
+        entries = {"k": known}
+        h.take(entries, {"k": {"miss": "unsure", "q": "1", "at": h.today()}}, {"k"},
+               {"k": {"r": ["mkp.1"], "h": [two], "y": [1], "m": [[]]}})
+        self.assertEqual(entries["k"], known | {"h": [two, one], "at": h.today()})
 
     def test_a_refused_search_for_a_changed_title_does_not_keep_the_editions_of_the_old_one(self):
         entries = {"k": {"r": ["mkp.1"], "h": ["AQ=="], "q": "old", "at": "2026-01-01"}}

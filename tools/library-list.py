@@ -5,6 +5,8 @@
     python tools/library-list.py bibliography --raw DIR          # the fiction of the Czech National Bibliography (CC0)
     python tools/library-list.py merge --raw DIR                 # merges both into the list; asks nobody anything
     python tools/library-list.py report --raw DIR                # the numbers of the list
+    python tools/library-list.py complete --raw DIR              # adds the editions of the list to the entries of the
+        # same books in book-holdings.json and book-popularity.jsonl, and lists the rows it leaves undecided; repeatable
 
 DIR stands outside the repository and keeps the answers, so that merging can be repeated without asking again.
 """
@@ -17,6 +19,7 @@ import difflib
 import functools
 import gzip
 import html
+import itertools
 import json
 import os
 import re
@@ -963,18 +966,23 @@ def titles_of(node: dict, alone: bool) -> list[str]:
     return titles
 
 
-def build(portal: dict[str, dict], records: list[dict], codes: list[str], known=None, lists=None) -> tuple[list[dict], list[dict]]:
-    """The lines of the list, and the doubtful pairs."""
+def nodes_of(portal: dict[str, dict], records: list[dict]) -> list[dict]:
+    """The records of the portal, each with those of the bibliography merged into it, then the rest of the bibliography."""
     by_number = {r["doc"]: r for r in records if "doc" in r}
     nodes, used = [], set()
     for record in portal.values():
         own = sorted(national_numbers(record) & by_number.keys())
         used.update(own)
         nodes.append(joined(portal_node(record), [bibliography_node(by_number[n]) for n in own]))
-    nodes += [bibliography_node(r) for r in records if r.get("doc") not in used]
-    books = Books(nodes)
-    rows, names = {}, {}
-    groups = {i: group for i, group in books.groups().items() if any(n["held"] & set(codes) for n in group)}
+    return nodes + [bibliography_node(r) for r in records if r.get("doc") not in used]
+
+
+def held_groups(books: Books, codes: list[str]) -> dict[int, list[dict]]:
+    return {i: group for i, group in books.groups().items() if any(n["held"] & set(codes) for n in group)}
+
+
+def names_of(nodes: list[dict], groups: dict[int, list[dict]]) -> dict[int, list[tuple[str, str]]]:
+    """The titles with the authors each book may be known under."""
     others = collections.defaultdict(list)
     for n in nodes:
         for who in writer(n["people"]) if n["number"] in (None, 1) and not n["name"] else ():
@@ -986,10 +994,21 @@ def build(portal: dict[str, dict], records: list[dict], codes: list[str], known=
                    for who in writer(n["people"]) for o in others[who, words(n["head"])])
 
     printed = {words(t) for group in groups.values() for n in group if not n["drawn"] for t in (n["head"], n["name"])}
-    drawn = {i for i, group in groups.items() if all(n["drawn"] for n in group)}
-    for i, group in groups.items():
-        names[i] = [(t, a) for t, a in {(t, a) for n in group for t in titles_of(n, alone(n)) for a in people_of(n)}
-                    if i not in drawn or words(t) not in printed]  # a comic made of a novel is not the novel
+    # A comic made of a novel is not the novel.
+    return {i: [(t, a) for t, a in {(t, a) for n in group for t in titles_of(n, alone(n)) for a in people_of(n)}
+                if not only_drawn(group) or words(t) not in printed] for i, group in groups.items()}
+
+
+def only_drawn(nodes: list[dict]) -> bool:
+    return all(n["drawn"] for n in nodes)
+
+
+def build(portal: dict[str, dict], records: list[dict], codes: list[str], known=None, lists=None) -> tuple[list[dict], list[dict]]:
+    """The lines of the list, and the doubtful pairs."""
+    nodes = nodes_of(portal, records)
+    books = Books(nodes)
+    rows, groups = {}, held_groups(books, codes)
+    names = names_of(nodes, groups)
     marks_of = marked(groups, names, known or known_books())
     for i, group in groups.items():
         held = set().union(*(n["held"] for n in group)) & set(codes)
@@ -1009,7 +1028,7 @@ def build(portal: dict[str, dict], records: list[dict], codes: list[str], known=
             "s": None if any(n["summary"] for n in group) else 0, "on": on, "out": None if on else left_out(group),
         }.items() if v or k == "s" and v == 0}
     if lists is None:
-        found = {i: {"title": r.get("o"), "czTitle": r["t"], "author": r.get("a")} for i, r in rows.items() if i not in drawn}
+        found = {i: {"title": r.get("o"), "czTitle": r["t"], "author": r.get("a")} for i, r in rows.items() if not only_drawn(groups[i])}
         for i, places in booklists.find(booklists.load(), found)[0].items():
             rows[i]["l"] = sorted({p["list"] for p in places})
     pairs = []
@@ -1039,6 +1058,198 @@ def merge(raw: Path) -> None:
     write(raw / "doubtful.jsonl", "".join(json.dumps(p, ensure_ascii=False) + "\n" for p in pairs))
     print(f"{len(rows)} books, {len(pairs)} doubtful pairs; {LIST.stat().st_size / 1e6:.1f} MB")
 
+
+# --- the libraries a lookup missed ----------------------------------------------------------------
+
+def flat(title: str) -> str:
+    return screen.flat(screen.fold(title))
+
+
+def series_names(groups: dict[int, list[dict]]) -> set[tuple[str, str]]:
+    """Names that stand with different volumes, each with its writer. Catalogues write series and volume either way round."""
+    seen = collections.defaultdict(lambda: collections.defaultdict(lambda: (set(), set())))
+    for i, group in groups.items():
+        for n in group:
+            for who in writer(n["people"]) if n["name"] and not n["all"] else ():
+                for title, other in ((n["head"], n["name"]), (n["name"], n["head"])):
+                    others, numbers = seen[who, unnumbered(title)][i]
+                    others.add(unnumbered(other))
+                    numbers.update({n["number"]} - {None})
+    return {name for name, books in seen.items()
+            if any(a[0].isdisjoint(b[0]) or a[1] and b[1] and a[1].isdisjoint(b[1]) for a, b in itertools.combinations(books.values(), 2))}
+
+
+def people_in(author: str) -> tuple[str, ...]:
+    """Some books pretend that their author only translated them, so that is how ours names the author."""
+    return tuple(series.natural(author) or series.natural(re.sub(r".*přeložila? ", "", author)))
+
+
+def own_names(row: dict, group: list[dict], names: list[tuple[str, str]], of_series: set[tuple[str, str]]) -> dict[str, list[str]]:
+    """The titles that mean this book and no other volume or comic, each with its authors."""
+    authors = tuple(series.natural(row.get("a", "")))
+    writers = {who for n in group for who in writer(n["people"])}
+    if not writers or only_drawn(group) or all(PICTURES.search(n["title"]) for n in group):
+        return {}
+    found = collections.defaultdict(list)
+    for title, author in names:
+        if authors_agree((author,), authors) and (flat(title) == flat(row["t"])
+                                                  or not any((who, words(title)) in of_series for who in writers)):
+            found[flat(title)].append(author)
+            if " : " in title:
+                found[flat(title.split(" : ")[0])].append(author)
+    return found
+
+
+COLLECTION = re.compile(r"\b(?:a|i) (?:jin[éý]|další|ostatní)\b|\bvýbor\b|\b(?:povíd|pohád)(?:ky|ek)\b", re.I)
+
+
+def same_title(node: dict, titles: set[str]) -> bool:
+    """Is this record of a matched row the book by its own title? A row can have another volume or another book among its records."""
+    own = {flat(t) for t in (*titles_of(node, False), node["title"])}
+    if own & titles or node["all"]:
+        return bool(own & titles)
+    everything = set(words(node["title"]).split("-"))
+    numbers = set() if node["name"] else {w for w in everything if re.fullmatch(r"\d\d?", w)} - {"1"}
+    return any(everything >= set(words(t).split("-")) >= numbers
+               or any(alike(o, t) or t.endswith("-" + o) or t.startswith(o + "-aneb-") for o in own) for t in titles)
+
+
+def records_of(titles: list[str], group: list[dict]) -> tuple[list[str], list[str]]:
+    """The records of a matched row that are the book: by their title, or by the original title of those that are; and the others."""
+    ours = {flat(t) for t in titles}
+    originals = {booklists.bare(o) for o in (*titles, *(o for n in group if same_title(n, ours) for o in n["orig"]))}
+    translated = {flat(t) for n in group if not n["all"] and not COLLECTION.search(n["title"])
+                  and originals & {booklists.bare(o) for o in n["orig"]} for t in titles_of(n, False)}
+    fit, other = [], []
+    for n in group:
+        (fit if same_title(n, ours) or translated & {flat(t) for t in titles_of(n, False)} else other).extend(n["ids"])
+    return fit, other
+
+
+class Entries:
+    """The entries of one data file, found by title and author; `books` has the titles and the author of each key."""
+
+    def __init__(self, entries: dict[str, dict], books: dict[str, tuple[list[str], str]]):
+        self.entries, self.books = entries, books
+        self.by_title, self.by_record = collections.defaultdict(set), collections.defaultdict(set)
+        for key in entries.keys() & books.keys():
+            for title in books[key][0]:
+                self.by_title[flat(title)].add(key)
+            for record in entries[key].get("r", ()):
+                self.by_record[record].add(key)
+
+    def fitting(self, row: dict, names: dict[str, list[str]]) -> set[str]:
+        """Those of the title and the author; of several the ones that have a record of the row already."""
+        authors = tuple(series.natural(row.get("a", "")))
+        fit = set()
+        for title, people in names.items():
+            for key in self.by_title.get(title, ()):
+                ours = people_in(self.books[key][1])
+                if authors_agree(ours, authors) and authors_agree(ours, tuple(people)):
+                    fit.add(key)
+        return fit & self.linked(row) or fit
+
+    def linked(self, row: dict) -> set[str]:
+        return {key for record in row["r"] for key in self.by_record.get(record, ())}
+
+
+def with_records(entry: dict, records: list[dict], codes: list[str], day: str) -> dict:
+    """The entry with the records it lacks as further editions; nothing of it goes away."""
+    known = set(entry.get("r", ()))
+    missing = [r for r in records if known.isdisjoint((r["id"], *r.get("dedupIds", ())))]
+    if not missing:
+        return entry
+    editions = holdings.all_editions(entry, holdings.matched(missing, codes))
+    return {**editions, **{k: v for k, v in entry.items() if k not in editions and k != "miss"},
+            **({"at": day} if "miss" in entry else {})}
+
+
+def assign(rows: list[dict], names: list[dict[str, list[str]]], files: list[Entries]) -> tuple[list[dict[str, list[dict]]], list[tuple[dict, str]]]:
+    """For each file the rows of each book in it, and the rows left undecided with the reason."""
+    found, undecided = [], {}
+    fits = [[entries.fitting(row, own) for row, own in zip(rows, names, strict=True)] for entries in files]
+    for entries, fit in zip(files, fits, strict=True):
+        taken = collections.defaultdict(list)
+        for n, keys in enumerate(fit):
+            if len(keys) == 1:
+                taken[next(iter(keys))].append(rows[n])
+            elif keys:
+                undecided[n] = "fits " + ", ".join(sorted(keys))
+        for key, own in taken.items():
+            # Beside a book without a number a first volume is a part of it, or a comic in parts.
+            titles = {flat(t) for t in entries.books[key][0]}
+            if any(flat(r["t"]) in titles for r in own):
+                parts = [r for r in own if flat(r["t"]) in {f"{t}-1" for t in titles}]
+                taken[key] = [r for r in own if r not in parts]
+                undecided |= {n: f"the first volume of {key}?" for n, r in enumerate(rows) if r in parts}
+        found.append(taken)
+    for n, row in enumerate(rows):
+        if not any(fit[n] for fit in fits):
+            linked = sorted({key for entries in files for key in entries.linked(row)})
+            undecided[n] = ("no author" if not row.get("a") else
+                            f"another title or author than {', '.join(linked)}" if linked else "no book of this title and author")
+    return found, [(rows[n], why) for n, why in sorted(undecided.items())]
+
+
+def popularity_entries(works: dict[str, dict]) -> Entries:
+    rows = {r["k"]: r for r in screen.jsonl(screen.POPULARITY)}
+    return Entries(rows, {k: ([works[k]["t"]], works[k]["a"]) for k in rows if k in works})
+
+
+def shelf_entries() -> Entries:
+    return Entries(holdings.load(), {b["key"]: (holdings.in_any_language(b)["titles"], b["author"]) for b in holdings.shelf()})
+
+
+def completed(entries: Entries, taken: dict[str, list[dict]], group_of: dict[str, list[dict]], portal: dict[str, dict], codes: list[str],
+              day: str) -> tuple[dict[str, dict], list[tuple[str, str]]]:
+    """The entries that change, and the records of matched rows that are perhaps another book, each with the key."""
+    out, others = {}, []
+    for key, rows in taken.items():
+        records = []
+        for row in rows:
+            fit, other = records_of(entries.books[key][0], group_of[row["r"][0]])
+            records += [portal[r] for r in fit]
+            others += [(key, r) for r in other if r not in entries.entries[key].get("r", ())]
+        entry = with_records(entries.entries[key], records, codes, day)
+        if entry is not entries.entries[key]:
+            out[key] = entry
+    return out, others
+
+
+def complete(raw: Path) -> None:
+    portal, codes = asked(raw), holdings.library_codes()
+    nodes = nodes_of(portal, lines_of(raw / "bibliography.jsonl"))
+    groups = held_groups(Books(nodes), codes)
+    names, of_series = names_of(nodes, groups), series_names(groups)
+    number_of = {r: i for i, group in groups.items() for n in group for r in n["ids"]}
+    rows = [r for r in screen.jsonl(LIST) if "on" in r]
+    own = [own_names(r, groups[i], names[i], of_series) for r in rows for i in [number_of[r["r"][0]]]]
+    group_of = {r: groups[i] for r, i in number_of.items()}
+    day = datetime.date.fromtimestamp(min(p.stat().st_mtime for p in (raw / "asked").glob("*.json"))).isoformat()
+    works = screen.ai_rank.load_works()
+    with holdings.only_lookup():
+        shelf, wider = shelf_entries(), popularity_entries(works)
+        (on_shelf, among_wider), undecided = assign(rows, own, [shelf, wider])
+        new_shelf, others = completed(shelf, on_shelf, group_of, portal, codes, day)
+        new_wider, more = completed(wider, among_wider, group_of, portal, codes, day)
+        new_wider = {k: {"k": k, "n": len(holdings.held_by(e, codes)), **{f: v for f, v in e.items() if f not in ("k", "n")}}
+                     for k, e in new_wider.items()}
+        if new_shelf:
+            holdings.save(shelf.entries | new_shelf)
+        if new_wider:
+            screen.save_popularity(wider.entries | new_wider)
+    for row, why in undecided:
+        print(f"undecided: {row['t']} / {row.get('a', '?')} ({row['n']}, {row['r'][0]}): {why}")
+    for key, record in others + more:
+        print(f"not taken: {portal[record]['title']} ({record}): perhaps another book than {key}")
+    for name, before, after in ((holdings.HOLDINGS.name, shelf.entries, new_shelf), (screen.POPULARITY, wider.entries, new_wider)):
+        gains = [len(holdings.held_by(e, codes)) - len(holdings.held_by({"h": (), **before[k]}, codes)) for k, e in after.items()]
+        print(f"{name}: {len(after)} books got editions, {sum(g > 0 for g in gains)} of them libraries, "
+              f"{sum(g >= 20 for g in gains)} of them 20 or more")
+    print(f"{len(undecided)} rows left undecided, {len(others + more)} records not taken")
+
+
+# --- the numbers -----------------------------------------------------------------------------------
 
 STEP, TOKENS = 5000, 600  # books in one step of the plan; tokens a book when no trial is on record
 HELD_BY = (1, 2, 3, 5, 10, 20)
@@ -1079,7 +1290,7 @@ def main() -> int:
     for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("command", choices=("ask", "status", "bibliography", "merge", "report"))
+    ap.add_argument("command", choices=("ask", "status", "bibliography", "merge", "report", "complete"))
     ap.add_argument("--raw", type=Path, required=True, help="the folder of the raw answers, outside the repository")
     ap.add_argument("--minutes", type=float, default=300)
     args = ap.parse_args()
@@ -1095,6 +1306,9 @@ def main() -> int:
         report()
     else:
         try:
+            if args.command == "complete":
+                complete(args.raw)
+                return 0
             with holdings.only_lookup():
                 print("all slices are read" if ask(args.raw, args.minutes) else "stopped for now; start it again to go on")
         except (holdings.LookupFailed, holdings.LookupRunning) as err:
