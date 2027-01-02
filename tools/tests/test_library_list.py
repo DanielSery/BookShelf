@@ -620,6 +620,13 @@ class Completing(unittest.TestCase):
                 self.assertEqual(shelf, {"k": miss})
                 self.assertIn("undecided: ", out)
 
+    def test_a_book_named_as_a_series_gets_no_volume_also_when_a_word_of_the_name_looks_like_a_numeral(self):
+        miss = {"miss": "none", "at": "2026-12-30", "q": "1"}
+        volumes = [record("Láska v Galway. 1, Moc", "John Gwynne", ids=("mkp.1",), titleSection="1, Moc"),
+                   record("Odvaha. 2. díl, Láska v Galway", "John Gwynne", ids=("mkp.2",), titleSection="2. díl, Láska v Galway")]
+        shelf, _, _ = self.complete(volumes, shelf=[("k", "Láska v Galway", "John Gwynne", miss)])
+        self.assertEqual(shelf, {"k": miss})
+
     def test_an_edition_known_under_another_id_is_not_added_again(self):
         known = holdings.matched([{**CLONA[0], "id": "mkp.62244"}], CODES)
         shelf, _, _ = self.complete(CLONA, shelf=[("clona", "Clona", "Samuel Bjørk", known)])
@@ -630,7 +637,8 @@ class RecordsOfABook(unittest.TestCase):
     """The list can have another book among the records of a row."""
 
     def taken(self, titles, *nodes):
-        group = [{**ll.portal_node(record(t, ids=(t,))), "orig": orig} for t, orig in nodes]
+        """nodes: (title, original titles, the section of the title)."""
+        group = [{**ll.portal_node(record(t, ids=(t,), titleSection="".join(section))), "orig": orig} for t, orig, *section in nodes]
         return ll.records_of(titles, group)[0]
 
     def test_another_translation_counts_by_the_original_title(self):
@@ -644,6 +652,27 @@ class RecordsOfABook(unittest.TestCase):
     def test_another_book_or_volume_does_not(self):
         self.assertEqual(self.taken(["Lásky černého barona"], ("Lásky černého barona", []), ("Černí baroni", [])), ["Lásky černého barona"])
         self.assertEqual(self.taken(["Historky z Tinderu, aneb, Láska"], ("Historky z Tinderu 2 aneb Láska", [])), [])
+
+    def test_a_later_part_alone_does_not_unless_the_book_is_that_part(self):
+        whole = "Hrabě Monte Christo", ["Le comte"]
+        for section in ("Díl druhý", "2. díl"):
+            with self.subTest(section):
+                part = f"Hrabě Monte Christo. {section}", ["Le comte"], section
+                self.assertEqual(self.taken(["Hrabě Monte Christo"], whole, part), ["Hrabě Monte Christo"])
+                for ours in ("Hrabě Monte Christo 2", part[0]):
+                    self.assertEqual(self.taken([ours], part), [part[0]])
+
+    def test_a_number_in_a_series_or_in_the_title_does_not_make_a_part(self):
+        volume = "Věrní a padlí. Kniha druhá, Odvaha", [], "Kniha druhá, Odvaha"
+        numbered = "Odvaha. Kniha druhá", [], "Kniha druhá"
+        self.assertEqual(self.taken(["Odvaha"], volume, numbered), [volume[0], numbered[0]])
+        self.assertEqual(self.taken(["Odvaha"], numbered), [])
+        self.assertEqual(self.taken(["Bylo nás pět"], ("Bylo nás pět", ["Five"]), ("Bylo nás 5", ["Five"])), ["Bylo nás pět", "Bylo nás 5"])
+
+    def test_a_part_whose_volumes_stand_in_the_place_of_a_series_is_a_part(self):
+        part = {**ll.portal_node(record("Tři mušketýři. Díl II", titleSection="Díl II")), "orig": []}
+        volumes = {**part, "ids": ["mkp.2"], "head": "+II", "name": "Tři mušketýři", "title": "Tři mušketýři. Díl II., svazek I.+II."}
+        self.assertEqual(ll.records_of(["Tři mušketýři"], [part, volumes])[0], [])
 
     def test_a_title_spelled_or_shortened_another_way_does(self):
         for ours, theirs in (("Dolores Claiborneová", "Dolores Claibornová"), ("Jatka č. 5, aneb, Křížová výprava dětí", "Jatka č. 5"),

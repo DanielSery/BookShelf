@@ -1072,9 +1072,10 @@ def series_names(groups: dict[int, list[dict]]) -> set[tuple[str, str]]:
         for n in group:
             for who in writer(n["people"]) if n["name"] and not n["all"] else ():
                 for title, other in ((n["head"], n["name"]), (n["name"], n["head"])):
-                    others, numbers = seen[who, unnumbered(title)][i]
-                    others.add(unnumbered(other))
-                    numbers.update({n["number"]} - {None})
+                    for spelling in {words(title), unnumbered(title)}:
+                        others, numbers = seen[who, spelling][i]
+                        others.add(unnumbered(other))
+                        numbers.update({n["number"]} - {None})
     return {name for name, books in seen.items()
             if any(a[0].isdisjoint(b[0]) or a[1] and b[1] and a[1].isdisjoint(b[1]) for a, b in itertools.combinations(books.values(), 2))}
 
@@ -1114,15 +1115,30 @@ def same_title(node: dict, titles: set[str]) -> bool:
                or any(alike(o, t) or t.endswith("-" + o) or t.startswith(o + "-aneb-") for o in own) for t in titles)
 
 
+def later_part(node: dict, titles: list[str], group: list[dict]) -> bool:
+    """Is this record only a later part of the book? Its number can also be the place of the whole book in a series."""
+    number, ours = node["number"] or 1, {flat(t) for t in titles}
+    if number == 1 or node["name"] and unnumbered(node["head"]) or node["all"] or flat(node["title"]) in ours:
+        return False
+    if any(str(number) in re.findall(r"\d+", t) or series.part_number({"part": t}) == number for t in titles):
+        return False
+    if any(re.fullmatch(re.escape(flat(node["head"])) + "-[a-z]+", t) for t in ours):
+        return False  # "Bylo nás 5" is "Bylo nás pět"
+    in_series = any(n["number"] == number and flat(n["name"]) in ours and unnumbered(n["head"])
+                    or str(number) in {c for _, c in n["cycle"]} for n in group)
+    return not in_series or bool(re.search(r"\d/[2-9]\b", node["title"]))
+
+
 def records_of(titles: list[str], group: list[dict]) -> tuple[list[str], list[str]]:
     """The records of a matched row that are the book: by their title, or by the original title of those that are; and the others."""
-    ours = {flat(t) for t in titles}
-    originals = {booklists.bare(o) for o in (*titles, *(o for n in group if same_title(n, ours) for o in n["orig"]))}
-    translated = {flat(t) for n in group if not n["all"] and not COLLECTION.search(n["title"])
+    ours, whole = {flat(t) for t in titles}, [n for n in group if not later_part(n, titles, group)]
+    originals = {booklists.bare(o) for o in (*titles, *(o for n in whole if same_title(n, ours) for o in n["orig"]))}
+    translated = {flat(t) for n in whole if not n["all"] and not COLLECTION.search(n["title"])
                   and originals & {booklists.bare(o) for o in n["orig"]} for t in titles_of(n, False)}
     fit, other = [], []
     for n in group:
-        (fit if same_title(n, ours) or translated & {flat(t) for t in titles_of(n, False)} else other).extend(n["ids"])
+        own = n in whole and (same_title(n, ours) or translated & {flat(t) for t in titles_of(n, False)})
+        (fit if own else other).extend(n["ids"])
     return fit, other
 
 

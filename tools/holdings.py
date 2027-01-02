@@ -476,7 +476,7 @@ def refresh(entries: dict[str, dict], keys: list[str], codes: list[str], get=fet
         found, _ = records("/api/v1/record", [*(("id[]", i) for i in ids), *fields(EDITION_FIELDS)], get)
     except Refused:
         if len(keys) == 1:
-            return {keys[0]: answering(entries[keys[0]], halved(ids, get), codes)}
+            return {keys[0]: answering(entries[keys[0]], *halved(ids, get), codes)}
         half = len(keys) // 2
         return refresh(entries, keys[:half], codes, get) | refresh(entries, keys[half:], codes, get)
     if not found and len(keys) > 1:
@@ -487,26 +487,30 @@ def refresh(entries: dict[str, dict], keys: list[str], codes: list[str], get=fet
         if all(i in by_id for i in record_ids(entries[key])):
             entries[key] |= matched([by_id[i] for i in entries[key]["r"]], codes)
         else:
-            search_again[key] = answering(entries[key], by_id, codes)
+            search_again[key] = answering(entries[key], by_id, set(), codes)
     return search_again
 
 
-def halved(ids: list[str], get=fetch) -> dict[str, dict]:
-    """The records that answer, after the portal refused them together."""
-    found, half = {}, len(ids) // 2
-    for part in (ids[:half], ids[half:]) if half else ():
+def halved(ids: list[str], get=fetch) -> tuple[dict[str, dict], set[str]]:
+    """The records that answer, after the portal refused them together, and the ids it refuses alone."""
+    if len(ids) == 1:
+        return {}, set(ids)
+    found, refused, half = {}, set(), len(ids) // 2
+    for part in (ids[:half], ids[half:]):
         try:
             found |= {r["id"]: r for r in records("/api/v1/record", [*(("id[]", i) for i in part), *fields(EDITION_FIELDS)], get)[0]}
         except Refused:
-            found |= halved(part, get)
-    return found
+            more, alone = halved(part, get)
+            found, refused = found | more, refused | alone
+    return found, refused
 
 
-def answering(entry: dict, by_id: dict[str, dict], codes: list[str]) -> dict:
-    """The editions and the e-book of an entry whose records still answer."""
+def answering(entry: dict, by_id: dict[str, dict], refused: set[str], codes: list[str]) -> dict:
+    """The editions and the e-book of an entry without those that are gone; a refused one stays as it is known."""
     printed = [by_id[i] for i in entry.get("r", ()) if i in by_id]
-    return ({k: v for k, v in matched(printed, codes).items() if k != "at"} if printed else {}) | (
-        {"e": entry["e"]} if entry.get("e") in by_id else {})
+    kept = [e for i, e in editions(entry).items() if i in refused]
+    both = all_editions({name: [e[name] for e in kept] for name in ("r", "h", "y", "m")}, matched(printed, codes) if printed else {})
+    return (both if both["r"] else {}) | ({"e": entry["e"]} if entry.get("e") in by_id.keys() | refused else {})
 
 
 # --- commands ---------------------------------------------------------------------------------

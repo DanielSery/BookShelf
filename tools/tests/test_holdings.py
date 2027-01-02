@@ -468,18 +468,29 @@ class Refresh(unittest.TestCase):
                 self.assertLessEqual({"mkp", "knir"}, h.held_by(saved, CODES))
                 self.assertNotIn("vkol", h.held_by(saved, CODES))
 
-    def test_a_record_that_makes_the_portal_fail_costs_only_itself(self):
-        # Arrange
-        entries = {"k": {"r": ["mkp.1", "mzk.3", "nkp.5"], "h": ["", "", ""], "at": "2026-01-01"}}
+    def test_a_record_that_makes_the_portal_fail_stays_as_it_is_known_and_spares_the_others(self):
+        # Arrange: mkp.2 is gone
+        old = h.bitset({"nkp"}, CODES)
+        entries = {"k": {"r": ["mkp.1", "mkp.2", "mzk.3", "nkp.5"], "h": [old] * 4, "at": "2026-01-01"}}
 
         def get(path, params):
             ids = [v for k, v in params if k == "id[]"]
             if "mzk.3" in ids:
                 raise h.Refused("500")
-            return json.dumps({"resultCount": len(ids), "records": [{"id": i, "dedupIds": [i]} for i in ids], "status": "OK"})
+            return json.dumps({"resultCount": len(ids), "records": [{"id": i, "dedupIds": [i]} for i in ids if i != "mkp.2"],
+                               "status": "OK"})
 
-        # Act and assert
-        self.assertEqual(sorted(h.refresh(entries, ["k"], CODES, get)["k"]["r"]), ["mkp.1", "nkp.5"])
+        # Act
+        still = h.editions(h.refresh(entries, ["k"], CODES, get)["k"])
+
+        # Assert
+        self.assertEqual(sorted(still), ["mkp.1", "mzk.3", "nkp.5"])
+        self.assertEqual((still["mzk.3"]["h"], still["mkp.1"]["h"]), (old, h.bitset({"mkp"}, CODES)))
+
+    def test_a_portal_that_refuses_every_record_takes_nothing_away(self):
+        known = {"r": ["mkp.1", "vkol.9"], "h": [h.bitset({"mkp"}, CODES)] * 2, "y": [1, 2], "m": [[], []], "e": "palmknihy.1"}
+        entries = {"k": known | {"at": "2026-01-01"}}
+        self.assertEqual(h.refresh(entries, ["k"], CODES, mock.Mock(side_effect=h.Refused("500"))), {"k": known})
 
     def test_an_unfinished_search_keeps_the_gone_record_and_the_new_libraries_of_the_others(self):
         one, two = h.bitset({"mkp"}, CODES), h.bitset({"mkp", "knir"}, CODES)
