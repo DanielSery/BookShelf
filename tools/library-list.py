@@ -172,6 +172,7 @@ CZECH_TEXT = re.compile(rb'<controlfield tag="008">.{35}cze')
 # 821.111-31 is a novel in the class marks of the bibliography, 821.111-3 any prose.
 PROSE_MARK = re.compile(r"\b82\S*-3")
 NUMBERING = re.compile(r"\d+|[ivxl]+|dil|kniha|svazek|cast|serie")
+FEW = 4  # libraries give a book a number of their own when this many times as many give none
 NEW_TITLE_YEARS = 5  # a publisher does not give a book another title sooner
 STORY_HEADING = re.compile(r"román|novel[ay]|příběh|próz", re.I)
 
@@ -198,7 +199,8 @@ def bibliography_record(marc: str) -> dict | None:
     for tag, _, field in found:
         name = next((v.strip(" ,") for c, v in field if c == "a"), None)
         if tag in ("100", "700") and name:
-            for role in [v for c, v in field if c == "4"] or ["aut" if tag == "100" else ""]:
+            roles = [v for c, v in field if c == "4"] or ["aut" if tag == "100" else ""]
+            for role in roles if tag == "100" or "trl" not in roles else ["trl"]:
                 people[role].append(name)
     title = {c: v for _, _, f in marc_fields(marc, "245") for c, v in reversed(f)}
     head, rest = title.get("a", ""), title.get("b", "").strip(" /:;,=")
@@ -391,8 +393,14 @@ def name_parts(name: str) -> tuple[str, ...]:
     return tuple(holdings.stem(w) for w in found)
 
 
+SHORT_NAMES = {"mike": "michael", "rick": "richard", "dick": "richard", "bob": "robert", "bill": "william", "wm": "william", "jim": "james",
+               "joe": "joseph", "tony": "anthony", "dave": "david", "andy": "andrew", "nick": "nicholas", "chuck": "charles", "kate": "katherine",
+               "liz": "elizabeth", "beth": "elizabeth", "pepa": "josef", "tonda": "antonin", "judith": "judita", "edith": "edita"}
+
+
 def first_names_fit(a: str, b: str) -> bool:
-    a, b = holdings.spoken(a), holdings.spoken(b)
+    # Jevgenij and Evgenij, Catherine and Katherine, Hannah and Hana
+    a, b = (re.sub(r"^ie", "e", holdings.spoken(SHORT_NAMES.get(x, x))).replace("c", "k").removesuffix("h") or x for x in (a, b))
     if min(len(a), len(b)) < 2:
         return a[:1] == b[:1]
     if a + "a" == b or b + "a" == a:  # Jan and Jana
@@ -466,9 +474,10 @@ class Books:
             n["people"] = tuple(n["authors"]) if n["named"] else ()
             n["drawn"] = bool(PICTURES.search(" ; ".join(n["headings"])))
             self.members.append([i])
-            self.alone.append(set(n["people"]) if len(n["people"]) == 1 else set())  # who is named as the only author
         self.name_volumes()
+        self.complete_authors()
         for n in nodes:
+            self.alone.append(set(n["people"]) if len(n["people"]) == 1 else set())  # who is named as the only author
             self.names.append({words(n["name"])} if n["name"] else set())
             self.numbers.append({n["number"]} if n["number"] is not None else set())
             self.wholes.append({words(f"{n['head']} {n['name']}")} if n["name"] else set())
@@ -528,8 +537,29 @@ class Books:
                 continue
             homes = [g for who in reversed(n["people"]) for g in groups if authors_agree(self.nodes[g[0]]["people"], (who,))]
             home = next((g for g in homes if any(one_print(n, self.nodes[j]) for j in g)), homes[0] if homes else None)
+            for other in homes:
+                if other is not homes[0]:
+                    self.doubt(homes[0][0], other[0], "one record names both authors")
             home.append(i) if home else groups.append([i])
         return groups, nobody
+
+    def complete_authors(self) -> None:
+        """Gives the records of a book by two authors that name only one of them the other one too. Most printings of such
+        a book are also recorded with both; an original has many of its own besides those of its retelling."""
+        for block in self.blocks(self.title_keys):
+            nodes = [self.nodes[i] for i in block]
+            several = sorted((n for n in nodes if len(n["people"]) > 1), key=lambda n: -len(n["held"]))
+            for full in several:
+                team = [n for n in several if all(authors_agree((who,), n["people"]) for who in full["people"])]
+                found, whole = [], True
+                for who in full["people"]:
+                    single = [n for n in nodes if len(n["people"]) == 1 and same_person(n["people"][0], who)]
+                    shared = [n for n in single if any(one_print(n, o) for o in team)]
+                    whole &= 2 * sum(len(n["held"]) or 1 for n in shared) >= sum(len(n["held"]) or 1 for n in single)
+                    found += single
+                for n in found if whole else ():
+                    n["spellings"] = [*n.get("spellings", n["authors"])]
+                    n["authors"], n["people"] = full["authors"], full["people"]
 
     def turn_round(self) -> None:
         """"Hradba západu. 5, Dobrodružství kapitána Báthoryho" becomes volume "Hradba západu" of the series.
@@ -570,9 +600,11 @@ class Books:
                 for n in nodes:
                     if not n["name"] and words(n["sub"]) in subs and (numbered or len(subs) > 1):
                         n["name"] = n["sub"]
-                several = len({n["number"] for n in nodes} - {None}) > 1
-                # A second volume can be as long as the first within a page or two.
-                self.settle_numbers([n for n in nodes if not n["name"]], 1 if several else 3)
+                numbers = {n["number"] for n in nodes} - {None}
+                second = sum(len(n["held"]) for n in nodes if n["number"] == 2)
+                # A second volume can be as long as the first within a page or two, unless only a few libraries count it so.
+                volume = len(numbers) > 1 or second * FEW > sum(len(n["held"]) for n in nodes if n["number"] is None)
+                self.settle_numbers([n for n in nodes if not n["name"]], 1 if volume else 3)
 
     @staticmethod
     def settle_numbers(nodes: list[dict], apart: int) -> None:
@@ -629,7 +661,7 @@ class Books:
                     self.doubt(i, max(groups, key=len)[0], "one names no author")
                 else:
                     for j in nobody[:at]:
-                        if authors_agree(tuple(n["authors"]), tuple(self.nodes[j]["authors"])) is not False or one_print(n, self.nodes[j]):
+                        if authors_agree(tuple(n["authors"]), tuple(self.nodes[j]["authors"])) is not False:
                             self.unite(j, i)
                             break
                     else:
@@ -829,21 +861,31 @@ class Known:
         for name in screen.title_names(title):
             self.writers[name].update(series.natural(author))
 
-    def has(self, title: str, author: str) -> bool:
-        return any(same_person(author, other) for other in self.writers.get(screen.flat(screen.fold(title)), ()))
+    def has(self, title: str, author: str) -> str | None:
+        """The author under whom the title is known."""
+        return next((other for other in sorted(self.writers.get(screen.flat(screen.fold(title)), ())) if same_person(author, other)), None)
 
 
-def marked(groups: dict[int, list[dict]], known_ids: dict[str, tuple[str, str, str]]) -> dict[int, set[str]]:
-    """The marks each book has by its record ids. The ids kept for a known book can include a retelling or a namesake, so
-    of several books the one whose author fits best has the mark."""
+def marked(groups: dict[int, list[dict]], names: dict[int, list[tuple[str, str]]], known: tuple) -> dict[int, set[str]]:
+    """The marks each book has by its record ids and by its titles. A retelling or a namesake can have them too, so of
+    several books the one whose authors fit best has the mark."""
+    shelf, known_ids, wider = known
     fits = collections.defaultdict(dict)
     for i, group in groups.items():
-        people = {a for n in group for a in people_of(n)}
-        for known in {known_ids[r] for n in group for r in n["ids"] if r in known_ids}:
-            writers = series.natural(known[2])
-            fits[known][i] = (2 if any(same_person(a, b) for a in people for b in writers) else
-                              1 if any(holdings.same_name(x, y) for a in people for b in writers
-                                       for x in name_parts(a)[-1:] for y in name_parts(b)) else 0)
+        people, authors = {a for n in group for a in people_of(n)}, main_authors(group)
+
+        def fit(writers: list[str]) -> int:
+            if any(same_person(a, b) for a in people for b in writers):
+                return 3 if all(authors_agree((a,), tuple(writers)) for a in authors) else 2
+            return int(any(holdings.same_name(x, y) for a in people for b in writers for x in name_parts(a)[-1:] for y in name_parts(b)))
+
+        for entry in {known_ids[r] for n in group for r in n["ids"] if r in known_ids}:
+            fits[entry][i] = fit(series.natural(entry[2]))
+        for mark, books in (("shelf", shelf), ("wider", wider)):
+            for title, author in names[i]:
+                if other := books.has(title, author):
+                    title = screen.flat(screen.fold(title))
+                    fits[mark, title, other][i] = fit(list(books.writers[title]))
     marks = collections.defaultdict(set)
     for (mark, _, _), books in fits.items():
         for i, fit in books.items():
@@ -854,7 +896,7 @@ def marked(groups: dict[int, list[dict]], known_ids: dict[str, tuple[str, str, s
 
 def people_of(node: dict) -> set[str]:
     source = () if node.get("retold") else node.get("source", ())
-    return {a for a in (*node["authors"], *node.get("spellings", ())) if not any(same_person(a, s) for s in source)}
+    return {a for a in (*node["authors"], *node.get("spellings", ())) if not any(same_person(a, s) for s in source)} or {*node["authors"]}
 
 
 def known_books() -> tuple[Known, dict[str, tuple[str, str, str]], Known]:
@@ -931,9 +973,8 @@ def build(portal: dict[str, dict], records: list[dict], codes: list[str], known=
         nodes.append(joined(portal_node(record), [bibliography_node(by_number[n]) for n in own]))
     nodes += [bibliography_node(r) for r in records if r.get("doc") not in used]
     books = Books(nodes)
-    shelf, known_ids, wider = known or known_books()
-    rows, groups = {}, books.groups()
-    marks_of = marked(groups, known_ids)
+    rows, names = {}, {}
+    groups = {i: group for i, group in books.groups().items() if any(n["held"] & set(codes) for n in group)}
     others = collections.defaultdict(list)
     for n in nodes:
         for who in writer(n["people"]) if n["number"] in (None, 1) and not n["name"] else ():
@@ -945,22 +986,18 @@ def build(portal: dict[str, dict], records: list[dict], codes: list[str], known=
                    for who in writer(n["people"]) for o in others[who, words(n["head"])])
 
     printed = {words(t) for group in groups.values() for n in group if not n["drawn"] for t in (n["head"], n["name"])}
-    drawn = set()
+    drawn = {i for i, group in groups.items() if all(n["drawn"] for n in group)}
+    for i, group in groups.items():
+        names[i] = [(t, a) for t, a in {(t, a) for n in group for t in titles_of(n, alone(n)) for a in people_of(n)}
+                    if i not in drawn or words(t) not in printed]  # a comic made of a novel is not the novel
+    marks_of = marked(groups, names, known or known_books())
     for i, group in groups.items():
         held = set().union(*(n["held"] for n in group)) & set(codes)
-        if not held:
-            continue
         group.sort(key=lambda n: -len(n["held"]))
         authors = main_authors(group)
         title, author = title_of(group), ", ".join(usual_names(authors, group))
         ids = [r for n in group for r in n["ids"]]
-        marks, people = marks_of[i], {a for n in group for a in people_of(n)}
-        names = [(t, a) for n in group for t in titles_of(n, alone(n)) for a in people]
-        if all(n["drawn"] for n in group):
-            drawn.add(i)
-            names = [(t, a) for t, a in names if words(t) not in printed]  # a comic made of a novel is not the novel
-        on = ("shelf" if "shelf" in marks or any(shelf.has(*x) for x in names)
-              else "wider" if "wider" in marks or any(wider.has(*x) for x in names) else None)
+        on = next((mark for mark in ("shelf", "wider") if mark in marks_of[i]), None)
         pages = [p for n in group for p in n["pages"]]
         editions = {e for n in group for e in n["editions"]}
         genres = common(h for n in group for h in (n.get("genres") or n["headings"]) if NOVEL.search(h) or STORY.search(h)

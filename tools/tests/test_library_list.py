@@ -186,7 +186,8 @@ class Records(unittest.TestCase):
     def test_one_person_or_two(self):
         for a, b in (("J. R. R. Tolkien", "John Ronald Reuel Tolkien"), ("Arkadij Strugackij", "Arkady Strugatsky"), ("Liu Cixin", "Cixin Liu"),
                      ("Joanne K. Rowlingová", "J. K. Rowling"), ("Chris Carter", "Christopher Carter"), ("Lucinda", "Lucinda Riley"),
-                     ("Anne Jacobs", "Anna Jacobsová")):
+                     ("Anne Jacobs", "Anna Jacobsová"), ("Mike Byrne", "Michael Byrne"), ("Jevgenij Vodolazkin", "Evgenii Vodolazkin"),
+                     ("Catherine Bybee", "Katherine Bybee"), ("Judith McNaught", "Judita McNaughtová"), ("Hannah Kentová", "Hana Kent")):
             self.assertTrue(ll.same_person(a, b), (a, b))
         for a, b in (("Jan Novák", "Petr Novák"), ("Jan Novák", "Jana Nováková"), ("Dulce Maria Cardoso", "Marie Nováková"),
                      ("Chris Ryan", "Anthony Ryan"), ("Brian Herbert", "Frank Herbert"), ("Pavel Novák", "Pavla Nováková")):
@@ -244,6 +245,29 @@ class Merging(unittest.TestCase):
                              record("Robinson Crusoe", "Josef Věromír Pleva", ("mkp.3", "mkjar.3"), year="1956", pages="258 s.")])
             self.assertEqual({r["a"]: len(r["r"]) for r in rows}, {"Daniel Defoe": 1, "Josef Věromír Pleva": 1, home: 2})
 
+    def test_a_book_by_two_authors_is_one_book_when_some_records_name_only_one(self):
+        both = {"primary": {"Thomas Scortia": [], "Frank Robinson": []}, "secondary": [], "corporate": []}
+        rows, _ = build([record("Ponorka", ids=("mkp.1",), authors=both), record("Ponorka", "Thomas Scortia", ("mkjar.2",)),
+                         record("Ponorka", "Frank Robinson", ("mkmil.3",))])
+        self.assertEqual([(r["a"], r["n"]) for r in rows], [("Thomas Scortia, Frank Robinson", 3)])
+
+    def test_an_author_is_not_given_the_writer_of_a_retelling(self):
+        both = {"primary": {"Jules Verne": [], "Ondřej Neff": []}, "secondary": [], "corporate": []}
+        rows, _ = build([record("Tajuplný ostrov", ids=("mkp.1",), authors=both, year="2009"),
+                         record("Tajuplný ostrov", "Jules Verne", ("mkjar.2", "mkmil.2"), year="1970", pages="530 s.")])
+        self.assertEqual(rows[0]["a"], "Jules Verne")
+
+    def test_a_short_retelling_that_names_both_writers_is_left_out(self):
+        both = {"primary": {"Mark Twain": [], "Jana Eislerová": []}, "secondary": [], "corporate": []}
+        rows, _ = build([record("Tom Sawyer", "Mark Twain", ("mkp.1",), pages="300 s."), record("Tom Sawyer", "Jana Eislerová", ("mkjar.2",), pages="55 s."),
+                         record("Tom Sawyer", ids=("mkmil.3",), authors=both, pages="55 s.")],
+                        shelf=[("Tom Sawyer", "Mark Twain")], marked={"mkmil.3": ("shelf", "tom-sawyer", "Mark Twain")})
+        self.assertEqual({r["p"]: (r.get("on"), r.get("out")) for r in rows}, {300: ("shelf", None), 55: (None, "under 100 pages")})
+
+    def test_the_translator_is_no_author(self):
+        text = marc("000000001", [("a", "Den kobylek /")], source="Novák, Jan").replace('<subfield code="4">ant', '<subfield code="4">aut</subfield><subfield code="4">trl')
+        self.assertEqual(bibliography(text)[0]["author"], ["West, Nathanael"])
+
     def test_a_retelling_under_the_name_of_the_original_author_is_not_on_the_shelf(self):
         records = bibliography(marc("000000001", [("a", "Tři mušketýři /")], author="Vogel, Malvina G.", source="Dumas, Alexandre", pages=112))
         portal = [record("Tři mušketýři", "Alexandre Dumas, 1802-1870", ("nkp.NKC01-000000001",), pages="112 s.")]
@@ -258,9 +282,9 @@ class Merging(unittest.TestCase):
 
     def test_two_records_without_an_author(self):
         helpers = [{"primary": [], "secondary": {name: []}, "corporate": []} for name in ("Petr Kotrle", "Eva Malá")]
-        rows, _ = build([record("Bing", authors=helpers[0]), record("Bing", ids=("mkjar.2",), authors=helpers[1])])
+        rows, _ = build([record("Bing", authors=helpers[0]), record("Bing", ids=("mkjar.2",), authors=helpers[0], year="1999")])
         self.assertEqual([r["n"] for r in rows], [2])
-        rows, pairs = build([record("Bing", authors=helpers[0]), record("Bing", ids=("mkjar.2",), authors=helpers[1], year="1999")])
+        rows, pairs = build([record("Bing", authors=helpers[0]), record("Bing", ids=("mkjar.2",), authors=helpers[1])])
         self.assertEqual((len(rows), [p["why"] for p in pairs]), (2, ["neither names an author"]))
 
     def test_a_record_that_names_only_the_translator_joins_the_printing_of_its_length(self):
@@ -353,8 +377,12 @@ class Merging(unittest.TestCase):
         self.assertEqual([(r["t"], r["n"]) for r in rows], [("Vlci", 2)])
 
     def test_a_number_is_dropped_within_three_pages_only_when_there_is_no_other_volume(self):
-        plain, second = record("Vlci", pages="165 s."), record("Vlci. 2", ids=("mkjar.2",), titleSection="2", pages="163 s.")
-        self.assertEqual([r["n"] for r in build([plain, second])[0]], [2])
+        plain = record("Vlci", ids=("mkp.1", "mkclk.1", "mkhnm.1", "nkp.1"), pages="165 s.")
+        second = record("Vlci. 2", ids=("mkjar.2",), titleSection="2", pages="163 s.")
+        self.assertEqual([r["n"] for r in build([plain, second])[0]], [5])
+        self.assertEqual(len(build([record("Vlci", pages="165 s."), second])[0]), 2)
+        seventh = record("Vlci. 7", ids=("mkjar.2",), titleSection="7", pages="163 s.")
+        self.assertEqual([r["n"] for r in build([record("Vlci", pages="165 s."), seventh])[0]], [2])
         fourth = record("Vlci. 4, Zahrada", ids=("mkmil.3",), titleSection="4, Zahrada", pages="101 s.")
         self.assertEqual({r["t"] for r in build([plain, second, fourth])[0]}, {"Vlci", "Vlci 2", "Vlci 4: Zahrada"})
 
